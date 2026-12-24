@@ -102,16 +102,22 @@ late R1:
      `BasalRuntime` (`DecisionKit`, `llama.cpp` CPU ARM64, zero Metal `PERF-08`)
      on physical `floor-mobile` (`iPad Air M3`) and the 6 GB RAM iPhone
      real-load gate (`078p`).
-   - **Hard selection gate [design choice]:** `pico-t-Q4_K_M` becomes the
-     shipped R1 iOS default **if and only if** it simultaneously passes:
+   - **Hard selection gate [design choice; amended 2026-12-24 UTC]:**
+     `pico-t-Q4_K_M` (produced strictly single-step from `BF16` — never by
+     requantizing `Q8_0`, which failed `Flip@0.70 = 2.92% > 2.0%` in the
+     2026-12-24 `unpolar-models-metrics` benchmark) becomes the shipped R1 iOS
+     default **if and only if** it simultaneously passes:
      - Vocab-trim tokenizer gates (`pico-t Q8_0` 40k vs stock `pico Q8_0` 248k):
-       `pl_token_inflation_ratio <= 1.15x` and `pl_byte_fallback_rate <= 5.0%`;
+       `pl_token_inflation_ratio <= 1.25x` and `pl_byte_fallback_rate <= 1.0%`;
      - Pure quantization gates (`pico-t Q4_K_M` vs `pico-t Q8_0` 40k):
        `flip_rate_0_7 <= 2.0%` and `delta_ece <= 0.02`;
      - Device budgets: file `<= 572 MiB`, peak `phys_footprint <= 124 MiB`
        (`floor-mobile`) and `< 115 MiB` (6 GB iPhone real-load `078p`, 0 Jetsam
-       kills), sustained 3-question `p95 <= 5,000 ms`, and `MODEL-05` runtime
-       parity on the qualified `Q4_K_M` artifact.
+       kills), sustained 3-question `p95 <= 5,000 ms` with explicit ARM64 CPU
+       latency comparison against `pico-t Q8_0` (confirming 4-bit CPU prefill
+       does not regress noticeably against `Q8_0` `dotprod`/`i8mm` kernels on
+       physical `floor-mobile`), and `MODEL-05` runtime parity on the qualified
+       `Q4_K_M` artifact.
    - **Deterministic fallback:** if `Q4_K_M` breaches any gate, `071e` evaluates
      `Q5_K_M` under the identical gates, and falls back to `pico-t Q8_0` if both
      4-bit and 5-bit fail — never loosening any gate threshold (`owner_gate`

@@ -57,8 +57,8 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
   `chat_template.jinja`, and `CALIBRATION*.json` and fails immediately on a
   1-byte checksum mismatch (`ADR-0067`).
 - **B7.** Given a quota-sweep fixture where no quota point simultaneously
-  passes local `33.7` EN+PL fit (or `071b`'s `<= 1.15x` Polish token inflation
-  and `<= 5%` Polish byte-fallback), when `decisions derive` evaluates the
+  passes local `33.7` EN+PL fit (or `071b`'s `<= 1.25x` Polish token inflation
+  and `<= 1.0%` Polish byte-fallback), when `decisions derive` evaluates the
   sweep, then it writes the full sweep table and stops with a non-zero exit
   instead of falling back automatically to global-rank `pico-t` (Option A,
   2026-12-19).
@@ -82,7 +82,7 @@ On disposable branches:
 - Add a dataset or gold-answer field to the `decisions derive` /
   `DecisionContract` derivation input or record: A2 fails.
 - Silently fall back to global-rank `pico-t` when no quota-sweep point passes
-  `33.7`, `<= 1.15x` Polish inflation, and `<= 5%` byte-fallback: B7 fails.
+  `33.7`, `<= 1.25x` Polish inflation, and `<= 1.0%` byte-fallback: B7 fails.
 
 ## Acceptance
 

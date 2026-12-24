@@ -100,7 +100,7 @@ explicitly scoped to **R2** (post-June 2027).
 
 ### 2. Add `pico-t` quantization & vocabulary benchmark harness (`071b`)
 
-**[amended 2026-12-19 UTC — owner decisions 1A, 2A, 3B]**
+**[amended 2026-12-19 UTC — owner decisions 1A, 2A, 3B; amended 2026-12-24 UTC — owner decision after empirical `unpolar-models-metrics` benchmark]**
 
 - `DecisionKit` (`github.com/bajor/unpolar-inference`, card
   [071b](../r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md))
@@ -116,12 +116,20 @@ explicitly scoped to **R2** (post-June 2027).
   quantization):**
   1. **Vocab-trim drift (`pico-t Q8_0` 40k vs. macOS `basal-omni-pico Q8_0`
      248k):** `071b` is the **single authoritative owner** of the hard tokenizer
-     gates (`pl_token_inflation_ratio <= 1.15x` and
-     `pl_byte_fallback_rate <= 5.0%`), while calibration and policy drift
-     (`ece_10_bin`, `delta_ece`, `brier_score`, `FilterGate.covers` Decision
-     Flip Rate at `0.5`/`0.7`/`0.85`, and `p95` absolute probability drift) are
-     measured and reported for the owner's post-measurement `071`/`071b`
-     acceptance decision without a pre-guessed flip/ECE gate.
+     gates (**`pl_token_inflation_ratio <= 1.25x`** and
+     **`pl_byte_fallback_rate <= 1.0%`** — updated on 2026-12-24 UTC from
+     `<= 1.15x` / `<= 5.0%` after the real-engine benchmark in
+     `github.com/bajor/unpolar-models-metrics` measured `1.21x` Polish
+     inflation and `0.00%` byte-fallback on the corpus-free 40k balanced trim
+     holding all `1,671` Polish-diacritic tokens from Qwen3.5, while preserving
+     every iOS device limit unchanged: `~453–468` tokens for a 1,200-char PL
+     post under `min_post_token_allowance = 600` and `n_ctx = 1,024`,
+     `548.96 MiB <= 572 MiB` artifact cap, `124 MiB` / `< 115 MiB` RAM caps,
+     and `p95 <= 5,000 ms`), while calibration and policy drift (`ece_10_bin`,
+     `delta_ece`, `brier_score`, `FilterGate.covers` Decision Flip Rate at
+     `0.5`/`0.7`/`0.85`, and `p95` absolute probability drift) are measured and
+     reported for the owner's post-measurement `071`/`071b` acceptance decision
+     without a pre-guessed flip/ECE gate.
   2. **Quantization drift (`pico-t Q5_K_M` / `pico-t Q4_K_M` 40k vs. `pico-t
      Q8_0` 40k on the identical 40k tokenizer):** hard quantization gates
      enforced in code:
@@ -129,12 +137,21 @@ explicitly scoped to **R2** (post-June 2027).
      - Quantization calibration drift (`Delta ECE`): `<= 0.02`
      (Optional diagnostic combined drift vs. 248k `pico` may be reported for
      visibility only and never gates `quantization_gates_passed`.)
-- **Post-benchmark publication (Option A):** card `071` builds and validates
-  the local balanced EN/PL sweep (using `33.7` as a fast local filter); immutable
-  GitHub Release publication of the single winning `pico-t` variant (`Q8_0` or
-  `Q5_K_M`) under tag `picot-<base-rev>-<recipe-short-sha>-r1` moves to `071b`
-  after the authoritative benchmark passes and the owner signs off, eliminating
-  pre-benchmark junk tags before `078` and `071a` consume the release.
+- **Post-benchmark publication & expected `071b` default (amended 2026-12-24 UTC):**
+  card `071` builds and validates the local balanced EN/PL sweep (using `33.7`
+  as a fast local filter); immutable GitHub Release publication of the single
+  winning `pico-t` variant under tag `picot-<base-rev>-<recipe-short-sha>-r1`
+  runs in `071b` after the authoritative benchmark passes and the owner signs
+  off. Based on the 2026-12-24 `unpolar-models-metrics` measurement on Apple
+  M4 CPU (`llama.cpp b12110`, `GGML_METAL=OFF`, `u64`): **`pico-t balanced
+  Q8_0`** (`548.96 MiB <= 572 MiB`, zero quantization drift, fastest ARM64 CPU
+  prefill via `dotprod`/`i8mm`: `1,050 ms` p50 vs `1,349 ms` for `Q5_K_M`) is
+  the primary R1 iOS default published by `071b`; `Q5_K_M` (`375 MiB`,
+  `Flip@0.70 = 0.83%`) is an optional bundle-size trade-off only if slower CPU
+  latency still clears physical device budgets; and double-quantized
+  `Q8_0 -> Q4_K_M` (`Flip@0.70 = 2.92%` FAIL) is excluded from `071b` — 4-bit
+  quantization is evaluated solely via the single-step `BF16 -> Q4_K_M` track
+  in `071d`/`071e` ([ADR-0077](0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)).
 - Keeps `DecisionKit` training-free (`ADR-0055`) and keeps `DecisionEngine` /
   `ModelAdmission` policy-free (`FilterGate` flip metrics execute only inside
   the benchmark harness).
