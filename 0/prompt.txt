@@ -1,0 +1,1 @@
+dodaj od R2 dodanie ticketu sprawdzajaqcego czy jest dead code do usuniecia jako verification skill (gdzie na poczatku R2) commit to main push merge
