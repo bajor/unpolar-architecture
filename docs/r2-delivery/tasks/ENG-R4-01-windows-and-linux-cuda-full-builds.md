@@ -1,25 +1,25 @@
 ---
 type: Issue
-id: "ENG-R3-01"
+id: "ENG-R4-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04", "ENG-05"]
 owner_gate: false
 status: Deferred
-release: R3
+release: R4
 ---
-# ENG-R3-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R3)
+# ENG-R4-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R4)
 
-**[user requirement, 2026-12-24 UTC; Deferred to R3 per ADR-0084]**
+**[user requirement, 2026-12-24 UTC; Deferred to R4 per ADR-0084]**
 Moves full `windows-cuda` and `linux-cuda` builds (CUDA Toolkit installation,
 `crates/backend-ggml-cuda`, `windows-latest` and `ubuntu-latest` CI build
 runners, `dumpbin`/`ldd` `BUILD-01` audits, and optional RunPod CUDA
-`perf-matrix` runs) out of R2a into **R3**, because R2 ships Apple platforms
+`perf-matrix` runs) out of R2 into **R4**, because R2 ships Apple platforms
 only and the device pool holds no Windows machine or owned NVIDIA GPU
 ([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md),
-[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+[ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
-During R2a (`ENG-04`), Rust core portability is guarded cheaply via
+During R2 (`ENG-04`), Rust core portability is guarded cheaply via
 `cargo check --target x86_64-unknown-linux-gnu` (and optionally
 `x86_64-pc-windows-msvc` without CUDA SDK) without maintaining CUDA runner
 toolchains before the June 2027 talk.
@@ -27,7 +27,7 @@ toolchains before the June 2027 talk.
 ## Read first
 
 - [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)
-- [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
 - [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
 - [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml)
 - [engine-perf-matrix.example.yaml](../../specs/engine-perf-matrix.example.yaml)
@@ -60,5 +60,5 @@ toolchains before the June 2027 talk.
 
 ## Stop conditions
 
-Do not start before R2a completes (`ENG-04`, `ENG-05`) and R3 begins. Never
+Do not start before R2 completes (`ENG-04`, `ENG-05`) and R4 begins. Never
 start a RunPod pod without an owner-approved GPU-hour budget.

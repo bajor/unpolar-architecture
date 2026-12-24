@@ -29,11 +29,11 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
 1. Create `crates/unpolar-tokenizer` behind one `TokenizerEngine` trait and
    the `algorithm_id` field in `.uvocab` v1, separating algorithm selection
    (build-time via configurator) from vocabulary data (runtime bundle). Per
-   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
-   **R2a (`ENG-03`) implements and verifies `tok-bpe-bytelevel` only** (used by
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
+   **R2 (`ENG-03`) implements and verifies `tok-bpe-bytelevel` only** (used by
    `pico-t`, `basal-omni-pico`, and current dense small models); `tok-unigram-spm`
    and `tok-wordpiece` remain extension slots behind `TokenizerEngine` and
-   defer to **R2b** (when a concrete BYOM model requires them) or **R3**.
+   defer to **R3** (when a concrete BYOM model requires them) or **R4**.
 2. Specify and implement the **`.uvocab` v1 read-only `mmap` binary format**,
    **bounded-RAM streaming compiler**, and **Single Vocab Ownership (`TOK-02`)**:
    - **`.uvocab` v1 binary format (little-endian, 8-byte aligned):** fixed
@@ -100,8 +100,8 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
     `n_ctx` in an `ios-decision` configuration -> `TOK-02` clause 5 fail.
 - `TOK-01` passes `100%` identical token IDs against Hugging Face reference
   across `pico`, `pico-t`, and reference `tok-bpe-bytelevel` tokenizers
-  (`tok-unigram-spm` and `tok-wordpiece` defer to R2b/R3 per
-  [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+  (`tok-unigram-spm` and `tok-wordpiece` defer to R3/R4 per
+  [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
   and fuzzing/property tests over `.uvocab` v1 binary parsing and streaming
   JSON/GGUF compilation pass with zero panics or OOM aborts (extended with
   `Kani` + `Miri` + committed `cargo-fuzz` corpus in

@@ -24,11 +24,11 @@ BUDGET-04. Examples below show the R1 workflow target (`ci.example.yml`,
 shape (`modules.example.yaml`). Earlier releases omit future jobs/dependencies
 rather than run empty suites. Builds measure inference and browsing; no
 release has collection, sync or export jobs, and the app builds never select
-training jobs, which run only in the training repository in R3
+training jobs, which run only in the training repository in R4
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 REL-01). R1 validates its bundled defaults inline via `071a`/`072a`, while
 `.github/workflows/model-artifact.yml` activates in R2 and the training
-framework in R3.
+framework in R4.
 
 | GitHub Actions workflow | Trigger | Workflow file | Scope |
 |---|---|---|---|
@@ -73,7 +73,7 @@ its own `.github/workflows/ci.yml`:
   `GITHUB_TOKEN` ([section 20.9](20-enforcement.md#209-the-sites-repository),
   [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md),
   [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)).
-- **`github.com/bajor/unpolar-training`** (R3) runs its Python, license,
+- **`github.com/bajor/unpolar-training`** (R4) runs its Python, license,
   corpus redaction, `TOOL-01`, `OPEN-01`, `MODEL-08`, and pin-bump workflows on `ubuntu-latest` and
   `macos-26` ([section 20.7](20-enforcement.md#207-the-training-repository),
   [ADR-0036](adr/0036-separate-training-repository.md)).

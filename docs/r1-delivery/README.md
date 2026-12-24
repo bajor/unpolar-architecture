@@ -2,7 +2,7 @@
 
 **[user requirement, 2026-12-06 UTC; reconciled 2026-12-11 UTC by ADR-0067, ADR-0068, ADR-0069, and ADR-0070]** R1 is inference only
 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)); R2 follows it before the owner's
-talk at Data Science Summit AI Edition in June 2027 ([Deferred to R2 or R3](#deferred-to-r2-or-r3)). **116 implementation cards are active (6 `Done` + 110 `Planned`, including migration track `M01`–`M06`)**: per [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md), every repository lives canonically on GitHub (`github.com/bajor/*`) with GitHub Actions CI/CD (zero Buildkite, zero `*-releases` mirrors) and daily development on GitHub-backed Entire Trails (`--project gh/bajor`). Migration track **Group M (`M01`–`M06`) runs first before all remaining unstarted R1 cards** (`P01`, `005`, `017a`, `036a`, `066c`). `github.com/bajor/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and `017a` execute in `github.com/bajor/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `M02` (`github.com/bajor/github-workflows`, replacing historical `P00b`), `017b` (`github.com/bajor/unpolar` self-hosted GitHub Actions `device-lab` runners), and `017c` (`github.com/bajor/unpolar` isolated `release-signing` runner) unblock CI-runner scheduling, `P03d` (`github.com/bajor/unpolar`), `P03e` (`github.com/bajor/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`github.com/bajor/unpolar-sites` with native GitHub Releases, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`github.com/bajor/unpolar-inference`), `066k` (`github.com/bajor/unpolar-inference`), `066l` (`github.com/bajor/unpolar-inference` skill lock), `069p` (`github.com/bajor/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar-website` website sync) enforce pre-push performance/boundary/contract sync, immutable native GitHub Releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, TestFlight beta review ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) and model-bundling gaps. 23 cards and follow-ups keep `status: Deferred` (model import `077`, imported sites `080`–`082a` for R2, and the training repository's bootstrap `066b`, `066e`, `066f`, `066h`, `066j` and `078d`, moved to R3 by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); the iCloud sync cards 083 to 085 and the collection cards withdrawn by ADR-0081 keep `status: Withdrawn`. All are listed under [Deferred to R2 or R3](#deferred-to-r2-or-r3). In a kept card, any deferred behavior is out of scope. No release has Premium, data collection, export or iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+talk at Data Science Summit AI Edition in June 2027 ([Deferred to R3 or R4](#deferred-to-r3-or-r4)). **116 implementation cards are active (6 `Done` + 110 `Planned`, including migration track `M01`–`M06`)**: per [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md), every repository lives canonically on GitHub (`github.com/bajor/*`) with GitHub Actions CI/CD (zero Buildkite, zero `*-releases` mirrors) and daily development on GitHub-backed Entire Trails (`--project gh/bajor`). Migration track **Group M (`M01`–`M06`) runs first before all remaining unstarted R1 cards** (`P01`, `005`, `017a`, `036a`, `066c`). `github.com/bajor/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and `017a` execute in `github.com/bajor/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `M02` (`github.com/bajor/github-workflows`, replacing historical `P00b`), `017b` (`github.com/bajor/unpolar` self-hosted GitHub Actions `device-lab` runners), and `017c` (`github.com/bajor/unpolar` isolated `release-signing` runner) unblock CI-runner scheduling, `P03d` (`github.com/bajor/unpolar`), `P03e` (`github.com/bajor/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`github.com/bajor/unpolar-sites` with native GitHub Releases, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`github.com/bajor/unpolar-inference`), `066k` (`github.com/bajor/unpolar-inference`), `066l` (`github.com/bajor/unpolar-inference` skill lock), `069p` (`github.com/bajor/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar-website` website sync) enforce pre-push performance/boundary/contract sync, immutable native GitHub Releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, TestFlight beta review ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) and model-bundling gaps. 23 cards and follow-ups keep `status: Deferred` (model import `077`, imported sites `080`–`082a` for R3, and the training repository's bootstrap `066b`, `066e`, `066f`, `066h`, `066j` and `078d`, moved to R4 by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)); the iCloud sync cards 083 to 085 and the collection cards withdrawn by ADR-0081 keep `status: Withdrawn`. All are listed under [Deferred to R3 or R4](#deferred-to-r3-or-r4). In a kept card, any deferred behavior is out of scope. No release has Premium, data collection, export or iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -432,7 +432,7 @@ comparisons for R1 launch/idle/extension regressions.
 
 ### G. Data UI
 
-All three cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); see [Deferred to R2 or R3](#deferred-to-r2-or-r3).
+All three cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); see [Deferred to R3 or R4](#deferred-to-r3-or-r4).
 
 ### I. Inference, filters and models
 
@@ -483,7 +483,7 @@ repository, because the engine implements the contract it establishes; the
 app's import cards come after the inference path
 ([ADR-0035](../adr/0035-imported-site-plugins.md),
 [ADR-0038](../adr/0038-site-plugins-repository.md)). All five cards are
-deferred; see [Deferred to R2 or R3](#deferred-to-r2-or-r3).
+deferred; see [Deferred to R3 or R4](#deferred-to-r3-or-r4).
 
 ### K. iCloud sync
 
@@ -511,19 +511,23 @@ cards 084 and 085, and
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
 - [065 Authorized TestFlight beta release and website invitations](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
 
-## Deferred to R2 or R3
+## Deferred to R3 or R4
 
-**[user requirement, 2026-12-06 UTC]** These cards and their follow-ups
-wait for a later release ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
-**[user requirement, 2026-12-17 UTC]** R2 ships after R1 and before the
-owner's talk in June 2027
-([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-**[user requirement, 2026-12-21 UTC]** The training repository's cards move
-to R3, and the collection cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+**[user requirement, 2026-12-06 UTC; amended 2026-12-24 by ADR-0084]** These
+cards and their follow-ups wait for R3 or R4
+([ADR-0055](../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
+**[user requirement, 2026-12-17 UTC]** R2 (the project's own Rust engine) ships
+after R1 and before the owner's talk in June 2027
+([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)), R3 adds
+BYOM, Core ML ANE, and imported sites after `BYOM-01`, and R4 adds open model
+tuning and full CUDA builds
+([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 Their files keep their text and `depends_on`, which describe the order
 they will need when that release is planned.
 
-R2:
+R3 (BYOM and imported sites):
 
 - [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
 - [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
@@ -532,7 +536,7 @@ R2:
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
 
-R3 (the project's open model tuning):
+R4 (the project's open model tuning):
 
 - [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
 - [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)

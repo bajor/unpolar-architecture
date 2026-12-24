@@ -128,24 +128,24 @@ configurations:
     languages: [en, pl]
     device: floor-mac
     run: required  # the MODEL-05 reference for basal-omni-pico
-  # Full CUDA builds and RunPod CUDA rows move to R3 (card ENG-R3-01, ADR-0084).
+  # Full CUDA builds and RunPod CUDA rows move to R4 (card ENG-R4-01, ADR-0084).
   - id: linux-cuda/ggml-cuda/bpe/basal-omni-pico/runpod-cuda
-    activation_release: R3
+    activation_release: R4
     profile: linux-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel
     model: basal-omni-pico
     languages: [en, pl]
     device: runpod-cuda
-    run: optional  # a rented pod never blocks (ADR-0050 decision 5); activated in R3 (ENG-R3-01)
+    run: optional  # a rented pod never blocks (ADR-0050 decision 5); activated in R4 (ENG-R4-01)
   - id: windows-cuda/ggml-cuda/bpe/basal-omni-pico/none
-    activation_release: R3
+    activation_release: R4
     profile: windows-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel
     model: basal-omni-pico
     languages: [en, pl]
-    device: null  # no Windows machine with an NVIDIA GPU in the pool; activated in R3 (ENG-R3-01)
+    device: null  # no Windows machine with an NVIDIA GPU in the pool; activated in R4 (ENG-R4-01)
     run: build-only
   # ANE-01 adds ios-decision/coreml-ane/... and macos-decision/coreml-ane/...
   # A new platform (for example Android) adds its profile in

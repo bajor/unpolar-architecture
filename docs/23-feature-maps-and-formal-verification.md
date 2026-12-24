@@ -69,7 +69,7 @@ property test checks the code.
    parser and open-addressed `piece_hash_table` termination (`occupied < capacity`),
    `<= 16 MiB` streaming compiler state bounds, and GGUF/archive `MODEL-06`
    integer-overflow checks directly on real Rust code. Optimizing strictly for
-   correctness ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   correctness ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)),
    `cargo xtask check-formal` runs full Kani unwind bounds, Miri, and the
    committed `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without
    artificial `<= 3 min` / `<= 20 min` CI time throttling.
@@ -81,7 +81,7 @@ property test checks the code.
    `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`,
    `0 B` Rust hot-path allocations (`TrackingSystemAlloc`), default `libmalloc`
    zone `malloc_zone_statistics`, and `ledger_phys_footprint` delta `<= 16 KiB`
-   between iteration 10 and iteration 100 of `eval_item` ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   between iteration 10 and iteration 100 of `eval_item` ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md))
    against protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 

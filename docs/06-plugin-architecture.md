@@ -161,12 +161,10 @@ unpolar on the site ([Choosing sites](#choosing-sites)).
 
 ## The site document
 
-**Deferred to R2, 2026-12-06 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).**
-Imported site documents and the site-document engine below wait for R2,
-which ships after R1 and before the June 2027 talk
-**[user requirement, 2026-12-17]**
-([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)), and are not
-shipped in R1.
+**Deferred to R3, 2026-12-06; renumbered by ADR-0084 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).**
+Imported site documents and the site-document engine below wait for R3
+(gated by `BYOM-01`, after R2 and the June 2027 talk, or earlier if R2
+finishes ahead of schedule), and are not shipped in R1 or R2.
 
 **[design choice]** An imported plugin is one JSON document. The app decodes it
 strictly: an unknown key, a duplicate key, a wrong type, a missing field or any
@@ -457,7 +455,7 @@ Legend: --> checked next, only when the previous condition holds
 | `Paused(warmingUp)` | "Warming up on-device model..." |
 | `Off` | "Off. unpolar reads nothing here." |
 | `ModelUnavailable(reason)` | "Paused: on-device model unavailable (reason). Nothing is dimmed." |
-| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R2.) |
+| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R3.) |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
 | `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
 | `Paused(settingsPending)` | "Paused while unpolar updates this site's settings." |
@@ -638,7 +636,7 @@ imported sites.*)*
 ## SitePlugin contract
 
 Both kinds of plugin implement this contract, the bundled ones directly and
-every imported document (R2) through the engine. It is a versioned TypeScript
+every imported document (R3) through the engine. It is a versioned TypeScript
 package (`@unpolar/sites-contract` + `VERSION`) in `github.com/bajor/unpolar-sites`
 ([ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned by

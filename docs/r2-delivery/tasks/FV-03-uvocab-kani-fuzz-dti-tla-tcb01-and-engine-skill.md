@@ -32,7 +32,7 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
    - committed deterministic `cargo-fuzz` corpus exercising `.uvocab` v1 and
      GGUF parsers up to 250k vocabularies in `cargo xtask check-formal` (run
      on PR Stage `B`, Nightly, and release per
-     [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+     [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 2. Add `formal/tla/EngineSessionIsolation.tla` (`FORM-01`, checked via pinned
    JRE/TLC and `/statechart`) modeling `prefill`, `seq_copy`, `eval_question`,
    `cancel`, `evict`, and `handler_restart` over the Rust core of `ENG-04`,
@@ -50,7 +50,7 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
      release, `HOT_PATH_VIOLATIONS > 0`, default-zone `malloc_zone_statistics`
      `size_in_use` growth `> 16 KiB`, or `ledger_phys_footprint` delta
      `> 16 KiB` between iteration 10 and iteration 100 of `eval_item`
-     ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
+     ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md));
    - publish the Static Arena vs TCB residual split in `unpolar-performance`
      reports (`PERF-12`, `pamiec.html` / `raporty.html`).
 4. Generate and qualify `.agents/skills/verify-engine-formal/SKILL.md` using

@@ -6,17 +6,17 @@ whose active R1+ agent instructions live in
 [agents/unpolar-post-training/AGENTS.md](../unpolar-post-training/AGENTS.md)
 (late R1 runs weight-preserving BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization,
 40k EN+PL vocabulary trimming on `runpod.com`, and Mac-side public Hugging Face
-publication in cards `071c`/`071d`/`071f`). The R3 open model tuning rules
+publication in cards `071c`/`071d`/`071f`). The R4 open model tuning rules
 below (`scrub`, `train`, `measure`, `OPEN-01`, `MEAS-01`, `MEAS-03`) remain
-deferred to R3 (ADR-0081).
+deferred to R4 (ADR-0081).
 
 This repository is the public Apache-2.0 training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036, ADR-0081), with which the
-project tunes its models in the open in R3: ingest of openly licensed public
+project tunes its models in the open in R4: ingest of openly licensed public
 datasets, training of the Mac model with basal's tools, derivation of the iOS
 model, measurement of both against the original (8.9, ADR-0047) and
 publication of each release with what is needed to repeat it
-(REQ-OPEN-TRAINING, OPEN-01). All commands start in R3. The R1 trim and its
+(REQ-OPEN-TRAINING, OPEN-01). All commands start in R4. The R1 trim and its
 checks belong only to the inference repository. No user data reaches this
 repository or a run: the app collects and exports nothing (REQ-NO-COLLECTION,
 ADR-0081). The project's own runs use rented RunPod GPUs (ADR-0050). Nothing
@@ -122,7 +122,7 @@ file.
   `basal-export-gguf` before release; never ship an unfused adapter. Every
   derived artifact records `derived_from`, the recipe digest and its derivation
   record, and keeps pico's architecture (MODEL-04).
-- Before any push (from R3), run every verification skill in `.agents/skills/`.
+- Before any push (from R4), run every verification skill in `.agents/skills/`.
   Run `.agents/skills/verify-performance-sync/SKILL.md` before every push
   whenever any training/derivation performance metric, limit, or
   `docs/measurements/history/` file changed, updating

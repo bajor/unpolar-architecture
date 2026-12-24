@@ -7,20 +7,20 @@ depends_on: ["ENG-02"]
 status: Deferred
 release: R2
 ---
-# ENG-02a. Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission` (R2a)
+# ENG-02a. Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission` (R2)
 
 **[user requirement, 2026-12-24 UTC]** Implements the mandatory pragmatic
 type-level design (Alexander Granin) for the R2 `#![no_std]` Rust engine crates
 `unpolar-core` and `unpolar-admission`, making unverified arena allocation,
 cross-item state misuse, unit confusion, invalid probabilities, and illegal
 platform backends unconstructable at compile time with zero runtime memory or
-latency overhead ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
+latency overhead ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [section 7](../../07-module-catalog-contracts.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
 
 ## Read first
 
-- [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
 - [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md) and
   [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
 - [Section 7, Contract-first component specification](../../07-module-catalog-contracts.md)
@@ -54,7 +54,7 @@ latency overhead ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-har
      `profile_cap_mib` (`124.00 MiB`) for all models, and
      `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` (`real_load_gate_mib`)
      for project default models (warning for user-imported BYOM models)
-     ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+     ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 3. **Session-isolation typestate (`EngineSession<'a, S>` + RAII `HotPathGuard`):**
    - Zero-size marker types `Idle` and `Prefilled` (`PhantomData<S>`, `0 B`
      runtime overhead) borrowing `&'a mut BoundArena`:

@@ -23,30 +23,31 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2 and R3
+   filter, local inference, content always revealable. Keep the R2, R3 and R4
    intent recorded, and build R2 after R1 and before the talk, never in R1
-   **[user requirement, 2026-12-21]**
-   ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):
-   R2 is split into **R2a** (engine-first before the talk, unblocked from
-   `BYOM-01`, shipping the Rust engine, type-level design, Static Arena/TCB-01,
-   and correctness-first `FORM-01`/`FORM-02`,
-   [ADR-0084](docs/adr/0084-r2a-engine-first-type-design-and-hardening.md)) and
-   **R2b** (custom model import of any compliant dense non-basal or basal model
-   after the hard pre-implementation design blocker `BYOM-01` in
+   **[user requirement, 2026-12-21; amended 2026-12-24]**
+   ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)):
+   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
+   shipping the Rust engine, pragmatic type-level design, Static Arena/`TCB-01`,
+   and correctness-first `FORM-01`/`FORM-02`
+   ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)).
+   **R3** adds custom model import of any compliant dense non-basal or basal
+   model after the hard R3 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
-   imported site documents — after the talk, or immediately if R2a finishes
-   ahead of schedule; [ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
-   withdraws deterministic inference). R3 adds full `windows-cuda`/`linux-cuda`
-   engine builds (`ENG-R3-01`, [ADR-0084](docs/adr/0084-r2a-engine-first-type-design-and-hardening.md))
-   and the project's open model
-   tuning: it fine-tunes basal models on openly licensed public datasets with
-   the public `github.com/bajor/unpolar-training`, measures every trained
-   model against its original and releases it only when shown to be no
-   worse, reports its comparison with the project's earlier releases without
-   letting it decide, and publishes each release with what is needed to
-   repeat it; the user imports a release file and chooses the model on each
-   device. No release has Premium, data collection, iCloud sync or personal
-   training.
+   imported site documents — after the talk, or immediately if R2 finishes
+   ahead of schedule ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   withdraws deterministic inference). **R4** adds full
+   `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`,
+   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)) and
+   the project's open model tuning: it fine-tunes basal models on openly
+   licensed public datasets with the public `github.com/bajor/unpolar-training`,
+   measures every trained model against its original and releases it only when
+   shown to be no worse, reports its comparison with the project's earlier
+   releases without letting it decide, and publishes each release with what is
+   needed to repeat it; the user imports a release file and chooses the model
+   on each device. No release has Premium, data collection, iCloud sync or
+   personal training.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every

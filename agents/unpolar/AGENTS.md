@@ -9,7 +9,7 @@ Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
 (ADR-0034, ADR-0055). Imported sites and model import are R2, which ships
 after R1 and before the owner's talk in June 2027 (ADR-0075); importing the
-project's openly tuned releases is R3; never build them in R1, nor run a
+project's openly tuned releases is R4; never build them in R1, nor run a
 `Deferred` or `Withdrawn` card.
 No release has Premium, data collection, export, iCloud sync or personal
 training (ADR-0081). Respect
@@ -81,7 +81,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Every feature of every release is free, with no payment or account
   (REQ-FREE, FREE-01). In R1 (ADR-0055), ship no model import. From R2
   (ADR-0071), compliant custom model import (`BYOM`, REQ-USER-MODELS, gated
-  by `BYOM-01`); from R3 (ADR-0081), import and choice of the project's openly
+  by `BYOM-01`); from R4 (ADR-0081), import and choice of the project's openly
   tuned releases as files the user downloads (REQ-MODEL-CHOICE); the app
   never downloads a model. There is no closed repository and no Premium
   composition seam (OSS-01).

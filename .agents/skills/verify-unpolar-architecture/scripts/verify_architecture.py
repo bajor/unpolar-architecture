@@ -473,8 +473,8 @@ def check_dag(root: Path) -> dict[str, Any]:
     ordered_section = readme_text
     if "## Ordered tasks" in ordered_section:
         ordered_section = ordered_section.split("## Ordered tasks", 1)[1]
-    if "## Deferred to R2" in ordered_section:
-        ordered_section = ordered_section.split("## Deferred to R2", 1)[0]
+    if "## Deferred to " in ordered_section:
+        ordered_section = ordered_section.split("## Deferred to ", 1)[0]
     by_file = {v["file"]: k for k, v in tasks.items()}
 
     readme_active_order: list[str] = []
@@ -540,16 +540,14 @@ def check_dag(root: Path) -> dict[str, Any]:
             if r2id not in r2_state:
                 r2_dfs(r2id, [r2id])
 
-        # ADR-0084 invariant: no R2a engine-first card may transitively depend on BYOM-01.
-        r2a_cards = {
-            "PERF-R2-01", "POL-R2-01", "CI-R2-01", "DEAD-R2-01",
-            "ARCH-SYNC-R2-01", "BMB-R2-01",
-            "ENG-01", "ENG-02", "ENG-02a", "ENG-03", "ENG-04", "ENG-05", "ENG-06",
-            "FV-01", "FV-02", "FV-03", "PERF-R2-02",
+        # ADR-0084 invariant: no R2 engine-first card may transitively depend on BYOM-01.
+        r2_engine_cards = {
+            cid for cid, cdata in r2_tasks.items()
+            if cdata.get("status") != "Withdrawn" and cdata.get("release") == "R2"
         }
-        for r2a_id in sorted(r2a_cards & set(r2_tasks)):
+        for r2_id in sorted(r2_engine_cards):
             seen_deps: set[str] = set()
-            frontier = list(r2_tasks[r2a_id]["deps"])
+            frontier = list(r2_tasks[r2_id]["deps"])
             while frontier:
                 cur = frontier.pop()
                 if cur in seen_deps:
@@ -557,7 +555,7 @@ def check_dag(root: Path) -> dict[str, Any]:
                 seen_deps.add(cur)
                 if cur == "BYOM-01":
                     errors.append(
-                        f"R2a card `{r2a_id}` transitively depends on `BYOM-01` (violates ADR-0084)"
+                        f"R2 card `{r2_id}` transitively depends on `BYOM-01` (violates ADR-0084)"
                     )
                     break
                 if cur in r2_tasks:

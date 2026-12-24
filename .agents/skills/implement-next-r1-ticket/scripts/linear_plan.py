@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1, R2 and R3 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1, R2, R3 and R4 delivery cards from their frontmatter."""
 
 from __future__ import annotations
 
@@ -16,8 +16,9 @@ from next_ticket import DEFAULT_ROOT, load_handoff, load_tasks  # noqa: E402
 BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
-R2_PROJECT = "R2 — own engine, BYOM, determinism"
-R3_PROJECT = "R3 — open model tuning"
+R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
+R3_PROJECT = "R3 — BYOM, ANE and imported sites"
+R4_PROJECT = "R4 — open model tuning and CUDA"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -42,25 +43,23 @@ R1_MILESTONES = {
     "H": "H · Release",
 }
 R2_MILESTONES = {
-    "BYOM": "BYOM · Custom model import",
-    "Determinism": "DTI · Determinism, ANE and perf gate",
-    "R2": "DTI · Determinism, ANE and perf gate",
+    "R2": "OPS · R2 start gates and perf matrix",
     "ENG": "ENG · Own Rust engine",
     "FV": "FV · Formal verification, Static Arena and TCB",
-    "D": "D · Public models",
-    "L0": "L0 · Training, first loop",
-    "L1": "L1 · Training, sweeps",
 }
 R3_MILESTONES = {
+    "BYOM": "BYOM · Custom model import",
+    "I": "BYOM · Custom model import",
+    "FV": "FV · Product formal verification (BYOM)",
+    "ANE": "ANE · Core ML / ANE fallback",
+    "J": "J · Imported sites",
+}
+R4_MILESTONES = {
     "ENG": "ENG · Windows and Linux CUDA builds",
     "L0": "L0 · Training, first loop",
     "L1": "L1 · Training, sweeps",
     "D": "D · Public models",
     "I": "TRN · Training repository",
-}
-R1_DEFERRED_MILESTONES = {
-    "I": "BYOM · Custom model import",
-    "J": "J · Imported sites",
 }
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
@@ -78,21 +77,30 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 
 def project_of(card: dict[str, Any]) -> str:
-    if card.get("release") == "R3":
+    rel = card.get("release")
+    if rel == "R4":
+        return R4_PROJECT
+    if rel == "R3":
         return R3_PROJECT
-    in_r1 = card["source"] == "r1" and card["status"] != "Deferred"
-    return R1_PROJECT if in_r1 else R2_PROJECT
+    if rel == "R2":
+        return R2_PROJECT
+    if card["source"] == "r1" and card["status"] != "Deferred":
+        return R1_PROJECT
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4}}")
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
-    if card.get("release") == "R3":
+    rel = card.get("release")
+    if rel == "R4":
+        return R4_MILESTONES[trail]
+    if rel == "R3":
         return R3_MILESTONES[trail]
-    if card["source"] == "r2":
+    if rel == "R2":
         return R2_MILESTONES[trail]
-    if card["status"] == "Deferred":
-        return R1_DEFERRED_MILESTONES[trail]
-    return R1_MILESTONES[trail]
+    if card["source"] == "r1" and card["status"] != "Deferred":
+        return R1_MILESTONES[trail]
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release for milestone mapping")
 
 
 def resolve_dependency(dep: str, cards: dict[str, dict[str, Any]]) -> str | None:

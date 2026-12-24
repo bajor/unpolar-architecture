@@ -50,7 +50,7 @@ one change. R2 is not released before this card merges.
    and `ledger_phys_footprint` delta `<= 16 KiB` between iteration 10 and
    iteration 100 of `eval_item`), tightening `allocator_slack_mib` in
    `contract/hardware-tcb.yaml` to the real measured value + at most `2.00 MiB`
-   margin ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   margin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
    with M1 to M3 recorded against B0, and PERF-13 over every active
    configuration of the matrix, whose passing run becomes each configuration's
    first baseline on the Rust engine. This card builds the Rust core's PERF-08

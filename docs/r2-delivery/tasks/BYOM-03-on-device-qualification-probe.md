@@ -5,7 +5,7 @@ trail: BYOM
 repository: github.com/bajor/unpolar-inference
 depends_on: ["BYOM-02"]
 status: Deferred
-release: R2
+release: R3
 ---
 # BYOM-03. Isolated crash-safe on-device qualification probe
 

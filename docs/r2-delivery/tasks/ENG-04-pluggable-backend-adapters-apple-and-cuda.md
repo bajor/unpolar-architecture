@@ -55,10 +55,10 @@ a profile and, at most, an adapter over an existing kernel library
    - `crates/backend-ggml-metal`: thin adapter over `crates/ggml-sys` (`metal`
      feature for `macos-decision` XPC service only; `compile_error!` guard if
      targeted at `ios` / `.appex`).
-   - `crates/backend-ggml-cuda`: deferred to **R3** card
-     [ENG-R3-01](ENG-R3-01-windows-and-linux-cuda-full-builds.md)
-     ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
-     the `unpolar-core` backend trait stays platform-agnostic so R3 adds CUDA
+   - `crates/backend-ggml-cuda`: deferred to **R4** card
+     [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md)
+     ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md));
+     the `unpolar-core` backend trait stays platform-agnostic so R4 adds CUDA
      without changing the core.
    - Independent non-ggml extension slot (documented trait contract, zero
      dependency on `crates/ggml-sys`): `crates/backend-coreml-ane` (delivered by
@@ -77,17 +77,17 @@ a profile and, at most, an adapter over an existing kernel library
      with the tokenizer of ENG-03 and the
      core's option-code readout. An operation ggml's graph API does not
      expose is recorded as a refusal, never written as a kernel.
-2. Add the R2a GitHub Actions build and portability matrix driven by
-   `cargo xtask` ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):
+2. Add the R2 GitHub Actions build and portability matrix driven by
+   `cargo xtask` ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):
    - `macos-26`: builds and verifies `ios-decision` (`XCFramework`, zero Metal),
      `macos-decision` (`XCFramework`, Metal), and `macos-cpu-ref` (CLI/ref).
-   - **Portability check (no CUDA SDK in R2a):** `ubuntu-latest` runs pure
+   - **Portability check (no CUDA SDK in R2):** `ubuntu-latest` runs pure
      `cargo check --target x86_64-unknown-linux-gnu` (and optionally
      `x86_64-pc-windows-msvc` without CUDA) to prove `unpolar-core` and
      `unpolar-admission` stay portable. Full `windows-cuda` and `linux-cuda`
      builds (`windows-latest` / `ubuntu-latest` CUDA Toolkit, `dumpbin`/`ldd`)
-     move to **R3** card
-     [ENG-R3-01](ENG-R3-01-windows-and-linux-cuda-full-builds.md).
+     move to **R4** card
+     [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md).
    Each built Apple artifact publishes its `build-envelope.json` and passes
    `BUILD-01` linkage checks (`nm`/`otool -L`).
    Each built profile has its configurations in
@@ -103,7 +103,7 @@ a profile and, at most, an adapter over an existing kernel library
 
 ## Verification and acceptance
 
-- Every configured R2a Apple profile builds independently from one declarative
+- Every configured R2 Apple profile builds independently from one declarative
   config (including multi-backend `macos-decision` linking `crates/ggml-sys`
   once with zero duplicate `ggml_*` symbols) and passes `BUILD-01`
   (`forbidden_links` empty; `nm` confirms defined `required_symbols`
@@ -112,7 +112,7 @@ a profile and, at most, an adapter over an existing kernel library
   Mach-O images for `backend-ggml-cpu-accelerate` profiles) and `TOK-02`
   (Single Vocab Ownership + 3-tier checks), while `cargo check --target
   x86_64-unknown-linux-gnu` passes with zero errors (`windows-cuda` and
-  `linux-cuda` full builds defer to R3 [ENG-R3-01](ENG-R3-01-windows-and-linux-cuda-full-builds.md)).
+  `linux-cuda` full builds defer to R4 [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md)).
 - Runtime backend registration and cleanup: on `ios-decision` and
   `macos-cpu-ref`, `ggml_backend_sched` registers both `BLAS` (Apple Accelerate)
   and `CPU` at runtime (verified on a prefill graph so large `MUL_MAT` ops

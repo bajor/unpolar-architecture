@@ -37,7 +37,7 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
      (`PlanReject::OverProfileCap`) above `profile_cap_bytes` for all models,
      plus on `ios-decision` `PlanReject::OverRealLoadGate` at `>= 115.00 MiB`
      (`real_load_gate_mib`) for project default models and a warning for
-     imported BYOM models ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+     imported BYOM models ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
      and `artifact_bytes <= artifact_cap_bytes`;
    - checks backend/ISA admissibility (no forbidden backends, `MMAP` only,
      `repack = false`, `mlock = false`, `sequences_per_decode = 1`) and
@@ -54,7 +54,7 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
    `libmalloc` zone enforcing `size_in_use` growth `<= 16 KiB` plus
    `ledger_phys_footprint` delta `<= 16 KiB` between iteration 10 and iteration
    100 of `eval_item`,
-   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 3. Write `FORM-02` `Kani` (`#[kani::proof]`) harnesses and `Miri` suites
    covering:
    - `verify_plan` overflow/cap/disjointness invariants;
@@ -69,7 +69,7 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
 
 - `cargo xtask check-formal` passes in full on PR Stage `B`, Nightly, and
   release (correctness-first, no artificial `<= 3 min` PR subset downgrade per
-  [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+  [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md))
   with zero UB, panics, or overflows.
 - Seeded breaks each fail `FORM-02` deterministically:
   - removing the live-interval overlap check, exceeding `profile_cap_bytes` by

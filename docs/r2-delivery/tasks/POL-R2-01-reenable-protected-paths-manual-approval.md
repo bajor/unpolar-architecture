@@ -15,9 +15,9 @@ Environment `protected-paths` in `github.com/bajor/unpolar`,
 `github.com/bajor/unpolar-inference`, and `github.com/bajor/unpolar-sites` so
 solo-owner R1 automation was not paused for manual GitHub Actions deployment
 clicks while `policy-gate`, `policy-approval`, `CODEOWNERS`, and
-`protected-paths.yaml` remained active in CI. At the beginning of R2a —
-immediately after R1 releases (`065-bdd`) and before the R2a engine track, R2b
-BYOM tracks, or R3 training tracks begin ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)) — re-enable manual
+`protected-paths.yaml` remained active in CI. At the beginning of R2 —
+immediately after R1 releases (`065-bdd`) and before the R2 engine track, R3
+BYOM tracks, or R4 training tracks begin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — re-enable manual
 maintainer approval (`required_reviewers = owner`) on GitHub Environment
 `protected-paths` across every active repository.
 
@@ -29,7 +29,7 @@ maintainer approval (`required_reviewers = owner`) on GitHub Environment
 - [GitHub Actions automation](../../24-github-actions-automation.md#244-protected-path-gate)
 - [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)
 
-## Deliver (start of R2a, after R1 `065-bdd`)
+## Deliver (start of R2, after R1 `065-bdd`)
 
 1. Restore `required_reviewers = owner (bajor)` on GitHub Environment
    `protected-paths` in:

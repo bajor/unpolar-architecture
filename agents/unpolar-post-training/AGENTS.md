@@ -20,12 +20,12 @@ as `unpolar-training` in historical ADRs; activated in late R1 by
     Hugging Face after `071e` passes on `floor-mobile` and the 6 GB iPhone gate.
   - **Forbidden in R1 (`ADR-0055`, `ADR-0077`):** zero fine-tuning, zero LoRA/SFT
     training, zero user data, zero `scrub`/`train`/`measure`.
-- **R3 (`ADR-0036`, `ADR-0047`, `ADR-0081`):**
+- **R4 (`ADR-0036`, `ADR-0047`, `ADR-0081`):**
   - The project's open model tuning with the full open-source `local-training`
     framework (`scrub`, `train`, `derive`, `measure`, `check`, `package`) on
     openly licensed public datasets, each release published with what is
     needed to repeat it. See [agents/unpolar-training/AGENTS.md](../unpolar-training/AGENTS.md)
-    for the full R3 measurement and training invariants (`OPEN-01`, `MEAS-01`,
+    for the full R4 measurement and training invariants (`OPEN-01`, `MEAS-01`,
     `MEAS-03`, `TOOL-01`).
   - No release of unpolar collects user data, so no run reads any
     (`REQ-NO-COLLECTION`).
