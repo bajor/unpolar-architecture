@@ -1,0 +1,6 @@
+You are an independent reviewer with no prior context. Review commit eb30898 on branch docs/r2-dense-only-models (git show eb30898; base f7d6085) of unpolar-architecture, a documentation-only architecture repository. Ignore uncommitted or staged changes in the working tree; review only the commit.
+The commit records an owner requirement (2026-12-24): from R2 only dense models are imported and run, mixture-of-experts (MoE) models are refused. Check:
+1. Consistency with AGENTS.md rules: REQ IDs defined only in docs/02, one home per fact, every mandatory rule has a gate in docs/20, claims tagged [verified]/[design choice]/[assumption], no invented numbers, text diagrams <= 80 columns.
+2. Correctness of technical claims in docs/adr/0082-dense-models-only-no-moe.md (GGUF MoE signals, expert coverage arithmetic, reasoning) and whether BYOM-06 is implementable and its acceptance testable.
+3. Broken links/anchors, stale references (seven vs eight criterion classes, BYOM ranges, card counts), R2 DAG consistency (BYOM-05 depends on BYOM-06, BYOM-06 on BYOM-02), and no R1 scope change.
+Edit no files. Report findings as a list with file, line, severity and fix; say explicitly if there are none.
