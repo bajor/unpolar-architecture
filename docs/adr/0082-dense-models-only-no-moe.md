@@ -82,10 +82,11 @@ Facts this decision rests on:
    that untouched experts stay on disk. A prefill of hundreds of tokens
    routes each token to its own `k` experts, so nearly every expert of every
    layer is touched. Example with uniform routing, `E = 64`, `k = 8`: all
-   600 tokens of a post at the upper bound skip a given expert with
-   probability `(1 - 8/64)^600 = 0.875^600`, about `1.6e-35`; a short post
-   of 50 tokens skips it with probability `0.875^50`, about `1.3e-3`, and
-   the posts of one browsing session together read every expert. Real routing is not uniform **[assumption, unmeasured]**,
+   600 tokens of a post that fills the reserved allowance skip a given
+   expert with probability `(1 - 8/64)^600 = 0.875^600`, about `1.6e-35`; a
+   short post of 50 tokens skips it with probability `0.875^50`, about
+   `1.3e-3`, and the posts of one browsing session together read nearly
+   every expert. Real routing is not uniform **[assumption, unmeasured]**,
    but it would have to leave whole experts unused across every post to
    help. The resident set is then the whole file, as for a dense model.
 2. **The caps count total bytes, not active bytes [design choice].** The
