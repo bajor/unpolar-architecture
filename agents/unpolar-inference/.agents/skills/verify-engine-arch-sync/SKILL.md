@@ -42,11 +42,15 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
    section of `unpolar-performance/AGENTS.md`.
 3. **Validate the site.** Run `make -C ../unpolar-performance build && make -C ../unpolar-performance check`
    and confirm zero errors (links, readability rules, SVG captions, unit tests).
-4. **Commit SHA pinning rule.** On feature branches (`--branch-safe`), never
-   write an unmerged feature-branch SHA into `unpolar-performance/data/meta.json`.
-   Immediately after merging to `unpolar-inference` `main` (and before pushing),
-   update `source_commits.unpolar-inference` to the merged `main` SHA and rerun
-   in strict mode.
+4. **Commit SHA pinning and non-deadlocking push order (`ADR-0085`).**
+   Resolve `unpolar-performance` via `UNPOLAR_PERFORMANCE_DIR` (falling back to
+   `git rev-parse --git-common-dir` sibling `../unpolar-performance` so
+   worktrees work cleanly). On feature branches (`--branch-safe`), never write
+   an unmerged feature-branch SHA into `unpolar-performance/data/meta.json`.
+   On `main`, merge locally to `unpolar-inference` `main`, update
+   `source_commits.unpolar-inference` and push `unpolar-performance` `main`
+   first, then run strict `verify-engine-arch-sync` and push
+   `unpolar-inference` `main`.
 
 ## Acceptance
 

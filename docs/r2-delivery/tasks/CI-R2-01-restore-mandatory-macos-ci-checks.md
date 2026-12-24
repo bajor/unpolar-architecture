@@ -45,11 +45,16 @@ mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
    - Restore `if plan_outputs.get("run_apple") == "true": required.append(("check-apple", ...))`
      in `tools/repo/ci_gate.py` and update
      `tools/repo/tests/test_018_apple_target_skeletons.py` accordingly.
-3. Keep local `.githooks/pre-commit` and `.githooks/pre-push` Swift/Apple
+3. Consolidate `ci.example.yml` Swift module jobs into batched `macos-26`
+   jobs staying within GitHub's 5-concurrent macOS runner cap (and enable
+   Cargo/CMake/`sccache` caching, or provision a dedicated self-hosted macOS CI
+   runner for `unpolar-inference`'s 3-triple Rust+`ggml` builds;
+   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
+4. Keep local `.githooks/pre-commit` and `.githooks/pre-push` Swift/Apple
    enforcement active (or confirm with the owner whether pre-commit should be
    trimmed back to fast portable checks once CI `macos-26` runners are
    reliably fast).
-4. Verify empirically on both repositories that a PR touching Swift/Apple code
+5. Verify empirically on both repositories that a PR touching Swift/Apple code
    triggers the mandatory macOS CI job, blocks `ci-gate` if it fails or is
    skipped, and merges cleanly when green. Record the restoration evidence in
    the active R2 handoff document and remove the temporary R1 advisory note.

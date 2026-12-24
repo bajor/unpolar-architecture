@@ -12,8 +12,9 @@ status: Deferred
 
 **[user requirement, 2026-12-24 UTC; Deferred to start of R2]**
 At the beginning of R2 — immediately after R1 releases (`065-bdd`), alongside
-the other R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`)
-and before `ENG-01` — create and qualify a local pre-push verification skill
+the other R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`;
+`ENG-01` is decoupled so iPad headroom can run early per
+[ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)) — create and qualify a local pre-push verification skill
 `verify-engine-arch-sync` in `github.com/bajor/unpolar-inference` (gate
 `ARCH-SYNC-01`, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
@@ -54,9 +55,16 @@ truth, failing before push if drift exists.
      `unpolar-inference`;
    - that `make -C ../unpolar-performance check` passes (including `build.py --check`
      and `check_site.py`);
+   - resolves the sibling `unpolar-performance` checkout via
+     `UNPOLAR_PERFORMANCE_DIR` env override (falling back to `git rev-parse
+     --git-common-dir` sibling `../unpolar-performance` so git worktrees never
+     fail path lookup);
    - supports `--branch-safe` on unmerged feature branches (avoiding pinning
      unmerged feature-branch SHAs into `unpolar-performance/data/meta.json`)
-     and strict SHA-pin parity on `main`.
+     and defines the non-deadlocking two-repo `main` push order: merge locally
+     to `unpolar-inference` `main` -> update & push `unpolar-performance` `main`
+     with the merged `unpolar-inference` SHA -> push `unpolar-inference` `main`
+     with strict pin check (`ADR-0085`).
 2. **Wire into `pre-push`** alongside `verify-inference-contract`,
    `verify-performance-sync`, and `verify-dead-code` (`DEAD-R2-01`).
 3. **Prove the skill (seeded-break test):** make a scratch edit changing a crate
