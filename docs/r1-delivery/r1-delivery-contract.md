@@ -70,13 +70,13 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
 **[design choice]** The single authoritative machine-readable mapping lives in
 [r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml), partitioned
 into three disjoint sections so Group I inference never mixes with later
-model import, imported sites, determinism or training:
+model import, imported sites or training:
 
 | Section in `r1-delivery-contract.yaml` | Count | Scope | Model assets / Target track |
 |---|---:|---|---|
 | `r1_core_obligations` | 10 | Core R1 product, sites, floor, privacy, consent, free/OSS, licensing, and no-sync portions from section 25.4 | Bundled `x` and `instagram`; zero CloudKit/iCloud |
 | `r1_group_i_obligations` | 9 | R1 Group I inference, reveal precedence, EN/PL filters, prepared defaults, basal format-2, runtime prompts, and efficiency portions | Strictly `pico-t` and `basal-omni-pico-Q8_0` |
-| `excluded_r2_and_premium_obligations` (historical key name; no Premium exists) | 15 | Every R2 addition (`determinism`, `imported_sites`, `model_import`), the R3 open model tuning (`training`, including the corpus scrub), and the R2+ no-export and no-sync checks (`export`, `sync`) | `r1_tasks: []`, `r1_gates: []`; no-sync -> `CFG-01` on every later closure; R3 -> `OPEN-01` |
+| `excluded_r2_and_premium_obligations` (historical key name; no Premium exists) | 14 | Every R2 addition (`imported_sites`, `model_import`), the R3 open model tuning (`training`, including the corpus scrub), and the R2+ no-export and no-sync checks (`export`, `sync`) | `r1_tasks: []`, `r1_gates: []`; no-sync -> `CFG-01` on every later closure; R3 -> `OPEN-01` |
 
 Every R1 obligation names one owning module from
 [section 5.4](../05-monorepo.md#54-module-registry), one observable acceptance
