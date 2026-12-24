@@ -73,14 +73,14 @@ regresses or breaks any `required` `(configuration × language)` row
    `post_token_allowance_headroom_tokens`, `model_load_ms`, `engine_peak_mib`,
    `certified_arena_mib`, `measured_residual_mib`, `tcb_headroom_mib`,
    `hot_path_iter_10_to_100_footprint_delta_kib` (`<= 16 KiB` C/C++ stability
-   check, [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   check, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
    (`TCB-01`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    `model05_max_abs_prob_diff`, the measured commit, the UTC time and, on a
    GPU, the GPU type.
 3. `cargo xtask perf-matrix compare`: compares each `(configuration × language)`
    row only with its own baseline (the last passing `main` record of the same
    entry, language, measured device and GPU type), **and** enforces the
-   **dual-baseline slow-creep guard** ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):
+   **dual-baseline slow-creep guard** ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):
    (a) checks cumulative delta against the last release / `ENG-05` anchor
    (failing with a hard alarm above `dual_baseline.max_cumulative_drift_pct`,
    default `5.0%`) so sequential small `+2%` commits cannot silently accumulate,
@@ -109,8 +109,8 @@ regresses or breaks any `required` `(configuration × language)` row
    `(configuration × language)` and list `build-only` configurations as not
    measured.
 6. CUDA configurations on RunPod (`linux-cuda`, `windows-cuda`) activate in
-   **R3** card [ENG-R3-01](ENG-R3-01-windows-and-linux-cuda-full-builds.md)
-   ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   **R4** card [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md)
+   ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
    running through a runner in this repository that runs only
    `cargo xtask perf-matrix` (ADR-0050 decision 3 as amended by ADR-0076) under
    ADR-0050 decisions 4 and 6 (image pinned by digest, no user data or write

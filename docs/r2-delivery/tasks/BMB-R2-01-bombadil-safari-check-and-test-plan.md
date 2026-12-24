@@ -10,14 +10,14 @@ status: Deferred
 # BMB-R2-01. Check Bombadil's Safari support and plan its tests where they fit (R2)
 
 **[user requirement, 2026-12-22 UTC; Deferred to start of R2]**
-At the beginning of R2a, immediately after R1 releases (`065-bdd`) and alongside
-the R2a start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
+At the beginning of R2, immediately after R1 releases (`065-bdd`) and alongside
+the R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
 `ARCH-SYNC-R2-01`), check whether
 [Bombadil](https://github.com/antithesishq/bombadil) can drive Safari. If it
 can, plan Bombadil tests for the places in this project where they find bugs
 the existing tests do not. If it cannot, record the result and stop;
-[BMB-R3-01](BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) checks again
-at the start of R3. No other card waits for this one.
+[BMB-R4-01](BMB-R4-01-bombadil-safari-recheck-and-test-plan.md) checks again
+at the start of R4. No other card waits for this one.
 
 **[verified]** Bombadil is a property-based testing tool for web and
 terminal UIs: a TypeScript specification exports properties, written in a

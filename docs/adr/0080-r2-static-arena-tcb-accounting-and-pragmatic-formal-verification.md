@@ -64,14 +64,14 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
    at model load:
    - A pure `#![no_std]` plan validator (`verify_plan` in `unpolar-core` /
      `unpolar-admission`, zero `unsafe`, returning a privately constructed
-     `VerifiedPlan` proof token per [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md))
+     `VerifiedPlan` proof token per [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md))
      checks every proposed static `ExecutionPlan` before a single byte of model
      memory is allocated: non-overlapping live tensor byte intervals
      (`live(a) ∩ live(b) => disjoint(a, b)`), alignment (`64 B` CPU / `16 KiB`
      GPU/page), checked `u64` arithmetic with hard reject above
      `steady_arena_bytes + compute_arena_bytes + tcb.total_bytes + product_reserve_bytes <= profile.cap_bytes`
      plus, on `ios-decision`, a warning / stricter limit `< 115.00 MiB`
-     (`real_load_gate_mib`) for project default models ([ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)),
+     (`real_load_gate_mib`) for project default models ([ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)),
      `artifact_bytes <= profile.artifact_cap_bytes`, backend/ISA admissibility
      (no forbidden backends, no `CPU_REPACK`, `MMAP` only, `sequences_per_decode = 1`),
      and `PromptFit` / `vocab_size <= embed_rows`.
@@ -92,7 +92,7 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      and `bench/` additionally enforce a `malloc_zone_statistics` gate on the
      default `libmalloc` zone plus a `ledger_phys_footprint` stability check
      between iteration 10 and iteration 100 of `eval_item` (`delta <= 16 KiB`,
-     [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)).
+     [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)).
 
 2. **Explicit TCB residual contract (`contract/hardware-tcb.yaml`) and blocking gate `TCB-01`.**
    Every memory charge outside deterministic Rust Static Arenas (OS handler
@@ -131,7 +131,7 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
    - **`cargo-fuzz`** maintains a deterministic committed regression corpus for
      `.uvocab` v1 and GGUF parsers at realistic sizes (up to 250k vocabularies)
      beyond Kani's bounded input limits.
-   - **Correctness-first CI policy and anti-cheating rules (amended by [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)):**
+   - **Correctness-first CI policy and anti-cheating rules (amended by [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)):**
      engine verification optimizes strictly for correctness without artificial
      PR CI time caps (`<= 3 min` / `<= 20 min` throttling removed): `cargo xtask
      check-formal` runs full `Kani` unwind bounds, `Miri`, and the committed
@@ -141,7 +141,7 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      invariant, and every harness must pass a **seeded-break** check proving it
      fails when the guarded check is removed.
 
-4. **Expanded `FORM-01` (`TLA+ / TLC` via `/statechart`) to 3 production state machines (amended by [ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)).**
+4. **Expanded `FORM-01` (`TLA+ / TLC` via `/statechart`) to 3 production state machines (amended by [ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)).**
    `FORM-01` ([section 23.3](../23-feature-maps-and-formal-verification.md#233-formal-checks-form-01))
    covers three compact TLA+ models checked by pinned JRE/TLC and reported in
    plain words via the `statechart` skill (a fourth model, `CaptureSyncConsent.tla`,
@@ -150,7 +150,7 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`,
      `evict`, and `handler_restart`, proving zero cross-item KV/GDN state leak
      (`A, B, A` isolation) and no stale generation applying results; runs on
-     PR (`Stage B`), Nightly, and release per [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md).
+     PR (`Stage B`), Nightly, and release per [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md).
    - `ByomJetsamProbe.tla` (`unpolar`, `FV-04` / `BYOM-03`): `probe_in_progress`
      marker lifecycle with non-deterministic `JetsamSigkill` at every step,
      proving an OOM-killed candidate never corrupts the active `ModelTuple`

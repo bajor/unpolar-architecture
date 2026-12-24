@@ -5,17 +5,17 @@ description: Use before pushing any R2 change in unpolar-inference that touches 
 
 # verify-engine-arch-sync (draft)
 
-Draft for `github.com/bajor/unpolar-inference`, R2a start onward. Rules come
-from [ADR-0084](https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md)
+Draft for `github.com/bajor/unpolar-inference`, R2 start onward. Rules come
+from [ADR-0084](https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md)
 and gate `ARCH-SYNC-01`. Card `ARCH-SYNC-R2-01` qualifies this skill at the
-start of R2a using `create-verification-skill` and wires it into `.githooks/pre-push`.
+start of R2 using `create-verification-skill` and wires it into `.githooks/pre-push`.
 
 ## Source of truth
 
 - **Authoritative source:** `github.com/bajor/unpolar-inference`:
   - `docs/r2-engine-architecture.md` (layer topology, crate boundaries, Static
     Arena + TCB, Rust type-level design, verification stack, R1-vs-R2 table,
-    R2a/R2b/R3 scope)
+    R2/R3/R4 scope)
   - `docs/r2-model-requirements.md`
   - `docs/diagrams/**`
   - `engine-build-config.yaml`, `contract/hardware-tcb.yaml`, `Cargo.toml`,

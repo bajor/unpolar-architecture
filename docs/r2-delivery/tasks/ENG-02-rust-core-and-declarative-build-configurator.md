@@ -82,11 +82,11 @@ compile-time backend isolation and automated pre- and post-build verification
      features, target triple, compiler version, artifact SHA-256, the ggml
      upstream tag and source-tree SHA-256, and any `POL-01`-protected
      `ggml.patches[]` entries (`path`, `sha256`, `upstream_pr` per
-     [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
+     [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md));
      `verify-artifact` fails any unlisted ggml diff or patch SHA-256 mismatch
      (still forbidding hand-written kernels from scratch per
      [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-   - **Pragmatic Rust type-level design (`ENG-02a`, [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):**
+   - **Pragmatic Rust type-level design (`ENG-02a`, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):**
      `unpolar-core` and `unpolar-admission` expose validated domain newtypes
      (`Bytes`, `AlignedOffset<const ALIGN: usize>`, `TokenId`, `SeqId`,
      `FiniteProb`, `VerifiedSha256`), the `UnverifiedPlan -> verify_plan ->

@@ -92,7 +92,7 @@ Respect R1 scope rules at all times:
    | `github.com/bajor/unpolar` | `bajor/unpolar` (must NOT be `bajor/unpolar-website`) | `../unpolar` | Product monorepo (freed in `M03`, populated in `P01`) |
    | `github.com/bajor/unpolar-website` | `bajor/unpolar-website` (renamed from `bajor/unpolar` in `M03`) | `../unpolar-website` | Public project website (GitHub Pages `https://bajor.github.io/unpolar-website/`, cards `M03`, `061b`–`061d`, `062`, `065`) |
    | `github.com/bajor/unpolar-inference` | `bajor/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) and native GitHub Releases (`llamacpp-*`, `picot-*`, `vMAJOR.MINOR.0`) |
-   | `github.com/bajor/unpolar-post-training` | `bajor/unpolar-post-training` | `../unpolar-post-training` | Late-R1 weight-preserving post-training (`071c`/`071d`/`071f`: BF16 40k vocab trim, single-step `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization on RunPod, Mac-side Hugging Face publication; R2/R3 fine-tuning later, `ADR-0077`) |
+   | `github.com/bajor/unpolar-post-training` | `bajor/unpolar-post-training` | `../unpolar-post-training` | Late-R1 weight-preserving post-training (`071c`/`071d`/`071f`: BF16 40k vocab trim, single-step `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization on RunPod, Mac-side Hugging Face publication; R4 fine-tuning later, `ADR-0077`, `ADR-0084`) |
    | `github.com/bajor/unpolar-sites` | `bajor/unpolar-sites` | `../unpolar-sites` | Bundled R1 site plugins (`SitePlugin` contract + `x` & `instagram`) and native GitHub Releases (`unpolar-sites-v*.tgz`, `SHA256SUMS`, `release.json`) |
    | `github.com/bajor/github-workflows` | `bajor/github-workflows` | `../github-workflows` | Shared CI checks (`HYG-01` `checks/secrets.sh` & `checks/repo-hygiene.sh`, composite actions & reusable workflow, `M02`) |
    | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills source of truth |
@@ -320,12 +320,14 @@ at a blocker so the next fresh session starts cleanly:
 
 ## Linear Sync
 
-Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2 and R3 implementation
-card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd` specs, `Merged`
-redirects and `Withdrawn` cards have no issue. Active R1 cards live in project
-`R1 — inference (DSS 2027)`; R2 cards and the R1 cards deferred to R2 live in
-`R2 — own engine, BYOM, determinism`; cards with `release: R3` live in
-`R3 — open model tuning` (ADR-0081). Milestones are trail
+Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3 and R4
+implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
+specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
+live in project `R1 — inference (DSS 2027)`; `release: R2` engine-first cards
+live in `R2 — own Rust engine (DSS 2027)`; `release: R3` BYOM, ANE and imported
+site cards live in `R3 — BYOM, ANE and imported sites`; and `release: R4` open
+model tuning and CUDA cards live in `R4 — open model tuning and CUDA`
+(ADR-0081, ADR-0084). Milestones are trail
 groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
 `blocked by` relations mirror `depends_on`. The card files stay the source of
 truth: Linear is a mirror, never a merge gate, and is never written while an

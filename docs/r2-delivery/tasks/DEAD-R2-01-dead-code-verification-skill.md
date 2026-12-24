@@ -10,9 +10,9 @@ status: Deferred
 # DEAD-R2-01. Find and remove dead code with a `verify-dead-code` skill (R2)
 
 **[user requirement, 2026-12-24 UTC; Deferred to start of R2]**
-At the beginning of R2a, immediately after R1 releases (`065-bdd`), as an R2a
+At the beginning of R2, immediately after R1 releases (`065-bdd`), as an R2
 start gate beside `PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, and `ARCH-SYNC-R2-01`
-([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)), create a local
+([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), create a local
 verification skill `verify-dead-code` in each code repository, run it once
 over the whole repository, and remove the dead code it confirms
 (gate `DEAD-01`). R1 may leave code that no release path reaches
@@ -72,7 +72,7 @@ service and its license is compatible with Apache-2.0.
    are removed. Record the commands and output in the R2 handoff.
 4. **Remove the dead code.** Run the skill on `main` of each repository and
    remove every confirmed finding in one small PR per repository, with the
-   repository's full local gate green. Code that ships in R2 or R3 work
+   repository's full local gate green. Code that ships in R2, R3 or R4 work
    already planned stays only with an allowlist entry naming its card.
 5. **Make it a pre-push check.** Wire the skill into each repository's
    `pre-push` hook beside its existing verification skills. Gate `DEAD-01`

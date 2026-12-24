@@ -61,7 +61,7 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    `allocator_slack_mib` under `std::alloc::System`, **tightening
    `allocator_slack_mib` from the legacy `13.00 MiB` down to the measured value
    + at most `2.00 MiB` margin** per
-   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md))
    to seed protected `contract/hardware-tcb.yaml` in
    [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
    ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),

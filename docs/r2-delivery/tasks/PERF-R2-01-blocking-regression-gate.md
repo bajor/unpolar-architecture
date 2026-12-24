@@ -14,8 +14,8 @@ During R1, `PERF-09` (`make check-r1-performance`) and `.agents/skills/perf-chec
 recorded physical `floor-mobile` (`iPad Air M3`) performance history and
 reported slowdown deltas past `max_regression_pct` informationally without
 blocking merges ([ADR-0073](../../adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md)).
-At the beginning of R2a — immediately after R1 releases (`065-bdd`) and before R2a
-engine implementation tracks land ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)) — promote
+At the beginning of R2 — immediately after R1 releases (`065-bdd`) and before R2
+engine implementation tracks land ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — promote
 `PERF-09` and `perf-check` regression deltas back to a hard merge-blocking gate.
 
 ## Read first
@@ -27,7 +27,7 @@ engine implementation tracks land ([ADR-0084](../../adr/0084-r2a-engine-first-ty
 - [Section 29.8 & 29.8.1](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
 - [Task P09](../../r1-delivery/tasks/P09-device-performance-history.md)
 
-## Deliver (start of R2a, after R1 `065-bdd`)
+## Deliver (start of R2, after R1 `065-bdd`)
 
 1. Update `tools/repo/r1_performance.py`, `tools/repo/perf_runner.py`, and
    `make check-r1-performance` (both `--live-ci` and `--check-committed-history`
@@ -58,8 +58,8 @@ engine implementation tracks land ([ADR-0084](../../adr/0084-r2a-engine-first-ty
 
 ## Stop conditions
 
-Do not start before R1 completes (`065-bdd`); R2a ships
+Do not start before R1 completes (`065-bdd`); R2 ships
 before the June 2027 DSS talk
 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
-[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)). Never delete or rewrite historical R1 records in
+[ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)). Never delete or rewrite historical R1 records in
 `performance/measurements/` when activating R2 blocking enforcement.

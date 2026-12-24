@@ -119,8 +119,8 @@ profiles:
         - ggml_backend_metal
     tokenizers:
       engines:
-        - tok-bpe-bytelevel  # R2a implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R2b/R3 (ADR-0084)
-      deferred_r2b_r3_engines:
+        - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R3/R4 (ADR-0084)
+      deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
       single_vocab_ownership: true
@@ -170,8 +170,8 @@ profiles:
         - cublas
     tokenizers:
       engines:
-        - tok-bpe-bytelevel  # R2a implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R2b/R3 (ADR-0084)
-      deferred_r2b_r3_engines:
+        - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R3/R4 (ADR-0084)
+      deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
       single_vocab_ownership: true
@@ -213,8 +213,8 @@ profiles:
         - cuda
     tokenizers:
       engines:
-        - tok-bpe-bytelevel  # R2a implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R2b/R3 (ADR-0084)
-      deferred_r2b_r3_engines:
+        - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R3/R4 (ADR-0084)
+      deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
       single_vocab_ownership: true
@@ -225,11 +225,11 @@ profiles:
         - declarative-v2
       single_sequence_decode: true
 
-  # Full Windows/Linux CUDA builds and CI CUDA runners move to R3 (card ENG-R3-01, ADR-0084).
-  # In R2a (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`
+  # Full Windows/Linux CUDA builds and CI CUDA runners move to R4 (card ENG-R4-01, ADR-0084).
+  # In R2 (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`
   # (and optionally `x86_64-pc-windows-msvc` without CUDA SDK).
   windows-cuda:
-    activation_release: R3  # ENG-R3-01 (ADR-0084)
+    activation_release: R4  # ENG-R4-01 (ADR-0084)
     target_triples:
       - x86_64-pc-windows-msvc
     ci_runner: windows-latest
@@ -251,7 +251,7 @@ profiles:
     tokenizers:
       engines:
         - tok-bpe-bytelevel
-      deferred_r2b_r3_engines:
+      deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
       single_vocab_ownership: true
@@ -263,7 +263,7 @@ profiles:
       single_sequence_decode: true
 
   linux-cuda:
-    activation_release: R3  # ENG-R3-01 (ADR-0084)
+    activation_release: R4  # ENG-R4-01 (ADR-0084)
     target_triples:
       - x86_64-unknown-linux-gnu
     ci_runner: ubuntu-latest
@@ -285,7 +285,7 @@ profiles:
     tokenizers:
       engines:
         - tok-bpe-bytelevel
-      deferred_r2b_r3_engines:
+      deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
       single_vocab_ownership: true

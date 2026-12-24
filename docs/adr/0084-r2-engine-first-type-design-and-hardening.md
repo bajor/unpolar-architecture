@@ -1,9 +1,9 @@
 ---
 type: ADR
 status: Accepted
-amends: "0071 (BYOM-01 gates R2b BYOM/ANE/sites rather than R2a engine work), 0074 (R2a implements tok-bpe-bytelevel only and defers tok-unigram-spm and tok-wordpiece to R2b/R3; adds pragmatic Rust type-level design in unpolar-core and unpolar-admission), 0075 (splits R2 into R2a engine-first before DSS June 2027 and R2b BYOM/ANE/sites after DSS or earlier if R2a finishes ahead of schedule; replaces binary ggml patch ban with POL-01-protected ggml.patches[]), 0076 (moves full windows-cuda and linux-cuda CI builds to R3; extends PERF-13 with dual-baseline slow-creep guard, 4-phase breakdown, ru_majflt and cold_to_warm_ratio), 0080 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot alongside TrackingSystemAlloc, removes artificial CI time throttling in engine FORM-01/FORM-02, fixes section 4 CaptureSyncConsent.tla editorial leftover)"
+amends: "0071 (BYOM-01 gates R3 BYOM/ANE/sites rather than R2 engine work), 0074 (R2 implements tok-bpe-bytelevel only and defers tok-unigram-spm and tok-wordpiece to R3/R4; adds pragmatic Rust type-level design in unpolar-core and unpolar-admission), 0075 (splits the former R2 into R2 engine-first before DSS June 2027 and R3 BYOM/ANE/sites after DSS or earlier if R2 finishes ahead of schedule; replaces binary ggml patch ban with POL-01-protected ggml.patches[]), 0076 (moves full windows-cuda and linux-cuda CI builds to R4 ENG-R4-01; extends PERF-13 with dual-baseline slow-creep guard, 4-phase breakdown, ru_majflt and cold_to_warm_ratio), 0080 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot alongside TrackingSystemAlloc, removes artificial CI time throttling in engine FORM-01/FORM-02, fixes section 4 CaptureSyncConsent.tla editorial leftover), 0081 (renumbers open model tuning from R3 to R4 so release identifiers are {R1, R2, R3, R4})"
 ---
-# ADR-0084: R2a/R2b engine-first split, Rust type-level design, dual-threshold `verify_plan`, C/C++ allocation guard, correctness-first engine CI, controlled `ggml.patches[]`, and enhanced `PERF-13` tracking
+# ADR-0084: R2/R3/R4 engine-first split, Rust type-level design, dual-threshold `verify_plan`, C/C++ allocation guard, correctness-first engine CI, controlled `ggml.patches[]`, and enhanced `PERF-13` tracking
 
 ## Context
 
@@ -59,25 +59,31 @@ Facts:
 
 **[user requirement, 2026-12-24 UTC]**
 
-1. **Split R2 into R2a (Engine-first) and R2b (BYOM, Core ML ANE, imported
-   sites), unblocking `ENG-01` from `BYOM-01`.**
-   - **R2a (Engine-first, before DSS June 2027):** starts immediately after R1
+1. **Split releases into four clean identifiers `{R1, R2, R3, R4}` (`R2`
+   Engine-first, `R3` BYOM/ANE/imported sites, `R4` open model tuning and full
+   CUDA builds), unblocking `ENG-01` from `BYOM-01`.**
+   - **R2 (Engine-first, before DSS June 2027):** starts immediately after R1
      release (`065-bdd`) with R2 start gates (`PERF-R2-01`, `POL-R2-01`,
      `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`), then
      track `ENG` (`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `ENG-04`, `ENG-05`,
      `ENG-06`), engine formal verification (`FV-01`..`FV-03`), `PERF-R2-02`,
      and engine optimization cards (`O12`, `O14`, `O15`). Neither `ENG-01` nor
-     `ENG-06` (nor any other R2a card transitively) depends on `BYOM-01`; the
+     `ENG-06` (nor any other R2 card transitively) depends on `BYOM-01`; the
      former section 36.4 engine-design questions (items 7 and 8) move directly
-     into the R2a cards (`ENG-01`, `ENG-02`, `ENG-02a`, `FV-01`, `FV-02`),
-     leaving six R2b BYOM-specific design questions in `BYOM-01`.
-   - **R2b (BYOM, Core ML ANE, imported sites):** starts after `BYOM-01` closes
+     into the R2 cards (`ENG-01`, `ENG-02`, `ENG-02a`, `FV-01`, `FV-02`),
+     leaving six R3 BYOM-specific design questions in `BYOM-01`.
+   - **R3 (BYOM, Core ML ANE, imported sites):** starts after `BYOM-01` closes
      and `ENG-05` replaces `llama.cpp` — scheduled after DSS June 2027, **or
-     immediately before the talk if R2a finishes ahead of schedule** (owner
+     immediately before the talk if R2 finishes ahead of schedule** (owner
      note: the team works efficiently). Covers `BYOM-01`..`BYOM-06`, `077`,
      `FV-04`, `ANE-01`, and imported site documents (`080`..`082a`).
-   - Release identifiers stay `{R1, R2, R3}` (`REL-01` unchanged); `R2a` and
-     `R2b` are delivery phases within `R2`.
+   - **R4 (Open model tuning and full CUDA builds):** renumbers the former R3
+     open model tuning release (`ADR-0081`) to `R4`, adding full
+     `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`) and Bombadil
+     recheck (`BMB-R4-01`) alongside `066b`/`066e`/`066f`/`066h`/`066j`/`078d`,
+     loops `L0`, `L1`, `L2`, `L5`, and track `D` (`D-01`, `D-02`).
+   - Allowed `REL-01` release identifiers become `{R1, R2, R3, R4}` (`docs/20`,
+     `docs/05`, `docs/25`, `linear_plan.py`).
 2. **Dual-threshold `verify_plan` and tightened `allocator_slack_mib`.**
    - On `ios-decision`, `verify_plan` evaluates the static plan total
      `plan_total_mib = certified_arena_mib + total_tcb_mib + product_reserve_mib`
@@ -113,7 +119,7 @@ Facts:
      (`Provenance::ProjectSigned(Ed25519Proof) | UserImportedUnverified`,
      `Calibration::Fitted(TempScale) | Uncalibrated`, and Cargo-feature-level
      absence of `MetalBackend` in `ios-decision`).
-   - Delivered explicitly via R2a card
+   - Delivered explicitly via R2 card
      [`ENG-02a`](../r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md)
      and wired into `ENG-02`, `FV-02`, `docs/07`, `docs/36`,
      `unpolar-inference`, and `unpolar-performance`.
@@ -134,19 +140,19 @@ Facts:
      `<= 16 KiB` (`TCB-01`, `FV-02`, `FV-03`, `ENG-05`). The `16 KiB` threshold
      (one Apple Silicon page) is an **[assumption]** until calibrated on
      physical `floor-ipad` in `ENG-01` (section 18).
-6. **Tokenizer scope in R2a: `tok-bpe-bytelevel` only.**
+6. **Tokenizer scope in R2: `tok-bpe-bytelevel` only.**
    - Keep the `TokenizerEngine` trait and the `algorithm_id` field in `.uvocab`
-     v1, but in R2a (`ENG-03`) implement and verify only `tok-bpe-bytelevel`.
-   - Defer `tok-unigram-spm` and `tok-wordpiece` to **R2b** (when a concrete
-     BYOM model needs them) or **R3**.
-7. **Move full `windows-cuda` and `linux-cuda` builds and CI runners to R3.**
-   - In R2a (`ENG-04`), verify core portability with pure
+     v1, but in R2 (`ENG-03`) implement and verify only `tok-bpe-bytelevel`.
+   - Defer `tok-unigram-spm` and `tok-wordpiece` to **R3** (when a concrete
+     BYOM model needs them) or **R4**.
+7. **Move full `windows-cuda` and `linux-cuda` builds and CI runners to R4.**
+   - In R2 (`ENG-04`), verify core portability with pure
      `cargo check --target x86_64-unknown-linux-gnu` (and optionally
      `x86_64-pc-windows-msvc` without CUDA SDK).
    - Full `windows-cuda` and `linux-cuda` builds (`windows-latest` /
      `ubuntu-latest` CUDA Toolkit, `dumpbin`/`ldd`, RunPod `optional` CUDA
-     matrix runs) move to **R3** card
-     [`ENG-R3-01`](../r2-delivery/tasks/ENG-R3-01-windows-and-linux-cuda-full-builds.md).
+     matrix runs) move to **R4** card
+     [`ENG-R4-01`](../r2-delivery/tasks/ENG-R4-01-windows-and-linux-cuda-full-builds.md).
 8. **Controlled `POL-01`-protected `ggml.patches[]` list in `BUILD-01` +
    editorial fix in `ADR-0080`.**
    - Replace the binary ban on patching `ggml` in `engine-build-config.yaml` /
@@ -182,7 +188,7 @@ Facts:
       the R2 engine architecture and the R1 vs R2 comparison table
       (`src/silnik-r2.html`).
     - Card [`ARCH-SYNC-R2-01`](../r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md)
-      runs at the start of R2a in `unpolar-inference` to create and qualify the
+      runs at the start of R2 in `unpolar-inference` to create and qualify the
       local `verify-engine-arch-sync` pre-push verification skill (gate
       `ARCH-SYNC-01`) keeping `unpolar-performance/src/silnik-r2.html` synced
       with `unpolar-inference`.
@@ -203,8 +209,9 @@ Facts:
 ## Consequences and verification
 
 - R1 remains strictly untouched ([ADR-0055](0055-inference-only-until-dss-2027.md)).
-- New cards `ARCH-SYNC-R2-01` (R2a start), `ENG-02a` (R2a type-level design),
-  and `ENG-R3-01` (R3 full CUDA builds); new R2-only gate `ARCH-SYNC-01`
+- New cards `ARCH-SYNC-R2-01` (R2 start), `ENG-02a` (R2 type-level design),
+  and `ENG-R4-01` (R4 full CUDA builds); `BMB-R3-01` renumbered to `BMB-R4-01`
+  (R4); new R2-only gate `ARCH-SYNC-01`
   mirrored in `docs/20-enforcement.md` and `verify_architecture.py`.
 - Updated specs: `hardware-tcb.example.yaml`, `engine-build-config.example.yaml`,
   `engine-perf-matrix.example.yaml`.

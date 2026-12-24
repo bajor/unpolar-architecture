@@ -344,10 +344,10 @@ remain archived for context.
   grant, and `visibilitychange` / `windows.onFocusChanged` / `tabs.onActivated`
   when the user returns to Safari? (`optional_host_permissions`,
   `permissions.request`, and `scripting.registerContentScripts` are forbidden in
-  R1 and deferred to R2 imported sites,
+  R1 and deferred to R3 imported sites,
   [ADR-0064](adr/0064-architecture-review-hardening.md) decision 12.)
 - **Method.** A minimal extension on the simulator, `floor-mobile` and
-  `floor-mac` (and imported fixture host only in R2).
+  `floor-mac` (and imported fixture host only in R3).
 - **Record.** Works or does not, per behavior and platform.
 - **If one does not.** The fallback section 6 lists for it applies, and the
   affected requirement wording changes before the site-switch tasks start.
@@ -415,15 +415,16 @@ Persistent macOS XPC service (`app.unpolar.macos.inference-xpc`) qualification:
 
 ## 33.16 Julia-1 on Core ML in the handler
 
-**Deferred to R2 as Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+**Deferred to R3 as Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
-[ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)):**
+[ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md),
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):**
 evaluating a Core ML / Apple Neural Engine (`MLState`) fallback backend (or
 alternative encoder such as Julia-1) behind `DecisionEngine` / `InferencePort`
-is scoped to R2 ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md),
+is scoped to R3 ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md),
 gated by `BYOM-01`). R1 uses `llama.cpp` exclusively (`pico-t` CPU on
 iOS/iPadOS; stock `pico` Metal in persistent XPC service on macOS). Historical
-experiment notes remain below for R2 reference.
+experiment notes remain below for R3 reference.
 
 - **Pass.** Outputs within MODEL-05's 0.01 of the reference, and a kernel peak
   at most `124 MiB` in three fresh processes. No answer is compared with

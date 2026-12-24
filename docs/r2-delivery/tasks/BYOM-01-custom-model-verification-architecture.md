@@ -6,18 +6,18 @@ repository: github.com/bajor/unpolar-architecture
 depends_on: ["065-bdd"]
 owner_gate: true
 status: Deferred
-release: R2
+release: R3
 ---
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 
-**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R2b (BYOM, Core ML ANE, imported sites).**
-No R2b implementation card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`)
-and no R3 card (`L0-01`+) may start until this design card is completed and
+**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R3 (BYOM, Core ML ANE, imported sites).**
+No R3 implementation card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`)
+and no R4 card (`L0-01`+) may start until this design card is completed and
 explicitly approved by the owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
-[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
+[ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
-Per [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
-**R2a engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
+Per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
+**R2 engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
 `ARCH-SYNC-R2-01`, `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`,
 `PERF-R2-02`) do **not** wait for `BYOM-01` and start immediately after R1
 releases (`065-bdd`).
@@ -41,13 +41,13 @@ releases (`065-bdd`).
 
 1. Complete [section 36](../../36-custom-model-verification-and-import.md) and
    the mirrored `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`
-   BYOM specification by closing all six R2b BYOM-specific design questions in
-   [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r2b-implementation-byom-01)
-   (R2a engine-first architecture — workspace layout, `ENG-01` spike, `BUILD-01`,
+   BYOM specification by closing all six R3 BYOM-specific design questions in
+   [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r3-implementation-byom-01)
+   (R2 engine-first architecture — workspace layout, `ENG-01` spike, `BUILD-01`,
    `ENG-02a` type-level design, `tok-bpe-bytelevel`, dual-threshold
-   `verify_plan`, `TCB-01`, and `FORM-01`/`FORM-02` — is owned directly by R2a
+   `verify_plan`, `TCB-01`, and `FORM-01`/`FORM-02` — is owned directly by R2
    cards `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03` per
-   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):
    - **Generalized declarative decision contract, BYOM allowlist,
      `contract/VERSION` v2+, and `PreparationStamp`:** exact manifest/adapter
      schema mapping `Question + 2..5 Answers + Post State` to single-token
@@ -56,12 +56,12 @@ releases (`065-bdd`).
      architecture/operator/quantization allowlist for BYOM models, the
      `contract/VERSION` v2+ MAJOR bump schema, and custom-model
      `PreparationStamp` semantics preserving R1's 5-field invariant (`MODEL-03`).
-   - **Admitted R2b runtime scope & BYOM tokenizer list (`TOK-02` clause 6):**
+   - **Admitted R3 runtime scope & BYOM tokenizer list (`TOK-02` clause 6):**
      which dense architecture families beyond `qwen35` `unpolar-core` admits
      for BYOM (MoE refused per [ADR-0082](../../adr/0082-dense-models-only-no-moe.md)),
      whether concrete BYOM models need `tok-unigram-spm` or `tok-wordpiece`
-     beyond R2a's `tok-bpe-bytelevel`, the closed `TOK-02` clause 6 variant
-     list and normalizer binding in `.uvocab` v1, and whether R2b admits user
+     beyond R2's `tok-bpe-bytelevel`, the closed `TOK-02` clause 6 variant
+     list and normalizer binding in `.uvocab` v1, and whether R3 admits user
      models via `backend-coreml-ane` (`ANE-01`).
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models
@@ -97,6 +97,6 @@ releases (`065-bdd`).
 
 Do not begin implementing `BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`,
 or `L0-01`+ while any section 36.4 decision remains open or unapproved by the
-owner. R2a engine-first cards (`ENG-01`+, `FV-01`..`FV-03`, `PERF-R2-01/02`)
+owner. R2 engine-first cards (`ENG-01`+, `FV-01`..`FV-03`, `PERF-R2-01/02`)
 are unblocked from `BYOM-01` per
-[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md).
+[ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md).

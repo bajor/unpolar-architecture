@@ -41,7 +41,7 @@ interactive theorem-prover overhead
    correctness (running full `Kani` unwind bounds, `Miri`, and the committed
    deterministic `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release
    without artificial `<= 3 min` / `<= 20 min` CI time throttling per
-   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md))
    plus `LINT-01` checking that every `kani::assume(...)` cites an explicit
    contract invariant.
 

@@ -69,7 +69,7 @@ against three qualitative wall checks:
 - **Producer before consumer:** every config key, Swift type, JSON field, or
   GitHub Actions runner/environment introduced or renamed in `docs/` or `docs/specs/` has a `Planned`
   or `Merged` R1 task whose `depends_on` edges ensure the consumer runs after it.
-- **No accidental R2 or R3 leakage in R1:** no `Planned` card requires
+- **No accidental R2, R3 or R4 leakage in R1:** no `Planned` card requires
   fine-tuning or training loops, imported site documents (`SITE-02` /
   `080`–`082a`), and no card of any release requires collection, CloudKit
   sync or Premium (ADR-0055 / ADR-0067 / ADR-0068 / ADR-0081).

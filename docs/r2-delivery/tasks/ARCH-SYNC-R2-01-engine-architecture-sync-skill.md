@@ -8,14 +8,14 @@ depends_on: ["065-bdd"]
 owner_gate: false
 status: Deferred
 ---
-# ARCH-SYNC-R2-01. Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance` (R2a start)
+# ARCH-SYNC-R2-01. Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance` (R2 start)
 
-**[user requirement, 2026-12-24 UTC; Deferred to start of R2a]**
-At the beginning of R2a — immediately after R1 releases (`065-bdd`), alongside
+**[user requirement, 2026-12-24 UTC; Deferred to start of R2]**
+At the beginning of R2 — immediately after R1 releases (`065-bdd`), alongside
 the other R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`)
 and before `ENG-01` — create and qualify a local pre-push verification skill
 `verify-engine-arch-sync` in `github.com/bajor/unpolar-inference` (gate
-`ARCH-SYNC-01`, [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+`ARCH-SYNC-01`, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
 `github.com/bajor/unpolar-inference` (`docs/r2-engine-architecture.md`,
 `docs/r2-model-requirements.md`, and `docs/diagrams/`) is the **authoritative
@@ -29,7 +29,7 @@ truth, failing before push if drift exists.
 
 ## Read first
 
-- [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
 - [R2 delivery README](../README.md)
 - [Section 21, skills](../../21-skills.md)
 - Gate `ARCH-SYNC-01` in [section 20.3](../../20-enforcement.md#203-gate-catalog)
