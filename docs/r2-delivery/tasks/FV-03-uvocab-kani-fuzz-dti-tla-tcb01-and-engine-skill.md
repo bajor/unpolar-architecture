@@ -24,7 +24,7 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
 
 1. Extend `FORM-02` in `github.com/bajor/unpolar-inference` ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
    - **Parametric small-`N` `Kani` + pure-slice `Miri`** harnesses over
-     `UvocabView::from_bytes(&[u8])` (128-byte header, `normalizer_id`/flags,
+     `UvocabView::from_bytes(&[u8])` (256-byte header, `normalizer_id`/flags,
      section `(offset, len)` bounds `<= file_len`, `8 B`/`4 B` alignment on
      `aarch64`, open-addressed `piece_hash_table` termination `occupied <
      capacity = 2^k` proved symbolically at `capacity <= 8` with inductive

@@ -54,7 +54,8 @@ blocks a change that regresses or breaks any active `required`
    with an explicit empty `languages: []`, two entries with the same identity,
    and a `required` entry whose device is not an owned device of the pool.
    Before this card is Done, the owner sets each `max_regression_pct` using the
-   formula `max(3.0%, ceil(3 * IQR / median))` over `>= 5` unchanged runs
+   formula `max(3.0, ceil(300.0 * IQR / median))` in percentage points over
+   `>= 5` unchanged runs
    across reboots on each `required` `(configuration × language)` row (recorded
    under `docs/measurements/`), plus calibrated `tail_and_fault_caps`
    (`max_ru_majflt_delta`, `max_cold_to_warm_ratio`,
