@@ -3,7 +3,7 @@ type: Issue
 id: "BYOM-05"
 trail: BYOM
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-04", "BYOM-06", "DTI-03"]
+depends_on: ["BYOM-04", "BYOM-06"]
 status: Deferred
 release: R2
 ---
@@ -26,8 +26,8 @@ budgets and rejects non-compliant models without harming Safari filtering.
 1. Qualify at least one compliant non-basal reference model bundle per platform
    profile (`ios-decision` and `macos-decision`) through the real Safari
    extension handler on `floor-mobile` and `floor-mac`, recording 3-fresh-process
-   `ledger_phys_footprint_peak`, per-item latency, clean unload, `DEC-03`
-   repeatability and rollback back to the bundled `basal` default.
+   `ledger_phys_footprint_peak`, per-item latency, clean unload, and rollback
+   back to the bundled `basal` default.
 2. Run the seeded negative qualification suite on device covering all eight
    criterion classes in section 36.2 (oversized file, dirty memory over cap,
    repack/executable payload, `n_ctx` overflow, `NaN` logits, timeout breach,

@@ -3,7 +3,7 @@ type: Issue
 id: "FV-03"
 trail: FV
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-03", "ENG-04", "DTI-02", "FV-02", "PERF-R2-02"]
+depends_on: ["ENG-03", "ENG-04", "FV-02", "PERF-R2-02"]
 status: Deferred
 release: R2
 ---
@@ -33,9 +33,11 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
      GGUF parsers up to 250k vocabularies in `--full` Nightly/release runs.
 2. Add `formal/tla/EngineSessionIsolation.tla` (`FORM-01`, checked via pinned
    JRE/TLC and `/statechart`) modeling `prefill`, `seq_copy`, `eval_question`,
-   `cancel`, `evict`, and `handler_restart` for `DTI-02` (`DEC-03`), proving
-   zero cross-item KV/GDN state leak (`A, B, A` invariance) and no stale
-   generation writing results, paired with `PROP-01` `proptest` coverage.
+   `cancel`, `evict`, and `handler_restart` over the Rust core of `ENG-04`,
+   proving zero cross-item KV/GDN state leak (`A, B, A` isolation) and no stale
+   generation writing results, paired with `PROP-01` `proptest` coverage
+   ([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md): state
+   isolation remains mandatory after `DEC-03` withdrawal).
 3. Wire blocking gate **`TCB-01`** into `make check-device-perf` (`PERF-11`),
    building on [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)'s
    `cargo xtask perf-matrix compare` (`PERF-13`) `TCB-01` check:

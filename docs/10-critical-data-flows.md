@@ -66,9 +66,6 @@ Legend: --> device-local flow; ..> a file the user moves (download, import)
    [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)); the item is covered
    when its filter gate fires
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-   From R2, successful recomputation follows the
-   [deterministic pipeline](35-deterministic-inference.md), including after
-   cache eviction and handler restart (REQ-DETERMINISTIC-INFERENCE).
    Cancellation or insufficient evidence returns a typed unavailable result.
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid

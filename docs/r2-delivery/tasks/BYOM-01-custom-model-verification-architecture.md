@@ -11,7 +11,7 @@ release: R2
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 
 **[user requirement, 2026-12-11 UTC]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R2.**
-No R2 implementation card (`BYOM-02`+, `DTI-01`+, `ENG-01`+) and no R3 card
+No R2 implementation card (`BYOM-02`+, `ENG-01`+) and no R3 card
 (`L0-01`+)
 may start until this design card is completed and explicitly approved by the
 owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
@@ -26,8 +26,7 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 - [Section 36: Custom model verification and import](../../36-custom-model-verification-and-import.md)
 - [Section 29: Device performance](../../29-device-performance.md) and
   [Section 30: Inference placement](../../30-inference-placement.md)
-- [Section 32: Secure delivery](../../32-secure-training-model-delivery.md) and
-  [Section 35: Deterministic inference](../../35-deterministic-inference.md)
+- [Section 32: Secure delivery](../../32-secure-training-model-delivery.md)
 - [`unpolar-performance`](https://bajor.github.io/unpolar-performance/) limit
   explanations and measured baselines
 - `github.com/bajor/unpolar-inference` R2 engine prerequisite document
@@ -98,9 +97,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
    - **Filter compatibility across tokenizer swaps:** exact `PromptFitPort`
      behavior when an imported model's tokenizer overflows an existing saved
      filter or changes supported scripts beyond EN/PL.
-   - **Bundle format, archive bounds, trust tiers and DTI reporting:** canonical
-     bundle schema, archive limits (`MODEL-06`), separation of *Project-signed* vs
-     *User-imported* provenance, and determinism status rules (`DEC-03`).
+   - **Bundle format, archive bounds and trust tiers:** canonical
+     bundle schema, archive limits (`MODEL-06`), and separation of
+     *Project-signed* vs *User-imported* provenance.
    - **Static Arena execution, TCB residual contract (`TCB-01`), and pragmatic
      formal verification (`FORM-01`, `FORM-02`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)):**
      lock the `ExecutionPlan` / `verify_plan` schema in pure `#![no_std]` Rust,
@@ -128,5 +127,5 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 
 ## Stop conditions
 
-Do not begin implementing `BYOM-02`+, `DTI-01`+, `ENG-01`+ or `L0-01`+ while
+Do not begin implementing `BYOM-02`+, `ENG-01`+ or `L0-01`+ while
 any section 36.4 decision remains open or unapproved by the owner.

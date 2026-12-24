@@ -50,7 +50,6 @@ unadoptable, whatever it gains; changing a limit is the owner's decision.
 | Peak handler footprint, iOS | 124 MiB (`< 115 MiB` real-load gate `078p`), under the kernel's 180.00 MiB ([ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)) | [29.3](29-device-performance.md#293-budgets-and-hard-caps), PERF-01 | Any saving of time paid for with memory the margin does not hold |
 | Model artifact, iOS | 572 MiB | 29.3, MODEL-01 to 03 | A larger vocabulary or model |
 | Numerical drift | Every fixture probability within 0.01 of the stock engine (or PyTorch/CPU reference for non-BLAS Q8_0 kernels per M-2026-12-09) on the same device, gate decisions unchanged except within 0.01 of a threshold | MODEL-05 | Arithmetic that moves readouts further |
-| Repeatability, from R2 | Zero probability-bit or decision changes for the same input/model/configuration on one qualified device; [section 35](35-deterministic-inference.md) | DEC-03, [ADR-0061](adr/0061-deterministic-inference-in-r2.md) | Session-history-dependent readouts; using MODEL-05's tolerance for repeated-run variation |
 | Weights | `Q8_0` baseline, or late-R1 single-step BF16-derived `Q4_K_M` (fallback `Q5_K_M`) once qualified by `071b`/`071e` ([ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); always mapped read-only, never repacked or copied at runtime | PERF-08, MODEL-04 | Unqualified lower-bit quantization, runtime repacked layouts |
 | Compute on iPhone and iPad | CPU only: Metal is not linked | [30.2](30-inference-placement.md#302-shared-design), PERF-08 | GPU kernels on iOS; the Neural Engine only through R2's Core ML adapter [ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md), if it qualifies |
 | Sequences | One per `llama_decode`, `n_seq_max` 2 | PERF-08 | Batching items or questions into one decode |
@@ -193,8 +192,6 @@ measures it.
    30.2); F16 Gated DeltaNet state carries high drift risk across long
    prompts, so `O07` (removing the retained 26.9 MB BLAS buffer) takes
    priority over `O11` ([ADR-0064](adr/0064-architecture-review-hardening.md)).
-   Cards `O05` to `O12` each record whether their change alters repeated-run
-   bit repeatability so R1 optimizations do not silently regress R2 `DEC-03`.
 6. **Fresh against warm.** A fresh process is about 14% slower (34.3); a
    short decode right after the handler starts could move that cost before
    the first item.

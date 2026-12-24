@@ -49,7 +49,7 @@ verifies the pinned JRE/TLC toolchain against a minimal canary specification on
 
 | Model (R2+) | Owner / card | Invariants |
 |---|---|---|
-| `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `DTI-02` | Interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`, `evict`, and `handler_restart` never leak KV/GDN state across items (`A, B, A` invariance, `DEC-03`) and never let a canceled generation write results |
+| `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `ENG-04` | Interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`, `evict`, and `handler_restart` never leak KV/GDN state across items (`A, B, A` state isolation) and never let a canceled generation write results |
 | `ByomJetsamProbe.tla` (`unpolar`) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and permanently rejects a killed candidate on next launch (zero crash loop) |
 | `ModelActivationRollback.tla` (`model-management`) | `FV-04` / `077`, `BYOM-04` | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
 
