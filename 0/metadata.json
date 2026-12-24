@@ -1,0 +1,70 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MAKWAPQF53AQFPKJ5R107WRN",
+  "session_id": "76eb72b4-347b-4c3d-96ad-9a403b0cb05d",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-24T11:17:41.014746Z",
+  "branch": "docs/r2-tokenizer-allowlist",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/20-enforcement.md",
+    "docs/36-custom-model-verification-and-import.md",
+    "docs/r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md",
+    "docs/r2-delivery/tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "e9e13e4d3812",
+  "checkpoint_transcript_start": 254,
+  "transcript_lines_at_start": 254,
+  "compact_transcript_start": 34,
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 5059,
+    "cache_read_tokens": 304988,
+    "output_tokens": 3347,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-bro-2026-12-24T11:06:51.213632Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "bro"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "f97a24105472",
+      "timestamp": "2026-12-24T11:06:51.213632Z",
+      "native": {
+        "command": "/bro"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/bro",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
