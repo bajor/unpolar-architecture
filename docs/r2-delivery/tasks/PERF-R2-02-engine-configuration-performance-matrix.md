@@ -91,8 +91,10 @@ blocks a change that regresses or breaks any active `required`
    fixed by [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
    (a) checks cumulative delta against the explicit `POL-01`-protected
    milestone `cumulative_anchor` tag/SHA (initialized at `ENG-05`, never
-   auto-advancing on `REL-02` MINOR merges) with per-metric drift limits (`+5%`
-   latency, `+1.0 MiB` iOS / `+10.0 MiB` macOS RAM, `+25.0 ms` warm load), and
+   auto-advancing on `REL-02` MINOR merges; returns `skipped_pre_anchor` when
+   empty prior to `ENG-05` and hard-fails if empty from `ENG-05` onward) with
+   per-metric drift limits (`+5%` latency, `+1.0 MiB` iOS / `+10.0 MiB` macOS
+   RAM, `+25.0 ms` warm load), and
    (b) reports the reference delta against frozen R1 `B0` in every PR report
    and in `unpolar-performance`. Exits non-zero under the failure rules of gate
    `PERF-13` (including `prompt_fit_headroom_tokens < 0`,

@@ -185,6 +185,10 @@ compile-time backend isolation and automated pre- and post-build verification
   fails `nm` `required_symbols`, and a seeded linked Mach-O image missing
   `Accelerate` fails `otool -L` `required_links` in `cargo xtask verify-artifact`
   (`BUILD-01`).
+- Seeded C-ABI header drift (modifying a field in `unpolar-ffi` without
+  regenerating `unpolar_ffi.h`) fails `cargo xtask check-ffi-header`, and a
+  Rust helper named `LlamaBpe` (`llama_bpe`) does **not** falsely trip
+  `forbidden_symbols` while a seeded `_llama_decode` C symbol fails `BUILD-01`.
 - A seeded unlisted ggml diff or `ggml.patches[]` SHA-256 mismatch fails
   `cargo xtask verify-artifact` (BUILD-01), while a listed `POL-01`-approved
   patch entry with matching SHA-256 and `upstream_pr` passes (`ADR-0084`).

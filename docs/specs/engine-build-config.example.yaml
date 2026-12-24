@@ -49,11 +49,15 @@ rust_pure_core_policy:
 ffi_contract:
   abi: extern-c
   abi_version_fn: unpolar_abi_version
+  capabilities_fn: unpolar_capabilities
+  struct_size_versioning: true  # caller sets sizeof(Struct); reject < BASE_SIZE with UNPOLAR_STATUS_ABI_MISMATCH
+  opaque_handles: [UnpolarTokenizer, UnpolarEngine, UnpolarSession]
+  status_codes: [OK, INVALID_ARG, OOM, BACKEND, CANCELLED, DIRTY_SESSION, ABI_MISMATCH, UNKNOWN]
   header_diff_gate: "cargo xtask check-ffi-header"
   compile_time_layout_asserts: true
   byte_source_variants: [PathUtf8, PosixFd, Win32Handle, MappedSlice]
   caller_error_buffer_required: true  # shared static error buffers forbidden (ADR-0085)
-  cancel_flag_supported: true
+  cancel_flag_supported: true  # const uint8_t* read via AtomicU8::load(Acquire)
   cpp_try_catch_required: true
   rust_panic_strategy: abort
   fallible_alloc_required: true
@@ -61,7 +65,7 @@ ffi_contract:
 
 uvocab_contract:
   format_version: 1
-  header_bytes: 128
+  header_bytes: 256
   header_includes_normalizer_and_flags: true
   load_mode: mmap-binary
   forbid_json_dom_parse: true
@@ -306,7 +310,7 @@ profiles:
       single_sequence_decode: true
 
   # Full Windows/Linux CUDA builds and CI CUDA runners move to R4 (card ENG-R4-01, ADR-0084).
-  # In R2 (ENG-04a), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`
+  # In R2 (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`
   # (and optionally `x86_64-pc-windows-msvc` without CUDA SDK).
   windows-cuda:
     activation_release: R4  # ENG-R4-01 (ADR-0084)

@@ -201,8 +201,10 @@ measures it.
    keeping their immutable prefix state between items is restricted to
    `macos-decision` (`505 MiB` headroom) and **forbidden on `ios-decision`**,
    where a third Gated DeltaNet slot (`+19.27 MiB`) would breach the `115 MiB`
-   real-load gate and conflict with `EngineSession` full-arena reset between
-   items ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)).
+   real-load gate in R1 (`llama.cpp` 2-slot `llama_memory_seq_cp`) and conflict
+   with R2 `EngineSession` full-arena reset between items
+   ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md),
+   [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.

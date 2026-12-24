@@ -60,28 +60,35 @@ records its bounds and fails on timeout, zero explored states, or a stale
 Swift/Rust transition (`PROP-01`): the model checks the interleavings, the
 property test checks the code.
 
-2. **`FORM-02` (`Kani` + `Miri` + `cargo-fuzz` corpus in `unpolar-inference`, cards `ENG-02a`, `FV-02`, `FV-03`):**
-   verifies the Rust engine's pure dual-threshold plan validator (`verify_plan`),
-   pragmatic type-level design (`ENG-02a` `trybuild` compile-fail tests), thin
-   `unsafe` shell (`BoundedArenaBackend` `arena_ptr + offset` pointer bounds and
-   alignment, `unpolar-ffi` `extern "C"` null/length/OOM contracts,
+2. **`FORM-02` (`Kani` + `Miri` + `ASan`/`UBSan`/`TSan` + `cargo-fuzz` corpus in `unpolar-inference`, cards `ENG-02a`, `FV-02`, `FV-03`):**
+   verifies the Rust engine's pure dual-threshold integer `Bytes(u64)` plan
+   validator (`verify_plan`), pragmatic type-level design (`ENG-02a` `trybuild`
+   compile-fail tests), thin `unsafe` shell (`crates/unpolar-ggml-runtime`
+   two-domain Static Arena `arena_ptr + offset` pointer bounds and alignment,
+   `unpolar-ffi` versioned `extern "C"` ABI contracts, TLS fail-open
    `TrackingSystemAlloc` `0 B` hot-path allocation guard), `.uvocab` v1 `mmap`
    parser and open-addressed `piece_hash_table` termination (`occupied < capacity`),
-   `<= 16 MiB` streaming compiler state bounds, and GGUF/archive `MODEL-06`
-   integer-overflow checks directly on real Rust code. Optimizing strictly for
-   correctness ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)),
-   `cargo xtask check-formal` runs full Kani unwind bounds, Miri, and the
-   committed `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without
-   artificial `<= 3 min` / `<= 20 min` CI time throttling.
+   `<= 16 MiB` 2-pass streaming compiler state bounds, BPE differential fuzzing,
+   and GGUF/archive `MODEL-06` integer-overflow checks directly on real Rust
+   code, plus `ASan`/`UBSan`/`TSan` over the compiled `ggml` C/C++ boundary.
+   Optimizing strictly for correctness ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
+   [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
+   `cargo xtask check-formal` runs parametric small-`N` Kani harnesses (`N <= 16`
+   buffers / `N <= 8` hash slots, `30 min` hard wall-clock timeout to catch
+   hung CBMC solvers), Miri, `trybuild`, sanitizers, and the committed
+   `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without artificial
+   `<= 3 min` / `<= 20 min` CI time throttling.
    Every `kani::assume(...)` must cite an explicit contract invariant (`LINT-01`,
    `POL-01`).
 
 3. **`TCB-01` (blocking hardware TCB residual calibration + C/C++ `libmalloc` guard, cards `FV-03`, `PERF-R2-02`):**
-   connects static Arena bounds to physical hardware by checking
+   connects static Arena bounds to physical hardware on empty-cache `bench/`
+   runs (`result_cache_bytes = 0`) by checking
    `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`,
-   `0 B` Rust hot-path allocations (`TrackingSystemAlloc`), default `libmalloc`
-   zone `malloc_zone_statistics`, and `ledger_phys_footprint` delta `<= 16 KiB`
-   between iteration 10 and iteration 100 of `eval_item` ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md))
+   `0 B` Rust hot-path allocations (TLS fail-open `TrackingSystemAlloc`),
+   backend-aware `malloc_get_all_zones` across all Darwin zones (`@autoreleasepool`
+   on Metal), and non-positive `ledger_phys_footprint` monotonic slope (`<= 0`)
+   across `eval_item` iterations `10..100..200` ([ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
    against protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 

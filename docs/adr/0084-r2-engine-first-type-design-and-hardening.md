@@ -2,8 +2,18 @@
 type: ADR
 status: Accepted
 amends: "0071 (BYOM-01 gates R3 BYOM/ANE/sites rather than R2 engine work), 0074 (R2 implements tok-bpe-bytelevel only and defers tok-unigram-spm and tok-wordpiece to R3/R4; adds pragmatic Rust type-level design in unpolar-core and unpolar-admission), 0075 (splits the former R2 into R2 engine-first before DSS June 2027 and R3 BYOM/ANE/sites after DSS or earlier if R2 finishes ahead of schedule; replaces binary ggml patch ban with POL-01-protected ggml.patches[]), 0076 (moves full windows-cuda and linux-cuda CI builds to R4 ENG-R4-01; extends PERF-13 with dual-baseline slow-creep guard, 4-phase breakdown, ru_majflt and cold_to_warm_ratio), 0080 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot alongside TrackingSystemAlloc, removes artificial CI time throttling in engine FORM-01/FORM-02, fixes section 4 CaptureSyncConsent.tla editorial leftover), 0081 (renumbers open model tuning from R3 to R4 so release identifiers are {R1, R2, R3, R4})"
+amended_by: "0085 (refines ENG-02a type-level design, replaces full Kani unwind with parametric small-N Kani + 30 min timeout + ASan/UBSan/TSan, replaces default-zone 16 KiB with backend-aware malloc_get_all_zones + iter 10..100..200 slope <= 0, updates PERF-13 cumulative_anchor + per-metric drift caps, and splits ENG-04b and ENG-05b)"
 ---
 # ADR-0084: R2/R3/R4 engine-first split, Rust type-level design, dual-threshold `verify_plan`, C/C++ allocation guard, correctness-first engine CI, controlled `ggml.patches[]`, and enhanced `PERF-13` tracking
+
+**Amended on 2026-12-24 UTC by
+[ADR-0085](0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md):**
+hardens `ENG-02a` (drops cross-crate sealed traits, adds `Dirty` state and
+integer `Bytes(u64)` `verify_plan`), replaces full Kani unwinds with parametric
+small-`N` Kani + `30 min` timeout + `ASan`/`UBSan`/`TSan`, upgrades C/C++
+allocation checks to `malloc_get_all_zones` + iter `10..100..200` slope `<= 0`,
+pins `PERF-13` `cumulative_anchor` to named milestones with per-metric drift
+caps, and adds `ENG-04b` and `ENG-05b`.
 
 ## Context
 

@@ -101,7 +101,7 @@ move training into R1 ([release boundary](25-roadmap.md#254-releases-after-boots
    [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
    Still open: the `pico-t` quantization/vocab benchmark (`071b`), production
    Swift `BasalRuntime` qualification on `floor-mobile` + macOS XPC service
-   (`078`/`072m`), 6 GB RAM iPhone real-load Jetsam/`mmap` thrashing gate
+   (`078`/`072m`), admitted >= 8 GB mobile floor real-load Jetsam/`mmap` thrashing gate (ADR-0085)
    (`078p`), energy, and scroll arrival rate
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 2. Each item costs its state prefill once plus each asked question of its

@@ -83,25 +83,32 @@ platform backends unconstructable at compile time with zero runtime overhead
      VerifiedPlan)` so mismatched plan/arena/model binding is unconstructable.
 3. **Poison-proof session-isolation typestate (`EngineSession<'a, E: ModelExecutor, S>`):**
    - Zero-size marker types `Idle`, `Prefilled`, and `Dirty` (`PhantomData<S>`)
-     borrowing `&'a mut E` (`E: ModelExecutor`) and requiring a zero-sized
-     `HotPathProof` witness (constructible only by `HotPathGuard::enter()` in
-     `unpolar-ffi` so `unpolar-core` keeps zero globals and zero `unsafe`):
+     borrowing `&'a mut E` (`E: ModelExecutor`) through a scoped entry point
+     `EngineSession::with_session(&mut E, &dyn HotPathHook, |sess| ...)` (where
+     `unpolar-core` defines the `HotPathHook` trait and `unpolar-ffi` supplies
+     its TLS `TrackingSystemAlloc` guard while pure unit tests pass
+     `NoopHotPathHook`, keeping `unpolar-core` free of globals and `unsafe`):
      - `EngineSession<'a, E, Idle>::prefill(self, item: &BoundedTokens, lang:
-       PromptLanguage, hot: &HotPathProof) -> Result<EngineSession<'a, E,
-       Prefilled>, (EngineSession<'a, E, Dirty>, EngineErr)>`
+       PromptLanguage) -> Result<EngineSession<'a, E, Prefilled>,
+       (EngineSession<'a, E, Dirty>, EngineErr)>`
      - `EngineSession<'a, E, Prefilled>::eval_question(self, q:
-       &VerifiedQuestion, hot: &HotPathProof) -> Result<(EngineSession<'a, E,
-       Prefilled>, OptionProbs), (EngineSession<'a, E, Dirty>, EngineErr)>`
+       &VerifiedQuestion) -> Result<(EngineSession<'a, E, Prefilled>,
+       OptionProbs), (EngineSession<'a, E, Dirty>, EngineErr)>`
        (handles `active_lang` EN↔PL `seq 0` re-prefill and
        `PrefixReuseStrategy::DualSlotCopy` cleanly; R3 slot
        `SingleSlotKvTruncate` for non-hybrid BYOM models)
      - `reset_or_cancel(self) -> EngineSession<'a, E, Idle>` available on both
        `Prefilled` and `Dirty`, clearing KV/GDN buffers and marking
        `ArenaState::Clean`.
-   - `Drop` on `EngineSession` unconditionally clears/marks `Dirty` buffers so
-     affine early return (`?`) can never leak poisoned 18-layer Gated DeltaNet
-     or KV state to the next item. `unpolar-ffi` mirrors this FSM plus a
-     monotonic `generation_id` across `extern "C"`.
+   - To satisfy Rust's move rules without `E0509` or `unsafe` under
+     `#![forbid(unsafe_code)]`, `EngineSession<'a, E, S>` wraps its handle in
+     `Option<SessionInner<'a, E>>`: consuming transitions call `.take()` to
+     move cleanly into the next typestate, while `impl Drop for
+     EngineSession<'_, E, S>` sees `Some(inner)` on abnormal drop (e.g. `?`
+     early return) and unconditionally calls `inner.executor.reset()` to zero
+     KV/GDN state and mark `ArenaState::Clean` (or `Dirty` if reset fails).
+     `unpolar-ffi` mirrors this FSM plus a monotonic `generation_id` across
+     `extern "C"`.
 4. **Sum types (ADTs), Cargo-feature isolation, and Swift 6 FFI safety
    (no cross-crate sealed-trait trap):**
    - `Provenance::ProjectSigned(Ed25519Proof) | UserImportedUnverified`,
@@ -117,14 +124,18 @@ platform backends unconstructable at compile time with zero runtime overhead
      (compile-time exclusive `&mut` access and RAII `deinit`), keep
      `UnpolarTokenizerHandle` immutable `Sendable`, and map `UnpolarStatus`
      exhaustively with `throws(DecisionEngineError)`.
-5. **Focused `trybuild` compile-fail matrix (6–8 invariant boundaries on pinned
-   `rust-toolchain.toml`) and `proptest` suites (`TYPE-01`, `PROP-01`):**
-   - `trybuild` compile-fail fixtures proving: `eval_question` on `Idle` or
-     `Dirty`; `eval_question` after `reset_or_cancel`; constructing
-     `VerifiedPlan` outside `plan_validator` or without `AdmittedModel`;
-     constructing `BoundArena` without `VerifiedPlan`; mixing `Logit` /
-     `FiniteProb` / `TempScale` or `ContextTokens` / `Bytes`; referencing
-     `MetalBackend` under `ios-decision`.
+5. **Focused `trybuild` compile-fail matrix (8 core cases + 1 feature-gated
+   `ios-decision` case on pinned `rust-toolchain.toml`) and `proptest` suites
+   (`TYPE-01`, `PROP-01`):**
+   - **8 core `trybuild` compile-fail fixtures:** (1) `eval_question` on `Idle`,
+     (2) `eval_question` on `Dirty`, (3) `eval_question` after `reset_or_cancel`,
+     (4) constructing `VerifiedPlan` outside `plan_validator`, (5) calling
+     `verify_plan` without `AdmittedModel`, (6) constructing `BoundArena`
+     without `VerifiedPlan`, (7) mixing `Logit` / `FiniteProb` / `TempScale`,
+     (8) mixing `ContextTokens` / `Bytes`.
+   - **1 feature-gated `ios-decision` compile-fail fixture** (invoked via
+     `cargo test --no-default-features --features ios-decision`): referencing
+     `MetalBackend` fails compilation on `ios-decision`.
    - `proptest` suites verifying `FiniteProb` (including `-0.0` normalization),
      `TempScale`, `AlignedOffset`, `QuantFormat::checked_tensor_bytes`, and
      `EngineSession` `Drop`/error cleanup.
@@ -134,10 +145,11 @@ platform backends unconstructable at compile time with zero runtime overhead
 - Every domain quantity/ID in public signatures of `crates/unpolar-core` and
   `crates/unpolar-admission` uses validated newtypes/ADTs; `#![forbid(unsafe_code)]`
   and `[workspace.lints]` pass with zero warnings.
-- All 6–8 `trybuild` compile-fail tests fail compilation for invalid states and
-  pass the suite; `PURE-01`, `Miri`, and `Kani` pass with zero UB and zero
-  typestate marker overhead (`size_of::<Idle>() == 0 && size_of::<Prefilled>()
-  == 0 && size_of::<Dirty>() == 0 && size_of::<EngineSession<E, Idle>>() ==
+- All 8 core `trybuild` tests plus the 1 feature-gated `ios-decision`
+  `trybuild` test fail compilation for invalid states and pass the suite;
+  `PURE-01`, `Miri`, and `Kani` pass with zero UB and zero typestate marker
+  overhead (`size_of::<Idle>() == 0 && size_of::<Prefilled>() == 0 &&
+  size_of::<Dirty>() == 0 && size_of::<EngineSession<E, Idle>>() ==
   size_of::<EngineSession<E, Prefilled>>()`).
 - `verify-engine-arch-sync` (`ARCH-SYNC-01`) confirms `docs/r2-engine-architecture.md`
   and `unpolar-performance/src/silnik-r2.html` match the delivered types.

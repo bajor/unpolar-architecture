@@ -327,8 +327,8 @@ the devices' identities stay in the table above.
 | `run` | Meaning | Example |
 |---|---|---|
 | `required` | Owned device; a run must exist for each declared language, and a regression, config-limit breach, missing run or missing baseline fails PERF-13 | `ios-decision` (`en`, `pl`) on `floor-mobile` (floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md)), `macos-decision` and `macos-cpu-ref` (`en`, `pl`) on `floor-mac` |
-| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod ([ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5) |
-| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda`; any Android profile added later |
+| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod (R4 `ENG-R4-01`, [ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)) |
+| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda` (R4 `ENG-R4-01`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); any Android profile added later |
 
 Each `(configuration × language)` row is compared only with its own baseline,
 under its profile's standalone caps and `n_ctx` / `min_post_token_allowance`
@@ -343,7 +343,8 @@ blocking gate `TCB-01` on `tcb_headroom_mib < 0` per
 and gating `prompt_fit_headroom_tokens >= 0` and
 `post_token_allowance_headroom_tokens >= 0` for decision profiles in
 `contract/profiles.yaml` (profiles outside `contract/profiles.yaml`, such as
-`macos-cpu-ref`, enforce `max_regression_pct` and `MODEL-05` only). Thus a
+`macos-cpu-ref`, enforce `max_regression_pct`, `dual_baseline` cumulative
+drift, and `MODEL-05`). Thus a
 faster configuration or faster language (such as English) never hides a slower
 one (such as Polish tokenizer inflation on `ios-decision`; gate PERF-13, card
 [PERF-R2-02](r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md)).
@@ -478,7 +479,7 @@ Lessons from M-2026-11-11 are rules here **[design choice]**:
    `phys_footprint` (peak MiB), major page faults (`ru_majflt` via `getrusage`
    and `task_events_info.pageins`), prefill latency (`p50`/`p95` ms), and
    per-question latency (`p50`/`p95` ms) after `llama_memory_seq_cp`. Mandatory
-   R1 iOS release gate: **6 GB RAM iPhone** under realistic Safari memory
+   R1 iOS release gate: **tightest admitted `>= 8 GB` mobile floor (`ADR-0085`)** under realistic Safari memory
    pressure (**12–15 active Safari tabs**), **20 sequential posts x 3–5
    filters**, **0 Jetsam kills**, and **peak `phys_footprint < 115 MiB`**.
 
@@ -582,7 +583,7 @@ and measured `180.00 MiB` Jetsam limit (`jetsam_headroom_mib = 72.11 MiB`),
 satisfying the single mobile floor device requirement of
 [ADR-0065](adr/0065-single-mobile-floor-device.md); if production Swift
 handler qualification leaves less than `6 MiB` headroom under `124 MiB`, card `O07`
-pulls into R1, and mandatory 6 GB RAM iPhone real-load qualification (`078p`)
+pulls into R1, and mandatory admitted >= 8 GB mobile floor real-load qualification (ADR-0085) (`078p`)
 requires peak `phys_footprint < 115 MiB` (`ADR-0072`).
 
 **[measured, 2026-11-27] The latency trigger is the right one, and its

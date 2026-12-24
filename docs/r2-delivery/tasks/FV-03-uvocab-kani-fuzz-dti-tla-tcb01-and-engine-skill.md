@@ -69,10 +69,13 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
 
 ## Verification and acceptance
 
-- `cargo xtask check-formal` (full Kani, Miri, and `cargo-fuzz` corpus),
-  `/statechart` on `EngineSessionIsolation.tla`, and `TCB-01` (including C/C++
-  `libmalloc` and iter 10..100 footprint delta checks) on `floor-mobile` and
-  `floor-mac` all pass with zero errors.
+- `cargo xtask check-formal` (parametric small-`N` Kani with `30 min` timeout,
+  Miri, `ASan`/`UBSan`/`TSan` over the compiled `ggml` boundary, and
+  `cargo-fuzz` + BPE differential corpus), `/statechart` on
+  `EngineSessionIsolation.tla`, and `TCB-01` (including backend-aware
+  `malloc_get_all_zones` + `@autoreleasepool` on Metal and non-positive
+  `ledger_phys_footprint` monotonic slope `<= 0` across iter `10..100..200`) on
+  `floor-mobile` and `floor-mac` all pass with zero errors.
 - Seeded breaks each fail deterministically:
   - removing `occupied < capacity` in `.uvocab` v1 fails `FORM-02`;
   - removing state clear on `cancel` yields a `/statechart` counterexample in

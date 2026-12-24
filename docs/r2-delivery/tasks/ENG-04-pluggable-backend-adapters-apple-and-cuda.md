@@ -41,7 +41,8 @@ the Qwen3.5 hybrid forward graph and sliced `lm_head` sit in
    `crates/unpolar-ggml-runtime` (strict header/tensor-index validation via
    `unpolar-admission` before mapping weights, tensor alignment checks via
    `QuantFormat::checked_tensor_bytes`, `MADV_SEQUENTIAL` / optional
-   `MADV_WILLNEED` during `Warmup` per `O13`, zero `mlock`, zero weight copies,
+   `MADV_WILLNEED` during `Warmup` [default heuristic in `ENG-04`, tunable if
+   `O13` runs before the `2027-03-01` cutoff], zero `mlock`, zero weight copies,
    zero `CPU_REPACK`).
 2. Implement thin backend adapter crates selected exclusively via Cargo
    features from `engine-build-config.yaml` (existing kernels only, none of the
@@ -70,8 +71,10 @@ the Qwen3.5 hybrid forward graph and sliced `lm_head` sit in
      every Metal `eval_item`, single-shot Metal `ggml_gallocr_reserve` /
      buffer reservation, configurable residency-set weight-wiring opt-out (via
      `ggml.patches[]` if `069p` requires it), `wired_memory_delta_mib`
-     reporting, and `PERF-08` `MTL0` GPU-execution proof (`cb_eval` placement
-     + GPU time `> 0`).
+     reporting, `PERF-08` `MTL0` GPU-execution proof (`cb_eval` placement + GPU
+     time `> 0`), and initial `floor-mac` Metal `native_alloc_stability`
+     jitter/slope calibration (iter `10..100..200`, feeding `FV-03`/`ENG-05`
+     and `contract/hardware-tcb.yaml`).
    - `crates/backend-ggml-cuda`: deferred to **R4** card
      [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md); the
      `ModelExecutor` trait stays platform-agnostic.
