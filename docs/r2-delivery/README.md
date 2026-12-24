@@ -222,9 +222,9 @@ product-side measurement records live under `performance/measurements/` (not
 
 | Loop | Tasks | Target repository |
 |---|---|---|
-| Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
-| Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
-| CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
+| Perf Gate (R2a, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2a immediately after R1 `065-bdd` (`ADR-0073`, `ADR-0084`) |
+| Policy Gate (R2a, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2a immediately after R1 `065-bdd` (`ADR-0084`) |
+| CI Gate (R2a, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2a immediately after R1 `065-bdd` (`ADR-0084`) |
 | Dead Code (R2a, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2a immediately after R1 `065-bdd`, before `ENG-01` |
 | Engine Arch Sync (R2a, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2a immediately after R1 `065-bdd`, before `ENG-01` (`ADR-0084`, gate `ARCH-SYNC-01`) |
 | Bombadil (R2a and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2a immediately after R1 `065-bdd`, BMB-R3-01 at the beginning of R3 before `L0-01`; no card waits for either |
@@ -254,8 +254,7 @@ R2a (Engine-first, before DSS June 2027 -- unblocked from BYOM-01, ADR-0084):
    |                           [ENG-03] (BPE only) ----> [ENG-04]
    |                                                        |
    |                                                        v
-   |                            [PERF-R2-02] -> [FV-03] -> [ENG-05]
-   |                                                    (+ [ENG-06])
+   |   [065] -> [ENG-06] ---> [PERF-R2-02] -> [FV-03] -> [ENG-05]
    |
    +--> R2b (after DSS 2027, or earlier if R2a finishes ahead of schedule):
         [BYOM-01] (HARD R2b DESIGN BLOCKER, owner approval) + [ENG-05]
@@ -383,17 +382,18 @@ checking via `/statechart` (`FORM-01`), and anti-drift verification skills
 - [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md)
 - [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md)
 
-### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
+### BYOM. Custom non-basal model verification and import (R2b Free — Blocker first)
 
-**[user requirement, 2026-12-11 UTC]** Turns `unpolar` into a tool where any
+**[user requirement, 2026-12-11 UTC; scoped to R2b by ADR-0084]** Turns `unpolar` into a tool where any
 user can plug in any custom model (not only `basal`) on iOS/iPadOS and macOS,
 strictly provided it passes the device, memory, file-size, context, latency,
 safety and decision-contract criteria of
 [section 36](../36-custom-model-verification-and-import.md)
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-`BYOM-01` is a **hard pre-implementation blocker for R2**.
+`BYOM-01` is a **hard pre-implementation blocker for R2b** (R2a engine-first
+work does not wait for `BYOM-01`).
 
-- [BYOM-01 Complete and approve the custom-model verification and import architecture](tasks/BYOM-01-custom-model-verification-architecture.md) **(HARD R2 BLOCKER)**
+- [BYOM-01 Complete and approve the custom-model verification and import architecture](tasks/BYOM-01-custom-model-verification-architecture.md) **(HARD R2b BLOCKER)**
 - [BYOM-02 Generalized non-basal decision contract, static validator and `decisions qualify` CLI](tasks/BYOM-02-generalized-decision-contract-and-cli.md)
 - [BYOM-03 Isolated crash-safe on-device qualification probe](tasks/BYOM-03-on-device-qualification-probe.md)
 - [BYOM-04 Custom model import UX, provenance disclosure, filter fit check and atomic rollback](tasks/BYOM-04-custom-model-import-ui-and-rollback.md) (builds on [077](../r1-delivery/tasks/077-model-import-and-rollback.md))

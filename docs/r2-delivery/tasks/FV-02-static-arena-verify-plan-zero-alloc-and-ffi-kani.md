@@ -31,11 +31,13 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
    - checks non-overlapping byte intervals for all live tensor pairs
      (`live(a) ∩ live(b) => disjoint(a, b)`), alignment (`64 B` CPU / `16 KiB`
      GPU/page), and checked `u64` arithmetic;
-   - checks hard reject above
-     `steady_arena_bytes + compute_arena_bytes + total_tcb_bytes + product_reserve_bytes <= profile_cap_bytes`
-     against `contract/hardware-tcb.yaml`, plus on `ios-decision` a warning /
-     stricter limit `< 115.00 MiB` (`real_load_gate_mib`) for project default
-     models ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   - checks static plan total
+     `plan_total_bytes = steady_arena_bytes + compute_arena_bytes + total_tcb_bytes + product_reserve_bytes`
+     against `contract/hardware-tcb.yaml`: hard reject
+     (`PlanReject::OverProfileCap`) above `profile_cap_bytes` for all models,
+     plus on `ios-decision` `PlanReject::OverRealLoadGate` at `>= 115.00 MiB`
+     (`real_load_gate_mib`) for project default models and a warning for
+     imported BYOM models ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
      and `artifact_bytes <= artifact_cap_bytes`;
    - checks backend/ISA admissibility (no forbidden backends, `MMAP` only,
      `repack = false`, `mlock = false`, `sequences_per_decode = 1`) and
@@ -49,8 +51,9 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
    `UNPOLAR_ERR_OOM` fail-open on any Rust heap allocation during `eval_item`,
    scoped by RAII `HotPathGuard`) **and** the C/C++ `libmalloc` guard closing
    the `ggml`/Accelerate blind spot (`malloc_zone_statistics` over the default
-   `libmalloc` zone plus `ledger_phys_footprint` delta `<= 16 KiB` between
-   iteration 10 and iteration 100 of `eval_item`,
+   `libmalloc` zone enforcing `size_in_use` growth `<= 16 KiB` plus
+   `ledger_phys_footprint` delta `<= 16 KiB` between iteration 10 and iteration
+   100 of `eval_item`,
    [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
 3. Write `FORM-02` `Kani` (`#[kani::proof]`) harnesses and `Miri` suites
    covering:

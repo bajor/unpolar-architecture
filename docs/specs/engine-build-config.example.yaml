@@ -81,12 +81,11 @@ rust_ios_embedded_profile:
 static_arena_and_formal_policy:
   static_arena_required: true
   plan_validator_fn: unpolar_core::plan_validator::verify_plan
-  dual_threshold_ios_real_load_gate_mib: 115.00
   type_level_design_required: true  # ENG-02a: VerifiedPlan proof token, EngineSession<Idle|Prefilled>, validated newtypes/ADTs (ADR-0084)
   zero_alloc_hot_path: true
-  c_libmalloc_zone_and_iter_delta_check: true  # malloc_zone_statistics + iter 10..100 footprint delta <= 16 KiB (ADR-0084)
+  c_libmalloc_zone_and_iter_delta_check: true  # default libmalloc size_in_use & ledger_phys_footprint delta <= 16 KiB across iter 10..100 (contract/hardware-tcb.yaml, ADR-0084)
   correctness_first_ci: true  # full FORM-02/FORM-01 on PR Stage B without artificial <= 3 min downgrade (ADR-0084)
-  hardware_tcb_manifest: contract/hardware-tcb.yaml
+  hardware_tcb_manifest: contract/hardware-tcb.yaml  # single home of profile_cap_mib (124.00) and real_load_gate_mib (115.00)
   formal_gates:
     - FORM-01  # TLA+ / TLC via /statechart (EngineSessionIsolation.tla)
     - FORM-02  # full Kani + Miri + committed cargo-fuzz corpus on unsafe/FFI/Arena/.uvocab/admission

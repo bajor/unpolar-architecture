@@ -48,8 +48,8 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
      `contract/hardware-tcb.yaml` on `floor-mobile` and `floor-mac`, failing
      (blocking merge/release) on `tcb_headroom_mib < 0`, `null` TCB entries on
      release, `HOT_PATH_VIOLATIONS > 0`, default-zone `malloc_zone_statistics`
-     growth, or `ledger_phys_footprint` delta `> 16 KiB` between iteration 10
-     and iteration 100 of `eval_item`
+     `size_in_use` growth `> 16 KiB`, or `ledger_phys_footprint` delta
+     `> 16 KiB` between iteration 10 and iteration 100 of `eval_item`
      ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
    - publish the Static Arena vs TCB residual split in `unpolar-performance`
      reports (`PERF-12`, `pamiec.html` / `raporty.html`).

@@ -18,10 +18,10 @@ Facts:
 
 1. Prior to this ADR, physical iPad spike
    [`ENG-01`](../r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md)
-   waited on closing all eight open questions of
+   and `ENG-06` waited on closing all eight open questions of
    [`BYOM-01`](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-   (including BYOM archive layout and filter UX across tokenizer swaps),
-   inverting risk discovery order **[verified in this repository]**.
+   (including six BYOM-only UX/archive decisions alongside two engine-core
+   design items), inverting risk discovery order **[verified in this repository]**.
 2. `hardware-tcb.example.yaml` declared both `profile_cap_mib: 124.00` and
    `real_load_gate_mib: 115.00`, but `verify_plan` checked only
    `<= profile_cap_mib`, and `allocator_slack_mib: 13.00` carried legacy
@@ -66,8 +66,11 @@ Facts:
      `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`), then
      track `ENG` (`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `ENG-04`, `ENG-05`,
      `ENG-06`), engine formal verification (`FV-01`..`FV-03`), `PERF-R2-02`,
-     and engine optimization cards (`O12`, `O14`, `O15`). `ENG-01` no longer
-     depends on `BYOM-01`.
+     and engine optimization cards (`O12`, `O14`, `O15`). Neither `ENG-01` nor
+     `ENG-06` (nor any other R2a card transitively) depends on `BYOM-01`; the
+     former section 36.4 engine-design questions (items 7 and 8) move directly
+     into the R2a cards (`ENG-01`, `ENG-02`, `ENG-02a`, `FV-01`, `FV-02`),
+     leaving six R2b BYOM-specific design questions in `BYOM-01`.
    - **R2b (BYOM, Core ML ANE, imported sites):** starts after `BYOM-01` closes
      and `ENG-05` replaces `llama.cpp` — scheduled after DSS June 2027, **or
      immediately before the talk if R2a finishes ahead of schedule** (owner
@@ -76,10 +79,15 @@ Facts:
    - Release identifiers stay `{R1, R2, R3}` (`REL-01` unchanged); `R2a` and
      `R2b` are delivery phases within `R2`.
 2. **Dual-threshold `verify_plan` and tightened `allocator_slack_mib`.**
-   - On `ios-decision`, `verify_plan` enforces a **hard reject** above
-     `profile_cap_mib` (`124.00 MiB`) **and** enforces a warning / stricter
-     limit `< 115.00 MiB` (`real_load_gate_mib`) for project default (basal)
-     models.
+   - On `ios-decision`, `verify_plan` evaluates the static plan total
+     `plan_total_mib = certified_arena_mib + total_tcb_mib + product_reserve_mib`
+     against two thresholds in `contract/hardware-tcb.yaml` (single home):
+     - **Hard reject (`PlanReject::OverProfileCap`):** `plan_total_mib > profile_cap_mib`
+       (`124.00 MiB`) for every model (bundled default or imported).
+     - **Real-load gate (`real_load_gate_mib: 115.00 MiB`):**
+       `plan_total_mib >= 115.00 MiB` fails with
+       `PlanReject::OverRealLoadGate` for project default (basal) models and
+       emits a structured warning for user-imported BYOM models.
    - `ENG-01` and `ENG-05` must tighten `allocator_slack_mib` in protected
      `contract/hardware-tcb.yaml` from the legacy `13.00 MiB` down to the
      actual measured value + at most `2.00 MiB` margin.
@@ -119,10 +127,13 @@ Facts:
      full on PR (`Stage B`) as well as Nightly and release (`N`, `R`).
 5. **Close the C/C++ `libmalloc` blind spot alongside `TrackingSystemAlloc`.**
    - Keep `TrackingSystemAlloc` for Rust heap allocations (`0 B` during
-     `eval_item`), and add in tests and `bench/` a `malloc_zone_statistics`
-     check over the default `libmalloc` zone plus a check that
-     `ledger_phys_footprint` growth between iteration 10 and iteration 100 of
-     `eval_item` stays `<= 16 KiB` (`TCB-01`, `FV-02`, `FV-03`, `ENG-05`).
+     `eval_item`), and add in tests and `bench/` two complementary C/C++
+     hot-path checks across `eval_item` iterations 10..100: (a)
+     `malloc_zone_statistics` over the default `libmalloc` zone failing if
+     `size_in_use` grows by `> 16 KiB`, and (b) `ledger_phys_footprint` growth
+     `<= 16 KiB` (`TCB-01`, `FV-02`, `FV-03`, `ENG-05`). The `16 KiB` threshold
+     (one Apple Silicon page) is an **[assumption]** until calibrated on
+     physical `floor-ipad` in `ENG-01` (section 18).
 6. **Tokenizer scope in R2a: `tok-bpe-bytelevel` only.**
    - Keep the `TokenizerEngine` trait and the `algorithm_id` field in `.uvocab`
      v1, but in R2a (`ENG-03`) implement and verify only `tok-bpe-bytelevel`.
