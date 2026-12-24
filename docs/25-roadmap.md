@@ -125,7 +125,7 @@ passed on the required mobile floor (`iPad Air M3`,
 measured `337.1 ms` / `224.9 MiB` for 3 filters ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md),
 [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 Still open: `pico-t` quantization/vocab benchmark (`071b`), production Swift
-`BasalRuntime` qualifying tier (`078`), mandatory 6 GB RAM iPhone real-load
+`BasalRuntime` qualifying tier (`078`), mandatory admitted >= 8 GB mobile floor real-load
 Jetsam/`mmap` gate (`078p`), persistent macOS XPC service (`072m`), energy
 (`079`) and scroll arrival rate (`33.6`). No quality measurement is added here:
 the stock models R1 ships are not measured, and the pipeline measures the models

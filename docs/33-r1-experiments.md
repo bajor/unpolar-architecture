@@ -84,7 +84,7 @@ alternative for iPhone and iPad.
 | ID | Question | What it decides | Devices | Result, 2026-11-26 unless dated |
 |---|---|---|---|---|
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
-| 33.4 | Is a Safari handler process heavier than the app process, and does `mmap` thrash under Safari tab pressure? | The ledger, cap, and 6 GB iPhone real-load gate (`078p`) | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) + mandatory 6 GB RAM iPhone real-load gate ([ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)) | **[pass (feasibility, 1 valid PID; 3-fresh-process runs in `078` + 6 GB iPhone real-load `ru_majflt` / `< 115 MiB` gate in `078p`)](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` peak vs `124 MiB` cap (`cap_headroom_mib = 16.11 MiB`) and `180.00 MiB` Jetsam limit (`jetsam_headroom_mib = 72.11 MiB`), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
+| 33.4 | Is a Safari handler process heavier than the app process, and does `mmap` thrash under Safari tab pressure? | The ledger, cap, and admitted >= 8 GB mobile floor real-load gate (ADR-0085) (`078p`) | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) + mandatory admitted >= 8 GB mobile floor real-load gate (ADR-0085) ([ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)) | **[pass (feasibility, 1 valid PID; 3-fresh-process runs in `078` + admitted >= 8 GB mobile floor real-load `ru_majflt` / `< 115 MiB` gate in `078p`)](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` peak vs `124 MiB` cap (`cap_headroom_mib = 16.11 MiB`) and `180.00 MiB` Jetsam limit (`jetsam_headroom_mib = 72.11 MiB`), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | Retired ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7) | Retired: model-independent UTF-8/char window needs no standalone capture tokenizer; historical `M-2026-11-26`/`27` archived |
 | 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) (owner-run real-feed calibration / post-R1 `O13` refinement; R1 `079` qualifies on synthetic X/Instagram fixtures) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 026c's bound, filter limits | Mac host | **[measured](measurements/2026-12-09-review-measurements/index.md)**: real Polish 5-answer max fits `1,200` chars at `901/1,024` tokens (`123` headroom); adversarial diacritics overflow (`1,081`), proving exact active-tokenizer fit check at save is mandatory ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
@@ -146,7 +146,7 @@ alternative for iPhone and iPad.
   per-question latency after `llama_memory_seq_cp` (all memory in **MiB**,
   [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 - **Pass.** The handler's kernel peak is at most `124 MiB` on `floor-mobile`
-  (`078`), and under the mandatory R1 6 GB RAM iPhone real-load gate (`078p`:
+  (`078`), and under the mandatory R1 admitted >= 8 GB mobile floor real-load gate (ADR-0085) (`078p`:
   12–15 active Safari tabs, 20 sequential posts x 3–5 filters) completes with
   **0 Jetsam kills** and **peak `phys_footprint < 115 MiB`**.
 - **If it fails.** The difference becomes a ledger entry; if it pushes the
@@ -159,7 +159,7 @@ alternative for iPhone and iPad.
   `107.89 MiB` peak vs `124 MiB` cap (`cap_headroom_mib = 16.11 MiB`) and
   `180.00 MiB` Jetsam limit (`jetsam_headroom_mib = 72.11 MiB`), `2,924.2 ms`
   for 10 filters, `0.00e+00` diff vs app, and `5.70 MiB` post-free. Production
-  3-fresh-process qualification (`078`) and the mandatory 6 GB RAM iPhone
+  3-fresh-process qualification (`078`) and the mandatory admitted >= 8 GB mobile floor (ADR-0085)
   real-load Jetsam/`mmap` gate (`078p`, `ADR-0072`) remain open for R1 iOS.
 
 ## 33.5 The capture tokenizer beside the engine (Retired by ADR-0064)

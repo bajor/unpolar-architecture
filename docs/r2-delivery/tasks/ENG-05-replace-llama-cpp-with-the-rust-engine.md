@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-05"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04b", "ENG-06", "PERF-R2-02", "FV-03"]
+depends_on: ["ENG-04b", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
 owner_gate: true
 status: Deferred
 release: R2
@@ -53,16 +53,17 @@ one change. R2 is not released before this card merges.
    (`bench/fixtures/picot-golden-pl-en.jsonl`), preventing softmax saturation
    from hiding logit bugs.
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
-   `floor-mac` with `ENG-04b`'s graphs: raw option-logit max abs diff
-   (calibrated in `ENG-04b`, e.g. `<= 0.05` CPU / `<= 0.10` Metal), `MODEL-05`
-   prob diff `<= 0.01`, `071b` corpus Flip Rate `<= 0.5%` (target `0%`) and
-   `Delta ECE <= 0.005`, `PERF-01`, `PERF-08` (including `MTL0` GPU-execution
-   proof and `wired_memory_delta_mib` on Mac), `PERF-11`, `TOK-02`, `BUILD-01`,
-   `FORM-01`, `FORM-02` (including `ASan`/`UBSan`/`TSan`), blocking `TCB-01`
-   (`measured_residual_mib <= total_tcb_mib`, `0 B` Rust heap alloc in
-   `strict-alloc-audit`, backend-aware `malloc_get_all_zones` + monotonic slope
-   check), **mandatory re-run of `078p` real-load Safari tab pressure (`12–15`
-   tabs, `< 115 MiB`, `0` Jetsam kills, bounded `ru_majflt`)**, tightening
+   `floor-mac` with `ENG-04b`'s graphs: binding raw option-logit
+   `max_abs_diff <= 1e-2` (with top-16 last-position logit cosine similarity
+   reported), `MODEL-05` calibrated prob diff `<= 0.01`, `071b` corpus
+   Flip Rate `<= 0.5%` (target `0%`) and `Delta ECE <= 0.005`, `PERF-01`,
+   `PERF-08` (including `MTL0` GPU-execution proof and `wired_memory_delta_mib`
+   on Mac), `PERF-11`, `TOK-02`, `BUILD-01`, `FORM-01`, `FORM-02` (including
+   `ASan`/`UBSan`/`TSan`), blocking `TCB-01` (`measured_residual_mib <=
+   total_tcb_mib`, `0 B` Rust heap alloc in `strict-alloc-audit`,
+   backend-aware `malloc_get_all_zones` + monotonic slope `<= 0` check),
+   **mandatory re-run of `078p` real-load Safari tab pressure (`12–15` tabs,
+   `< 115 MiB`, `0` Jetsam kills, bounded `ru_majflt`)**, tightening
    `allocator_slack_mib` in `contract/hardware-tcb.yaml` to the real measured
    value + at most `2.00 MiB` margin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
    with M1 to M3 recorded against B0, and `PERF-13` over every active R2
@@ -88,9 +89,12 @@ one change. R2 is not released before this card merges.
 
 ## Verification and acceptance
 
-- Both profiles pass MODEL-05 (at most 0.01 against the frozen fixtures),
-  PERF-01, PERF-08 and PERF-11 before the removal, and every
-  measured configuration of the matrix has a PERF-13 record.
+- Both profiles pass binding raw option-logit parity (`max_abs_diff <= 1e-2`,
+  with top-16 logit cosine similarity reported), `MODEL-05` (`<= 0.01`
+  calibrated probabilities against the frozen fixtures), `071b` corpus
+  `Flip Rate <= 0.5%` and `Delta ECE <= 0.005`, `PERF-01`, `PERF-08`, `PERF-11`,
+  `078p` real-load Safari tab pressure, and `TCB-01` before the removal, and
+  every measured configuration of the matrix has a `PERF-13` record.
 - After the removal, `BUILD-01` finds no `LlamaRuntime`/`libllama` link and no
   `_llama_model_`/`_llama_decode`/`_llama_vocab_` symbol in any R2 artifact,
   `ENG-06`'s seeded `REL-01` fixture passes for this `DecisionKit` release, and

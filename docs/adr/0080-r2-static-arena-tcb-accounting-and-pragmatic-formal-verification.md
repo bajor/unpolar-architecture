@@ -2,9 +2,20 @@
 type: ADR
 status: Proposed
 amends: "0074 (adds Static Arena + verify_plan + TrackingSystemAlloc zero-alloc hot path and FORM-02 Kani/Miri/cargo-fuzz over unsafe/FFI/tokenizer boundaries; R1 unchanged), 0075 (requires FORM-01, FORM-02 and TCB-01 green via FV-03 before ENG-05 removes llama.cpp), 0076 (extends engine-perf-matrix and PERF-13 with blocking TCB-01 residual validation against contract/hardware-tcb.yaml)"
-amended_by: "0081 (the capture and sync TLA+ model is withdrawn), 0083 (withdraws deterministic inference DEC-03; EngineSessionIsolation.tla remains for cross-item state isolation and cancel safety), 0084 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot, removes artificial CI time throttling in engine FORM-01/FORM-02, adds mandatory Rust type-level design ENG-02a, and corrects section 4 state-machine count)"
+amended_by: "0081 (the capture and sync TLA+ model is withdrawn), 0083 (withdraws deterministic inference DEC-03; EngineSessionIsolation.tla remains for cross-item state isolation and cancel safety), 0084 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot, removes artificial CI time throttling in engine FORM-01/FORM-02, adds mandatory Rust type-level design ENG-02a, and corrects section 4 state-machine count), 0085 (moves two-domain Static Arena binding to crates/unpolar-ggml-runtime, switches TrackingSystemAlloc to TLS fail-open counter without null_mut() SIGABRT, replaces default-zone 16 KiB with backend-aware malloc_get_all_zones + iter 10..100..200 slope <= 0, and sets parametric small-N Kani + 30 min wall-clock timeout + ASan/UBSan/TSan)"
 ---
 # ADR-0080: R2 Static Arena execution, calibrated TCB memory accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`)
+
+**Amended on 2026-12-24 UTC by
+[ADR-0085](0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md):**
+Static Arena binding is split into two domains (`SteadyStateArena` +
+`ggml_backend_sched_reserve`) inside `crates/unpolar-ggml-runtime` (not
+`unpolar-ffi/src/arena_bind.rs`), `TrackingSystemAlloc` uses a TLS hot-path
+guard that fails open in production by incrementing `HOT_PATH_VIOLATIONS`
+without returning `null_mut()`, native allocation stability checks all Darwin
+zones (`malloc_get_all_zones`) + monotonic slope `<= 0` over iter `10..100..200`
+with `@autoreleasepool` on Metal, and `FORM-02` uses parametric small-`N` Kani
+with a `30 min` timeout plus `ASan`/`UBSan`/`TSan`.
 
 ## Context
 

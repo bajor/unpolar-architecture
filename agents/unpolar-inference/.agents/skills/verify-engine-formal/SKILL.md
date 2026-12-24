@@ -1,6 +1,6 @@
 ---
 name: verify-engine-formal
-description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-tokenizer, crates/unpolar-ffi, or contract/hardware-tcb.yaml. Runs Kani + Miri + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart (FORM-01), checks sync_commit coverage against covered files, and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
+description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-tokenizer, crates/unpolar-ggml-runtime, crates/unpolar-ffi, or contract/hardware-tcb.yaml. Runs parametric Kani + Miri + ASan/UBSan/TSan + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart (FORM-01), checks sync_commit coverage against covered files, and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
 ---
 
 # verify-engine-formal (draft)
@@ -20,7 +20,8 @@ unavailable commands honestly.
   - `crates/unpolar-core/src/session_machine.rs` (`EngineSessionIsolation.tla`, cross-item KV/GDN state isolation and cancel safety)
   - `crates/unpolar-admission/src/**` (GGUF/archive `MODEL-06` integer-overflow bounds, `PromptFit`, memory cap checks)
   - `crates/unpolar-tokenizer/src/uvocab*.rs` (`.uvocab` v1 `mmap` layout, `piece_hash_table` termination, `<= 16 MiB` streaming compiler)
-  - `crates/unpolar-ffi/src/**` (`extern "C"` null/len/OOM contracts, `TrackingSystemAlloc` `0 B` hot-path guard, and `arena_bind.rs` `BoundedArenaBackend` `arena_ptr + offset` bounds)
+  - `crates/unpolar-ggml-runtime/src/**` (two-domain Static Arena `SteadyStateArena` + `ggml_backend_sched_reserve` binding, `arena_ptr + offset` bounds)
+  - `crates/unpolar-ffi/src/**` (versioned `extern "C"` ABI contracts, TLS fail-open `TrackingSystemAlloc` `0 B` hot-path guard)
   - `contract/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`)
 
 ## Steps
@@ -30,17 +31,20 @@ unavailable commands honestly.
    applicable" and stop. If a covered file changed outside a formal-update
    workflow, run `maintain-formal-verification-skill` before advancing
    `sync_commit`.
-2. **Full `FORM-02` (`Kani` + `Miri` + `trybuild` + `cargo-fuzz` corpus — correctness-first, ADR-0084).**
-   Run `cargo xtask check-formal` (executes full Kani unwind bounds, Miri on
-   pure/unsafe unit and property suites, `trybuild` compile-fail typestate
-   tests of `ENG-02a`, and the committed deterministic `.uvocab` v1 and GGUF
-   `cargo-fuzz` corpus up to 250k vocabularies, verifying zero unjustified
-   `kani::assume` directives under `LINT-01`). Do not downgrade to a fast PR
-   subset to save CI runtime: engine CI optimizes strictly for correctness.
-3. **C/C++ `libmalloc` hot-path check (ADR-0084).** Confirm tests and `bench/`
-   enforce both `TrackingSystemAlloc` (`0 B` Rust heap alloc during `eval_item`)
-   and default `libmalloc` zone `malloc_zone_statistics` + `ledger_phys_footprint`
-   delta `<= 16 KiB` between iteration 10 and iteration 100 of `eval_item`.
+2. **Full `FORM-02` (parametric `Kani` + `Miri` + `trybuild` + `ASan`/`UBSan`/`TSan` + `cargo-fuzz` corpus — correctness-first, ADR-0084 / ADR-0085).**
+   Run `cargo xtask check-formal` (executes parametric small-`N` Kani harnesses
+   with a `30 min` hard wall-clock timeout, Miri on pure/unsafe unit and
+   property suites, `trybuild` compile-fail typestate tests of `ENG-02a`,
+   `ASan`/`UBSan`/`TSan` over the compiled `ggml` C/C++ FFI boundary, and the
+   committed deterministic `.uvocab` v1, BPE differential, and GGUF `cargo-fuzz`
+   corpus up to 250k vocabularies, verifying zero unjustified `kani::assume`
+   directives under `LINT-01`). Do not downgrade to a fast PR subset to save CI
+   runtime: engine CI optimizes strictly for correctness.
+3. **C/C++ `libmalloc` hot-path check (ADR-0084 / ADR-0085).** Confirm tests
+   and `bench/` enforce both TLS fail-open `TrackingSystemAlloc` (`0 B` Rust
+   heap alloc during `eval_item`) and backend-aware `malloc_get_all_zones`
+   (`@autoreleasepool` on Metal) + non-positive `ledger_phys_footprint`
+   monotonic slope (`<= 0`) across iterations `10..100..200` of `eval_item`.
 4. **`FORM-01` (`EngineSessionIsolation.tla`).** When `session_machine.rs` or
    cancellation/eviction handling changed, check `EngineSessionIsolation.tla`
    with the `/statechart` skill (pinned JRE/TLC); require zero invariant

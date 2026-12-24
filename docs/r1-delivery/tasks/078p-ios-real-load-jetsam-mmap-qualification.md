@@ -13,10 +13,11 @@ Extend the iOS qualification harness to measure `mmap` page faults and enforce
 the mandatory R1 real-load Safari pressure gate before shipping iOS in R1
 ([ADR-0072](../../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 Because `UIRequiredDeviceCapabilities: iphone-performance-gaming-tier` admits
-only iPhone 15 Pro and later (`>= 8 GB` RAM) and the lab owns an `8 GB`
-`iPad Air M3` (`floor-mobile`) and `12 GB` `iPhone Air`, this gate targets the
-tightest owned/admitted mobile floor (`8 GB` `floor-ipad` or an admitted `8 GB`
-iPhone under 12–15 active Safari tabs; a 6 GB device is no longer a blocker).
+only iPhone 15 Pro and later (`>= 8 GB` RAM) **[assumption until 33.12 / P17
+confirms gaming-tier on TestFlight]** and the lab owns an `8 GB` `iPad Air M3`
+(`floor-mobile`) and `12 GB` `iPhone Air`, this gate targets the tightest
+owned/admitted mobile floor (`8 GB` `floor-ipad` or an admitted `8 GB` iPhone
+under 12–15 active Safari tabs; a 6 GB device is no longer a blocker).
 
 ## Read first
 
@@ -57,9 +58,10 @@ iPhone under 12–15 active Safari tabs; a 6 GB device is no longer a blocker).
        measurement record under `docs/measurements/`.
 3. Preserve automated CI `floor-mobile` routing on `iPad Air M3` (`ADR-0065`)
    while making this real-load Safari tab-pressure qualification record an
-   explicit R1 iOS release gate (`078b` / `079` / `064`), and re-run it in R2
-   `ENG-05` / `ENG-05b` after replacing `llama.cpp` and adding `.uvocab` v1
-   `mmap` ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
+   explicit R1 iOS release gate (`078b` / `079` / `064`). (R2 re-qualification
+   on the Rust engine is owned by
+   [ENG-05](../../r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md)
+   and [ENG-05b](../../r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md).)
 
 ## Verification and evidence
 

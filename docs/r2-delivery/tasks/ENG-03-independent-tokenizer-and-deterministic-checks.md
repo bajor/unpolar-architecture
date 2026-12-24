@@ -46,13 +46,15 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
    **bounded-RAM 2-pass streaming compiler**, and **Single Vocab Ownership
    (`TOK-02`, [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))**:
    - **`.uvocab` v1 binary format (little-endian, 8-byte aligned):** fixed
-     **128-byte header** (`magic = "UVOCAB\0\1"`, `version = 1`, `algorithm_id`,
-     `pretokenizer_id`, `normalizer_id`, `flags` [`byte_fallback`, `add_bos`,
-     `add_eos`, `add_dummy_prefix`], `bos_id`, `eos_id`, `unk_id`,
-     `vocab_size`, `merges_or_scores_count`, `special_tokens_count`,
-     `total_file_bytes`, explicit section `(offset, len)` directory,
-     `canonical_sha256[32]` matching Tier 2, `header_crc32`), followed by
-     contiguous read-only tables (`token_offsets[vocab_size + 1]`,
+     **256-byte header** (`0..8`: `magic = "UVOCAB01"`; `8..48`: 10 × `u32`
+     [`version = 1`, `header_size = 256`, `flags` (`byte_fallback`, `add_bos`,
+     `add_eos`, `add_dummy_prefix`), `algorithm_id`, `normalizer_id`,
+     `pretokenizer_id`, `bos_id`, `eos_id`, `unk_id`, `vocab_size`]; `48..80`:
+     `canonical_sha256[32]` matching Tier 2; `80..88`: `total_file_bytes: u64`;
+     `88..184`: 6 × `(offset: u64, len: u64)` section directory [`pieces`,
+     `merges`, `piece_hash_table`, `special_tokens`, `option_codes`,
+     `reserved_section`]; `184..256`: 72 zero-filled `reserved` bytes validated
+     `== 0`), followed by contiguous read-only tables (`token_offsets[vocab_size + 1]`,
      `token_utf8_blob`, open-addressed static `piece_hash_table` with
      `MADV_RANDOM` hint for zero-alloc lookup, `merges_u32_pairs` /
      `unigram_f32_scores`, and `special_token_ids` + flags). Expose a pure

@@ -64,13 +64,15 @@ raw-logit parity against `llama.cpp b12110` before `PERF-R2-02` and `ENG-05`.
    `ggml_abort_callback` -> `EngineSession<Dirty>` cleanup) and verify zero
    reallocations inside `eval_item` on both Steady State Arena and frozen
    `ggml_backend_sched_reserve` Compute Scratch.
-3. Verify numerical parity against `macos-cpu-ref` and frozen `llama.cpp b12110`
-   reference logits/probabilities across `DEC-01` golden vectors,
+3. Verify numerical parity live against `macos-cpu-ref` and the still-present
+   `llama.cpp b12110` runtime (before `ENG-05` freezes the reference fixtures
+   and removes `llama.cpp`) across `DEC-01` golden vectors,
    `n_ubatch`/`n_batch` chunk boundaries (`63/64/65/511/512/513` tokens),
    multi-question (`1/3/9`) + EN↔PL switches, plus physical `floor-ipad`
    (`<= 124 MiB`, `< 115 MiB` real-load gate) and `floor-mac` (`<= 730 MiB`
-   XPC) runs (`PERF-01`, `PERF-11`). Calibrate exact raw option-logit
-   tolerances for `ENG-05` (target `<= 0.05` CPU / `<= 0.10` Metal).
+   XPC) runs (`PERF-01`, `PERF-11`). Enforce binding raw option-logit parity
+   (`max_abs_diff <= 1e-2` CPU and Metal, calibrated tightest passing band
+   recorded for `ENG-05`).
 
 ## Verification and acceptance
 

@@ -77,7 +77,7 @@ profiles:
   macos-decision:
     calibrated_on:
       device_model: Mac16,12
-      os_version: "26.x"
+      os_version: "26.5.2"
       os_build: "25F84"
       ggml_tag: "<pinned llama.cpp/ggml tag, set in ENG-05>"
     profile_cap_mib: 730.00
@@ -110,6 +110,6 @@ profiles:
     native_alloc_stability:
       adapter: darwin_malloc_all_zones_and_footprint
       autoreleasepool_required: true  # mandatory @autoreleasepool around Metal eval_item (ADR-0085)
-      iter_window: [20, 100, 200]
-      max_monotonic_slope_kib_per_iter: 1.0  # zero sustained leak across Metal driver pool churn
-      max_jitter_kib: 256  # [assumption until ENG-05 calibrates Metal AGX driver jitter on floor-mac]
+      iter_window: [10, 100, 200]
+      max_monotonic_slope_kib_per_iter: 0.0  # zero sustained leak across Metal driver pool churn
+      max_jitter_kib: 256  # [assumption until ENG-04/ENG-05 calibrates Metal AGX driver jitter on floor-mac]

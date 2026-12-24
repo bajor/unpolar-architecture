@@ -67,17 +67,19 @@ C/C++ `libmalloc` stability check, and `FORM-02` verification (`Kani` + `Miri`
      `VerifiedPlan.compute_arena_bytes` before admission, and frozen (zero
      `sched_reserve` or reallocation calls during `eval_item`).
 3. Verify the **per-thread fail-open `TrackingSystemAlloc`** (feature-gated
-   `global-tracking-alloc`, scoped to the active decode `pthread_self()` so
-   concurrent host threads calling `PromptFitPort`/`cancel`/tests are never
-   intercepted; hard-fail **only** in tests/`bench/`/`TCB-01` via
+   `global-tracking-alloc`, using a thread-local hot-path depth counter
+   `#[thread_local]` / `pthread_getspecific` TLS so concurrent host threads
+   calling `PromptFitPort`/`cancel`/tests are never intercepted; hard-fail
+   **only** in tests/`bench/`/`TCB-01` via
    `#[cfg(any(test, feature = "strict-alloc-audit"))]`, while production
    release builds allow the allocation for true fail-open without `SIGABRT`
    and increment `HOT_PATH_VIOLATIONS`), **and** the **OS-scoped,
    backend-aware `MemoryTelemetry` native-allocation check** (on Apple:
    `malloc_get_all_zones` — not default zone alone — plus
    `ledger_phys_footprint` monotonic linear-slope `<= 0` across iter
-   `10..100..200` with CPU vs Metal calibrated jitter bounds from `ENG-01`,
-   and mandatory `@autoreleasepool` around Metal `eval_item`).
+   `10..100..200` with CPU vs Metal calibrated jitter bounds from `ENG-01`
+   [iOS CPU] and `ENG-04`/`ENG-05` [macOS Metal], and mandatory
+   `@autoreleasepool` around Metal `eval_item`).
 4. Write `FORM-02` verification harnesses covering both pure Rust and the real
    C++/FFI/Swift boundary:
    - **Parametric small-`N` `Kani` (`#[kani::proof]` with explicit bounded

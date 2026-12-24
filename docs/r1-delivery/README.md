@@ -460,7 +460,7 @@ All three cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-o
 - [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in `unpolar-inference`; inline spec [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
 - [078a Measure on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in `unpolar-inference`; inline spec [078a-bdd](tasks/078a-bdd-measure-every-push.md)
 - [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in `unpolar-inference`; inline spec [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
-- [071e Qualify 4-bit `pico-t Q4_K_M` quality gates and iOS 4-bit inference on `floor-mobile` & 6 GB iPhone (ADR-0077)](tasks/071e-ios-4bit-quant-and-runtime-qualification.md), in `unpolar-inference`; inline spec [071e-bdd](tasks/071e-bdd-ios-4bit-quant-and-runtime-qualification.md)
+- [071e Qualify 4-bit `pico-t Q4_K_M` quality gates and iOS 4-bit inference on `floor-mobile` & admitted >= 8 GB mobile floor (ADR-0077)](tasks/071e-ios-4bit-quant-and-runtime-qualification.md), in `unpolar-inference`; inline spec [071e-bdd](tasks/071e-bdd-ios-4bit-quant-and-runtime-qualification.md)
 - [071f Publish qualified R1 `pico-t` (`Q4_K_M` + trimmed vocab) on public Hugging Face from Mac (ADR-0077)](tasks/071f-publish-r1-picot-q4-huggingface.md), in `unpolar-post-training`; inline spec [071f-bdd](tasks/071f-bdd-publish-r1-picot-q4-huggingface.md)
 - [071a Fetch, verify and bundle platform default models (MODEL-02)](tasks/071a-fetch-and-bundle-default-models.md)
 - [072a Pin the engine and serve decisions through the port](tasks/072a-pin-engine-and-serve-port.md); inline spec [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)

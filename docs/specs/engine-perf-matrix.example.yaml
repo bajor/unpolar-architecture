@@ -36,7 +36,7 @@ benchmark_protocol:
   thermal_readiness_gate:
     inter_row_cooldown: true
     canary_throughput_band_pct: 5.0  # 1-item canary within +/-5% of cold-nominal reference before each row
-  noise_band_formula: "max(3.0%, ceil(3 * IQR / median)) over >= 5 unchanged runs across reboots"
+  noise_band_formula: "max(3.0, ceil(300.0 * IQR / median)) in percentage points over >= 5 unchanged runs across reboots"
   wireless_devicectl_guard:
     crash_log_fallback: systemCrashLogs_ips
     require_on_device_completion_timestamp: true
@@ -77,6 +77,7 @@ max_regression_pct:
 # and absolute ms band for warm model_load_ms jitter.
 dual_baseline:
   cumulative_anchor: "<owner-approved milestone tag/SHA, initialized at ENG-05>"
+  pre_anchor_policy: "skipped_pre_anchor until ENG-05 sets cumulative_anchor; hard FAIL if empty from ENG-05 onward"
   max_cumulative_drift:
     item_latency_p95_ms_pct: 5.0
     state_prefill_p95_ms_pct: 5.0

@@ -63,8 +63,10 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
    binary size delta, post-free footprint, **physical C/C++ `malloc_get_all_zones`
    and `ledger_phys_footprint` variance & monotonic slope across `eval_item`
-   iterations `10..100..200`** (calibrating `native_alloc_stability.max_jitter_kib`
-   in `contract/hardware-tcb.yaml` per [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
+   iterations `10..100..200`** (calibrating `ios-decision` CPU
+   `native_alloc_stability.max_jitter_kib` in `contract/hardware-tcb.yaml`;
+   `macos-decision` Metal jitter is calibrated separately in `ENG-04`/`ENG-05`
+   per [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
    `calibrated_on` (`device_model`, `os_version`, `os_build`, `ggml_tag`), and
    the initial calibrated iOS TCB residuals (`os_baseline_mib`,
    `mapped_overhead_mib`, and clean pre-hot-path `allocator_slack_mib` without
