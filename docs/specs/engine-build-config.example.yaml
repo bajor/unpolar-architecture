@@ -13,6 +13,11 @@ release: R2
 # Backend name mapping: `backend-ggml-cpu-accelerate` maps to crate
 # `crates/backend-ggml-cpu` with `crates/ggml-sys` features `cpu` + `accelerate`
 # (`GGML_BLAS=ON`, `GGML_BLAS_VENDOR=Apple`).
+# Linkage audit split: `required_symbols` (`nm`) runs on static `.a` slices
+# inside `UnpolarEngine.xcframework` as well as linked images; `required_links`
+# (`otool -L`) runs only on linked Mach-O images (CLI binaries, test-linked
+# images in `verify-artifact`, and final `.appex`/`.app`/XPC binaries), since
+# static archives carry no `LC_LOAD_DYLIB` load commands.
 ggml:
   sys_crate: crates/ggml-sys
   upstream_tag: "<pinned tag>"
@@ -92,9 +97,10 @@ profiles:
       optional_r2_adapters:
         - backend-coreml-ane
       required_links:
-        - Accelerate
+        - Accelerate  # checked via `otool -L` on linked Mach-O images (test-linked image / `.appex` / `.app`)
       required_symbols:
-        - ggml_backend_blas_init
+        - ggml_backend_blas_init  # checked via `nm` on static `.a` slices and linked images
+        - cblas_sgemm
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
@@ -146,9 +152,10 @@ profiles:
       optional_r2_adapters:
         - backend-coreml-ane
       required_links:
-        - Accelerate
+        - Accelerate  # checked via `otool -L` on linked Mach-O images (test-linked image / `.appex` / `.app`)
       required_symbols:
-        - ggml_backend_blas_init
+        - ggml_backend_blas_init  # checked via `nm` on static `.a` slices and linked images
+        - cblas_sgemm
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - cuda
@@ -186,9 +193,10 @@ profiles:
       enabled:
         - backend-ggml-cpu-accelerate
       required_links:
-        - Accelerate
+        - Accelerate  # checked via `otool -L` on linked Mach-O images (test-linked image / `.appex` / `.app`)
       required_symbols:
-        - ggml_backend_blas_init
+        - ggml_backend_blas_init  # checked via `nm` on static `.a` slices and linked images
+        - cblas_sgemm
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
