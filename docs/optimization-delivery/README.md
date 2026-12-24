@@ -66,8 +66,15 @@ Legend: --> must have its record before. [O09] records gate G1 of 34.6,
 [O13] + [078c] -----------------------------------+
 [O14] --> [O15 final run]
 [ENG-05] (R2) --> [O12 engine]
+[ENG-05b] (R2 unpolar cutover) --> [O14]
 [O10] [O11] --> [O12 engine] (re-measure on the Rust engine)
 ```
+
+**[owner schedule guard, 2026-12-24 UTC, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)]**
+Calendar cutoff `2027-03-01` (`O09`): if R2 `ENG-04` has not started by
+`2027-03-01`, pause `llama.cpp`-only R1 experiments (`O10`, `O11`, `O13`) and
+focus `O05`–`O08` strictly on transferable `ggml`/hardware findings (`O06`,
+`O07`) so R2 lands cleanly before the June 2027 DSS talk.
 
 ## Cards
 
@@ -76,7 +83,7 @@ Legend: --> must have its record before. [O09] records gate G1 of 34.6,
 | [O01](tasks/O01-baseline-and-cost-model.md) | What does one item cost on `floor-mobile`, and how does it split into state and question? | T05, 2027-01-04 |
 | [O02](tasks/O02-time-profile.md) | Where does the time of one item go? | T06, 2027-01-11 |
 | [O03](tasks/O03-bound-analysis.md) | Is each part bound by compute, by memory traffic or by overhead? | T07, 2027-01-18 |
-| [O04](tasks/O04-memory-by-step.md) | Where do the 118.9 MB go in the real handler? | T08, 2027-01-25 |
+| [O04](tasks/O04-memory-by-step.md) | Where do the `107.89 MiB` (iPad handler) / `113.64 MiB` (iPhone app) go? | T08, 2027-01-25 |
 | [O05](tasks/O05-threads-and-pool.md) | How many threads, and does a persistent pool help? | T09, 2027-02-01 |
 | [O06](tasks/O06-arm-target.md) | Which ARM instructions can the build use on every admitted device? | T10, 2027-02-08 |
 | [O07](tasks/O07-int8-matmul.md) | Is an int8 product faster and lighter than dequantize-and-SGEMM? | T11, 2027-02-15 |

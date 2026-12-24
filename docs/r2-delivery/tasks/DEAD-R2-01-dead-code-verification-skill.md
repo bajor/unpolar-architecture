@@ -18,7 +18,9 @@ over the whole repository, and remove the dead code it confirms
 (gate `DEAD-01`). R1 may leave code that no release path reaches
 **[assumption: unmeasured until the first run]**, and R2 then replaces
 llama.cpp (`ENG-05`); starting R2 from a tree without dead code keeps the
-engine work from carrying it. `ENG-01` waits for this card.
+engine work from carrying it. (`ENG-01` is decoupled from this card so
+physical iPad headroom can be measured early per
+[ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md).)
 
 Dead code here means code that no build target, entry point or test reaches:
 unused functions, types, methods, constants and files, unused exports and
@@ -74,10 +76,13 @@ service and its license is compatible with Apache-2.0.
    remove every confirmed finding in one small PR per repository, with the
    repository's full local gate green. Code that ships in R2, R3 or R4 work
    already planned stays only with an allowlist entry naming its card.
-5. **Make it a pre-push check.** Wire the skill into each repository's
-   `pre-push` hook beside its existing verification skills. Gate `DEAD-01`
-   in [section 20.3](../../20-enforcement.md#203-gate-catalog) is already
-   defined; update its row if the command differs.
+5. **Split fast `pre-push` vs whole-repo CI (`ADR-0085`):** keep fast
+   dead-code tools (`rustc -D dead_code -D unused`, `cargo-machete` rather than
+   nightly `cargo-udeps`, `knip`, `vulture`) in `pre-push`, and run whole-repo
+   Swift `Periphery` (full Xcode build + index store) in PR Stage `B` and
+   Nightly CI so local `git push` is not slowed by 1–5 min Xcode index rebuilds.
+   Gate `DEAD-01` in [section 20.3](../../20-enforcement.md#203-gate-catalog)
+   is already defined; update its row if the command differs.
 
 ## Done when
 

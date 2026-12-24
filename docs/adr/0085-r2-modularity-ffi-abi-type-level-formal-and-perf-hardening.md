@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0072 (aligns 078p real-load Safari tab-pressure gate to the tightest admitted >= 8 GB mobile floor device), 0074 (two-level ModelExecutor + unpolar-ggml-runtime seam, versioned cross-platform unpolar-ffi C ABI with UnpolarByteSource/cancel_flag/caller error buffer, 128-byte .uvocab v1 header with normalizer_id and flags, GGML_METAL_EMBED_LIBRARY=ON and SwiftPM linkerSettings, forbidden_links vs forbidden_symbols), 0075 (splits ENG-04 into ENG-04a/ENG-04b, adds unpolar cutover card ENG-05b, defines LlamaRuntime coexistence isolation), 0076 (fixes PERF-13 milestone cumulative_anchor, per-metric thresholds, activation_release filtering, N>=20 + canary thermal gate + TelemetrySink + PrefillGraph/QuestionGraph lm_head slicing), 0080 (two-domain Static Arena Steady State + frozen ggml_backend_sched_reserve Compute Scratch, TLS fail-open TrackingSystemAlloc, backend-aware @autoreleasepool + linear-slope libmalloc check, parametric small-N Kani + ASan/UBSan/TSan + BPE differential fuzzing + raw-logit ENG-05 parity), 0084 (fixes ENG-02a sealed traits, EngineSession Dirty/Drop/active_lang, Bytes(u64) verify_plan, AdmittedModel->VerifiedPlan->BoundArena witness chain, Swift 6 ~Copyable + actor boundary, and overkill simplifications)"
+amends: "0072 (aligns 078p real-load Safari tab-pressure gate to the tightest admitted >= 8 GB mobile floor device), 0074 (two-level ModelExecutor + unpolar-ggml-runtime seam, versioned cross-platform unpolar-ffi C ABI with UnpolarByteSource/cancel_flag/caller error buffer, 128-byte .uvocab v1 header with normalizer_id and flags, GGML_METAL_EMBED_LIBRARY=ON and SwiftPM linkerSettings, forbidden_links vs forbidden_symbols), 0075 (splits ENG-04 into ENG-04 + ENG-04b, adds unpolar cutover card ENG-05b, defines LlamaRuntime coexistence isolation), 0076 (fixes PERF-13 milestone cumulative_anchor, per-metric thresholds, activation_release filtering, N>=20 + canary thermal gate + TelemetrySink + PrefillGraph/QuestionGraph lm_head slicing), 0080 (two-domain Static Arena Steady State + frozen ggml_backend_sched_reserve Compute Scratch, TLS fail-open TrackingSystemAlloc, backend-aware @autoreleasepool + linear-slope libmalloc check, parametric small-N Kani + ASan/UBSan/TSan + BPE differential fuzzing + raw-logit ENG-05 parity), 0084 (fixes ENG-02a sealed traits, EngineSession Dirty/Drop/active_lang, Bytes(u64) verify_plan, AdmittedModel->VerifiedPlan->BoundArena witness chain, Swift 6 ~Copyable + actor boundary, and overkill simplifications)"
 ---
 # ADR-0085: R2 pre-implementation hardening — modular runtime seam, versioned cross-platform FFI ABI, sound type-level design, pragmatic formal/sanitizer verification, and predictable performance
 
@@ -69,7 +69,7 @@ Facts verified in this repository:
 **[user requirement, 2026-12-24 UTC]**
 
 1. **Two-level engine modularity seam and policy/mechanism split (`ENG-02`,
-   `ENG-04a`, `ENG-04b`, `FV-02`).**
+   `ENG-04`, `ENG-04b`, `FV-02`).**
    - `crates/unpolar-core` (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`)
      owns a backend-agnostic `ModelExecutor` trait (`prefill`,
      `checkpoint_or_copy_state`, `eval_suffix`, `reset`) and parameterizes
@@ -167,7 +167,7 @@ Facts verified in this repository:
      allocation (true fail-open, zero `SIGABRT`) and increment a diagnostic
      counter.
    - Mandate `@autoreleasepool` inside the Metal `eval_item` boundary
-     (`ENG-04a`/`ENG-04b`), inspect all zones via `malloc_get_all_zones` behind
+     (`ENG-04`/`ENG-04b`), inspect all zones via `malloc_get_all_zones` behind
      an OS-scoped `MemoryTelemetry` adapter, calibrate CPU vs Metal thresholds
      and monotonic slope (`<= 0` growth over iter 10..100..200) in `ENG-01`, and
      pin `calibrated_on: { device_model, os_version, os_build, ggml_tag }` +
@@ -199,7 +199,7 @@ Facts verified in this repository:
      `SupersedeTimeout`/`Reload`.
 
 5. **Packaging, linkage, coexistence isolation, and `unpolar` cutover card
-   (`ENG-02`, `ENG-04a`, `ENG-04b`, `ENG-05`, `ENG-05b`, `BUILD-01`).**
+   (`ENG-02`, `ENG-04`, `ENG-04b`, `ENG-05`, `ENG-05b`, `BUILD-01`).**
    - Pin `crates/ggml-sys` explicitly to the `ggml/` subtree of pinned
      `ggml-org/llama.cpp` (guaranteeing every Qwen3.5 Gated DeltaNet op).
    - Mandate `GGML_METAL_EMBED_LIBRARY=ON` (and `GGML_METAL_SHADER_DEBUG=OFF`)
@@ -214,7 +214,7 @@ Facts verified in this repository:
      `forbidden_links` (Mach-O `LC_LOAD_*` framework/dylib names) from
      `forbidden_symbols` (exact C-API prefixes like `_llama_model_`,
      `_llama_decode`, preventing false positives on Rust `LlamaBpe`).
-   - Split `ENG-04` into `ENG-04a` (GGUF v3 `mmap` loader + `ggml-sys` +
+   - Split `ENG-04` into `ENG-04` (GGUF v3 `mmap` loader + `ggml-sys` +
      Apple backend adapters + `ggml_threadpool`/QoS/`GGML_NATIVE=OFF` + Metal
      residency/GPU proof) and `ENG-04b` (Qwen3.5 hybrid GDN+Attention graph +
      2-slot `HybridStateSlots` + `PrefillGraph`/`QuestionGraph` sliced
@@ -263,8 +263,8 @@ Facts verified in this repository:
   `engine-perf-matrix.example.yaml`, `hardware-tcb.example.yaml`,
   `modules.example.yaml`, `state-freshness-contract.yaml`,
   `r1-delivery-contract.yaml`, `budgets.example.yaml`.
-- Updated/new R2 cards: `ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `ENG-04a` +
-  `ENG-04b` (replacing monolithic `ENG-04`), `ENG-05`, `ENG-05b` (new
+- Updated/new R2 cards: `ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `ENG-04` +
+  `ENG-04b`, `ENG-05`, `ENG-05b` (new
   `github.com/bajor/unpolar` cutover card), `FV-01`..`FV-03`, `PERF-R2-01`,
   `PERF-R2-02`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, plus `078p` floor
   alignment.

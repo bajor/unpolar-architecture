@@ -34,8 +34,11 @@ generates the local anti-drift `verify-product-formal` skill
    using pinned JRE/TLC and `/statechart` (Nightly and R3 release `FORM-01`):
    - `ByomJetsamProbe.tla` (`BYOM-03` / `BYOM-04`): models `WriteMarker`,
      `LoadCandidate`, `RunFixture`, `Unload`, `ClearMarker`, non-deterministic
-     `JetsamSigkill` at every step, and `NextLaunchRecovery`, proving
-     `ActiveTupleAlwaysUsable`, `NoCrashLoopOnRejected`, and
+     `JetsamSigkill` (and user force-quit) at every step, and
+     `NextLaunchRecovery`, proving `ActiveTupleAlwaysUsable`,
+     `NoAutoResumeCrashLoop` (`InterruptedProbe` refuses automatic resume so
+     zero crash loop can occur while allowing an explicit user-initiated retry
+     after warning instead of irreversible hash blacklisting), and
      `MarkerBeforeAnyWeight`.
    - `ModelActivationRollback.tla` (`model-management`, `077` / `BYOM-04`):
      proves never activating an unvalidated, mismatched, or `PromptFit`-failing

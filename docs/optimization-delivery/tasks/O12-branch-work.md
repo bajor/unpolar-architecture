@@ -26,11 +26,16 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
    R1's engine.
 2. The changes O09 ranked highest by predicted gain, one per change, each
    above the kernels: for example the graph built once per model and reused
-   per item, one thread pool kept across items, or the state copied per
+   per item, `PrefillGraph` (skipping `lm_head`) and `QuestionGraph` (slicing
+   `lm_head` to 2–5 option-code rows via `ggml_get_rows`), one persistent
+   `ggml_threadpool_t` kept across items, or the 2-slot state copied per
    question without a new allocation. A change that needs a kernel the
    existing backends do not have is out of scope, and a result that needs a
-   patched ggml kernel (O07, O11) waits for the owner's decision
-   ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+   patched `ggml` kernel (`O07`, `O11`) uses the `POL-01`-protected
+   `ggml.patches[]` array (`path`, `sha256`, `upstream_pr`) with owner approval
+   ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
+   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
 3. Each change with its own M1, M2, M3,
    and build digests (PERF-08, BUILD-01).
 4. The Rust engine reaches the app only in a DecisionKit release (REL-02,
