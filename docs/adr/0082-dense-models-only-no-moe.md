@@ -24,9 +24,10 @@ Facts this decision rests on:
 - **[verified, sections 29.3 and 36.2]** Weights load only through a
   read-only file mapping (`mmap`), and the artifact caps count every byte of
   the file: `<= 572 MiB` on `ios-decision`, `<= 858 MiB` on `macos-decision`.
-- **[verified, section 36.2 class 4]** The workload is a long prefill and a
-  one-token readout: a post of up to 1,200 characters plus a filter, at
-  least 600 post tokens of `n_ctx`, and one option code read out.
+- **[verified, section 36.2 class 4]** The workload is a prefill and a
+  one-token readout: a post of up to 1,200 characters plus a filter, with
+  at least 600 tokens of `n_ctx` reserved for the post, and one option code
+  read out.
 - **[verified, llama.cpp `b12110` `src/llama-arch.cpp` and
   `ggml/include/ggml.h`]** GGUF marks an MoE model by its own architecture
   name (for example `qwen35moe` next to dense `qwen35`), by seven metadata
@@ -49,15 +50,17 @@ Facts this decision rests on:
    `pico-t` are already dense.
 2. **What counts as MoE [design choice].** A GGUF is MoE when any one of
    these signals holds, read from its header and tensor index:
-   - its `general.architecture` is a family that BYOM-02's architecture
-     allowlist marks `moe` (the allowlist marks every family `dense` or
-     `moe`; a family outside it is already refused there);
+   - its `general.architecture` is on the engine's list of known MoE
+     family names (for example `qwen35moe`), a list that only names the
+     refusal and admits nothing;
    - a metadata key of the form `<arch>.*expert*count` is greater than 0;
    - a tensor's base name (between `blk.N.` and the `.weight` or `.bias`
      suffix) starts with `ffn_gate_inp` or ends with `_exps` or `_chexps`.
 
-   BYOM-02's operator allowlist excludes `GGML_OP_MUL_MAT_ID`, which every
-   expert tensor uses, so a model that no signal catches still fails there.
+   The MoE check runs before BYOM-02's refusal of an architecture outside
+   its allowlist, so an MoE model gets the MoE reason code. BYOM-02's
+   operator allowlist excludes `GGML_OP_MUL_MAT_ID`, which the routed expert
+   matrices (`*_exps`) use, as a second barrier.
    Whether Core ML imports are admitted at all is open in BYOM-01
    (section 36.4 question 2); if they are, BYOM-01 applies this rule to the
    architecture the manifest declares and gives it a gate.
@@ -78,10 +81,11 @@ Facts this decision rests on:
    coverage is an assumption].** The hoped-for gain of MoE under `mmap` is
    that untouched experts stay on disk. A prefill of hundreds of tokens
    routes each token to its own `k` experts, so nearly every expert of every
-   layer is touched for every post. Example with uniform routing: `E = 64`,
-   `k = 8`, 600 prefill tokens. All 600 tokens skip a given expert with
-   probability `(1 - 8/64)^600 = 0.875^600`, about `1.6e-35`, so every
-   expert is read. Real routing is not uniform **[assumption, unmeasured]**,
+   layer is touched. Example with uniform routing, `E = 64`, `k = 8`: all
+   600 tokens of a post at the upper bound skip a given expert with
+   probability `(1 - 8/64)^600 = 0.875^600`, about `1.6e-35`; a short post
+   of 50 tokens skips it with probability `0.875^50`, about `1.3e-3`, and
+   the posts of one browsing session together read every expert. Real routing is not uniform **[assumption, unmeasured]**,
    but it would have to leave whole experts unused across every post to
    help. The resident set is then the whole file, as for a dense model.
 2. **The caps count total bytes, not active bytes [design choice].** The
