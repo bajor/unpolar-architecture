@@ -76,11 +76,11 @@ Facts:
      and `ENG-05` replaces `llama.cpp` — scheduled after DSS June 2027, **or
      immediately before the talk if R2 finishes ahead of schedule** (owner
      note: the team works efficiently). Covers `BYOM-01`..`BYOM-06`, `077`,
-     `FV-04`, `ANE-01`, and imported site documents (`080`..`082a`).
+     `FV-04`, `ANE-01`, imported site documents (`080`..`082a`), and Bombadil
+     Safari recheck (`BMB-R3-01`).
    - **R4 (Open model tuning and full CUDA builds):** renumbers the former R3
      open model tuning release (`ADR-0081`) to `R4`, adding full
-     `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`) and Bombadil
-     recheck (`BMB-R4-01`) alongside `066b`/`066e`/`066f`/`066h`/`066j`/`078d`,
+     `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`) alongside `066b`/`066e`/`066f`/`066h`/`066j`/`078d`,
      loops `L0`, `L1`, `L2`, `L5`, and track `D` (`D-01`, `D-02`).
    - Allowed `REL-01` release identifiers become `{R1, R2, R3, R4}` (`docs/20`,
      `docs/05`, `docs/25`, `linear_plan.py`).
@@ -210,8 +210,8 @@ Facts:
 
 - R1 remains strictly untouched ([ADR-0055](0055-inference-only-until-dss-2027.md)).
 - New cards `ARCH-SYNC-R2-01` (R2 start), `ENG-02a` (R2 type-level design),
-  and `ENG-R4-01` (R4 full CUDA builds); `BMB-R3-01` renumbered to `BMB-R4-01`
-  (R4); new R2-only gate `ARCH-SYNC-01`
+  and `ENG-R4-01` (R4 full CUDA builds); `BMB-R3-01` sits in R3 alongside
+  imported sites (`080`..`082a`); new R2-only gate `ARCH-SYNC-01`
   mirrored in `docs/20-enforcement.md` and `verify_architecture.py`.
 - Updated specs: `hardware-tcb.example.yaml`, `engine-build-config.example.yaml`,
   `engine-perf-matrix.example.yaml`.
