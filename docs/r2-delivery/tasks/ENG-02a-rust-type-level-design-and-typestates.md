@@ -47,9 +47,13 @@ latency overhead ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-har
      `unpolar_core::plan_validator`; it is the **only** accepted input to
      `BoundArena::alloc_once(plan: VerifiedPlan)` and
      `BoundedArenaBackend::bind`.
-   - Enforce dual thresholds on `ios-decision` inside `verify_plan`: hard
-     reject above `profile_cap_mib` (`124.00 MiB`) and warning / stricter limit
-     `< 115.00 MiB` (`real_load_gate_mib`) for project default models
+   - Enforce dual thresholds on `ios-decision` inside `verify_plan` against
+     the static plan total `plan_total_mib = certified_arena_mib +
+     total_tcb_mib + product_reserve_mib` using `contract/hardware-tcb.yaml`
+     (single home): hard reject (`PlanReject::OverProfileCap`) above
+     `profile_cap_mib` (`124.00 MiB`) for all models, and
+     `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` (`real_load_gate_mib`)
+     for project default models (warning for user-imported BYOM models)
      ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
 3. **Session-isolation typestate (`EngineSession<'a, S>` + RAII `HotPathGuard`):**
    - Zero-size marker types `Idle` and `Prefilled` (`PhantomData<S>`, `0 B`

@@ -36,7 +36,9 @@ permanently live and is never archived; after each architecture update,
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
    imported site documents — after the talk, or immediately if R2a finishes
    ahead of schedule; [ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
-   withdraws deterministic inference). R3 is the project's open model
+   withdraws deterministic inference). R3 adds full `windows-cuda`/`linux-cuda`
+   engine builds (`ENG-R3-01`, [ADR-0084](docs/adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   and the project's open model
    tuning: it fine-tunes basal models on openly licensed public datasets with
    the public `github.com/bajor/unpolar-training`, measures every trained
    model against its original and releases it only when shown to be no

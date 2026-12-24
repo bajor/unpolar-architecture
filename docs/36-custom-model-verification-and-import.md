@@ -122,25 +122,43 @@ Key architectural invariants of the 4-layer flow:
    and carry a persistent *User-imported* badge (and *Uncalibrated* when no
    calibration file is supplied).
 
-## 36.4 Open design questions blocking R2 implementation (`BYOM-01`)
+## 36.4 Open design questions blocking R2b implementation (`BYOM-01`)
 
-The following eight areas are **not yet specified** and constitute the hard
-design blocker [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
+Per [ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md), R2a
+engine-first design decisions (Rust workspace boundaries, `BUILD-01`
+configurator schema, `ENG-01` iPad spike criteria, `.uvocab` v1 /
+`tok-bpe-bytelevel`, dual-threshold `verify_plan`, pragmatic Rust type-level
+design `ENG-02a`, `contract/hardware-tcb.yaml` / `TCB-01`, and
+correctness-first `FORM-01`/`FORM-02`) are owned directly by R2a cards
+(`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `FV-01`, `FV-02`, `FV-03`) and do
+not block on `BYOM-01`.
+
+The following **six** R2b BYOM-specific areas remain open and constitute the
+hard design blocker
+[BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
 (mirrored in `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`)
-before any R2 implementation starts:
+before any R2b BYOM, Core ML ANE, or imported-site implementation starts:
 
 1. **Generalized declarative decision contract (non-basal prompt & readout
-   adapter).** How a manifest declares chat template, system framing,
-   prompt-injection neutralization, option-code tokens (2 to 5 choices) and
-   probability extraction for arbitrary instruction/base GGUF models (e.g.,
-   Qwen, Llama, Gemma, Phi) without executable code and without free-text
-   generation.
-2. **Admitted runtime scope in R2.** Which architecture families beyond
-   `qwen35` the Rust core implements in R2, since each needs a forward graph
-   in the core ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md) decision 3), and whether a bundled Core ML
-   adapter is also designed (for encoder/classifier models such as Julia-1).
-   Only dense families are candidates: MoE families are refused
-   ([ADR-0082](adr/0082-dense-models-only-no-moe.md), class 8 of section 36.2).
+   adapter) and `contract/VERSION` v2+ / `PreparationStamp` schema.** How a
+   manifest declares chat template, system framing, prompt-injection
+   neutralization, option-code tokens (2 to 5 choices), and probability
+   extraction for arbitrary instruction/base GGUF models (e.g., Qwen, Llama,
+   Gemma, Phi) without executable code and without free-text generation, plus
+   the machine-readable BYOM GGUF architecture/operator/quantization allowlist,
+   the `contract/VERSION` MAJOR bump schema, and user-imported
+   `PreparationStamp` semantics preserving R1's 5-field invariant (`MODEL-03`).
+2. **Admitted R2b runtime scope and optional non-BPE tokenizers.** Which dense
+   architecture families beyond `qwen35` the Rust core implements for BYOM
+   (since each needs a forward graph in `unpolar-core`,
+   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md) decision 3),
+   whether a concrete BYOM model requires enabling `tok-unigram-spm` or
+   `tok-wordpiece` beyond R2a's `tok-bpe-bytelevel`
+   ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)), the
+   closed `TOK-02` clause 6 tokenizer list for BYOM variants, and whether R2b
+   admits user models through `backend-coreml-ane` (`ANE-01`). MoE families
+   are refused ([ADR-0082](adr/0082-dense-models-only-no-moe.md), class 8 of
+   section 36.2).
 3. **On-device latency qualification policy.** Exact threshold split between
    hard rejection (e.g., unable to finish within timeout or worst-case cap)
    and user-acknowledged warning (models slower than `pico`/`pico-t` yet
@@ -150,8 +168,8 @@ before any R2 implementation starts:
 4. **iOS probe execution context parity.** How layer (3) accounts for the
    measured memory delta between the containing app (UIKit overhead, ~5.5 MiB
    heavier on iPad M-2026-12-09) and `SafariWebExtensionHandler` so valid
-   models near the `124 MiB` cap are neither falsely rejected nor allowed to
-   crash Safari.
+   models near the `124 MiB` cap (`real_load_gate_mib: 115.00 MiB` warning for
+   imported models) are neither falsely rejected nor allowed to crash Safari.
 5. **Existing user filters across tokenizer changes.** Exact UX and domain
    behavior when a user activates an imported model whose tokenizer makes an
    already-saved domain filter exceed `n_ctx` (`PromptFitPort` mismatch) or
@@ -160,54 +178,10 @@ before any R2 implementation starts:
    Canonical bundle layout (single `.unpolar-model` archive vs directory
    manifest) and maximum decompressed/tensor bounds (`MODEL-06` unsafe
    archives).
-7. **Modular Rust core, single `crates/ggml-sys`, `PURE-01` (`#![no_std]` + `alloc`),
-   `.uvocab` v1 streaming compiler & `extern "C"` FFI (`unpolar-inference`,
-   `ADR-0074`).** Exact workspace boundary between the shared Rust core
-   (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` enforced by
-   `verify_inference_contract.py` / `source_checks.py` under `PURE-01`,
-   `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + OOM
-   boundary, and one shared `crates/ggml-sys` parameterized by Cargo features
-   to prevent `ggml_*` symbol collisions), thin Swift `DecisionKit` wrapper
-   linking `UnpolarEngine.xcframework` (`libtool -static` + `libc++`), and
-   compile-time-selectable pluggable backend adapter crates (`backend-ggml-cpu`,
-   `backend-ggml-metal`, `backend-ggml-cuda`, `backend-coreml-ane` — existing
-   kernels only, none of the project's own,
-   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)); Single Vocab
-   Ownership (holding by construction once
-   [ENG-05](r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md)
-   removes llama.cpp's model layer and its `llama_vocab`), canonical `.uvocab`
-   v1 read-only `mmap` format and `<= 16 MiB` streaming on-device compiler, and
-   3-tier deterministic tokenizer-model checks (`TOK-02`); the declarative build
-   configurator schema and post-build `forbidden_links` checks
-   ([`engine-build-config.example.yaml`](specs/engine-build-config.example.yaml),
-   `BUILD-01`); the mandatory physical `floor-ipad` Rust memory spike gate
-   ([`ENG-01`](r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md));
-   the machine-readable GGUF architecture, GGML operator and quantization
-   allowlist maintained across ggml upgrades; the `contract/VERSION`
-   MAJOR bump schema; and how `PreparationStamp` supports user-imported models
-   without weakening R1's 5-field invariant (`MODEL-03`).
-8. **Static Arena execution, pragmatic Rust type-level design (`ENG-02a`),
-   `contract/hardware-tcb.yaml` (`TCB-01`), and correctness-first formal
-   verification (`FORM-01`, `FORM-02`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
-   [ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)).**
-   Exact `ExecutionPlan` and dual-threshold `verify_plan` schema in pure
-   `#![no_std]` Rust (`124 MiB` hard cap + `< 115 MiB` `real_load_gate_mib`
-   warning/limit for iOS defaults), mandatory Alexander Granin type-level
-   patterns (`Bytes`, `AlignedOffset`, `TokenId`, `SeqId`, `FiniteProb`,
-   `VerifiedSha256`, `UnverifiedPlan -> VerifiedPlan -> BoundArena<'a>`,
-   `EngineSession<'a, Idle | Prefilled>` + RAII `HotPathGuard`, ADTs
-   `Provenance`/`Calibration`), `BoundedArenaBackend` buffer binding,
-   `TrackingSystemAlloc` (`0 B` Rust heap alloc) + default `libmalloc`
-   `malloc_zone_statistics` and iter 10..100 footprint delta (`<= 16 KiB`),
-   tightened `allocator_slack_mib` (`measured + <= 2.00 MiB`) in protected
-   `contract/hardware-tcb.yaml`, correctness-first full `FORM-02` (`Kani` +
-   `Miri` + `cargo-fuzz`) on PR Stage `B`, and `FORM-01` TLA+ invariants
-   (`EngineSessionIsolation.tla` and `ByomJetsamProbe.tla` under Jetsam
-   `SIGKILL`).
 
 ## 36.5 Blocker exit criteria (`BYOM-01` acceptance)
 
-`BYOM-01` closes — unblocking R2 implementation — only when:
+`BYOM-01` closes — unblocking R2b implementation — only when:
 
 1. Every open question in section 36.4 has a concrete, owner-approved design
    recorded in this document, mirrored in a versioned schema under
