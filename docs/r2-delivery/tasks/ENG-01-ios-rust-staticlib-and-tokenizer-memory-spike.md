@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "PERF-R2-01", "POL-R2-01", "CI-R2-01", "DEAD-R2-01"]
+depends_on: ["PERF-R2-01", "POL-R2-01", "CI-R2-01", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
 owner_gate: true
 status: Deferred
 release: R2
@@ -58,8 +58,12 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
    binary size delta, post-free footprint, and the initial calibrated iOS TCB
    residuals (`os_baseline_mib`, `mapped_overhead_mib`, and pre-hot-path
-   `allocator_slack_mib` under `std::alloc::System`) to seed protected
-   `contract/hardware-tcb.yaml` in [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
+   `allocator_slack_mib` under `std::alloc::System`, **tightening
+   `allocator_slack_mib` from the legacy `13.00 MiB` down to the measured value
+   + at most `2.00 MiB` margin** per
+   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   to seed protected `contract/hardware-tcb.yaml` in
+   [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
    ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    and obtain explicit owner approval before `ENG-02` begins.
 

@@ -3,7 +3,7 @@ id: "CI-R2-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["BYOM-01"]
+depends_on: ["065-bdd"]
 owner_gate: true
 status: Deferred
 ---
@@ -16,8 +16,8 @@ frequently queued or abandoned PR jobs. Per owner instruction on 2026-12-18,
 `github.com/bajor/unpolar` were changed to manual advisory
 (`workflow_dispatch`) in GitHub Actions CI while full local macOS enforcement
 ran in `.githooks/pre-commit` and `.githooks/pre-push`. At the beginning of
-R2 — immediately after `BYOM-01` closes and before the R2 engine and BYOM
-tracks or the R3 training tracks begin — restore
+R2a — immediately after R1 releases (`065-bdd`) and before the R2a engine track,
+R2b BYOM tracks, or R3 training tracks begin ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)) — restore
 mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
 `macos-26` once runner capacity is reliable, or on dedicated macOS CI runners).
 
@@ -29,7 +29,7 @@ mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
 - [GitHub Actions automation](../../24-github-actions-automation.md#241-workflows)
 - [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)
 
-## Deliver (start of R2, after `BYOM-01`)
+## Deliver (start of R2a, after R1 `065-bdd`)
 
 1. In `github.com/bajor/unpolar-inference`:
    - Restore `.github/workflows/ci.yml` `check-swift` so it runs automatically
@@ -56,7 +56,7 @@ mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
 
 ## Stop conditions
 
-Do not start before R1 completes and owner approval closes `BYOM-01`. If
+Do not start before R1 completes (`065-bdd`). If
 GitHub-hosted `macos-26` runners remain capacity-constrained at the start of
 R2, escalate to the owner to provision a dedicated macOS CI runner rather than
 silently skipping the check.

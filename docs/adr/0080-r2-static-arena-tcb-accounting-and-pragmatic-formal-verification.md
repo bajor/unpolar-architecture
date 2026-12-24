@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0074 (adds Static Arena + verify_plan + TrackingSystemAlloc zero-alloc hot path and FORM-02 Kani/Miri/cargo-fuzz over unsafe/FFI/tokenizer boundaries; R1 unchanged), 0075 (requires FORM-01, FORM-02 and TCB-01 green via FV-03 before ENG-05 removes llama.cpp), 0076 (extends engine-perf-matrix and PERF-13 with blocking TCB-01 residual validation against contract/hardware-tcb.yaml)"
-amended_by: "0081 (the capture and sync TLA+ model is withdrawn), 0083 (withdraws deterministic inference DEC-03; EngineSessionIsolation.tla remains for cross-item state isolation and cancel safety)"
+amended_by: "0081 (the capture and sync TLA+ model is withdrawn), 0083 (withdraws deterministic inference DEC-03; EngineSessionIsolation.tla remains for cross-item state isolation and cancel safety), 0084 (adds dual-threshold verify_plan 124/115 MiB + tightened allocator_slack_mib, closes C/C++ libmalloc blind spot, removes artificial CI time throttling in engine FORM-01/FORM-02, adds mandatory Rust type-level design ENG-02a, and corrects section 4 state-machine count)"
 ---
 # ADR-0080: R2 Static Arena execution, calibrated TCB memory accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`)
 
@@ -63,11 +63,15 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
    intermediate compute scratch into a pre-allocated **Static Arena** sized once
    at model load:
    - A pure `#![no_std]` plan validator (`verify_plan` in `unpolar-core` /
-     `unpolar-admission`, zero `unsafe`) checks every proposed static
-     `ExecutionPlan` before a single byte of model memory is allocated:
-     non-overlapping live tensor byte intervals (`live(a) ∩ live(b) => disjoint(a, b)`),
-     alignment (`64 B` CPU / `16 KiB` GPU/page), checked `u64` arithmetic with
-     `steady_arena_bytes + compute_arena_bytes + tcb.total_bytes + product_reserve_bytes <= profile.cap_bytes`,
+     `unpolar-admission`, zero `unsafe`, returning a privately constructed
+     `VerifiedPlan` proof token per [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md))
+     checks every proposed static `ExecutionPlan` before a single byte of model
+     memory is allocated: non-overlapping live tensor byte intervals
+     (`live(a) ∩ live(b) => disjoint(a, b)`), alignment (`64 B` CPU / `16 KiB`
+     GPU/page), checked `u64` arithmetic with hard reject above
+     `steady_arena_bytes + compute_arena_bytes + tcb.total_bytes + product_reserve_bytes <= profile.cap_bytes`
+     plus, on `ios-decision`, a warning / stricter limit `< 115.00 MiB`
+     (`real_load_gate_mib`) for project default models ([ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)),
      `artifact_bytes <= profile.artifact_cap_bytes`, backend/ISA admissibility
      (no forbidden backends, no `CPU_REPACK`, `MMAP` only, `sequences_per_decode = 1`),
      and `PromptFit` / `vocab_size <= embed_rows`.
@@ -83,6 +87,12 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      allocation fails deterministically in tests and returns `null_mut()` ->
      `UNPOLAR_ERR_OOM` (fail-open) in production, guaranteeing `0 B` Rust heap
      growth and zero heap fragmentation drift across arbitrarily many posts.
+     Because `TrackingSystemAlloc` does not observe direct C/C++ `malloc` /
+     `std::async` calls inside `ggml` or Apple Accelerate (`libmalloc`), tests
+     and `bench/` additionally enforce a `malloc_zone_statistics` gate on the
+     default `libmalloc` zone plus a `ledger_phys_footprint` stability check
+     between iteration 10 and iteration 100 of `eval_item` (`delta <= 16 KiB`,
+     [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)).
 
 2. **Explicit TCB residual contract (`contract/hardware-tcb.yaml`) and blocking gate `TCB-01`.**
    Every memory charge outside deterministic Rust Static Arenas (OS handler
@@ -121,30 +131,32 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
    - **`cargo-fuzz`** maintains a deterministic committed regression corpus for
      `.uvocab` v1 and GGUF parsers at realistic sizes (up to 250k vocabularies)
      beyond Kani's bounded input limits.
-   - **CI budget and anti-cheating rules:** PR Stage `B` runs a fast `Kani` +
-     `Miri` subset on affected crates capped at `<= 3 min`; Nightly (`N`) and
-     release (`R`) run full unwind bounds and the `cargo-fuzz` corpus
-     (`<= 20 min`). Under `LINT-01` and `POL-01`, every `kani::assume(...)` must
-     cite a documented contract invariant, and every harness must pass a
-     **seeded-break** check proving it fails when the guarded check is removed.
+   - **Correctness-first CI policy and anti-cheating rules (amended by [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)):**
+     engine verification optimizes strictly for correctness without artificial
+     PR CI time caps (`<= 3 min` / `<= 20 min` throttling removed): `cargo xtask
+     check-formal` runs full `Kani` unwind bounds, `Miri`, and the committed
+     deterministic `cargo-fuzz` corpus (up to 250k vocabularies) on PR Stage
+     `B` as well as Nightly (`N`) and release (`R`). Under `LINT-01` and
+     `POL-01`, every `kani::assume(...)` must cite a documented contract
+     invariant, and every harness must pass a **seeded-break** check proving it
+     fails when the guarded check is removed.
 
-4. **Expanded `FORM-01` (`TLA+ / TLC` via `/statechart`) to 4 production state machines.**
+4. **Expanded `FORM-01` (`TLA+ / TLC` via `/statechart`) to 3 production state machines (amended by [ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md)).**
    `FORM-01` ([section 23.3](../23-feature-maps-and-formal-verification.md#233-formal-checks-form-01))
-   grows from two to four compact TLA+ models checked by pinned JRE/TLC and
-   reported in plain words via the `statechart` skill:
-   - `EngineSessionIsolation.tla` (`unpolar-inference`, `FV-03` / `DTI-02`):
+   covers three compact TLA+ models checked by pinned JRE/TLC and reported in
+   plain words via the `statechart` skill (a fourth model, `CaptureSyncConsent.tla`,
+   was withdrawn by `ADR-0081` when collection and sync were removed):
+   - `EngineSessionIsolation.tla` (`unpolar-inference`, `FV-03` / `ENG-04`):
      interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`,
      `evict`, and `handler_restart`, proving zero cross-item KV/GDN state leak
-     (`A, B, A` invariance) and no stale generation applying results.
+     (`A, B, A` isolation) and no stale generation applying results; runs on
+     PR (`Stage B`), Nightly, and release per [ADR-0084](0084-r2a-engine-first-type-design-and-hardening.md).
    - `ByomJetsamProbe.tla` (`unpolar`, `FV-04` / `BYOM-03`): `probe_in_progress`
      marker lifecycle with non-deterministic `JetsamSigkill` at every step,
      proving an OOM-killed candidate never corrupts the active `ModelTuple`
      (`REQ-MODEL-ATOMIC`) or creates an infinite crash loop.
    - `ModelActivationRollback.tla` (`unpolar`, `FV-04` / `077`, `BYOM-04`):
      atomic swap, `PromptFitPort` check, and rollback.
-   - `CaptureSyncConsent.tla` (`unpolar`, `FV-04` / `COL-02`): idempotent
-     replay, reordering, undo preservation, consent enforcement, and account
-     isolation.
 
 5. **Anti-drift verification skills (`bajor/skills` + repo-local skills).**
    Both `github.com/bajor/unpolar-inference` and `github.com/bajor/unpolar`

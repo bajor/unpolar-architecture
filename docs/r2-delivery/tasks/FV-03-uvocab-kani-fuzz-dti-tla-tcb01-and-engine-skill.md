@@ -30,7 +30,9 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
    - `Kani` bounds over the streaming `.uvocab` compiler state machine
      (`<= 16 MiB` working buffer cap);
    - committed deterministic `cargo-fuzz` corpus exercising `.uvocab` v1 and
-     GGUF parsers up to 250k vocabularies in `--full` Nightly/release runs.
+     GGUF parsers up to 250k vocabularies in `cargo xtask check-formal` (run
+     on PR Stage `B`, Nightly, and release per
+     [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
 2. Add `formal/tla/EngineSessionIsolation.tla` (`FORM-01`, checked via pinned
    JRE/TLC and `/statechart`) modeling `prefill`, `seq_copy`, `eval_question`,
    `cancel`, `evict`, and `handler_restart` over the Rust core of `ENG-04`,
@@ -45,7 +47,10 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
      and `tcb_headroom_mib = total_tcb_mib - measured_residual_mib` against
      `contract/hardware-tcb.yaml` on `floor-mobile` and `floor-mac`, failing
      (blocking merge/release) on `tcb_headroom_mib < 0`, `null` TCB entries on
-     release, or `HOT_PATH_VIOLATIONS > 0`;
+     release, `HOT_PATH_VIOLATIONS > 0`, default-zone `malloc_zone_statistics`
+     growth, or `ledger_phys_footprint` delta `> 16 KiB` between iteration 10
+     and iteration 100 of `eval_item`
+     ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
    - publish the Static Arena vs TCB residual split in `unpolar-performance`
      reports (`PERF-12`, `pamiec.html` / `raporty.html`).
 4. Generate and qualify `.agents/skills/verify-engine-formal/SKILL.md` using
@@ -55,9 +60,10 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
 
 ## Verification and acceptance
 
-- `cargo xtask check-formal --fast`, `--full`, `/statechart` on
-  `EngineSessionIsolation.tla`, and `TCB-01` on `floor-mobile` and `floor-mac`
-  all pass with zero errors.
+- `cargo xtask check-formal` (full Kani, Miri, and `cargo-fuzz` corpus),
+  `/statechart` on `EngineSessionIsolation.tla`, and `TCB-01` (including C/C++
+  `libmalloc` and iter 10..100 footprint delta checks) on `floor-mobile` and
+  `floor-mac` all pass with zero errors.
 - Seeded breaks each fail deterministically:
   - removing `occupied < capacity` in `.uvocab` v1 fails `FORM-02`;
   - removing state clear on `cancel` yields a `/statechart` counterexample in

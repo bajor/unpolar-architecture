@@ -137,11 +137,18 @@ its pre-push anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
 `verify-inference-contract` via `066k` in `unpolar-inference`;
 `verify-sites-contract` via `036e` in `unpolar-sites`), and the public
 website `github.com/bajor/unpolar-website` adds root `AGENTS.md` + `verify-website-sync`
-in task `061c`. From the start of R2, `unpolar`, `unpolar-inference` and
+in task `061c`. From the start of R2a, `unpolar`, `unpolar-inference` and
 `unpolar-sites` each hold a pre-push `verify-dead-code` skill that scans the
 whole repository for unreached code and unused dependencies (gate `DEAD-01`,
 card
-[DEAD-R2-01](r2-delivery/tasks/DEAD-R2-01-dead-code-verification-skill.md)).
+[DEAD-R2-01](r2-delivery/tasks/DEAD-R2-01-dead-code-verification-skill.md)),
+and `unpolar-inference` additionally holds a pre-push `verify-engine-arch-sync`
+skill keeping `unpolar-performance/src/silnik-r2.html` synchronized with
+`unpolar-inference` as the authoritative source of truth for engine
+architecture and diagrams (gate `ARCH-SYNC-01`, card
+[ARCH-SYNC-R2-01](r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md),
+[ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md); draft at
+[`agents/unpolar-inference/.agents/skills/verify-engine-arch-sync/`](../agents/unpolar-inference/.agents/skills/verify-engine-arch-sync/SKILL.md)).
 Each code repository also holds its own advisory
 `architecture-diagram` skill over its own manifests and `docs/diagrams/`
 (tasks `P03b`, `066d`, and `036b` in R1; `066e` deferred to R3), and the inference repository

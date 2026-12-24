@@ -52,6 +52,7 @@ R2_MILESTONES = {
     "L1": "L1 · Training, sweeps",
 }
 R3_MILESTONES = {
+    "ENG": "ENG · Windows and Linux CUDA builds",
     "L0": "L0 · Training, first loop",
     "L1": "L1 · Training, sweeps",
     "D": "D · Public models",

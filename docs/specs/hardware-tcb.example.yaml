@@ -15,10 +15,14 @@ memory_unit: MiB  # binary MiB (1 MiB = 1,048,576 bytes, ADR-0072)
 
 rule: >-
   certified_arena_mib = steady_arena_mib + compute_arena_mib; verify_plan
-  enforces (certified_arena_mib + total_tcb_mib + product_reserve_mib) <=
-  profile_cap_mib; TCB-01 enforces (ledger_phys_footprint_peak_mib -
-  certified_arena_mib) <= total_tcb_mib on every required floor device run in
-  PERF-11 and PERF-13.
+  enforces hard reject for (certified_arena_mib + total_tcb_mib +
+  product_reserve_mib) > profile_cap_mib, and on ios-decision enforces a
+  warning / stricter limit < real_load_gate_mib (115.00 MiB) for project
+  default models (ADR-0084); TCB-01 enforces (ledger_phys_footprint_peak_mib -
+  certified_arena_mib) <= total_tcb_mib plus 0 B Rust hot-path alloc
+  (TrackingSystemAlloc), default libmalloc zone malloc_zone_statistics check,
+  and ledger_phys_footprint delta <= 16 KiB between eval_item iterations 10
+  and 100 on every required floor device run in PERF-11 and PERF-13.
 
 profiles:
   ios-decision:
@@ -46,9 +50,11 @@ profiles:
         max_mib: 13.00
         measured_mib: 12.78
         cites: docs/measurements/2026-11-27-floor-iphone/index.md
-        note: "Pre-hot-path allocator slack (12.78 MiB included llama.cpp runtime); sum of measured iOS residuals is 41.61 MiB <= 44.00 MiB total_tcb_mib. Tightened only after ENG-01 measures a lower residual on floor-ipad."
+        note: "Pre-hot-path allocator slack (12.78 MiB included llama.cpp runtime); sum of measured iOS residuals is 41.61 MiB <= 44.00 MiB total_tcb_mib. ENG-01 and ENG-05 MUST tighten allocator_slack_mib from 13.00 MiB down to measured_mib + at most 2.00 MiB margin (ADR-0084)."
     total_tcb_mib: 44.00  # sum of max_mib entries above (4.00 + 26.00 + 1.00 + 13.00); finalized in ENG-01 / FV-01 / FV-03
     hot_path_rust_alloc_cap_bytes: 0  # enforced by TrackingSystemAlloc (ADR-0080)
+    hot_path_c_malloc_zone_check: true  # malloc_zone_statistics over default libmalloc zone (ADR-0084)
+    hot_path_iter_10_to_100_footprint_delta_max_kib: 16  # ledger_phys_footprint stability check across eval_item iterations 10..100 (ADR-0084)
 
   macos-decision:
     profile_cap_mib: 730.00
@@ -77,3 +83,5 @@ profiles:
         note: "Pre-hot-path allocator/driver slack on macOS XPC service; finalized from ENG-05 floor-mac qualification before R2 release (null fails release)."
     total_tcb_mib: 153.50  # sum of max_mib entries above (6.00 + 115.00 + 2.50 + 30.00); finalized in ENG-05 / FV-03
     hot_path_rust_alloc_cap_bytes: 0  # enforced by TrackingSystemAlloc (ADR-0080)
+    hot_path_c_malloc_zone_check: true  # malloc_zone_statistics over default libmalloc zone (ADR-0084)
+    hot_path_iter_10_to_100_footprint_delta_max_kib: 16  # ledger_phys_footprint stability check across eval_item iterations 10..100 (ADR-0084)

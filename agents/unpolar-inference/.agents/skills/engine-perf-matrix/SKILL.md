@@ -42,15 +42,22 @@ skill; until they exist, report each step as "not available".
    `cargo xtask verify-artifact` for every profile (BUILD-01). A failed
    build fails the skill.
 5. **Measure.** Run `cargo xtask perf-matrix run`. It measures every
-   configuration with a device **per declared language (`en`, `pl`, ...)**
+   active configuration with a device **per declared language (`en`, `pl`, ...)**
    with that configuration's tokenizer and profile limits under the section
-   29.8 protocol and writes one HIST-01 entry per `(configuration × language)`.
+   29.8 protocol and writes one HIST-01 entry per `(configuration × language)`
+   including 4-phase breakdown (`tokenize_ms`, `rust_graph_and_bind_ms`,
+   `ggml_compute_ms`, `state_copy_and_readout_ms`), `ru_majflt`,
+   `cold_to_warm_ratio`, and C/C++ `hot_path_iter_10_to_100_footprint_delta_kib`
+   (ADR-0084).
 6. **Compare.** Run `cargo xtask perf-matrix compare`. Every
    `(configuration × language)` row is compared with its own baseline only,
-   checked against its profile's caps and prompt-fit limits, and verified
-   under blocking gate `TCB-01` (`measured_residual_mib = engine_peak_mib -
+   checked against the **dual-baseline slow-creep guard** (cumulative delta vs
+   last release / `ENG-05` anchor `<= 5.0%`), reports the reference delta vs
+   frozen R1 `B0`, checks its profile's caps and prompt-fit limits, and
+   verifies blocking gate `TCB-01` (`measured_residual_mib = engine_peak_mib -
    certified_arena_mib <= total_tcb_mib` in `contract/hardware-tcb.yaml`,
-   `tcb_headroom_mib >= 0`, ADR-0080).
+   `tcb_headroom_mib >= 0`, default `libmalloc` `malloc_zone_statistics`, and
+   `hot_path_iter_10_to_100_footprint_delta_kib <= 16`, ADR-0080, ADR-0084).
 7. **Decide.** The change passes only when every `required`
    `(configuration × language)` row was measured and is `pass`. A `regressed`,
    `over-budget`, `tcb-exceeded`, `missing`, `no-baseline` or `no-tolerance`

@@ -3,7 +3,7 @@ type: Issue
 id: "FV-02"
 trail: FV
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-02"]
+depends_on: ["ENG-02", "ENG-02a"]
 status: Deferred
 release: R2
 ---
@@ -23,21 +23,35 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
 
 ## Deliver
 
-1. Implement pure `#![no_std]` `verify_plan` (zero `unsafe`) in
+1. Implement pure `#![no_std]` `verify_plan` (zero `unsafe`, returning the
+   privately constructed `VerifiedPlan` proof token of
+   [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) over validated
+   `Bytes` / `AlignedOffset<const ALIGN: usize>` domain types) in
    `crates/unpolar-core` / `crates/unpolar-admission`:
    - checks non-overlapping byte intervals for all live tensor pairs
      (`live(a) ∩ live(b) => disjoint(a, b)`), alignment (`64 B` CPU / `16 KiB`
      GPU/page), and checked `u64` arithmetic;
-   - checks `steady_arena_bytes + compute_arena_bytes + total_tcb_bytes + product_reserve_bytes <= profile_cap_bytes`
-     against `contract/hardware-tcb.yaml` and `artifact_bytes <= artifact_cap_bytes`;
+   - checks hard reject above
+     `steady_arena_bytes + compute_arena_bytes + total_tcb_bytes + product_reserve_bytes <= profile_cap_bytes`
+     against `contract/hardware-tcb.yaml`, plus on `ios-decision` a warning /
+     stricter limit `< 115.00 MiB` (`real_load_gate_mib`) for project default
+     models ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+     and `artifact_bytes <= artifact_cap_bytes`;
    - checks backend/ISA admissibility (no forbidden backends, `MMAP` only,
      `repack = false`, `mlock = false`, `sequences_per_decode = 1`) and
      `PromptFit` / `vocab_size <= embed_rows`.
-2. Implement `BoundedArenaBackend` pointer binding (`arena_base + plan.offset[i]`)
-   in `crates/unpolar-ffi/src/arena_bind.rs` and verify the `TrackingSystemAlloc`
-   hot-path guard implemented by [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md)
+2. Implement `BoundedArenaBackend` pointer binding (`arena_base + plan.offset[i]`,
+   accepting only `VerifiedPlan` / `BoundArena<'a>`) in
+   `crates/unpolar-ffi/src/arena_bind.rs` and verify both the
+   `TrackingSystemAlloc` hot-path guard implemented by
+   [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md)
    (`IN_DECODE_HOT_PATH` + `HOT_PATH_VIOLATIONS`, returning `null_mut()` ->
-   `UNPOLAR_ERR_OOM` fail-open on any Rust heap allocation during `eval_item`).
+   `UNPOLAR_ERR_OOM` fail-open on any Rust heap allocation during `eval_item`,
+   scoped by RAII `HotPathGuard`) **and** the C/C++ `libmalloc` guard closing
+   the `ggml`/Accelerate blind spot (`malloc_zone_statistics` over the default
+   `libmalloc` zone plus `ledger_phys_footprint` delta `<= 16 KiB` between
+   iteration 10 and iteration 100 of `eval_item`,
+   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
 3. Write `FORM-02` `Kani` (`#[kani::proof]`) harnesses and `Miri` suites
    covering:
    - `verify_plan` overflow/cap/disjointness invariants;
@@ -50,11 +64,17 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
 
 ## Verification and acceptance
 
-- `cargo xtask check-formal --fast` passes within `<= 3 min` on PR Stage `B`,
-  and `--full` passes with zero UB, panics, or overflows.
+- `cargo xtask check-formal` passes in full on PR Stage `B`, Nightly, and
+  release (correctness-first, no artificial `<= 3 min` PR subset downgrade per
+  [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+  with zero UB, panics, or overflows.
 - Seeded breaks each fail `FORM-02` deterministically:
-  - removing the live-interval overlap check or exceeding `profile_cap_bytes`
-    by 1 byte fails `verify_plan` / `Kani`;
+  - removing the live-interval overlap check, exceeding `profile_cap_bytes` by
+    1 byte, or exceeding `real_load_gate_mib` (`115 MiB`) for a project default
+    model on `ios-decision` fails `verify_plan` / `Kani`;
   - allowing `offset + aligned_len > arena_len` fails `BoundedArenaBackend` `Kani`;
   - removing `null`/`len` validation or `try_reserve` fails `unpolar-ffi` `Kani`;
-  - allocating `1 B` inside `eval_item` triggers `TrackingSystemAlloc` and fails.
+  - allocating `1 B` in Rust inside `eval_item` triggers `TrackingSystemAlloc`,
+    and a seeded C/C++ `malloc` leak inside `eval_item` fails the default-zone
+    `malloc_zone_statistics` / iteration 10..100 `ledger_phys_footprint` delta
+    (`<= 16 KiB`) check.
