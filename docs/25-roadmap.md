@@ -43,7 +43,7 @@ Legend: --> must merge before.
            R1 inference --> optimization program (34) --> talk, June 2027
             |                                               ^
             v                                               |
-           R2: own engine, model import, imported sites, determinism
+           R2: own engine, model import, imported sites
             |
             v
            R3: open model tuning on public datasets, published releases
@@ -152,12 +152,15 @@ lowered (ADR-0023).
 
 ## 25.4 Releases after bootstrap
 
-**[user requirement, 2026-11-17; amended 2026-12-11 by ADR-0071 and 2026-12-21
-by ADR-0081]** This is the authoritative delivery order. Every release is free
-and open source. R1 is inference only; R2 adds the project's engine, BYOM after
-`BYOM-01`, determinism and imported sites; R3 is the project's open model
-tuning and the publication of its models. No release has Premium, data
-collection, export or iCloud sync ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+**[user requirement, 2026-11-17; amended 2026-12-11 by ADR-0071, 2026-12-21
+by ADR-0081 and 2026-12-24 by ADR-0083]** This is the authoritative delivery
+order. Every release is free and open source. R1 is inference only; R2 adds the
+project's engine, BYOM after `BYOM-01`, and imported sites (deterministic
+inference is withdrawn by
+[ADR-0083](adr/0083-withdraw-deterministic-inference.md)); R3 is the project's
+open model tuning and the publication of its models. No release has Premium,
+data collection, export or iCloud sync
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 | Release | Scope | Requirement coverage added |
 |---|---|---|

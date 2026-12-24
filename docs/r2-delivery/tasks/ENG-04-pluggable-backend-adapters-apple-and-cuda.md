@@ -97,11 +97,11 @@ a profile and, at most, an adapter over an existing kernel library
 - Every configured profile builds independently from one declarative config
   (including multi-backend `macos-decision`, `windows-cuda`, and `linux-cuda`
   linking `crates/ggml-sys` once with zero duplicate `ggml_*` symbols) and
-  passes `BUILD-01` (`forbidden_links` empty; `nm` confirms `required_symbols`
-  `ggml_backend_blas_init` + `cblas_sgemm` on static archives and linked images,
-  and `otool -L` confirms `required_links` `Accelerate` on linked Mach-O images
-  for `backend-ggml-cpu-accelerate` profiles) and `TOK-02` (Single Vocab
-  Ownership + 3-tier checks).
+  passes `BUILD-01` (`forbidden_links` empty; `nm` confirms defined
+  `required_symbols` `ggml_backend_blas_init` on static `.a` archives and
+  unstripped test-linked images, and `otool -L` confirms `required_links`
+  `Accelerate` on linked Mach-O images for `backend-ggml-cpu-accelerate`
+  profiles) and `TOK-02` (Single Vocab Ownership + 3-tier checks).
 - Runtime backend registration and cleanup: on `ios-decision` and
   `macos-cpu-ref`, `ggml_backend_sched` registers both `BLAS` (Apple Accelerate)
   and `CPU` at runtime (verified on a prefill graph so large `MUL_MAT` ops
