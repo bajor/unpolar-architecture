@@ -95,6 +95,11 @@ compile-time backend isolation and automated pre- and post-build verification
      depend only on `DecisionContract` (plus pure `#![no_std]` Rust admission
      bindings when wired), keeping product `InferencePort` and `DecisionEngine`
      contracts unchanged (`DEP-01`, `PURE-01`).
+4. Extend `verify-dead-code` of
+   [DEAD-R2-01](DEAD-R2-01-dead-code-verification-skill.md) to the new crates
+   (gate `DEAD-01`): the `rustc` `dead_code` and `unused` lints as errors,
+   unused Cargo dependencies, and allowlist entries for the `extern "C"`
+   exports of `unpolar-ffi` **[assumption: tool choice unchecked]**.
 
 ## Verification and acceptance
 
