@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Weccoa7SUq3H37YrWepXkD",
+  "agent_id": "a938eb542747a2edc",
+  "subagent_type": "general-purpose",
+  "task_description": "Review perf site MoE section",
+  "token_usage": {
+    "input_tokens": 18,
+    "cache_creation_tokens": 98584,
+    "cache_read_tokens": 702937,
+    "output_tokens": 7193,
+    "api_call_count": 9
+  },
+  "started_at": "2026-12-24T13:18:02.11927+01:00",
+  "completed_at": "2026-12-24T13:19:15.333444+01:00"
+}
