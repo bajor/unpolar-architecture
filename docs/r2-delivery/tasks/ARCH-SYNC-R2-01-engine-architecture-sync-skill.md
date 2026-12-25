@@ -23,10 +23,14 @@ the other R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`;
 source of truth** for the R2 Rust engine architecture, layer topology, Static
 Arena / TCB layout, type-level design, and R1-vs-R2 comparison. Whenever any
 engine architecture document, crate boundary, build profile, or diagram changes
-in `unpolar-inference`, `verify-engine-arch-sync` verifies that the Polish
-architecture page `src/silnik-r2.html` (and its embedded diagrams and tables) in
-`github.com/bajor/unpolar-performance` is updated and matches the source of
-truth, failing before push if drift exists.
+in `unpolar-inference`, `verify-engine-arch-sync` reads
+`../unpolar-performance/data/sync-manifest.json` and verifies that every mapped
+Polish conceptual page (`src/silnik-r2.html`, `src/bezpieczenstwo-r2.html`,
+`src/architektura-systemu.html`, `src/fizyka-optymalizacji.html`, etc.) and its
+monochrome SVG diagrams under `src/diagrams/*.svg` in
+`github.com/bajor/unpolar-performance` are updated (via
+`sync-engine-architecture` -> `bro-visual-review` with `bro-model`) and match
+the source of truth, failing before push if drift exists.
 
 ## Read first
 
@@ -49,14 +53,18 @@ truth, failing before push if drift exists.
      `crates/*/Cargo.toml`, `engine-build-config.yaml`, `contract/hardware-tcb.yaml`)
      changed since the `source_commits.unpolar-inference` SHA pinned in
      `../unpolar-performance/data/meta.json`;
-   - that `../unpolar-performance/src/silnik-r2.html` matches the current crate
-     topology, R1-vs-R2 comparison rows, Static Arena / TCB thresholds, Rust
-     type-level design invariants, and verification stack recorded in
-     `unpolar-inference`;
+   - that every page and conceptual SVG diagram mapped to changed sources in
+     `../unpolar-performance/data/sync-manifest.json` (including
+     `src/silnik-r2.html`, `src/bezpieczenstwo-r2.html`, and `src/diagrams/*.svg`)
+     matches the current crate topology, R1-vs-R2 comparison rows, Static Arena
+     / TCB thresholds, Rust type-level design invariants, and verification stack
+     recorded in `unpolar-inference` (synced via `sync-engine-architecture` ->
+     `bro-visual-review` with `bro-model`);
    - that `make -C ../unpolar-performance check` passes (including `build.py --check`
      and `check_site.py`);
    - resolves the sibling `unpolar-performance` checkout via
-     `UNPOLAR_PERFORMANCE_DIR` env override (falling back to `git rev-parse
+     `UNPOLAR_PERFORMANCE_REPO` env override (matching all sibling
+     `verify-performance-sync` scripts and falling back to `git rev-parse
      --git-common-dir` sibling `../unpolar-performance` so git worktrees never
      fail path lookup);
    - supports `--branch-safe` on unmerged feature branches (avoiding pinning

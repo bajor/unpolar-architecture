@@ -41,7 +41,7 @@ permanently live and is never archived; after each architecture update,
    `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`,
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)) and
    the project's open model tuning: it fine-tunes basal models on openly
-   licensed public datasets with the public `github.com/bajor/unpolar-training`,
+   licensed public datasets with the public `github.com/bajor/unpolar-post-training`,
    measures every trained model against its original and releases it only when
    shown to be no worse, reports its comparison with the project's earlier
    releases without letting it decide, and publishes each release with what is
@@ -134,10 +134,13 @@ Before pushing `main` (and on feature branches with `--branch-safe`), run
 change touched a limit, budget, measurement, experiment, ADR, or optimization
 card, update `github.com/bajor/unpolar-performance` using its
 [`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
-skill (`make build && make check`, commit, push `main`) immediately after merging
-the change to `main` here (and verify with strict `verify_performance_sync.py all`
-on `main`), rather than writing unmerged feature-branch SHAs into
-`unpolar-performance`.
+(and [`sync-engine-architecture`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/sync-engine-architecture/SKILL.md)
+when engine ADRs/topology change) followed by
+[`bro-visual-review`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/bro-visual-review/SKILL.md)
+(`bro-model` + monochrome SVG checks, `make build && make check`, commit, push
+`main`) immediately after merging the change to `main` here (and verify with
+strict `verify_performance_sync.py all` on `main`), rather than writing unmerged
+feature-branch SHAs into `unpolar-performance`.
 The page restates this architecture, which wins when they differ; write all
 site prose per the `Editorial style` section of `unpolar-performance/AGENTS.md`.
 The reports of the product and inference
