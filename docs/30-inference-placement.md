@@ -300,9 +300,7 @@ Safari; rule 3 does not depend on it.
    and no tab or activation token, so a later request for the same item on the
    same site is a hit.
 4. A message whose items are all cached or of an older token on arrival, and control messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`), are answered immediately outside the serial inference executor; cached items beside decodes wait for its
-   reply. **[assumption]** This needs Safari to deliver a native message
-   while one runs (30.9 item 11), as control messages (`Supersede`, `GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`) and standalone `Window` (29.9.1) do;
-   otherwise they wait for the running message. **Fallback if `023` detects serialized `sendNativeMessage`:** (a) the JS `background` tracks a local `warmingUp` flag while `Warmup(token)` is in flight and immediately answers popup `GetSiteStatus` with `Paused(warmingUp)` from JS without blocking on a native round-trip; (b) on iOS/iPadOS `Warmup` keeps `NSExtensionContext` open under a ~3 s synchronous cap for `pico-t` so Safari never suspends `.appex` mid-load (see 30.6 and task `023`), and `ItemBatch` keeps batching per `native_batch.max_items: 8` (`AGENTS.md` / `budgets.example.yaml`) while the handler yields early (`deferred` for remaining items in the batch) after one decode when needed to bound `PERF-06` control-message latency to at most one item decode.
+   reply. **[verified, task 023 observation, 2026-12-25 UTC]** Both floor devices strictly serialize `sendNativeMessage` (30.9 item 11), so queued control messages and standalone `Window` (29.9.1) wait for the running native reply; the pre-specified **active R1 fallback** therefore applies: (a) JS `background` tracks a local `warmingUp` flag while `Warmup(token)` is in flight and immediately answers popup `GetSiteStatus` with `Paused(warmingUp)` from JS without blocking on a native round-trip; (b) on iOS/iPadOS `Warmup` keeps `NSExtensionContext` open under a ~3 s synchronous cap for `pico-t` so Safari never suspends `.appex` mid-load (30.6), and `ItemBatch` keeps batching per `native_batch.max_items: 8` (`AGENTS.md` / `budgets.example.yaml`) while yielding early (`deferred` for remaining items) after one decode when needed to bound queued control-message delay during `ItemBatch` to at most one decode.
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
@@ -788,8 +786,8 @@ is unavailable. This check uses no model decode or network call.
    open** during a cold load (never returning `warming` early before loading finishes,
    because iOS/iPadOS immediately suspends `.appex` via `SIGSTOP` once no
    `NSExtensionContext` remains open; cold `mmap` load of `pico-t` measured
-   766.55 ms in `M-2026-12-09`, so if Safari serializes `sendNativeMessage`
-   per `023`, iOS/iPadOS uses a short ~3 s synchronous `Warmup` cap backed by
+   766.55 ms in `M-2026-12-09`, and because `023` confirmed Safari serializes
+   `sendNativeMessage` (30.9 item 11), iOS/iPadOS uses a short ~3 s synchronous `Warmup` cap backed by
    `llama_model_params.progress_callback` checking a monotonic deadline so blocking
    `llama_model_load_from_file` aborts cleanly before `completeRequest` instead of
    risking `SIGSTOP` mid-load), while on macOS one-time load/shader compilation stays bounded
@@ -797,8 +795,7 @@ is unavailable. This check uses no model decode or network call.
    in `078`). The handler maps weights read-only only if the
    stamp matches its build, and keeps them while the process lives. Control messages
    (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`) run outside
-   the serial inference executor so popup open/toggle never blocks behind `Warmup`
-   or decode; during cold `Warmup`, the popup shows `Warming up` (`Paused(warmingUp)` — served directly from JS `background`'s local `warmingUp` flag if `023` confirms `sendNativeMessage` serialization), and once `Warmup`
+   the serial inference executor (preventing executor-side queueing; under Safari's verified `sendNativeMessage` serialization in 30.9 item 11, popup `GetSiteStatus` reads `Paused(warmingUp)` immediately from JS `background`'s local `warmingUp` flag while queued native control calls wait at most one decode during `ItemBatch` or the active `Warmup`), and once `Warmup`
    finishes, visible items still in the viewport receive a fresh `5,000 ms` decision
    window (per [ADR-0064](adr/0064-architecture-review-hardening.md) decision 5).
 2. Cost of a cold start **[measured, M-2026-12-09]**: pico 4.9 s for the first load of a
@@ -961,7 +958,7 @@ answer the measurable items before the backlog builds on them are defined in
 8. **R4 only:** one project training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture decisions) and, if the spike chose a student, one distillation, each with the device checks of the result.
 9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); the owner confirmed them unchanged in card `026c` on 2026-12-19 UTC.
 10. Julia-1 as a second iPhone and iPad engine (30.3): read its `provenance.json` and enter it in the register or exclude it (LIC-01); convert it to Core ML and match its Python reference within MODEL-05's tolerance; measure the handler footprint, the tokenizer's resident cost, Polish tokens per character and per-item latency with no filter and with one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS, REQ-ONE-TRAINING); this experiment measures device cost only. Answer quality is measured only by the training pipeline, for the models it trains (8.9). Experiment 33.16.
-11. Active-tab scheduling (30.2): whether Safari delivers a native message to the handler while an earlier one is still running, and whether Safari on iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves Safari. Checked on the required floor devices (`floor-mobile` — floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) before task 075 merges.
+11. Active-tab scheduling (30.2) **[verified, task 023 observation, 2026-12-25 UTC]**: Safari strictly serializes `browser.runtime.sendNativeMessage` on both `floor-mobile` (`iPad Air M3`, iPadOS `27.2.1`) and `floor-mac` (`MacBook Air M4`, macOS `26.5.2`), activating the section `30.2` fallback (JS `warmingUp` flag, ~3 s synchronous iPadOS `Warmup` cap, single-decode early `deferred` `ItemBatch` replies); iPadOS Safari supports `windows.WINDOW_ID_NONE` (`-1`) on leave and real window IDs on return (`state-freshness-contract.yaml`).
 12. The Mac Metal build's checks in the Safari handler (30.4): GPU execution, peak footprint, latency against the CPU reference and numerical agreement, in the qualifying tier on the R1 build. The wired-memory row also answers whether the Metal backend's residency set wires the mapped weights (30.2).
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01, DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3 consecutive fresh-process completions (29.8), and recovers as in 30.6 in a forced-termination test.
