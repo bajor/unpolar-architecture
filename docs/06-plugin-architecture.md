@@ -545,7 +545,7 @@ a durable authorization change** (`REQ-SITE-CHOICE`, `REQ-INFORMED-CONSENT`).
 
    | Lifecycle case | Bounded mechanism & stale-response behavior | Gates | Closing `023` experiment |
    |---|---|---|---|
-   | App-side change while Safari stays visible on macOS (and iPadOS Split View) | Window/tab focus refresh (`windows.onFocusChanged`, `tabs.onActivated`, `window.focus` -> at most `1` coalesced native `GetSiteStatus` check) **paired with** native durable revision enforcement on every `ItemBatch` / `Warmup` / `Window` `beginRequest` (if an unfocused page dispatches work, native rejects it with zero inference and returns current authoritative state -> `SiteStateChanged(stopAndReveal)`). Pending refresh suspends new dimming; while an unfocused window remains completely idle with zero focus, tab, or `ItemBatch` activity, already-dimmed items clear on the first focus/visibility/tab-activation return or next native reply | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` macOS side-by-side canary (`023-bdd` B3) |
+   | App-side change while Safari stays visible on macOS *(iPadOS Split View: `missing`/unobserved in task `023`)* | Window/tab focus refresh (`windows.onFocusChanged`, `tabs.onActivated`, `window.focus` -> at most `1` coalesced native `GetSiteStatus` check) **paired with** native durable revision enforcement on every `ItemBatch` / `Warmup` / `Window` `beginRequest` (if an unfocused page dispatches work, native rejects it with zero inference and returns current authoritative state -> `SiteStateChanged(stopAndReveal)`). Pending refresh suspends new dimming; while an unfocused window remains completely idle with zero focus, tab, or `ItemBatch` activity, already-dimmed items clear on the first focus/visibility/tab-activation return or next native reply | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` macOS side-by-side canary (`023-bdd` B3; iPadOS Split View `missing`) |
    | New tab or navigation with a live cached background | Inert `GetPageState(siteId, origin)` always triggers at most `1` coalesced native `GetSiteStatus` check against durable App Group state before authorizing `On`; if durable state became `Off`, `Paused(...)`, or `activeQuestions == 0`, the new tab stays `inert` (`0` DOM reads, `0` dimming) and background broadcasts `SiteStateChanged(stopAndReveal)` to older open tabs | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` cached-background new-tab canary (`023-bdd` B4) |
    | Return from another app (iOS/iPadOS/macOS) | On `visibilitychange` to `visible` (plus `windows.onFocusChanged`, `tabs.onActivated`, `window.focus`), the returning page sets `refreshPending` (applying no new dimming while in flight) and background runs at most `1` coalesced native `GetSiteStatus` check; any revision component mismatch broadcasts `SiteStateChanged` (`stopAndReveal`, `reEvaluateCached`, `reClassify`, or `updateWaitSettings`) | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` mobile return-to-Safari canary (`023-bdd` B2, B5) |
    | Native handler or nonpersistent background termination | Restarted background begins with empty routing cache (`effectiveRevision = null`) and runs `GetSiteStatus` before its first `GetPageState`, popup reply, or `Activated` dispatch. Restarted `.appex` reads durable App Group state directly on its first and every subsequent `beginRequest` without requiring a running containing app. Lost in-flight requests fail open (`undecided`, retried at most once only if `activationToken` and `effectiveRevision` stay current, section 30.6) | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` cold-restart & app-stopped canary (`023-bdd` B1, B2, B6) |
@@ -593,61 +593,98 @@ a durable authorization change** (`REQ-SITE-CHOICE`, `REQ-INFORMED-CONSENT`).
    domain takes effect at the next filter revision, like any filter change
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 
-**[assumption: unverified until task 023]** Apple's documentation does not
-guarantee the following R1 Safari behaviors. Every item below stays marked
-**unverified** until task `023` records observed evidence on the simulator and
-the two required floor devices (`floor-mobile` = `iPad Air M3` + `floor-mac`,
-[ADR-0065](adr/0065-single-mobile-floor-device.md)) before feature cards `038`
-and `042` merge (see also
+**[verified, task 023 observation, 2026-12-25 UTC]** Task `023` tested all
+seven R1 Safari lifecycle assumptions on the two required physical floor
+devices (`floor-mobile` = `iPad Air M3`, `iPad15,3`, iPadOS `27.2.1` `24B156`;
+`floor-mac` = `MacBook Air M4`, `Mac16,12`, macOS `26.5.2` `25F84`) alongside
+a supplementary non-qualifying `iPad Air 11-inch (M4)` Simulator run (`iOS 26.5`,
+`18/18` unit/container tests; never substituting for physical Safari per
+`ADR-0078`): **4 verified**, **2 partial** (`missing` cases listed below), and
+**1 refuted** (activating the section 6 fallback). Product qualification record
+lands in the task `023` PR (`github.com/bajor/unpolar`
+`docs/safari-lifecycle-qualification.md`,
+[ADR-0065](adr/0065-single-mobile-floor-device.md),
 [state-freshness-contract.yaml](specs/state-freshness-contract.yaml)):
 
-- **[assumption: unverified until task 023]** *Popup access and badge (`023-bdd`
-  B1):* the popup (`action.default_popup`) opens from Safari's extensions menu
-  on iPadOS/iOS and macOS, and `browser.action.setBadgeText({ text: "!" })`
-  renders visibly on macOS toolbar and iPadOS Page Settings / toolbar.
-- **[assumption: unverified until task 023]** *Per-site permission reporting
-  (`023-bdd` B1):* `browser.permissions.contains` accurately reports Safari's
-  per-site grant using required `host_permissions` only
-  (`optional_host_permissions` is forbidden in R1 by ADR-0064 decision 12). If
-  it does not, the popup shows `NeedsSafariAccess` for the current tab when the
-  plugin's content script did not report there, with platform-appropriate Safari
-  setup instructions.
-- **[assumption: unverified until task 023]** *macOS side-by-side and iPadOS
-  Split View focus (`023-bdd` B3):* when the containing app sits beside a
-  visible Safari window, returning focus or switching tabs fires
-  `windows.onFocusChanged`, `tabs.onActivated`, and/or `window.focus` reliably
-  without requiring `visibilitychange`.
-- **[assumption: unverified until task 023]** *New tab with live cached
-  background (`023-bdd` B4):* while the nonpersistent MV3 background stays
-  alive with cached state, opening a new tab or navigating to a supported host
-  fires `GetPageState` and completes a fresh native `GetSiteStatus` round-trip
-  reading durable App Group changes written by the app.
-- **[assumption: unverified until task 023]** *Mobile return-to-Safari and
-  window IDs (`023-bdd` B2, B5):* on `floor-mobile` (`iPad Air M3`), returning
-  to Safari from another app fires `visibilitychange` (and/or
-  `tabs.onActivated` / `windows.onFocusChanged`), and Safari's
-  `windows.WINDOW_ID_NONE` vs real window ID behavior on iPadOS is observed
+- **[partial, task 023 observation, 2026-12-25 UTC]** *Popup access and badge
+  (`023-bdd` B1):* on `floor-mobile` (iPadOS `27.2.1`), Safari pins the Unpolar
+  button in the address bar, tapping it opens `action.default_popup`
+  (`popupOpenedCount = 1`; default popover is narrow without explicit CSS
+  `min-width`, tracked for task `039`), and `browser.action.setBadgeText({ text: "!" })`
+  renders a visible blue circular status dot on the icon (not the literal `"!"`
+  glyph). On `floor-mac` (macOS `26.5.2`), `setBadgeText({ text: "!" })`
+  succeeds (`getBadgeText` returns `"!"`) and `WebExtension-app.unpolar.macos.safari`
+  is registered in `TB Default Item Identifiers`, but customized Safari toolbars
+  do not auto-insert newly enabled extension buttons into `TB Item Identifiers`,
+  hiding the toolbar button and badge until added via Customize Toolbar (`missing`:
+  live macOS toolbar-click popup open without modifying user Safari preferences).
+  Therefore `NeedsPreparation` and status guidance stay surfaced in both the
+  containing app and popup, never relying solely on a toolbar badge.
+- **[refuted, task 023 observation, 2026-12-25 UTC]** *Per-site permission
+  reporting (`023-bdd` B1):* `browser.permissions.contains` is available on
+  both floor devices and `optional_host_permissions` remains absent in R1
+  (ADR-0064 decision 12), returning `true` for the granted fixture origin
+  `http://127.0.0.1/*`. However, when the user grants Safari *"Always Allow on
+  Every Website"* (`*://*/*`), `permissions.contains` also returns `true` for
+  origins absent from `manifest.json` `host_permissions`
+  (`https://example.invalid/*`), refuting the assumption that it isolates
+  manifest-declared site grants. Active section 6 fallback: `SITE-01` manifest
+  scope and content-script reporting remain authoritative, and the popup falls
+  back to `NeedsSafariAccess` with platform Safari Settings guidance when a
+  supported tab's content script did not report.
+- **[partial, task 023 observation, 2026-12-25 UTC]** *macOS side-by-side and
+  iPadOS Split View focus (`023-bdd` B3):* on `floor-mac` (macOS `26.5.2`),
+  switching to the containing app fires `windows.onFocusChanged(-1)` and
+  returning focus to Safari fires both `windows.onFocusChanged(windowId)` and
+  `window.focus`, refreshing the visible fixture page to `inert`
+  (`rev=2:off:stopAndReveal`); an unfocused `ItemBatch` carrying stale
+  `expectedEffectiveRevision` is rejected natively with
+  `stateTransition = stopAndReveal` and current `rev=2`. `missing`: iPadOS
+  Split View side-by-side focus was not exercised in task `023` and is not
+  implicitly supported (full-screen iPadOS return-to-Safari was verified in
+  `B5`).
+- **[verified, task 023 observation, 2026-12-25 UTC]** *New tab with live
+  cached background (`023-bdd` B4):* on both `floor-mobile` and `floor-mac`,
+  opening a new tab while the nonpersistent MV3 background stayed alive in
+  memory (identical background instance ID across Tab 1 and Tab 2) executed a
+  fresh native `GetSiteStatus` on `GetPageState` and adopted durable App Group
+  `rev=2:off` without trusting cached state.
+- **[verified, task 023 observation, 2026-12-25 UTC]** *Mobile return-to-Safari
+  and window IDs (`023-bdd` B2, B5):* on `floor-mobile` (iPadOS `27.2.1`),
+  `browser.windows` is present with `WINDOW_ID_NONE = -1`; leaving Safari to
+  the containing app fired `windows.onFocusChanged(-1)`, and returning to
+  Safari after durable `rev=2:off` mutation fired `window.focus` immediately
+  (transitioning the page to `inert:rev=2:off:stopAndReveal`) followed `788 ms`
+  later by `windows.onFocusChanged(activeWindowId)`
   ([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)
   item 11).
-- **[assumption: unverified until task 023]** *Background/native restart without
-  containing app (`023-bdd` B6):* nonpersistent background unload/restart and
-  `SafariWebExtensionHandler` `.appex` termination/relaunch recover durable App
-  Group state on the next `sendNativeMessage` while the containing app is not
-  running.
-- **[assumption: unverified until task 023]** *Concurrent native messaging
-  (`023-bdd` B2):* whether Safari delivers concurrent `sendNativeMessage`
-  control calls (`GetSiteStatus`, `Supersede`, `SetSiteFiltering`,
-  `SetFiltering`, `MarkSeen`) while `Warmup` or `ItemBatch` runs, or serializes
-  them (in which case the pre-specified section 30.2 fallback applies: JS local
-  `warmingUp` flag for display-only `Paused(warmingUp)` popup replies, ~3 s
-  synchronous iPadOS `Warmup` cap without closing `NSExtensionContext` mid-load,
-  and single-decode early `deferred` `ItemBatch` replies).
+- **[verified, task 023 observation, 2026-12-25 UTC]** *Background/native
+  restart without containing app (`023-bdd` B6):* on both `floor-mobile` and
+  `floor-mac` with the containing app terminated (`0` running app processes),
+  Safari cold-launched `.appex`, recovered durable App Group state on
+  `GetPageState`, and completed the concurrent native probe. Negative case
+  noted on macOS: stale duplicate `pluginkit` registrations from prior build
+  directories can cause Safari to load multiple `.appex` copies concurrently
+  until duplicates are unregistered and Safari restarts.
+- **[verified, task 023 observation, 2026-12-25 UTC]** *Concurrent native
+  messaging (`023-bdd` B2):* Safari strictly **serializes**
+  `browser.runtime.sendNativeMessage` per extension on **both** `floor-mobile`
+  (`iPad Air M3`, iPadOS `27.2.1`: `Warmup` hold `805 ms`, queued
+  `GetSiteStatus`/`Supersede`/`ItemBatch` entered `beginRequest` `3–4 ms` after
+  `Warmup` exited) and `floor-mac` (`MacBook Air M4`, macOS `26.5.2`: `Warmup`
+  hold `801 ms`, queued calls entered `beginRequest` `6–14 ms` after `Warmup`
+  exited). The pre-specified section `30.2` fallback is therefore **active**
+  for R1: JS local `warmingUp` flag for display-only `Paused(warmingUp)` popup
+  replies, ~3 s synchronous iPadOS `Warmup` cap without closing
+  `NSExtensionContext` mid-load, and single-decode early `deferred` `ItemBatch`
+  replies bounding queued control-message delay during `ItemBatch` to at most
+  one decode (queued native toggles still wait for an active `Warmup`).
 
-*(Deferred to R2 — out of scope for R1 and task `023`:*
+*(Deferred to R3 — out of scope for R1/R2 and task `023`:*
 `optional_host_permissions` with `permissions.request` for imported site
-documents [forbidden in R1 by ADR-0064 decision 12], and persistence of
-`scripting.registerContentScripts` registrations across Safari restarts for
-imported sites.*)*
+documents [forbidden in R1 by ADR-0064 decision 12; imported sites deferred to
+R3 by ADR-0084], and persistence of `scripting.registerContentScripts`
+registrations across Safari restarts for imported sites.*)*
 
 ## SitePlugin contract
 

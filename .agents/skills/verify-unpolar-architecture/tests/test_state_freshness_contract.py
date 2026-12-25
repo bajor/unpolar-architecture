@@ -278,11 +278,23 @@ class StateFreshnessContractSpecTests(unittest.TestCase):
             self.assertEqual(item.get("verified_by_task"), "023", f"{aid}: must target task 023")
             if status == "unverified":
                 self.assertIsNone(obs, f"{aid}: unverified assumption must not claim an observation_ref")
-            elif status == "verified":
+            elif status in {"verified", "refuted", "partial"}:
                 self.assertTrue(
                     isinstance(obs, str) and bool(OBSERVATION_023_RE.search(obs)),
-                    f"{aid}: verified Safari assumption must cite a task 023 observation",
+                    f"{aid}: {status} Safari assumption must cite a task 023 observation",
                 )
+                if status == "partial":
+                    missing = item.get("missing")
+                    self.assertTrue(
+                        isinstance(missing, list) and len(missing) > 0,
+                        f"{aid}: partial Safari assumption must list explicit missing observations",
+                    )
+                if status == "refuted":
+                    fallback = item.get("fallback_if_refuted")
+                    self.assertTrue(
+                        isinstance(fallback, str) and len(fallback.strip()) > 0,
+                        f"{aid}: refuted Safari assumption must name an active fallback",
+                    )
             else:
                 self.fail(f"{aid}: invalid assumption status {status!r}")
 
@@ -296,11 +308,12 @@ class StateFreshnessContractSpecTests(unittest.TestCase):
         ]
         self.assertGreaterEqual(len(assumption_lines), len(assumptions))
         for line in assumption_lines:
-            if "[verified" in line.lower():
+            lower = line.lower()
+            if "[verified" in lower or "[refuted" in lower or "[partial" in lower:
                 self.assertRegex(
                     line,
                     OBSERVATION_023_RE,
-                    f"docs/06 marks Safari assumption verified without citing task 023 observation: {line}",
+                    f"docs/06 marks Safari assumption resolved without citing task 023 observation: {line}",
                 )
             else:
                 self.assertIn(

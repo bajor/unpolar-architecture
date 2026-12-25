@@ -718,14 +718,17 @@ cannot be constructed.
    cache first. Model loading is decoupled from per-post admission deadlines:
    `Activated` sends a dedicated native `Warmup(token)` message: on iOS/iPadOS
    its `NSExtensionContext` stays open during a cold load (never returning
-   before loading completes, using a short ~3 s synchronous cap if Safari
-   serializes `sendNativeMessage` per `023` rather than risking `.appex` `SIGSTOP`),
+   before loading completes, using a short ~3 s synchronous cap because task
+   `023` confirmed Safari serializes `sendNativeMessage`, section 30.9 item 11,
+   rather than risking `.appex` `SIGSTOP`),
    while on macOS one-time load/shader compilation stays bounded by
    `decision_wait.load_warmup_timeout_ms` (default 15,000 ms) — returning
    immediately when resident — while control messages
    (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`) bypass
-   the serial inference executor so popup UI never blocks behind `Warmup` or
-   decode. Visible items still in the viewport when cold `Warmup(token)`
+   the serial inference executor (under Safari's verified `sendNativeMessage`
+   serialization, popup `GetSiteStatus` shows `Paused(warmingUp)` immediately
+   from JS `background`'s local `warmingUp` flag, while queued native control
+   calls wait at most one decode during `ItemBatch` or the active `Warmup`). Visible items still in the viewport when cold `Warmup(token)`
    finishes receive a fresh `5,000 ms` decision window (not consumed by
    one-time cold shader/model load, while the popup displays `Warming up`
    (`Paused(warmingUp)`) during warmup); a first sighting also ensures loading proceeds under
@@ -795,8 +798,8 @@ cannot be constructed.
    background gets the timeout and the window in the native answer to the
    combined revision check of
    [section 6](06-plugin-architecture.md#activation-on-a-page) item 4, which runs
-   on visibility change, window focus/tab activation (covering macOS and
-   iPadOS Split View) and before a newly started background sends its first
+   on visibility change, window focus/tab activation (qualified on macOS;
+   iPadOS Split View remains `missing`/unobserved in task `023`) and before a newly started background sends its first
    `Activated`, and passes them to the content script with every answer to
    that check and with `Activated`, so a change made in the app applies when
    Safari's page is next focused or shown.
