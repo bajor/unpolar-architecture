@@ -156,6 +156,15 @@ def check_doctor(arch_root: Path, perf_root: Path) -> list[str]:
                 errors.append(f"{meta_path}: missing non-empty `source_commit`")
             if not isinstance(meta.get("as_of"), str) or not meta["as_of"].strip():
                 errors.append(f"{meta_path}: missing non-empty `as_of`")
+            sc = meta.get("source_commits")
+            if isinstance(sc, dict):
+                arch_full = sc.get("unpolar-architecture")
+                arch_short = str(meta.get("source_commit", "")).strip()
+                if isinstance(arch_full, str) and arch_short and not arch_full.startswith(arch_short):
+                    errors.append(
+                        f"{meta_path}: `source_commits['unpolar-architecture']` ({arch_full}) "
+                        f"does not start with `source_commit` ({arch_short})"
+                    )
         except (json.JSONDecodeError, ValueError, OSError) as exc:
             errors.append(f"{meta_path}: invalid JSON: {exc}")
     return errors
@@ -223,6 +232,39 @@ def detect_watched_changes(arch_root: Path, perf_root: Path) -> SyncState:
     return SyncState(src_commit=src_commit, watched_hits=watched_hits, errors=[])
 
 
+def _manifest_guidance(perf_root: Path, hits: list[str]) -> str:
+    manifest_path = perf_root / "data" / "sync-manifest.json"
+    if not manifest_path.exists():
+        return ""
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return ""
+    pages: list[str] = []
+    diagrams: list[str] = []
+    skills: list[str] = []
+    hit_set = set(hits)
+    for entry in manifest.get("entries", []):
+        if not isinstance(entry, dict):
+            continue
+        sources = (entry.get("sources") or {}).get("unpolar-architecture", [])
+        if any(src in hit_set for src in sources):
+            page = entry.get("page")
+            if isinstance(page, str) and page not in pages:
+                pages.append(page)
+            for diag in entry.get("diagrams", []):
+                if isinstance(diag, str) and diag not in diagrams:
+                    diagrams.append(diag)
+            skill = entry.get("skill")
+            if isinstance(skill, str) and skill not in skills:
+                skills.append(skill)
+    if not pages:
+        return ""
+    diag_part = f"; diagrams: {', '.join(diagrams)}" if diagrams else ""
+    skill_part = ", ".join(skills) if skills else "refresh-limits"
+    return f" Manifest matches pages: {', '.join(pages)}{diag_part} (run {skill_part} -> bro-visual-review with bro-model)."
+
+
 def check_detect(
     perf_root: Path,
     sync_state: SyncState,
@@ -235,18 +277,20 @@ def check_detect(
     if feature_branch and sync_state.watched_hits:
         print(
             f"[detect] INFO: feature branch '{branch_name}' has {len(sync_state.watched_hits)} watched change(s) since {sync_state.src_commit} — "
-            "deferring detect gate until post-merge on main; run refresh-limits after merge"
+            "deferring detect gate until post-merge on main; run refresh-limits / sync-engine-architecture after merge"
         )
         return []
 
     if sync_state.watched_hits:
         joined = ", ".join(sync_state.watched_hits[:10])
         suffix = f" (+{len(sync_state.watched_hits) - 10} more)" if len(sync_state.watched_hits) > 10 else ""
+        manifest_hint = _manifest_guidance(perf_root=perf_root, hits=sync_state.watched_hits)
         return [
             f"{len(sync_state.watched_hits)} performance-related file(s) changed since `{sync_state.src_commit}` "
-            f"(`{perf_root}/data/meta.json`): {joined}{suffix}. "
-            "Update `unpolar-performance` using `.agents/skills/refresh-limits/SKILL.md`, "
-            "run `make build && make check`, commit/push there (updating `data/meta.json`), "
+            f"(`{perf_root}/data/meta.json`): {joined}{suffix}.{manifest_hint} "
+            "Update `unpolar-performance` using `.agents/skills/refresh-limits/SKILL.md` "
+            "(and `sync-engine-architecture` for engine ADRs/topology) -> `bro-visual-review` (`bro-model` + monochrome SVG), "
+            "run `make build && make check`, commit/push there (updating `data/meta.json` and `data/sync-manifest.json`), "
             "then re-run `verify_performance_sync.py all`."
         ]
     return []
@@ -288,6 +332,20 @@ def check_links(
                 errors.append(
                     f"{perf_root.name}/data/plan.json: card `{cid}` points to missing `{rel}`"
                 )
+    manifest_path = perf_root / "data" / "sync-manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for entry in manifest.get("entries", []):
+                if not isinstance(entry, dict):
+                    continue
+                for rel in (entry.get("sources") or {}).get("unpolar-architecture", []):
+                    if isinstance(rel, str) and not (arch_root / rel).exists():
+                        errors.append(
+                            f"{perf_root.name}/data/sync-manifest.json: broken architecture source path `{rel}`"
+                        )
+        except (json.JSONDecodeError, OSError) as exc:
+            errors.append(f"{perf_root.name}/data/sync-manifest.json: invalid JSON: {exc}")
     return errors
 
 

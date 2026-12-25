@@ -2,7 +2,8 @@
 id: "O12"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O09", "O10", "O11", "ENG-05"]
+depends_on: ["O09", "ENG-05"]
+optional_inputs: ["O10", "O11"]  # paused if the 2027-03-01 cutoff fires (optimization-delivery/README.md)
 status: Planned
 week: "after ENG-05, before the talk; the owner sets the weeks (ADR-0075)"
 ---

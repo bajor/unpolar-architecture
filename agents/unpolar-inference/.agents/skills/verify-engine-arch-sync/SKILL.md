@@ -1,6 +1,6 @@
 ---
 name: verify-engine-arch-sync
-description: Use before pushing any R2 change in unpolar-inference that touches docs/r2-engine-architecture.md, docs/r2-model-requirements.md, docs/diagrams/, Cargo.toml, crates/*/Cargo.toml, engine-build-config.yaml, or contract/hardware-tcb.yaml. Verifies that unpolar-inference remains the authoritative source of truth for the R2 engine architecture and that ../unpolar-performance/src/silnik-r2.html (with its SVG diagrams and R1-vs-R2 table) is synchronized and passes make check.
+description: Use before pushing any R2 change in unpolar-inference that touches docs/r2-engine-architecture.md, docs/r2-model-requirements.md, docs/diagrams/, Cargo.toml, crates/*/Cargo.toml, engine-build-config.yaml, or contract/hardware-tcb.yaml. Verifies that unpolar-inference remains the authoritative source of truth for the R2 engine architecture and that every page and monochrome SVG diagram mapped in ../unpolar-performance/data/sync-manifest.json is synchronized (via sync-engine-architecture -> bro-visual-review with bro-model) and passes make check.
 ---
 
 # verify-engine-arch-sync (draft)
@@ -21,8 +21,10 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
   - `engine-build-config.yaml`, `contract/hardware-tcb.yaml`, `Cargo.toml`,
     `crates/*/Cargo.toml`
 - **Synchronized presentation site:** `github.com/bajor/unpolar-performance`:
-  - `src/silnik-r2.html` (Polish architecture explanation, inline/generated SVG
-    diagrams, R1-vs-R2 comparison table)
+  - `data/sync-manifest.json` (declarative map of pages and `src/diagrams/*.svg`
+    depending on `unpolar-inference`, including `src/silnik-r2.html`,
+    `src/bezpieczenstwo-r2.html`, `src/architektura-systemu.html`, and
+    `src/fizyka-optymalizacji.html`)
   - `data/meta.json` (`source_commits.unpolar-inference` — pinned only to
     merged `main` commits, never unmerged feature-branch SHAs)
 
@@ -33,27 +35,32 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
    (or merge-base on feature branches with `--branch-safe`). If no watched
    architecture file changed, report "verify-engine-arch-sync not applicable"
    and exit 0.
-2. **Verify content parity.** Confirm that `../unpolar-performance/src/silnik-r2.html`
-   accurately reflects every crate layer, backend adapter, tokenizer scope,
+2. **Verify content and SVG diagram parity.** Read
+   `../unpolar-performance/data/sync-manifest.json` to find every page and
+   monochrome SVG diagram mapped to the changed source files. Confirm they
+   accurately reflect every crate layer, backend adapter, tokenizer scope,
    Static Arena / TCB threshold, Rust type-level design contract, verification
    gate, and R1-vs-R2 row described in `docs/r2-engine-architecture.md`.
-   If anything drifted, update `../unpolar-performance/src/silnik-r2.html` (and
-   any affected chart in `data/charts.json`) following the `Editorial style`
-   section of `unpolar-performance/AGENTS.md`.
+   If anything drifted, update `../unpolar-performance` using its
+   `sync-engine-architecture` and `bro-visual-review` skills (applying
+   `bro-model` for clear Polish prose and validating monochrome SVGs per
+   `references/svg-spec.md`).
 3. **Validate the site.** Run `make -C ../unpolar-performance build && make -C ../unpolar-performance check`
-   and confirm zero errors (links, readability rules, SVG captions, unit tests).
+   and confirm zero errors (links, readability rules, monochrome SVG linter,
+   sync manifest integrity, unit tests).
 4. **Commit SHA pinning and non-deadlocking push order (`ADR-0085`).**
-   Resolve `unpolar-performance` via `UNPOLAR_PERFORMANCE_DIR` (falling back to
+   Resolve `unpolar-performance` via `UNPOLAR_PERFORMANCE_REPO` (falling back to
    `git rev-parse --git-common-dir` sibling `../unpolar-performance` so
    worktrees work cleanly). On feature branches (`--branch-safe`), never write
    an unmerged feature-branch SHA into `unpolar-performance/data/meta.json`.
    On `main`, merge locally to `unpolar-inference` `main`, update
-   `source_commits.unpolar-inference` and push `unpolar-performance` `main`
-   first, then run strict `verify-engine-arch-sync` and push
-   `unpolar-inference` `main`.
+   `source_commits.unpolar-inference` + `data/sync-manifest.json` and push
+   `unpolar-performance` `main` first, then run strict
+   `verify-engine-arch-sync` and push `unpolar-inference` `main`.
 
 ## Acceptance
 
-Every watched change in `unpolar-inference` is mirrored accurately in
-`../unpolar-performance/src/silnik-r2.html`, `make -C ../unpolar-performance check`
-passes, and `data/meta.json` pins the merged `main` commit on `main`.
+Every watched change in `unpolar-inference` is mirrored accurately in every
+mapped page and conceptual SVG diagram of `../unpolar-performance` per
+`data/sync-manifest.json`, `make -C ../unpolar-performance check` passes, and
+`data/meta.json` pins the merged `main` commit on `main`.
