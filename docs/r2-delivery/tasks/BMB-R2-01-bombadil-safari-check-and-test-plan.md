@@ -3,14 +3,14 @@ id: "BMB-R2-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["065-bdd"]
+depends_on: ["065a"]
 owner_gate: false
 status: Deferred
 ---
 # BMB-R2-01. Check Bombadil's Safari support and plan its tests where they fit (R2)
 
 **[user requirement, 2026-12-22 UTC; Deferred to start of R2]**
-At the beginning of R2, immediately after R1 releases (`065-bdd`) and alongside
+At the beginning of R2, immediately after R1 completes (`065a`) and alongside
 the R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
 `ARCH-SYNC-R2-01`), check whether
 [Bombadil](https://github.com/antithesishq/bombadil) can drive Safari. If it
@@ -101,7 +101,7 @@ property ([how it works](https://antithesishq.github.io/bombadil/browser/1.2-how
 
 ## Stop conditions
 
-Do not start before R1 completes (`065-bdd`). Do not
+Do not start before R1 completes (`065a`). Do not
 install a Safari Technology Preview, a modified `safaridriver` or a Bombadil
 fork to reach a "supported" result; record "not supported" instead. Do not
 add Bombadil to any repository in this card.

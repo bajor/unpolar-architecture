@@ -15,7 +15,8 @@ Post-R1 delivery is split into three clean releases
   `lm_head`, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
   verification (`FV-01`..`FV-03`, correctness-first CI + `ASan`/`UBSan`/`TSan`),
   `PERF-R2-02`, and engine optimizations (`O12`, `O14`, `O15`; [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)). **Unblocked from `BYOM-01`:** starts immediately after R1 releases
-  (`065-bdd`).
+  (`065-bdd`) and freezes its full Mac + iPad + iPhone performance baseline on
+  `unpolar-performance` (`065a`).
 - **R3 (BYOM, Core ML ANE, imported sites — after the June 2027 talk, or
   immediately if R2 finishes ahead of schedule):** gated by the hard R3
   pre-implementation design blocker
@@ -163,7 +164,9 @@ A distilled iOS student is not planned. It needs the owner's decision first
 Per [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 post-R1 delivery is split into **R2 (Engine-first)**, **R3 (BYOM, ANE, imported
 sites)**, and **R4 (open model tuning and full CUDA builds)**:
-- **R2 tracks** start immediately after R1's authorized release (`065-bdd`),
+- **R2 tracks** start immediately after R1's authorized release (`065-bdd`)
+  and mandatory full Mac + iPad + iPhone R1 performance baseline publication on
+  `unpolar-performance` ([065a](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)),
   **without waiting for `BYOM-01`**, and ship before the June 2027 talk
   ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): R2 start
   gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
@@ -194,7 +197,9 @@ sites)**, and **R4 (open model tuning and full CUDA builds)**:
 Apply the R1 [agent protocol](../r1-delivery/agent-protocol.md), with these
 differences:
 
-1. R2 engine-first cards start immediately after R1 releases (`065-bdd`),
+1. R2 engine-first cards start immediately after R1 releases (`065-bdd`) and
+   completes the mandatory full Mac + iPad + iPhone R1 performance baseline on
+   `unpolar-performance` ([065a](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)),
    without waiting for `BYOM-01` ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
    No R3 card (`BYOM-02`..`BYOM-06`, `077`, `ANE-01`, `FV-04`, `080`..`082a`)
    starts before `BYOM-01` is owner-approved
@@ -229,12 +234,12 @@ product-side measurement records live under `performance/measurements/` (not
 
 | Loop | Tasks | Target repository |
 |---|---|---|
-| Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after R1 `065-bdd` (`ADR-0073`, `ADR-0084`) |
-| Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-post-training`); runs at the beginning of R2 immediately after R1 `065-bdd` (`ADR-0084`) |
-| CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after R1 `065-bdd` (`ADR-0084`) |
-| Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2 immediately after R1 `065-bdd` and must complete before `ENG-05` (`ENG-01` does not wait on it) |
-| Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065-bdd` and must complete before `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
-| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065-bdd`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
+| Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after R1 `065a` (`ADR-0073`, `ADR-0084`) |
+| Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-post-training`); runs at the beginning of R2 immediately after R1 `065a` (`ADR-0084`) |
+| CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after R1 `065a` (`ADR-0084`) |
+| Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2 immediately after R1 `065a` and must complete before `ENG-05` (`ENG-01` does not wait on it) |
+| Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065a` and must complete before `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
+| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04b and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`, `ADR-0085`) |
 | ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph & sliced `lm_head`), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan`, TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard, `contract/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/`ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
@@ -250,7 +255,7 @@ product-side measurement records live under `performance/measurements/` (not
 Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
-[065] (R1 released)
+[065] (R1 released) -> [065a] (full R1 Mac+iPad+iPhone perf baseline)
    |
    +--> [PERF-R2-01] + [POL-R2-01] + [CI-R2-01]
    |       (+ [DEAD-R2-01], [ARCH-SYNC-R2-01], [BMB-R2-01] in parallel)

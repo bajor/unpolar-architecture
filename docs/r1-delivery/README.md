@@ -219,7 +219,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | I | Local inference, user filters, bundling, post-training 4-bit `pico-t`, and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 071c, 071d, 078, 078p, 069a, 078a, 078b, 071e, 071f, 071a, 072a, 072m, 073, 073a, 074, 074a, 074b, 075, 050b, 076, 079, 078c, 071g (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b and `071e`; `github.com/bajor/unpolar-post-training` for `071c`, `071d`, `071f` ([ADR-0077](../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); `github.com/bajor/unpolar` for 071a–078c and `071g` (including `072m`, `074a`, `074b`, `050b`) |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `github.com/bajor/unpolar` |
-| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`) |
+| H | Release evidence, authorized publication, and pre-R2 baseline | 057, 058, 060 to 065, 065a, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`; dual-repo publishing to `github.com/bajor/unpolar-performance` and `github.com/bajor/unpolar-inference` for `065a`) |
 
 Inline behavioral specs (`<ID>-bdd`) live alongside each source card and are
 implemented inside that card's PR (`ADR-0064`), so `P00-bdd` and `P01a-bdd`
@@ -300,6 +300,7 @@ Product integration & Group H (unpolar + unpolar-website):
   [061]+[061b]-->[062]
   [062]-->[062a]+[P17]+[071g]-->[063]   and   [079]-->[078c]-->[064]
   [063]+[025]+[078c]+[P03b]+[P03c]+[036b]+[066d]+[066g]-->[064]-->[065]
+  [065]-->[065a]  (full R1 Mac+iPad+iPhone perf baseline before R2)
 ```
 
 ### M. GitHub hosting and GitHub Actions migration (ADR-0070)
@@ -510,6 +511,7 @@ cards 084 and 085, and
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); inline spec [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
 - [065 Authorized TestFlight beta release and website invitations](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
+- [065a Full R1 physical-device performance baseline (macOS, iPadOS, iOS) and dedicated `unpolar-performance` page before R2](tasks/065a-r1-full-device-performance-baseline-before-r2.md) **(mandatory before R2, owner gate)**
 
 ## Deferred to R3 or R4
 
@@ -578,6 +580,10 @@ definition here. Tasks 064 and 065 distinguish a verified candidate from an
 actually authorized and completed R1 TestFlight external beta release with live
 website invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md));
 card 065 includes its inline post-release verification scenarios (`065-bdd`), and
-public App Store submission stays outside R1. Missing hardware, unresolved R1
+public App Store submission stays outside R1. Task
+[065a](tasks/065a-r1-full-device-performance-baseline-before-r2.md) then freezes
+the full physical R1 speed and performance baseline across macOS, iPadOS, and
+iOS and publishes it on a dedicated page in `github.com/bajor/unpolar-performance`
+as a mandatory prerequisite before any R2 card begins. Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
 relevant task blocked. R2 findings do not become R1 work by proximity.
