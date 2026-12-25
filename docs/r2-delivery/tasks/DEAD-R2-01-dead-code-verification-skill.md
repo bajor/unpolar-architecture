@@ -3,14 +3,14 @@ id: "DEAD-R2-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["065-bdd"]
+depends_on: ["065a"]
 owner_gate: false
 status: Deferred
 ---
 # DEAD-R2-01. Find and remove dead code with a `verify-dead-code` skill (R2)
 
 **[user requirement, 2026-12-24 UTC; Deferred to start of R2]**
-At the beginning of R2, immediately after R1 releases (`065-bdd`), as an R2
+At the beginning of R2, immediately after R1 completes (`065a`), as an R2
 start gate beside `PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, and `ARCH-SYNC-R2-01`
 ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), create a local
 verification skill `verify-dead-code` in each code repository, run it once
@@ -93,7 +93,7 @@ service and its license is compatible with Apache-2.0.
 
 ## Stop conditions
 
-Do not start before R1 completes (`065-bdd`). Do not
+Do not start before R1 completes (`065a`). Do not
 remove code a tool reports without confirming no entry point reaches it; when
 reachability is unclear, add an allowlist entry with the open question and
 ask the owner. Do not delete public API another repository imports without

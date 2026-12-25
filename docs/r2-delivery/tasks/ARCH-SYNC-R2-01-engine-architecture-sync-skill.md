@@ -4,14 +4,14 @@ id: "ARCH-SYNC-R2-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-inference
-depends_on: ["065-bdd"]
+depends_on: ["065a"]
 owner_gate: false
 status: Deferred
 ---
 # ARCH-SYNC-R2-01. Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance` (R2 start)
 
 **[user requirement, 2026-12-24 UTC; Deferred to start of R2]**
-At the beginning of R2 — immediately after R1 releases (`065-bdd`), alongside
+At the beginning of R2 — immediately after R1 completes (`065a`), alongside
 the other R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`;
 `ENG-01` is decoupled so iPad headroom can run early per
 [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)) — create and qualify a local pre-push verification skill
@@ -92,6 +92,6 @@ the source of truth, failing before push if drift exists.
 
 ## Stop conditions
 
-Do not start before R1 completes (`065-bdd`). Never pin an unmerged
+Do not start before R1 completes (`065a`). Never pin an unmerged
 feature-branch SHA into `unpolar-performance/data/meta.json`; pin only merged
 `main` commits.

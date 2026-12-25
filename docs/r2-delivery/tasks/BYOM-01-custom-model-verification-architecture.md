@@ -3,7 +3,7 @@ type: Issue
 id: "BYOM-01"
 trail: BYOM
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["065-bdd"]
+depends_on: ["065a"]
 owner_gate: true
 status: Deferred
 release: R3
@@ -20,7 +20,7 @@ Per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
 **R2 engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
 `ARCH-SYNC-R2-01`, `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`,
 `PERF-R2-02`) do **not** wait for `BYOM-01` and start immediately after R1
-releases (`065-bdd`).
+releases and freezes its Mac + iPad + iPhone performance baseline (`065a`).
 
 ## Read first
 
