@@ -294,7 +294,7 @@ Facts verified in this repository:
    - De-risk CI and schedule: batch `ci.example.yml` `macos-26` jobs within the
      5-job cap (`CI-R2-01`); move whole-repo `Periphery` (`DEAD-R2-01`) to PR
      Stage B / Nightly (keeping fast `rustc -D dead_code`/`cargo-machete`/
-     `knip`/`vulture` in `pre-push`); add `UNPOLAR_PERFORMANCE_DIR` and
+     `knip`/`vulture` in `pre-push`); add `UNPOLAR_PERFORMANCE_REPO` and
      non-deadlocking two-repo merge order to `ARCH-SYNC-R2-01`; decouple
      read-only `ENG-01` from `DEAD-R2-01`/`ARCH-SYNC-R2-01` (while gating
      `ENG-05` on both so neither is an orphan); run `ENG-02a` right after
