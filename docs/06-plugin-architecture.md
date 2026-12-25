@@ -601,8 +601,8 @@ a supplementary non-qualifying `iPad Air 11-inch (M4)` Simulator run (`iOS 26.5`
 `18/18` unit/container tests; never substituting for physical Safari per
 `ADR-0078`): **4 verified**, **2 partial** (`missing` cases listed below), and
 **1 refuted** (activating the section 6 fallback). Product qualification record
-lands in the task `023` PR (`github.com/bajor/unpolar`
-`docs/safari-lifecycle-qualification.md`,
+is merged at `github.com/bajor/unpolar@9d8ed9bf77f31841e1d233692bcd99eb536b0e16`
+(`docs/safari-lifecycle-qualification.md`,
 [ADR-0065](adr/0065-single-mobile-floor-device.md),
 [state-freshness-contract.yaml](specs/state-freshness-contract.yaml)):
 
