@@ -19,6 +19,7 @@ R1_PROJECT = "R1 — inference (DSS 2027)"
 R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
 R3_PROJECT = "R3 — BYOM, ANE and imported sites"
 R4_PROJECT = "R4 — open model tuning and CUDA"
+R5_PROJECT = "R5 — local opt-in collection, AI attribution and fine-tuning"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -62,6 +63,10 @@ R4_MILESTONES = {
     "D": "D · Public models",
     "I": "TRN · Training repository",
 }
+R5_MILESTONES = {
+    "R5-COL": "R5-COL · Local opt-in collection and self-export",
+    "R5-FT": "R5-FT · AI pair attribution and generalization guard",
+}
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
 
@@ -79,6 +84,8 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 def project_of(card: dict[str, Any]) -> str:
     rel = card.get("release")
+    if rel == "R5":
+        return R5_PROJECT
     if rel == "R4":
         return R4_PROJECT
     if rel == "R3":
@@ -87,12 +94,14 @@ def project_of(card: dict[str, Any]) -> str:
         return R2_PROJECT
     if card["source"] == "r1" and card["status"] != "Deferred":
         return R1_PROJECT
-    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4}}")
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5}}")
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
     rel = card.get("release")
+    if rel == "R5":
+        return R5_MILESTONES[trail]
     if rel == "R4":
         return R4_MILESTONES[trail]
     if rel == "R3":

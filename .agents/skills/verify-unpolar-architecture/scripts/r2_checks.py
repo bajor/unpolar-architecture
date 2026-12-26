@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4}
+RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5}
 
 
 def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:

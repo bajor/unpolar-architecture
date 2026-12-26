@@ -23,11 +23,12 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2, R3 and R4
-   intent recorded, and build R2 after R1 and before the talk, never in R1
-   **[user requirement, 2026-12-21; amended 2026-12-24]**
+   filter, local inference, content always revealable. Keep the R2, R3, R4 and
+   R5 intent recorded, and build R2 after R1 and before the talk, never in R1
+   **[user requirement, 2026-12-21; amended 2026-12-24 and 2026-12-26]**
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)):
+   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
+   [ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
    shipping the Rust engine, pragmatic type-level design, Static Arena/`TCB-01`,
    and correctness-first `FORM-01`/`FORM-02`
@@ -46,8 +47,15 @@ permanently live and is never archived; after each architecture update,
    shown to be no worse, reports its comparison with the project's earlier
    releases without letting it decide, and publishes each release with what is
    needed to repeat it; the user imports a release file and chooses the model
-   on each device. No release has Premium, data collection, iCloud sync or
-   personal training.
+   on each device. **R5** ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+   adds explicit opt-in (`OFF` by default) **local-only** pair collection
+   visible and exportable only by the user (`(disliked_post,
+   random_previous_ok_post, active_filters_snapshot)` up to cap `N` with a
+   readiness indicator at `>= M_min` and local "Copy AI instructions" in the
+   Data Collection UI), external AI pair-to-question attribution (`ATTR-01`),
+   and external fine-tuning with a multi-domain generalization guard
+   (`MEAS-04`) in `github.com/bajor/unpolar-post-training`. No release has
+   Premium, developer data collection, iCloud sync, or in-app training.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every

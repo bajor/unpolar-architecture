@@ -1,12 +1,15 @@
-# R2, R3 and R4: own Rust engine, custom model import (BYOM), and open model tuning
+# R2, R3, R4 and R5: own Rust engine, BYOM, open model tuning, and local opt-in collection
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
 2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)),
 2026-12-21 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
-and 2026-12-24 ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md),
-[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).**
-Post-R1 delivery is split into three clean releases
-([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)):
+2026-12-24 ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md),
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)),
+and 2026-12-26 ([ADR-0086](../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md),
+[ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).**
+Post-R1 delivery is split into four clean releases
+([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
+[ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):
 - **R2 (Engine-first, before the June 2027 talk):** R2 start gates
   (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
@@ -33,6 +36,15 @@ Post-R1 delivery is split into three clean releases
   `linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
   (`066b`, `066e`, `066f`, `066h`, `066j`, `078d`), loops `L0`, `L1`, `L2`,
   `L5`, and track D (`D-01`, `D-02`, `D-03`).
+- **R5 (Opt-in local pair collection, AI attribution & generalization guard —
+  after R4, gated by `R5-01`):** explicit opt-in (`OFF` by default) local-only
+  user pair collection (`R5-01`..`R5-04`: subtle dislike icon with undo, random
+  previous OK post + active filter snapshot, cap `N` store, user-only Data
+  Collection UI with readiness indicator at `>= M_min`, local self-export, and
+  Data UI "Copy AI instructions" under `URL-01`), external AI pair-to-question
+  attribution (`R5-05`, `ATTR-01`), and multi-domain generalization guard
+  (`R5-06`, `R5-07`, `MEAS-04`) in `github.com/bajor/unpolar-post-training`
+  ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 Until R1's release no card here runs
 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). The talk's subject
 is the project's own Rust engine of track ENG **[user requirement,
@@ -74,9 +86,11 @@ and [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 `L1`, `L2` and `L5` below, and track D (`D-01`, `D-02`), which publishes every
 bundled model and every project release with its run report, measurement
 record, datasheet and model card. The user downloads a release file and
-imports it; the app downloads no model. No release has Premium, data
-collection, export, iCloud sync or personal training: track COL, card
-`P2-01` and loops L3 and L4 are withdrawn.
+imports it; the app downloads no model. No release has Premium, developer data
+collection, iCloud sync, or in-app training: legacy track COL (`COL-01`..`COL-03`),
+card `P2-01` and loops L3 and L4 remain withdrawn; R5 ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+introduces the new free, local-only opt-in pair collection, AI attribution, and
+generalization-guarded fine-tuning track (`R5-01`..`R5-07`).
 
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
 for R2, R3 and R4 ([ADR-0049](../adr/0049-training-ships-in-r2.md), [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). It is not evidence
@@ -210,8 +224,11 @@ differences:
    No R3 card (`BYOM-02`..`BYOM-06`, `077`, `ANE-01`, `FV-04`, `080`..`082a`)
    starts before `BYOM-01` is owner-approved
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-   No R4 card starts before R3 ships. No release has Premium, data
-   collection, export or iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+   No R4 card starts before R3 ships, and no R5 card starts before R4 ships
+   and `R5-01` is owner-approved. No release has Premium, developer data
+   collection, iCloud sync, or in-app training
+   ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+   [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
    The app gains no training code or dependency
    (REL-01), and the framework's commands live in `github.com/bajor/unpolar-post-training`.
 2. A card that starts pods names the GPU-hour budget the owner approved in
@@ -255,6 +272,8 @@ product-side measurement records live under `performance/measurements/` (not
 | L0 (R4) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 (R4) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | D (R4) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
+| R5-COL (R5) | R5-01 (hard R5 design gate, owner approval) to R5-04 | `github.com/bajor/unpolar-architecture` (R5-01), `github.com/bajor/unpolar` (R5-02..R5-04: opt-in toggle, subtle dislike icon + random previous OK post + active filter snapshot, bounded cap `N` store, user-only Data Collection UI with readiness indicator at `>= M_min`, local self-export + "Copy AI instructions" under `URL-01`) |
+| R5-FT (R5) | R5-05 to R5-07 | `github.com/bajor/unpolar-post-training` (R5-05 external AI pair-to-question attribution `ATTR-01`, R5-06 multi-domain generalization guard `MEAS-04`, R5-07 E2E external user fine-tuning workflow + `decisions qualify` + offline import) |
 
 ## Ordered tasks
 
@@ -307,6 +326,21 @@ R4 (open model tuning and full CUDA builds, after R3 ships):
                                             v
                          [L0-08] + [065a] + [BYOM-01] --> [D-01] --> [D-02]
                          [BYOM-07] + [D-02] ------------> [D-03] (URL-01)
+
+R5 (opt-in local pair collection, AI attribution & gen guard, after R4):
+[D-03] + [ENG-R4-01] --> [R5-01] (HARD R5 DESIGN GATE, owner approval)
+                             |
+   +-------------------------+-------------------------+
+   v                                                   v
+[R5-02] -> [R5-03] -> [R5-04] (export + URL-01)    [L1-05] + [R5-01]
+                         |                              |
+                         |                              v
+                         |                          [R5-05] (ATTR-01)
+                         |                              |
+                         |                              v
+                         |                          [R5-06] (MEAS-04)
+                         |                              |
+                         +--------------> [R5-07] <-----+
 
 Not drawn: R3 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for
@@ -507,6 +541,21 @@ Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr
 - [D-01 Publish every bundled model on Hugging Face](tasks/D-01-publish-bundled-models.md)
 - [D-02 Link the public models from the release and the website](tasks/D-02-link-public-models.md)
 - [D-03 Models UI (R4): extend AI instructions prompt with open model training framework URLs (`URL-01`)](tasks/D-03-models-ui-r4-training-ai-instructions.md)
+
+### R5. Opt-in local pair collection, AI attribution and generalization guard (R5 Free)
+
+**[user requirement, 2026-12-26 UTC; [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+Opens Release **R5** strictly after R4 (100% free, Apache-2.0, zero Premium,
+zero developer collection, zero iCloud sync, zero in-app training `REL-01`),
+gated by owner design card `R5-01`:
+
+- [R5-01 R5 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract](tasks/R5-01-r5-local-collection-attribution-and-generalization-design.md) **(HARD R5 BLOCKER, owner gate)**
+- [R5-02 R5 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot](tasks/R5-02-r5-opt-in-dislike-icon-random-pair-and-filter-snapshot.md)
+- [R5-03 R5 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator](tasks/R5-03-r5-local-pair-store-data-ui-counter-and-readiness-indicator.md)
+- [R5-04 R5 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)](tasks/R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md)
+- [R5-05 R5 external AI pair-to-question attribution pipeline (`ATTR-01`)](tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)
+- [R5-06 R5 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)](tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md)
+- [R5-07 R5 end-to-end external user fine-tuning workflow, qualification, and offline import guide](tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
 
 ## Later loops
 
