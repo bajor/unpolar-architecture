@@ -56,26 +56,35 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      + `package` worker path, or (b) an explicit two-stage Linux GPU +
      dedicated macOS host topology with verified per-job ephemeral VM/snapshot
      wipe/reset between jobs under `EPH-01`.
-   - **Local self-hosted open-weights teacher models (mandatory, zero data
-     leakage):** confirm and pin by exact revision/digest the `R5-01`
-     open-weights **labeling/verification teacher** model(s) (distinct from the
-     *distillation teacher* primary Mac model in
-     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model))
-     for `R6` `--local-only` execution (or approve a drop-in open-weights
-     model pinned in `LIC-01` whose digest is recorded in the run report so
-     DIY `--local-only` parity holds cleanly), verify `LIC-01` approval
-     including explicit license permission to use model outputs for training
-     and verifying other models, benchmark EN + PL quality and GPU VRAM/latency,
-     and lock the hard rule that R6 permits **zero external third-party LLM API
-     calls** on user data for both (a) **data labeling / pair-to-question
-     attribution (`ATTR-01`)** and (b) **verification of the fine-tuned
-     candidate model** alongside metric-based (seeded) `MEAS-04` checks.
-   - Lock the worker's **default-deny outbound network policy** under `EPH-01`,
-     allowlisting strictly the internal orchestrator callback channel (for
-     progress events and encrypted artifact return) and, if two-stage Linux GPU
-     + macOS topology is chosen, the authenticated per-job inter-stage channel
-     (zero public internet access and zero outbound connections outside that
-     allowlist).
+   - **Shared local self-hosted open-weights teacher pins (mandatory, zero data
+     leakage):** adopt the **exact same single shared release-manifest pins**
+     defined in `R5-01` for `labeling_teacher` (data labeling / `ATTR-01`) and
+     distinct-family `verification_teacher` (always-local candidate
+     verification alongside metric-based seeded `MEAS-04` checks — both
+     distinct from the *distillation teacher* primary Mac model in
+     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
+     any teacher upgrade approved in `R6-01` updates that single shared
+     `unpolar-post-training` release-manifest pin so free DIY R5 `--local-only`
+     and paid R6 always run identical models (within `R5-01`'s DIY hardware
+     floor). Verify `LIC-01` approval for both teacher models (including
+     explicit license permission to use outputs for training and verifying
+     other models), benchmark EN + PL quality and GPU VRAM/latency, and lock
+     the hard rule that R6 permits **zero external third-party LLM API calls**
+     on user data.
+   - **Pre-staged artifact set & default-deny egress allowlist (`EPH-01`):**
+     lock the complete, digest-pinned inventory of artifacts either sealed into
+     the runner image or delivered strictly over the internal orchestrator
+     channel so the worker never fetches anything from the public internet
+     during a user job: (1) starting dense base model weights, (2) pinned
+     `labeling_teacher` and `verification_teacher` weights (`LIC-01`), (3)
+     `R5-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
+     EN+PL evaluation suites, and (4) pinned `decisions qualify` binary
+     (`unpolar-inference`, `TOOL-01`). Lock the worker's **default-deny
+     outbound network policy** under `EPH-01`, allowlisting strictly the
+     internal orchestrator callback channel (progress events + encrypted
+     artifact return) and, if two-stage Linux GPU + macOS topology is chosen,
+     the authenticated per-job inter-stage channel (zero public internet access
+     and zero outbound connections outside that allowlist).
    - Specify anonymous receipt-bound job tokens (no mandatory persistent user
      account), immediate post-job/post-cancellation deletion (GDPR Art. 7(3))
      of uploaded pairs, filter snapshots, attributed intermediates, and
@@ -86,11 +95,12 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      upload envelope (reusing `r5-local-export.schema.json` + SHA-256 digest),
      job status transitions (including GDPR Art. 7(3) mid-run cancellation),
      quarantine and **Generalization & Local-Teacher Verification Report**
-     payload (`metric_verdict`, `teacher_verdict`, `teacher_model_digest`, and
-     per-check reason codes), structured withholding/refund status codes
-     (`meas04_degraded`, `teacher_verification_failed`, `insufficient_pairs`),
-     and model download manifest compatible with `ModelArtifactSource`
-     (`BYOM-04` / `077`).
+     payload (`metric_verdict`, `teacher_verdict`, `attribution_model_digest`,
+     `verification_teacher_digest`, `withholding_reasons[]`, and per-check
+     reason codes), structured `withholding_code` following `R5-01` precedence
+     (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
+     `teacher_verification_failed`), and model download manifest compatible
+     with `ModelArtifactSource` (`BYOM-04` / `077`).
    - Decide R6 bundle authentication/provenance (keeping offline `MODEL-06`
      project release keys off any online R6 server: e.g., digest-verified
      user-personalized provenance badge vs dedicated short-lived transport MAC)
@@ -118,12 +128,16 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
 
 ## Verification and acceptance
 
-- Schemas (including `teacher_verdict`, `teacher_model_digest`, and
-  `teacher_verification_failed` in `r6-training-job.schema.json`) validate
-  under `verify_architecture.py all`, teacher model weights and output-use
-  rights are `approved` under `LIC-01`, the default-deny egress allowlist is
-  documented, every open decision above has an explicit owner sign-off, and
-  `R6-02`..`R6-05` stay `Deferred` until `R6-01` closes.
+- Schemas (including `metric_verdict`, `teacher_verdict`,
+  `attribution_model_digest`, `verification_teacher_digest`,
+  `withholding_reasons[]`, and `withholding_code` precedence in
+  `r6-training-job.schema.json`) validate under `verify_architecture.py all`,
+  both teacher models share the single `R5-01` release-manifest pin with
+  `LIC-01` commercial + output-use approval, the complete pre-staged artifact
+  inventory (starting weights, both teachers, `MEAS-04` suites, `decisions
+  qualify`) and default-deny egress allowlist are locked, every open decision
+  above has an explicit owner sign-off, and `R6-02`..`R6-05` stay `Deferred`
+  until `R6-01` closes.
 
 ## Stop conditions
 

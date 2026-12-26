@@ -353,7 +353,8 @@ transfer consent (`EPH-01`) only if the user chooses to buy one.
    - **R6 (sketch, in addition):** optional one-time paid (never subscription)
      **"Automated personalized training"** action beside free self-export in
      Data Collection, with per-run preview, GDPR Art. 9 transfer consent, job
-     status, and Generalization Report / `ModelArtifactSource` handoff
+     status, and **Generalization & Local-Teacher Verification Report** /
+     `ModelArtifactSource` handoff
      ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
    No release has subscriptions, background developer telemetry/collection, or
    iCloud sync ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
