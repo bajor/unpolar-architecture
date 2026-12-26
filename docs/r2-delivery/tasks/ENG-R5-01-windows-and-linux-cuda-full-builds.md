@@ -14,9 +14,11 @@ release: R5
 Holds dedicated `windows-cuda` and `linux-cuda` builds (CUDA Toolkit installation,
 `crates/backend-ggml-cuda`, `windows-latest` and `ubuntu-latest` CI CUDA
 runners, `dumpbin`/`ldd` `BUILD-01` audits, and optional RunPod CUDA
-`perf-matrix` runs) in **R5** alongside open model tuning (unless `R3-01`
-promotes CUDA into R3; R3 desktop builds otherwise use `ggml-cpu` and
-cross-vendor `ggml-vulkan` per
+`perf-matrix` runs) in **R5** alongside open model tuning. If `R3-01` elects to
+ship CUDA on R3 desktop, that CUDA backend scope is added directly to `R3-02`
+while this card retains RunPod CUDA benchmarking or is explicitly withdrawn by
+ADR (never shifting `ENG-R5-01` across release order; R3 desktop builds
+otherwise use `ggml-cpu` and cross-vendor `ggml-vulkan` per
 [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
 and [section 37](../../37-cross-platform-and-browser-limits.md)).
 ([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md),

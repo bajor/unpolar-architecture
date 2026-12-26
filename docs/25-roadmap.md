@@ -18,8 +18,9 @@ R1 is inference only and the [optimization program](34-inference-optimization.md
 follows it; R2 ships the project's own Rust engine before the June 2027 talk;
 R3 focuses strictly on researching limits of other platforms and browsers and
 building native versions for the most popular viable OS × browser combinations
-(`Windows`, `Linux`, `macOS`, hardware-restricted `Android` × `Chrome`, `Edge`,
-`Firefox`, `Safari`, gated by `R3-01`, [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+(`Windows x64 × Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`,
+`macOS × Chrome/Edge/Firefox`, hardware-restricted `Android arm64-v8a ×
+Firefox/Edge`, gated by `R3-01`, [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [section 37](37-cross-platform-and-browser-limits.md));
 imported sites, Core ML ANE, and custom model import (BYOM) wait for R4; the
 project's open model tuning and full CUDA builds wait for R5; opt-in
@@ -203,9 +204,10 @@ This is the authoritative delivery order. All core and R1–R6 releases are
 100% free and open source. R1 is inference only; R2 ships the project's own
 Rust engine before the June 2027 talk (unblocked from `BYOM-01` and `R3-01`);
 R3 focuses strictly on researching platform/browser limits and building native
-versions for the most popular viable OS × browser combinations (`Windows`,
-`Linux`, `macOS`, hardware-restricted `Android` × `Chrome`, `Edge`, `Firefox`,
-`Safari`, [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md));
+versions for the most popular viable OS × browser combinations (`Windows x64 ×
+Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+Chrome/Edge/Firefox`, hardware-restricted `Android arm64-v8a × Firefox/Edge`,
+[ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md));
 R4 adds BYOM after `BYOM-01` and `R3-06`, Core ML ANE, and imported sites
 (deterministic inference is withdrawn by [ADR-0083](adr/0083-withdraw-deterministic-inference.md));
 R5 is full CUDA engine builds and the project's open model tuning and publication of
@@ -241,9 +243,9 @@ The release identifiers are **R1**, **R2**, **R3**, **R4**, **R5**, **R6** and *
 - **R3** (after `REL-R2-01`, gated by `R3-01`, after the talk or earlier if R2
   finishes ahead of schedule, `ADR-0089`, [section 37](37-cross-platform-and-browser-limits.md)):
   cross-platform & multi-browser limits research and native builds for the most
-  popular viable OS × browser combinations (`Windows`, `Linux`, `macOS`, and
-  hardware-restricted `Android` × `Chrome`, `Edge`, `Firefox`, `Safari`;
-  `PLAT-01`).
+  popular viable OS × browser combinations (`Windows x64 × Chrome/Edge/Firefox`,
+  `Linux x86_64 × Firefox/Chrome`, `macOS × Chrome/Edge/Firefox`, and
+  hardware-restricted `Android arm64-v8a × Firefox/Edge`; `PLAT-01`).
 - **R4** (after `BYOM-01` and `R3-06`, `ADR-0071`, `ADR-0083`, `ADR-0084`,
   `ADR-0086`, `ADR-0089`): custom dense model import (BYOM), Core ML ANE,
   imported site documents, and Sites/Models UI "Copy AI instructions" buttons

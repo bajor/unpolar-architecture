@@ -41,21 +41,27 @@ Tier-1 and Tier-2 desktop combinations:
      plus plain-language documentation of Flatpak/Snap sandbox limitations.
 3. **macOS Apple Silicon non-Safari companion (`Chrome`, `Edge`, `Firefox`):**
    - Package the `R3-01`-approved non-sandboxed Developer ID signed
-     `unpolar-host` helper / DMG installer reusing R2's macOS Metal Rust
-     engine, registering Native Messaging manifests for Chrome, Edge, and
-     Firefox while keeping the App Store Safari app's sandbox untouched.
+     **`arm64`-only** `unpolar-host` helper / DMG installer reusing R2's macOS
+     Metal Rust engine (enforcing the Apple silicon floor directly via the
+     single-slice `arm64` build), registering Native Messaging manifests for
+     Chrome, Edge, and Firefox while keeping the App Store Safari app's sandbox
+     untouched.
 4. **Desktop browser E2E & performance qualification (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-MULTI-BROWSER-EXTENSION`):**
    - Run automated fixture scroll/dim/reveal/consent/timeout E2E suites on
-     `floor-windows` (`Chrome`, `Edge`, `Firefox`), `floor-linux` (`Firefox`,
-     `Chrome`), and `floor-mac` (`Chrome`, `Edge`, `Firefox`), confirming
+     owned floor hardware for every desktop OS × browser combination admitted
+     by `R3-01` (`floor-windows`, `floor-linux`, `floor-mac`), confirming
      `<= 5 s` p95 per-post latency on EN and PL `1,200`-char workloads, zero
-     stale re-dimming after manual reveal, and zero unauthorized network calls.
+     stale re-dimming after manual reveal, Windows/Linux hardware-floor refusal
+     checks, and zero unauthorized network calls. Any desktop platform given an
+     owner-approved exclusion or deferral in `R3-01` stays `build-only` and is
+     recorded explicitly rather than blocking closure.
 
 ## Verification and acceptance
 
-- Every Tier-1 and Tier-2 desktop OS × browser combination passes `PLAT-01`,
+- Every `R3-01`-admitted desktop OS × browser combination passes `PLAT-01`,
   `SEC-01`, E2E fixture journeys, and `<= 5 s` p95 latency/memory checks on its
-  owned floor machine.
+  owned floor machine (with any `R3-01`-excluded/deferred target recorded as
+  `build-only` / out of R3 closure).
 - Inline behavioral tests (`@task-R3-04`, `@REQ-CROSS-PLATFORM-LIMITS`,
   `@REQ-MULTI-BROWSER-EXTENSION`, `@REQ-PLATFORM-FLOOR`) verify install,
   Native Messaging registration, uninstall cleanup, and end-to-end filtering.

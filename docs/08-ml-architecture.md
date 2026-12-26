@@ -30,7 +30,7 @@ No release has subscriptions, background developer data collection, CloudKit
 sync, or in-app training
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
-**Deferred, 2026-12-06; moved to R5, 2026-12-21 (renumbered by ADR-0084).**
+**Deferred, 2026-12-06; moved to R3, 2026-12-21 (ADR-0081), R4, 2026-12-24 (ADR-0084), and R5, 2026-12-26 (ADR-0089).**
 R1, R2, R3 and R4 train nothing; training and measurement wait for R5
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 The vocabulary trim of 8.10 that produces `pico-t` stays in R1, in the

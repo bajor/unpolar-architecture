@@ -46,16 +46,21 @@ blocking gate **`PLAT-01`** in `github.com/bajor/unpolar`.
    - Keep `unpolar-host` strictly local (zero outbound network sockets,
      `SEC-01`, `REQ-NO-COLLECTION`), keeping per-device filters and settings
      strictly local (`REQ-CONFIG-SYNC`, `CFG-01`).
-   - Handle Chromium MV3 30 s service-worker sleep/restart cleanly without
-     re-dimming manually revealed posts (`REQ-REVEAL-PRECEDENCE`).
+   - Handle host crash/disconnect and post-port-close Chromium MV3 30 s idle
+     service-worker teardown/reconnection cleanly without re-dimming manually
+     revealed posts (`REQ-REVEAL-PRECEDENCE`).
 3. **Gate `PLAT-01` implementation:**
    - Add automated checks (`make check-platform`) verifying:
      - Chrome, Edge, and Firefox MV3 manifests parse strictly with zero
        `<all_urls>` / `optional_host_permissions` and exact pinned site hosts;
      - golden `CON-01` wire fixtures round-trip between TypeScript extension
-       and Rust `unpolar-host` including `<= 1 MiB` framing boundary tests;
-     - seeded Chromium MV3 service-worker restart and missing-host fail-open
-       behavioral tests pass deterministically.
+       and Rust `unpolar-host` including `<= 1 MiB` host-to-extension framing
+       boundary tests;
+     - seeded host crash/disconnect, post-port-close service-worker teardown &
+       reconnection, and missing-host fail-open behavioral tests pass
+       deterministically;
+     - Windows, Linux, and Android hardware-floor refusal fixtures prove
+       below-floor machines refuse cleanly without loading weights.
 
 ## Verification and acceptance
 
