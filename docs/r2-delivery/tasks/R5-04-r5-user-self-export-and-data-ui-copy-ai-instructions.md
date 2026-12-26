@@ -4,7 +4,7 @@ id: "R5-04"
 trail: R5-COL
 release: R5
 repository: github.com/bajor/unpolar
-depends_on: ["R5-03"]
+depends_on: ["R5-03", "R5-07"]
 status: Deferred
 ---
 # R5-04. R5 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)
@@ -18,8 +18,10 @@ from exported data"** button directly in the R5 **Data Collection** screen
 
 ## Read first
 
-- [Task R5-01](R5-01-r5-local-collection-attribution-and-generalization-design.md)
-  and [Task R5-03](R5-03-r5-local-pair-store-data-ui-counter-and-readiness-indicator.md)
+- [Task R5-01](R5-01-r5-local-collection-attribution-and-generalization-design.md),
+  [Task R5-03](R5-03-r5-local-pair-store-data-ui-counter-and-readiness-indicator.md),
+  and [Task R5-07](R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
+  (tagged R5 guide and `unpolar-post-training` release tag pinned by `URL-01`)
 - [Task SITE-R3-01](SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md),
   [Task BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md),
   and [Task D-03](D-03-models-ui-r4-training-ai-instructions.md)
@@ -36,8 +38,11 @@ from exported data"** button directly in the R5 **Data Collection** screen
      them).
    - Present an exact preview before export (pair count, domains, filter
      snapshots included, byte size, and SHA-256 digest) plus a plain-language
-     notice that exported files leave app protection and are strictly under the
-     user's control.
+     warning that exported files leave app protection, can reveal political or
+     personal views, and that handing the exported file to a third-party cloud
+     AI assistant or cloud attribution backend sends that data to that provider
+     under its terms (recommending a local AI model or running
+     `local-training scrub` locally first).
    - Export only after explicit user confirmation via system file picker,
      AirDrop, or share sheet — zero developer endpoint, zero automatic network
      upload (`SEC-01`, `REQ-NO-COLLECTION`, `REQ-FREE`).
@@ -49,22 +54,27 @@ from exported data"** button directly in the R5 **Data Collection** screen
    - Copy the bundled static prompt locally (`UIPasteboard`/`NSPasteboard`)
      with zero network calls (`SEC-01`) and **zero user post text or user
      filters embedded in the prompt** (`REQ-SENSITIVE-BY-DEFAULT`).
-   - The prompt instructs an AI coding assistant how to take the user's locally
-     exported file and run the external R5 pipeline in
+   - The prompt includes an explicit privacy warning advising a local AI
+     assistant/backend (or local `local-training scrub` before any cloud AI
+     tool) and instructs the assistant how to take the user's locally exported
+     file and run the external R5 pipeline in
      `github.com/bajor/unpolar-post-training`:
-     1. AI pair-to-question attribution (`R5-05`, `ATTR-01`),
+     1. AI pair-to-question attribution (`R5-05`, `ATTR-01`, local backend by
+        default),
      2. dense-only fine-tuning & iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`),
      3. mandatory generalization & anti-forgetting guard (`R5-06`, `MEAS-04`),
      4. offline qualification via `decisions qualify` (`github.com/bajor/unpolar-inference`),
         and
      5. offline file import back into `unpolar` (`BYOM-04` / `077`).
-3. **Extend `urls.json` and `URL-01`:**
-   - Register every new R5 documentation and repository URL in
-     `platform/apple/shared/ai-instructions/urls.json` obeying `ADR-0086`'s
-     positive structural invariant (bare `repo_root` or `immutable_pin` matched
-     against `architecture.lock.json`, `Package.resolved`, and the R5 release
-     manifest for `unpolar-post-training`), verified offline in `make check-fast`
-     and `--live` in Nightly (`N`) and Release (`R`).
+3. **Extend `urls.json` and `URL-01` (after `R5-07` tags the R5 guide):**
+   - Record the `R5-07` `unpolar-post-training` release tag in `unpolar`'s R5
+     release manifest and register every new R5 documentation and repository
+     URL in `platform/apple/shared/ai-instructions/urls.json` obeying
+     `ADR-0086`'s positive structural invariant (bare `repo_root` or
+     `immutable_pin` matched against `architecture.lock.json`,
+     `Package.resolved`, and the R5 release manifest for
+     `unpolar-post-training`), verified offline in `make check-fast` and
+     `--live` in Nightly (`N`) and Release (`R`).
 
 ## Verification and acceptance
 

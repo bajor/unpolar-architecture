@@ -51,10 +51,13 @@ calibration degrade beyond protected margins.
    - Emits a machine-readable and human-readable **Generalization Report**
      recording every slice delta, confidence bound, and an overall verdict
      (`noWorse` vs `degraded` naming every failing slice and metric).
-3. **Fail-closed packaging gate (`MEAS-04`):**
-   - `package` for user-fine-tuned models refuses to emit a release bundle when
-     the generalization verdict is `degraded`, missing, or computed against a
-     different model/constants digest, with zero silent override.
+3. **Fail-closed user-run packaging gate (`MEAS-04`):**
+   - The R5 user-run `package` path (strictly separate from R4 project
+     `OPEN-01`/`DATA-01`/`MEAS-01` publication under `ops/publish-run`) refuses
+     to emit a user model bundle when the generalization verdict is `degraded`,
+     missing, or computed against a different model/constants digest, with zero
+     silent override. Project releases remain strictly governed by `OPEN-01`
+     and `MEAS-01`.
 
 ## Verification and acceptance
 

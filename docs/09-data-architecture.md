@@ -15,9 +15,10 @@ only when the user explicitly opts in (`OFF` by default), the app stores up to
 active_filters_snapshot)` in App Group `Sensitive/` (`NSFileProtectionComplete`,
 backup-excluded), visible and exportable solely by the user.
 The app persists the agreement, the site switches, the filters,
-`DecisionSettings`, `DeviceSiteState` and the preparation stamp, and from R2
-the imported site documents, imported models and model choices, all on the
-device as small atomic revisioned files (no SQLite WAL in the extension
+`DecisionSettings`, `DeviceSiteState` and the preparation stamp, from R3
+the imported site documents, imported models and model choices, and from R5
+`LocalCollectionChoice` (`OFF` by default) and the bounded `LocalPairStore`
+(`<= N` opted-in pairs), all on the device as small atomic revisioned files (no SQLite WAL in the extension
 handler, preventing iOS `0xdead10cc` suspension kills under
 `NSFileProtectionComplete`;
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
@@ -43,6 +44,8 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | ModelArtifact | model-management consumes the release file the user imports | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest and, for a model the pipeline trained, measurement record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | PreparationStamp | model-management, per device and never synced | 5-field stamp (`artifactDigest`, `ArtifactValidation` version, runtime binary digest, tokenizer digest, `n_ubatch`) written atomically in App Group `Sensitive/` so the handler maps read-only GGUF weights from `UnpolarBundledModel.framework`; from R2 (`ENG-05b`), `tokenizerDigest` binds `canonical_vocab_sha256` from the mapped `.uvocab` v1 header (`docs/specs/uvocab-v1-format.md`) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
+| LocalCollectionChoice (R5) | local-collection, per device and never synced | Per-device opt-in flag (`off` by default) stored in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`, `LCOL-01`) |
+| LocalPairStore (R5) | local-collection, per device and never synced | Atomic revisioned file store in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`) holding up to `N` opted-in pairs `(disliked_post, random_previous_ok_post, active_filters_snapshot)` (`r5-local-pair-store.schema.json`, non-printable types, visible and exportable solely by the user, [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
 
 ## Capture and synchronization
 

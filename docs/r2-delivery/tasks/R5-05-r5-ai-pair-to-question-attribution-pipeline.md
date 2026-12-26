@@ -37,10 +37,13 @@ quarantining ambiguous or conflicting items.
      obvious contradictions where the control post matches the hiding criterion
      stronger than the disliked post).
    - Multi-question attribution (2–9 active questions): runs a structured,
-     auditable AI attribution prompt/verifier (supporting local or
-     user-configured model backend outside the app) that outputs per-question
-     matches `(question_id, question, answers, hiding_answers, positive_text,
-     negative_text, attribution_confidence, attribution_rationale)`.
+     auditable AI attribution prompt/verifier **defaulting to a local
+     on-machine model backend** (requiring an explicit opt-in flag plus an
+     explicit privacy warning — and suggesting `local-training scrub` first —
+     before sending any exported pair to a cloud backend) that outputs
+     per-question matches `(question_id, question, answers, hiding_answers,
+     positive_text, negative_text, attribution_confidence,
+     attribution_rationale)`.
 2. **Explicit quarantine for ambiguous or conflicting pairs:**
    - Any pair whose attribution confidence falls below the `R5-01` threshold,
      whose disliked and control posts cannot be cleanly separated for a

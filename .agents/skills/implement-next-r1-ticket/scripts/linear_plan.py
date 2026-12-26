@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1, R2, R3 and R4 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1, R2, R3, R4 and R5 delivery cards from their frontmatter."""
 
 from __future__ import annotations
 

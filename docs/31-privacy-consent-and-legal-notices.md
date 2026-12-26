@@ -4,8 +4,13 @@ status: Proposed
 ---
 # 31. Privacy, consent and legal notices
 
-**[design choice]** Keep local inference and the agreement in 31.5; the app
-collects nothing ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The project's own corpora are cleaned before any
+**[design choice]** Keep local inference and the agreement in 31.5; the
+developer collects nothing in any release
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+In R1–R4 the app stores no browsed or marked content; in R5 an explicit
+per-device opt-in (`OFF` by default) stores user-marked pairs strictly locally
+on the device, visible and exportable only by the user. The project's own corpora are cleaned before any
 training run (31.3). Cleaning reduces exposure. It does not prove anonymity
 or lawfulness.
 **[verified]** GDPR requires lawful processing, data minimisation and appropriate
@@ -21,7 +26,9 @@ not legal clearance.
 analytics, telemetry, advertising identifier, crash payload with content,
 model upload, browsed or marked content or model feedback reaches the
 developer. Every byte unpolar reads or stores stays on the device where it
-was made: nothing syncs (REQ-CONFIG-SYNC) and nothing is exported. The app
+was made: nothing syncs (REQ-CONFIG-SYNC), and in R1–R4 nothing is exported
+(in R5 only an explicit, user-confirmed self-export copies opted-in local pairs
+to a destination the user chooses; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). The app
 downloads no model; a release file reaches it only when the user imports it
 ([section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust)).
 
@@ -47,15 +54,17 @@ against that egress inventory.
 
 ### Sensitive by default
 
-**[user requirement, 2026-11-12, extended 2026-11-20, amended 2026-12-21]**
+**[user requirement, 2026-11-12, extended 2026-11-20, amended 2026-12-21 and 2026-12-26]**
 The filters the user writes (a question such as "Is this Russian
-propaganda?" says what they want to avoid) and the site documents they
-import (which sites they chose to filter) can reveal their political views,
-and unpolar cannot know in advance what a user will write
-(REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). They are therefore handled as
+propaganda?" says what they want to avoid), the site documents they
+import (R3+, which sites they chose to filter), and any opted-in local pairs
+and filter snapshots they collect (R5, `REQ-LOCAL-PAIR-COLLECTION`) can reveal
+their political views, and unpolar cannot know in advance what a user will
+write (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). They are therefore handled as
 special-category data (political opinions, GDPR art. 9), together with the
-imported models and the two model-choice records: filter revisions,
-imported-site revisions, imported models and model choices.
+imported models, the two model-choice records, and (R5) `LocalCollectionChoice`
+and `LocalPairStore`: filter revisions, imported-site revisions, imported
+models, model choices, and R5 local pairs.
 
 1. **Stays on the device.** The boundary is who can read the data: only the
    user, on the device where it was made.
@@ -72,22 +81,33 @@ imported-site revisions, imported models and model choices.
 2. **Not in backups.** Every such file is excluded from iCloud Backup and
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
-3. **Never leaves the device.** No release syncs, exports or uploads it, so
-   no release asks for a transfer confirmation (REQ-CONFIG-SYNC,
-   REQ-NO-COLLECTION).
+3. **Stays under app protection until user-initiated R5 self-export.** No
+   release syncs or uploads sensitive data to the developer (`REQ-CONFIG-SYNC`,
+   `REQ-NO-COLLECTION`). In R1–R4 nothing is exported; in R5, user-initiated
+   self-export requires an exact preview and explicit user confirmation
+   disclosing that exported files leave app protection (and that handing them
+   to a third-party cloud AI assistant sends data to that provider).
 4. **Never summarized for anyone else.** No statistics, counts or summaries of
-   it leave the app. Logs, diagnostics and crash reports never contain it:
-   these types have no printable description.
+   sensitive data ever leave the app (in R5 the local pair counter and
+   readiness indicator are rendered on-device exclusively for the user). Logs,
+   diagnostics and crash reports never contain it: these types have no
+   printable description.
 5. **Deletable.** Local reset and removal in Settings delete the user's
    filters, sites and settings on the device
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
 
 ## 31.2 Redaction on the device before storage
 
-Withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): the app stores no captured content, so nothing is redacted
-on the device. Classification reads item text only in memory. The project's
-corpora are redacted as [section 31.3](#313-project-training-corpora)
-describes, which now holds the redaction configuration.
+Withdrawn for R1–R4 by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
+in R1–R4 the app stores no captured content, so nothing is redacted on the
+device. Classification reads item text only in memory. In **R5**
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+opted-in local pairs stay strictly on the device in App Group `Sensitive/`
+(never sent to the developer), and users who export them may optionally run
+`local-training scrub` outside the app in `unpolar-post-training` before any
+cloud AI attribution. The project's corpora are redacted as
+[section 31.3](#313-project-training-corpora) describes, which holds the
+redaction configuration.
 
 ## 31.3 Project training corpora
 
@@ -198,9 +218,11 @@ and records no annotator data
 
 ## 31.5 Notices and consent before first use
 
-**[user requirement, 2026-11-12, amended 2026-12-21]** One agreement,
-mandatory, before the app is used, and no other agreement or transfer
-confirmation in any release (REQ-INFORMED-CONSENT, gate LEGAL-01, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+**[user requirement, 2026-11-12, amended 2026-12-21 and 2026-12-26]** One
+agreement, mandatory, before the app is used, and no other agreement in any
+release (REQ-INFORMED-CONSENT, gate LEGAL-01,
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 
 1. **The agreement.** The first launch of the containing app shows a
    plain-language summary followed by the full Terms of Use and Privacy
@@ -232,16 +254,23 @@ confirmation in any release (REQ-INFORMED-CONSENT, gate LEGAL-01, [ADR-0081](adr
        protected by FileVault only if turned on;
      - model results can be wrong and any item can be revealed;
      - how to delete local settings/filters and how to withdraw.
-   - **Added in R2 and later:** unpolar collects nothing; the user may paste
-     a site document or import any compliant custom model
+   - **Added in R2–R4:** unpolar collects nothing; from R3 the user may paste
+     a site document or import any compliant custom dense model
      ([section 36](36-custom-model-verification-and-import.md)), and from R4
      a release file the project published, all user-controlled without
      developer review; the app downloads no model.
+   - **Added in R5:** the developer still collects nothing; an optional
+     per-device toggle (`OFF` by default) lets the user save local pairs
+     `(disliked_post, random_previous_ok_post, active_filters_snapshot)` up to
+     cap `N` strictly on this device, inspect or delete them anytime, and
+     self-export them locally after preview and explicit confirmation (warning
+     that exported files leave app protection and that passing them to a cloud
+     AI provider shares them with that provider; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 3. **No other agreement.** Everything the agreement describes works without
-   another agreement or confirmation: nothing leaves the device, so nothing
-   needs a transfer confirmation. An import shows what it imports and asks
-   the user to confirm it (sections 6 and 36); that confirmation is not an
-   agreement.
+   another agreement: nothing is ever sent to the developer. An import
+   (sections 6 and 36) or an R5 user-initiated local self-export (31.7) shows
+   an exact preview and asks the user to confirm it; that confirmation is not
+   a separate agreement.
 4. **Consent record.** The `consent` module ([section 4](04-component-architecture.md#ownership-and-volatility))
    owns it. The app stores, on the device only, the agreement
    version, the SHA-256 of each document, the time and the app version. A
@@ -294,7 +323,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 | Document | Must state (split by shipped edition, [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 |---|---|
 | Terms of Use | **R1:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's TestFlight terms govern R1 external beta distribution (and Apple's standard EULA governs post-R1 App Store distribution, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R3+:** imported models and imported site documents are the user's responsibility |
-| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in any release, that imported site documents and models stay on the device where they were imported, and that the app downloads no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
+| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in any release, that imported site documents and models stay on the device where they were imported, and that the app downloads no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user (explicitly noting that exported files leave app protection and that handing them to a third-party cloud AI assistant sends them to that provider under its terms; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 
@@ -329,8 +358,20 @@ covers. The AI notice is therefore voluntary.
 
 ## 31.7 Collected data: see, remove and count
 
-Withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): no release collects data, so there is no Collected data
-screen, retention policy, statistics or export preview.
+Withdrawn for R1–R4 by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
+in R1–R4 no release collects data, so there is no Collected data screen,
+retention policy, statistics or export preview.
+
+**Re-opened strictly in R5 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md), `REQ-LOCAL-PAIR-COLLECTION`, `LCOL-01`):**
+only when the user explicitly opts in (`LocalCollectionChoice == on`, `OFF` by
+default), Settings exposes the user-only **Data Collection** screen showing
+`count / M_min` progress and cap `N`, a highlighted fine-tuning readiness
+indicator at `>= M_min`, full pair inspection (disliked post, paired random
+earlier visible non-dimmed post, captured active filter snapshot), single-pair
+and clear-all deletion, user-initiated local self-export with exact preview,
+SHA-256 digest, and cloud-AI warning, and a local "Copy AI instructions" button
+(`URL-01`, cards `R5-02`..`R5-04`). Zero data ever reaches the developer or
+iCloud.
 
 ## 31.8 Acceptance
 
@@ -340,7 +381,8 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 | Gate | Covers |
 |---|---|
 | PRIV-01 | The project corpus scrub of 31.3: fixtures and recall per class and language, idempotence, no match of any finder after the scrub and no call that loads language assets |
-| PRIV-03 | Protection `complete` and exclusion from backups of every sensitive store (31.1) |
+| PRIV-03 | Protection `complete` and exclusion from backups of every sensitive store (31.1), including R5 `LocalCollectionChoice` and `LocalPairStore` |
+| LCOL-01 | R5 opt-in local-only pair capture (`OFF` by default), cap `N`, readiness indicator (`>= M_min`), inspection, deletion, and preview-confirmed local self-export with zero developer egress (31.7) |
 | CFG-01 | Nothing syncs and no release uses CloudKit |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
 | SEC-01 | No egress of user data and no model download from any local action |
