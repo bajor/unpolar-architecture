@@ -73,18 +73,24 @@ starts.
      (`LIC-01`), explicitly verifying commercial-use permission and zero
      license restriction against using model outputs to label training data or
      verify other models.
-   - Define the **local DIY hardware floor** (e.g., Apple Silicon 16 GB+ Mac or
-     a single consumer local GPU tier) on which both pinned teacher models and
-     personal fine-tuning run practically on the user's own machine without
-     sending personal data to external APIs or remote pods, so free R5 DIY
-     parity with R6 remains real, not theoretical.
-   - Specify the auditable strictly-local input/output contract mapping each
-     pair solely to the filter questions available at capture time
-     (`active_filters_snapshot`), quarantine/drop rules for ambiguous or
-     conflicting multi-question pairs, provenance fields
-     (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
-     `attribution_model_digest`), hard prohibition of any cloud/external LLM
-     API backend or outbound network call (zero cloud flags), and golden EN+PL
+   - Define and empirically verify the **local DIY hardware floor** (e.g.,
+     Apple Silicon 16 GB+ Mac or a single consumer local GPU tier
+     **[assumption: target floor to be benchmarked in `R5-01`]**) on which
+     both pinned teacher models and local personal fine-tuning run practically
+     on the user's own machine without sending personal data to external APIs
+     or remote pods, so free R5 DIY parity with R6 remains real, not
+     theoretical.
+   - Specify the auditable offline input/output contract separating one-time
+     `local-training fetch-artifacts` pre-staging (downloads and SHA-256
+     verifies starting dense weights, both teachers, and `MEAS-04`/HateCheck
+     suites with zero user data read) from strictly offline user-data commands
+     (`attribute`, `finetune-user`, `measure-generalization`, enforced via
+     blocked-socket test harnesses, CLI option allowlists, and LLM-SDK
+     import/lockfile denylists), mapping each pair solely to the filter
+     questions available at capture time (`active_filters_snapshot`),
+     quarantine/drop rules for ambiguous or conflicting multi-question pairs,
+     provenance fields (`attribution_confidence`, `attribution_rationale`,
+     `attribution_model`, `attribution_model_digest`), and golden EN+PL
      multi-question benchmark thresholds required in `R5-05`.
 4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
@@ -126,12 +132,15 @@ starts.
 
 ## Verification and acceptance
 
-- Schemas validate under `verify_architecture.py all`, every new constant is
-  cited to R4 empirical evidence (`BUDGET-03` / `L1-04`), and owner approval
-  is recorded before flipping `R5-02`..`R5-07` from `Deferred` to `Planned`.
+- Schemas validate under `verify_architecture.py all`, every new constant
+  (`N`, `M_min`, generalization margins) is cited to R4 empirical evidence
+  (`BUDGET-03` / `L1-04`), the local DIY hardware floor is backed by a
+  recorded measurement running both pinned teacher models and personal
+  fine-tuning on the declared floor, and owner approval is recorded before
+  flipping `R5-02`..`R5-07` from `Deferred` to `Planned`.
 
 ## Stop conditions
 
-Do not invent `N`, `M_min`, or generalization margins without empirical
-evidence; do not introduce iCloud sync, developer telemetry, or in-app
-training code.
+Do not invent `N`, `M_min`, generalization margins, or the local DIY hardware
+floor without empirical evidence; do not introduce iCloud sync, developer
+telemetry, external LLM APIs, or in-app training code.

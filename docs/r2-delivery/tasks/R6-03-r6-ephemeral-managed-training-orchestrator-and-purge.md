@@ -48,7 +48,7 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      access and zero connections outside that allowlist, plus verified
      VM/snapshot wipe/reset between jobs if macOS hosts are used for
      `scrub`/`qualify`/`package`) executing **only** the pinned public `R6-02`
-     strictly-local runner from `github.com/bajor/unpolar-post-training` with
+     offline, zero-external-LLM-API runner from `github.com/bajor/unpolar-post-training` with
      mandatory `local-training scrub` and the complete `R6-01` digest-verified
      pre-staged artifact set (starting dense base weights, shared-pin `LIC-01`
      `labeling_teacher` and `verification_teacher` weights (per `R5-01`),
@@ -76,7 +76,8 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
 
 - Automated service tests (`PAID-01`, `EPH-01`, `OSS-01`):
   - **B1.** Valid one-time receipt + synthetic export runs the exact pinned
-    `R6-02` strictly-local runner inside the default-deny egress-restricted
+    `R6-02` offline, zero-external-LLM-API runner inside the default-deny
+    egress-restricted
     worker with mandatory `local-training scrub` and `LIC-01`-approved local
     self-hosted teacher models (labeling + fine-tuned model verification) and
     delivers a digest-verified dense bundle + Generalization & Local-Teacher

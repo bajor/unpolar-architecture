@@ -29,7 +29,9 @@ per-question training pairs and quarantining ambiguous or conflicting items.
 ## Deliver
 
 1. **Attribution command (`local-training attribute`):**
-   - Reads a validated `r5-local-export.schema.json` bundle and, for every pair,
+   - Reads pre-staged, SHA-256-verified `labeling_teacher` weights (downloaded
+     separately by `local-training fetch-artifacts` with zero user data read)
+     and a validated `r5-local-export.schema.json` bundle, and for every pair
      evaluates the disliked post and paired control post strictly against the
      questions present in that pair's own `active_filters_snapshot` (never
      inventing new questions or suggesting filters).
@@ -73,8 +75,14 @@ per-question training pairs and quarantining ambiguous or conflicting items.
   - Seeded ambiguous, out-of-snapshot, and inverted-control fixtures are
     quarantined with explicit reasons and excluded from attributed training
     outputs.
-  - `local-training attribute` exposes zero external LLM API / cloud backend
-    flags and performs zero outbound network calls during attribution.
+  - Offline enforcement checks pass in `make check`: (1) CLI option allowlist
+    rejects any cloud/external-LLM-API flag, (2) static import & lockfile
+    denylist rejects external LLM SDKs (`openai`, `anthropic`, `google-genai`,
+    `litellm`, `cohere`, `mistralai`) and HTTP clients in `attribute` (with a
+    seeded forbidden-import fixture that fails), and (3) a socket-blocking test
+    harness executes `local-training attribute` with all outbound
+    `socket.connect`/DNS calls denied (with a seeded outbound-socket fixture
+    that fails).
   - No attribution code or dependency enters `github.com/bajor/unpolar`
     (`REL-01`).
 

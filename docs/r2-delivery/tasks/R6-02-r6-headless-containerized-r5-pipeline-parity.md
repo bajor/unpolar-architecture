@@ -38,17 +38,17 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
      time without fetching anything from the internet)
      that reads an `r5-local-export.schema.json` bundle and runs the exact
-     strictly-local-only public R5 `local-training finetune-user` steps
-     (exposing zero cloud attribution backend or external LLM API flags and
-     recording `attribution_model_digest` and `verification_teacher_digest` in
-     the report): **mandatory** `local-training scrub` (GDPR Art. 5(1)(c)
-     minimization on third-party post text), `ATTR-01` local
-     `labeling_teacher` data labeling / attribution (`R5-05`, zero external
-     LLM API calls), dense-only Mac fine-tuning + calibration + iOS derivation
-     (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization
-     guard **and** always-local `verification_teacher` check (per `R5-01`,
-     `R5-06`, zero external LLM API option), and `decisions qualify`
-     (`TOOL-01`).
+     offline, zero-external-LLM-API public R5 `local-training finetune-user`
+     steps (exposing zero cloud attribution backend or external LLM API flags
+     and recording `attribution_model_digest` and
+     `verification_teacher_digest` in the report): **mandatory**
+     `local-training scrub` (GDPR Art. 5(1)(c) minimization on third-party post
+     text), `ATTR-01` self-hosted `labeling_teacher` data labeling /
+     attribution (`R5-05`, zero external LLM API calls), dense-only Mac
+     fine-tuning + calibration + iOS derivation (`ADR-0082`,
+     `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization guard **and**
+     offline `verification_teacher` check (per `R5-01`, `R5-06`, zero external
+     LLM API option), and `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
      **Generalization & Local-Teacher Verification Report**, and either a
      qualified dense release bundle or a structured `withholding_code`
@@ -57,22 +57,25 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      `docs/specs/r6-training-job.schema.json` (`R6-01`).
 2. **Open parity verification fixture (`PAID-01`):**
    - Add a CI test (using deterministic lightweight `LocalTeacherPort` CI
-     fixtures marked `fixture: true`, refused by real packaging) comparing
-     direct local DIY `local-training finetune-user` against the headless R6
-     runner on the same synthetic EN+PL fixture bundle, verifying identical
-     pipeline stages, constants, `labeling_teacher` and `verification_teacher`
-     paths, dense-only enforcement, `meas04_degraded` /
+     fixtures marked `fixture: true`, refused by real packaging, under the
+     `ATTR-01` socket-blocking test harness and LLM-SDK import/lockfile
+     denylist) comparing on-machine DIY `local-training finetune-user` against
+     the headless R6 runner on the same synthetic EN+PL fixture bundle,
+     verifying identical pipeline stages, constants, `labeling_teacher` and
+     `verification_teacher` paths, dense-only enforcement, `meas04_degraded` /
      `teacher_verification_failed` / `meas04_and_teacher_failed` verdicts and
-     precedence, zero cloud/external-LLM-API flags or outbound network calls,
-     and zero hidden flags or proprietary code paths.
+     precedence, zero cloud/external-LLM-API flags or outbound network calls
+     (with a seeded outbound-socket attempt failing), and zero hidden flags or
+     proprietary code paths.
    - Ensure zero raw user post text or filter text is written into structured
      job logs or telemetry output.
 
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` (with deterministic
-  `LocalTeacherPort` `fixture: true` stubs) proves local DIY R5 vs R6 runner
-  parity on passing, `meas04_degraded`, `teacher_verification_failed`, and
+  `LocalTeacherPort` `fixture: true` stubs under the socket-blocking harness
+  and LLM-SDK denylist) proves on-machine DIY R5 vs headless R6 runner parity
+  on passing, `meas04_degraded`, `teacher_verification_failed`, and
   `meas04_and_teacher_failed` synthetic fixtures, verifies pre-staged artifact
   digest checks, and confirms zero cloud/external-LLM-API flags or outbound
   network calls (`PAID-01`, `TOOL-01`, `ATTR-01`, `MEAS-04`, `LIC-01`).

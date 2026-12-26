@@ -38,7 +38,9 @@ CUDA builds and the project's open tuning of basal models on openly licensed
 public datasets published as release files the user imports
 ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
 R5 adds opt-in (`OFF` by default) local-only user pair collection, local
-self-export, external AI attribution, and generalization-guarded fine-tuning
+self-export, strictly local off-app AI pair-to-question labeling (`ATTR-01`),
+and strictly local off-app personal fine-tuning with local generalization &
+teacher verification guard (`MEAS-04`, zero external LLM APIs or data uploads)
 ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 and R6 sketches an optional one-time paid (never subscription) automation of
 that exact same R5 personalized training workflow
