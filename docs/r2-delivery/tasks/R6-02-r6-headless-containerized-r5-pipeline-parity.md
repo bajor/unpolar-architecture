@@ -32,21 +32,29 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      entrypoint in `github.com/bajor/unpolar-post-training` pinned by immutable
      tag and digest (matching the Linux/macOS host topology locked in `R6-01`)
      that reads an `r5-local-export.schema.json` bundle and runs the exact
-     public R5 steps: **mandatory** `local-training scrub` (GDPR Art. 5(1)(c)
-     minimization on third-party post text), `ATTR-01` attribution (`R5-05`,
-     isolated local/worker backend by default), dense-only Mac fine-tuning +
-     calibration + iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04`
-     generalization guard (`R5-06`), and `decisions qualify` (`TOOL-01`).
+     public R5 steps in strict **offline / zero-external-API mode**:
+     **mandatory** `local-training scrub` (GDPR Art. 5(1)(c) minimization on
+     third-party post text), **local self-hosted open-weights teacher model**
+     data labeling / `ATTR-01` attribution (`R5-05`, using the `R6-01`-pinned
+     `LIC-01` local teacher weights — zero external LLM API calls), dense-only
+     Mac fine-tuning + calibration + iOS derivation (`ADR-0082`,
+     `REQ-ONE-TRAINING`), **local self-hosted teacher-model verification**
+     paired with the `MEAS-04` generalization guard (`R5-06`, verifying the
+     fine-tuned candidate strictly offline inside the worker without sending
+     user pairs or outputs to any external API), and `decisions qualify`
+     (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
-     Generalization Report, and either a qualified dense release bundle or a
-     structured withholding code (`meas04_degraded`, `insufficient_pairs`)
-     matching `docs/specs/r6-training-job.schema.json` (`R6-01`).
+     Generalization & Local-Teacher Verification Report, and either a qualified
+     dense release bundle or a structured withholding code (`meas04_degraded`,
+     `teacher_verification_failed`, `insufficient_pairs`) matching
+     `docs/specs/r6-training-job.schema.json` (`R6-01`).
 2. **Open parity verification fixture (`PAID-01`):**
    - Add a CI test comparing direct DIY `local-training finetune-user` against
      the headless R6 runner on the same synthetic EN+PL fixture bundle,
-     verifying identical pipeline stages, constants, dense-only enforcement,
-     `MEAS-04` pass/fail verdicts, and zero hidden flags or proprietary code
-     paths.
+     verifying identical pipeline stages, constants, local self-hosted teacher
+     labeling and model verification paths, dense-only enforcement, `MEAS-04`
+     pass/fail verdicts, strict zero-external-LLM-API execution, and zero
+     hidden flags or proprietary code paths.
    - Ensure zero raw user post text or filter text is written into structured
      job logs or telemetry output.
 
@@ -59,5 +67,6 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
 ## Stop conditions
 
 Do not fork or diverge the paid pipeline from the free R5 pipeline, do not
-relax `MEAS-04` or `ADR-0082` dense-only checks for paid runs, and do not log
+relax `MEAS-04`, local teacher verification, or `ADR-0082` dense-only checks
+for paid runs, do not call any external third-party LLM API, and do not log
 raw post or filter text.

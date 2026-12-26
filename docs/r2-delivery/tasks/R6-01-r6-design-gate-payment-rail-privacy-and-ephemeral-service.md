@@ -36,11 +36,13 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
    - Choose and record with owner sign-off the one-time pay-per-run payment
      rail (e.g., StoreKit 2 consumable IAP vs Apple-Review-compliant external
      web checkout, strictly zero subscriptions and zero paywalling of R1–R5).
-   - Define the per-run unit economics (covering ephemeral GPU compute, AI
-     attribution cost, and payment fees) and exact user-visible policy when a
-     run cannot package a model (e.g., `MEAS-04` blocks a degraded candidate or
-     `ATTR-01` quarantines pairs below `M_min`: automatic refund / credit vs
-     free retry rules).
+   - Define the per-run unit economics (covering ephemeral GPU compute for
+     fine-tuning **and** local self-hosted teacher-model inference for data
+     labeling and candidate verification, plus payment fees) and exact
+     user-visible policy when a run cannot package a model (e.g., `MEAS-04` or
+     local teacher verification blocks a degraded candidate, or `ATTR-01`
+     quarantines pairs below `M_min`: automatic refund / credit vs free retry
+     rules).
 2. **Hosted ephemeral automation service topology, macOS/Linux split & open repository authorization:**
    - Authorize creating `github.com/bajor/unpolar-premium` as a **public
      Apache-2.0 repository** (`REQ-OPEN-SOURCE`, `OSS-01`,
@@ -54,9 +56,15 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      + `package` worker path, or (b) an explicit two-stage Linux GPU +
      dedicated macOS host topology with verified per-job ephemeral VM/snapshot
      wipe/reset between jobs under `EPH-01`.
-   - Default R6 AI attribution to the isolated worker/local backend (zero
-     external LLM API calls; any external AI processor approved here requires
-     contractual zero-data-retention audited under `EPH-01`).
+   - **Local self-hosted open-weights teacher models (mandatory, zero data
+     leakage):** select, benchmark (EN + PL quality, VRAM/latency), and pin by
+     exact revision/digest the commercially licensed (`LIC-01`) local
+     open-weights teacher model(s) hosted strictly inside the isolated,
+     egress-blocked ephemeral compute worker for **both** (a) **data labeling /
+     pair-to-question attribution (`ATTR-01`)** and (b) **verification of the
+     fine-tuned candidate model** alongside deterministic `MEAS-04` checks.
+     Lock the hard rule that R6 permits **zero external third-party LLM API
+     calls** on user data.
    - Specify anonymous receipt-bound job tokens (no mandatory persistent user
      account), immediate post-job/post-cancellation deletion (GDPR Art. 7(3))
      of uploaded pairs, filter snapshots, attributed intermediates, and
@@ -78,7 +86,8 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
    - Draft and approve R6 Terms of Use, Privacy Policy, per-run transfer
      consent wording (explicitly disclosing political-opinion GDPR Art. 9
      sensitivity, GDPR Art. 7(3) mid-run cancellation/purge right, named
-     compute/AI/payment processors, and bounded ephemeral delivery TTL), and
+     compute/payment processors, local-only self-hosted teacher models with
+     zero external LLM API calls, and bounded ephemeral delivery TTL), and
      updated R6 Apple App Privacy declarations (keeping R1–R5 strictly
      `"Data Not Collected"`).
    - Define `platform/apple/shared/legal/r6-release-assessment.yaml` signed
@@ -89,9 +98,9 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      inside `disliked_post`/`random_previous_ok_post` (requiring mandatory
      `local-training scrub` for Art. 5(1)(c) data minimization and recording
      whether external GDPR legal counsel is retained as in ADR-0064's Civil
-     Comments precedent), Art. 28 processor contracts (including ZDR for any
-     external AI processor), Chapter V transfer safeguards, and App Review
-     3.1.1 / 5.1.1 checklists.
+     Comments precedent), Art. 28 processor contracts (compute infrastructure
+     and payment rail only — certifying zero external AI/LLM API processors),
+     Chapter V transfer safeguards, and App Review 3.1.1 / 5.1.1 checklists.
 
 ## Verification and acceptance
 
@@ -102,5 +111,6 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
 ## Stop conditions
 
 Do not introduce subscriptions, paywall any R1–R5 feature, bundle training
-dependencies into `github.com/bajor/unpolar` (`REL-01`), or retain user export
-data after run completion (`EPH-01`).
+dependencies into `github.com/bajor/unpolar` (`REL-01`), send user data to any
+external third-party LLM API, or retain user export data after run completion
+(`EPH-01`).

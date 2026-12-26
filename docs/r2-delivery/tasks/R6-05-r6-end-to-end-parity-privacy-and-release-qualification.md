@@ -37,9 +37,12 @@ compliance before shipping R6.
    - Run the seeded negative journeys: (a) non-paying user exercises all R1–R5
      features with zero network traffic (`FREE-01`, `SEC-01`), (b) declined
      per-run consent transmits zero bytes (`EPH-01`), (c) `MEAS-04`-degraded
-     run is withheld with refund/credit notice and zero retained user data, and
-     (d) post-completion and post-TTL purge audits confirm zero surviving user
-     pairs or intermediate weights (`EPH-01`).
+     or local-teacher-rejected run is withheld with refund/credit notice and
+     zero retained user data, (d) worker egress audit confirms zero outbound
+     network traffic / zero third-party LLM API calls during local teacher
+     data labeling, training, and fine-tuned model verification (`EPH-01`),
+     and (e) post-completion and post-TTL purge audits confirm zero surviving
+     user pairs or intermediate weights (`EPH-01`).
 2. **Legal, Apple App Privacy, and App Review package (`LEGAL-01`, `APP-01`):**
    - Commit the owner-signed
      `platform/apple/shared/legal/r6-release-assessment.yaml`, updated R6 Terms
@@ -60,5 +63,5 @@ compliance before shipping R6.
 ## Stop conditions
 
 Do not ship R6 without signed `r6-release-assessment.yaml`, verified
-zero-retention purge (`EPH-01`), confirmed R5 DIY parity (`PAID-01`), and
-explicit owner authorization.
+zero-retention purge and egress-blocked local-teacher execution (`EPH-01`),
+confirmed R5 DIY parity (`PAID-01`), and explicit owner authorization.
