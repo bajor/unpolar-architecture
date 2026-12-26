@@ -49,13 +49,14 @@ calibration degrade beyond protected margins.
        slice and language (EN, PL), computing one-sided paired bootstrap lower
        bounds against the original starting model (`metric_verdict`: `noWorse`
        vs `degraded`).
-     - **Always-local verification teacher check (`R5-01` contract, zero cloud
-       option):** evaluates the fine-tuned candidate's decisions on held-out
-       attributed user pairs and the `R5-01` unseen-question sample using the
-       pinned local open-weights `verification_teacher` model (distinct model
-       family from `labeling_teacher` per `R5-01`, `LIC-01`, strictly offline
-       behind `LocalTeacherPort` with zero external LLM API option, following
-       the post-[ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
+     - **Always-local verification teacher check (`R5-01` contract, zero
+       external LLM API or cloud option):** evaluates the fine-tuned
+       candidate's decisions on held-out attributed user pairs and the `R5-01`
+       unseen-question sample using the pinned local open-weights
+       `verification_teacher` model (distinct model family from
+       `labeling_teacher` per `R5-01`, `LIC-01`, strictly offline behind
+       `LocalTeacherPort` with zero external LLM API or cloud backend option,
+       following the post-[ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
        margin-tolerant repeatability protocol from `R5-01`), emitting
        `teacher_verdict` (`pass` vs `failed` with reason codes and
        `verification_teacher_digest`).
@@ -91,8 +92,9 @@ calibration degrade beyond protected margins.
   - A seeded candidate rejected by the local `verification_teacher` fixture
     yields `teacher_verification_failed` (and when combined with metric
     degradation yields `meas04_and_teacher_failed` with both reasons in
-    `withholding_reasons[]`) and is refused by `package`; `measure-generalization`
-    exposes zero cloud backend option.
+    `withholding_reasons[]`) and is refused by `package`;
+    `measure-generalization` exposes zero external LLM API or cloud backend
+    option and performs zero outbound network calls.
   - Any overlap between training inputs and generalization-suite items fails
     before training starts.
 

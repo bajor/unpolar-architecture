@@ -34,8 +34,9 @@ Contracts apply at their [scheduled release](25-roadmap.md#254-releases-after-bo
 R1 is inference only, R2 ships the project's own modular Rust engine,
 compatible custom dense model import ships to everyone in R3 (gated by
 `BYOM-01`), the project's training contracts (`local-training`) apply from
-R4, R5 adds opt-in local pair collection and external user fine-tuning
-contracts (`R5-01`, `ADR-0087`), and R6 sketches optional one-time paid
+R4, R5 adds opt-in local pair collection and strictly local off-app personal
+fine-tuning contracts (`R5-01`, `ADR-0087`), and R6 sketches optional one-time
+paid
 ephemeral automation contracts (`R6-01`, `ADR-0088`).
 
 The design uses domain-specific types, validated construction and separation of

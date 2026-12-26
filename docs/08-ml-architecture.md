@@ -18,8 +18,11 @@ by the hard R3 blocker `BYOM-01`
 [ADR-0082](adr/0082-dense-models-only-no-moe.md)).
 R4 adds full CUDA builds and the project's open model tuning on public datasets
 (8.8). R5 adds opt-in (`OFF` by default) local-only user pair collection, user
-self-export, external AI attribution, and generalization-guarded external
-fine-tuning ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+self-export, strictly local off-app AI pair-to-question labeling on pinned
+local open-weights models (`ATTR-01`), and strictly local off-app personal
+fine-tuning guarded by local multi-domain generalization & teacher verification
+(`MEAS-04`, zero external LLM APIs or data uploads)
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 and R6 sketches an optional one-time paid (never subscription) automation of
 that exact same public R5 personalized training pipeline
 ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).

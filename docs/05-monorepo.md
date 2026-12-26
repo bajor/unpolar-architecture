@@ -200,8 +200,9 @@ paywalling of any R1–R5 capability, gated by `R6-01`). R1 is strictly inferenc
 (`ADR-0055`), R2 ships the project's own Rust engine (`ADR-0075`, `ADR-0084`),
 R3 adds BYOM custom model import, Core ML ANE, and imported sites (`ADR-0071`,
 `ADR-0084`), R4 is the project's open model tuning and full CUDA builds, R5
-adds opt-in local-only pair collection (`local-collection`) and external user
-fine-tuning (`ADR-0087`), and R6 sketches optional one-time paid automation
+adds opt-in local-only pair collection (`local-collection`) and strictly local
+off-app personal fine-tuning (`ADR-0087`), and R6 sketches optional one-time
+paid automation
 (`paid-training`, `ADR-0088`).
 Root `target_release` is the protected current milestone (`R1`, `R2`, `R3`, `R4`, `R5`, or `R6`).
 The live registry lists only implemented requirement portions and real

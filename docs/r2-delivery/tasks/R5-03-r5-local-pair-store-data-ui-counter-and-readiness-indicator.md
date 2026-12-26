@@ -43,7 +43,8 @@ once `count >= M_min`, full pair inspection, and single/bulk deletion.
      - Displays a prominent, accessible **fine-tuning readiness indicator**
        (highlighted status badge/banner) that stays inactive below `M_min` and
        **lights up clearly once `count >= M_min`**, explaining that the user
-       now has enough pairs to export and fine-tune a dense model externally.
+       now has enough pairs to export locally and fine-tune a personal dense
+       model on their own machine (off-app, with local models only).
      - Lists saved pairs with full inspection (disliked post, paired random
        previous post, captured active filter snapshot, timestamp/domain) plus
        one-tap delete per pair and a confirmed "Delete all collected pairs"

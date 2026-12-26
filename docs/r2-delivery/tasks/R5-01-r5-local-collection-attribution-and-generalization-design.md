@@ -73,15 +73,19 @@ starts.
      (`LIC-01`), explicitly verifying commercial-use permission and zero
      license restriction against using model outputs to label training data or
      verify other models.
-   - Define the **DIY hardware floor** (e.g., Apple Silicon 16 GB+ Mac or a
-     single consumer/rented GPU tier) on which both pinned teacher models run
-     practically so free R5 DIY parity with R6 remains real, not theoretical.
-   - Specify the auditable input/output contract, quarantine/drop rules for
-     ambiguous or conflicting multi-question pairs, provenance fields
+   - Define the **local DIY hardware floor** (e.g., Apple Silicon 16 GB+ Mac or
+     a single consumer local GPU tier) on which both pinned teacher models and
+     personal fine-tuning run practically on the user's own machine without
+     sending personal data to external APIs or remote pods, so free R5 DIY
+     parity with R6 remains real, not theoretical.
+   - Specify the auditable strictly-local input/output contract mapping each
+     pair solely to the filter questions available at capture time
+     (`active_filters_snapshot`), quarantine/drop rules for ambiguous or
+     conflicting multi-question pairs, provenance fields
      (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
-     `attribution_model_digest`), strict `--local-only` flag semantics
-     (hard-rejecting `--allow-cloud-attribution` and any cloud backend), and
-     golden EN+PL multi-question benchmark thresholds required in `R5-05`.
+     `attribution_model_digest`), hard prohibition of any cloud/external LLM
+     API backend or outbound network call (zero cloud flags), and golden EN+PL
+     multi-question benchmark thresholds required in `R5-05`.
 4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
      datasets (supplementing HateCheck EN+PL), register every selected dataset
@@ -104,10 +108,11 @@ starts.
      `teacher_verification_failed`), and the combined packaging rule
      (`metric_verdict == noWorse && teacher_verdict == pass`).
    - Specify the formal separation between R4 project releases (`ops/publish-run`,
-     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 external
-     user-run mode (`local-training attribute` / `finetune-user` /
-     `measure-generalization`, gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`,
-     never entering `ops/` project publication).
+     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 strictly
+     local off-app user-run mode (`local-training attribute` / `finetune-user` /
+     `measure-generalization`, zero external LLM APIs and zero data uploads,
+     gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`, never entering `ops/`
+     project publication).
 5. **R5 privacy, release assessment & consent boundary:**
    - Confirm updated R5 Terms/Privacy Policy wording (`LEGAL-01`) preserving
      Apple App Privacy "Data Not Collected" (zero developer collection, zero
