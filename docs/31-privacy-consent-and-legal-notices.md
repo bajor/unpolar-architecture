@@ -465,19 +465,20 @@ role and user household-exemption boundaries for device-local user-controlled
 storage and self-export. Before **R6** ships optional one-time paid automated
 personalized training (`R6-01` step 4, `R6-05`), an explicit **R6 release
 assessment** (`platform/apple/shared/legal/r6-release-assessment.yaml`,
-checked by `LEGAL-01` and `APP-01`) with formal GDPR legal counsel must
-establish lawful GDPR Art. 6 + Art. 9 processing authority for **both** (a) the
-uploading user's own filters and marks (explicit per-run consent, plus GDPR
-Art. 7(3) mid-run withdrawal/cancellation purge) and (b) **third-party
-post-author personal/political data** inside `disliked_post` and
+checked by `LEGAL-01` and `APP-01`) signed by the privacy/product owner must
+document a completed DPIA and lawful GDPR Art. 6 + Art. 9 processing authority
+for **both** (a) the uploading user's own filters and marks (explicit per-run
+consent, plus GDPR Art. 7(3) mid-run withdrawal/cancellation purge) and (b)
+**third-party post-author personal/political data** inside `disliked_post` and
 `random_previous_ok_post` (for which the uploading user cannot consent on
 behalf of third parties, requiring mandatory `local-training scrub` for
-Art. 5(1)(c) data minimization and explicit counsel-reviewed legal authority /
-DPIA), name every compute, AI-attribution (local worker default, or
-contractual ZDR if external), and payment processor with Article 28 contracts
-and Chapter V transfer safeguards, verify immediate post-job/cancellation
-deletion + bounded delivery TTL (`EPH-01`), and reconcile Apple App Privacy
-and App Review 3.1.1 / 5.1.1 disclosures. Before a project corpus is used, the privacy
+Art. 5(1)(c) data minimization, recording whether external GDPR legal counsel
+is retained as in ADR-0064's Civil Comments precedent), name every compute,
+AI-attribution (local worker default, or contractual ZDR if external), and
+payment processor with Article 28 contracts and Chapter V transfer safeguards,
+verify immediate post-job/cancellation deletion + bounded delivery TTL
+(`EPH-01`), and reconcile Apple App Privacy and App Review 3.1.1 / 5.1.1
+disclosures. Before a project corpus is used, the privacy
 owner records the operation's roles, subjects, purpose, fields, Article 6
 basis and any Article 9 condition or Article 10 authority. The record also
 covers notices, rights, recipients, processors (31.3), international access

@@ -81,13 +81,17 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      compute/AI/payment processors, and bounded ephemeral delivery TTL), and
      updated R6 Apple App Privacy declarations (keeping R1–R5 strictly
      `"Data Not Collected"`).
-   - Define `platform/apple/shared/legal/r6-release-assessment.yaml` with
-     formal GDPR legal counsel establishing lawful Art. 6 + Art. 9 basis for
+   - Define `platform/apple/shared/legal/r6-release-assessment.yaml` signed
+     by the privacy/product owner under
+     [section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
+     documenting a completed DPIA and lawful Art. 6 + Art. 9 basis for
      **both** the uploading user's data and **third-party post-author text**
      inside `disliked_post`/`random_previous_ok_post` (requiring mandatory
-     `local-training scrub` for Art. 5(1)(c) data minimization and a DPIA),
-     Art. 28 processor contracts (including ZDR for any external AI processor),
-     Chapter V transfer safeguards, and App Review 3.1.1 / 5.1.1 checklists.
+     `local-training scrub` for Art. 5(1)(c) data minimization and recording
+     whether external GDPR legal counsel is retained as in ADR-0064's Civil
+     Comments precedent), Art. 28 processor contracts (including ZDR for any
+     external AI processor), Chapter V transfer safeguards, and App Review
+     3.1.1 / 5.1.1 checklists.
 
 ## Verification and acceptance
 
