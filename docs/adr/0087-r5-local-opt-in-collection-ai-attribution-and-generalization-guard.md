@@ -85,14 +85,15 @@ data collection visible and exportable **only by the user**:
 4. **External AI pair-to-question attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
    - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
      ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)),
-     defaulting to a pinned **local on-machine open-weights teacher model**
-     (a *labeling/verification teacher* approved in `LIC-01` including output
-     use for training/verification — distinct from the *distillation teacher*
-     primary Mac model in [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)),
-     with a strict `--local-only` mode that disables any cloud backend and
-     records the teacher model digest in the report (DIY users may opt into a
-     cloud backend only via an explicit opt-in flag after a privacy warning,
-     with optional local `local-training scrub` beforehand).
+     defaulting to a pinned **local on-machine open-weights labeling teacher
+     model** (a *labeling teacher* approved in `LIC-01` including output use
+     for training — distinct from the *distillation teacher* primary Mac model
+     in [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)),
+     recording `attribution_model` and `attribution_model_digest` in the report.
+     In DIY R5, a cloud backend is permitted only via an explicit opt-in flag
+     (`--allow-cloud-attribution`) after a privacy warning (with optional local
+     `local-training scrub` beforehand); passing `--local-only` (mandatory in
+     R6) hard-rejects `--allow-cloud-attribution` and any outbound LLM API call.
    - Takes the user's exported `(disliked_post, random_previous_ok_post,
      active_filters_snapshot)` pairs, runs an auditable AI attribution step
      assigning each pair to the matching question(s) in its snapshot, outputs
@@ -119,20 +120,24 @@ data collection visible and exportable **only by the user**:
         (beyond HateCheck alone), checking separation (AUROC), balanced
         decision accuracy, and calibration (ECE/Brier) via paired bootstrap
         lower bounds (`metric_verdict`: `noWorse` vs `degraded`), and
-     3. **local open-weights teacher-model verification** (`teacher_verdict`:
-        `pass` vs `failed` with reason codes and post-[ADR-0083](0083-withdraw-deterministic-inference.md)
-        margin-tolerant protocol locked in `R5-01`), running locally on the
-        pinned `LIC-01`-approved labeling/verification teacher model to verify
-        candidate decision consistency and catch regressions on held-out user
-        pairs and sampled unseen-question items without sending user data to
-        any external LLM API.
-   - Emits a Generalization & Local-Teacher Verification Report recording the
-     pinned teacher model digest, per-slice metric deltas, `metric_verdict`,
-     and `teacher_verdict`, and refuses to package a model unless **both**
+     3. **always-local open-weights verification teacher check** (zero cloud
+        backend option; `teacher_verdict`: `pass` vs `failed` with reason codes
+        and post-[ADR-0083](0083-withdraw-deterministic-inference.md)
+        margin-tolerant protocol locked in `R5-01`), running strictly locally
+        on a pinned `LIC-01`-approved **verification teacher** model from a
+        distinct model family (or distinct verifier checkpoint, avoiding
+        self-confirmation bias of the labeling teacher) to verify candidate
+        decisions on held-out user pairs and sampled unseen-question items
+        without sending user data to any external LLM API.
+   - Emits a **Generalization & Local-Teacher Verification Report** recording
+     both `attribution_model_digest` and `verification_teacher_digest`,
+     per-slice metric deltas, `metric_verdict`, `teacher_verdict`, and
+     `withholding_reasons[]`, and refuses to package a model unless **both**
      `metric_verdict == noWorse` and `teacher_verdict == pass` (emitting
-     `degraded` or `teacher_verification_failed`). A passing dense model is
-     qualified by `decisions qualify` and imported offline into the app via
-     `BYOM-04`/`077`.
+     structured withholding code `meas04_and_teacher_failed`,
+     `meas04_degraded`, or `teacher_verification_failed`). A passing dense
+     model is qualified by `decisions qualify` and imported offline into the
+     app via `BYOM-04`/`077`.
 
 ## Consequences
 

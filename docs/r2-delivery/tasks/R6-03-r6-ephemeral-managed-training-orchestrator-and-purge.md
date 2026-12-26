@@ -14,9 +14,10 @@ Implements the hosted R6 automation backend (authorized in `R6-01`) that
 verifies a one-time payment, accepts an encrypted user-consented
 `r5-local-export.schema.json` upload, runs the pinned public Apache-2.0
 `unpolar-post-training` R5 runner (`R6-02`) in an isolated ephemeral worker,
-delivers the qualified personalized model bundle + Generalization Report, and
-enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
-`REQ-PAID-PARITY-OPEN-PIPELINE`, `REQ-EPHEMERAL-TRAINING-TRANSFER`).
+delivers the qualified personalized model bundle + Generalization &
+Local-Teacher Verification Report, and enforces verified zero-retention purge
+(`REQ-PAID-AUTO-TRAINING`, `REQ-PAID-PARITY-OPEN-PIPELINE`,
+`REQ-EPHEMERAL-TRAINING-TRANSFER`).
 
 ## Read first
 
@@ -48,18 +49,20 @@ enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
      VM/snapshot wipe/reset between jobs if macOS hosts are used for
      `scrub`/`qualify`/`package`) executing **only** the pinned public `R6-02`
      runner (`--local-only`) from `github.com/bajor/unpolar-post-training` with
-     mandatory `local-training scrub` and pre-staged **local self-hosted
-     open-weights labeling/verification teacher models** (`LIC-01`, pinned by
-     digest in `R6-01`) for both data labeling (`ATTR-01`) and fine-tuned model
-     verification (`MEAS-04`) — **zero external third-party LLM API calls**,
-     zero shared volumes across jobs, zero access to R4 project corpora, and
-     zero reuse of customer pairs.
+     mandatory `local-training scrub` and the complete `R6-01` digest-verified
+     pre-staged artifact set (starting dense base weights, shared-pin `LIC-01`
+     `labeling_teacher` and distinct-family `verification_teacher` weights,
+     `MEAS-04` evaluation suites, and `decisions qualify` binary — sealed in
+     the worker image or staged via the internal orchestrator channel so the
+     worker fetches zero bytes from the public internet) — **zero external
+     third-party LLM API calls**, zero shared volumes across jobs, zero access
+     to R4 project corpora, and zero reuse of customer pairs.
 3. **Verified delivery, GDPR Art. 7(3) mid-run cancellation & bounded-ephemeral purge (`EPH-01`):**
    - Expose status polling, mid-run cancellation/withdrawal (GDPR Art. 7(3),
      aborting the worker immediately and triggering immediate input/intermediate
      purge), and authenticated, digest-verified download of the qualified dense
-     model bundle + Generalization Report (compatible with
-     `ModelArtifactSource` / `BYOM-04`).
+     model bundle + **Generalization & Local-Teacher Verification Report**
+     (compatible with `ModelArtifactSource` / `BYOM-04`).
    - Automatically purge uploaded pairs, active filter snapshots, attributed
      intermediates, and temporary weights immediately upon job completion,
      failure, or mid-run cancellation (zero post-run retention), and purge the
@@ -76,8 +79,8 @@ enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
     self-hosted teacher models (labeling + fine-tuned model verification) and
     delivers a digest-verified dense bundle + Generalization & Local-Teacher
     Verification Report.
-  - **B2.** Seeded `MEAS-04` (`degraded`) or local teacher verification
-    (`teacher_verification_failed`) failure withholds the model, triggers the
+  - **B2.** Seeded `meas04_degraded`, `teacher_verification_failed`, or
+    `meas04_and_teacher_failed` failure withholds the model, triggers the
     `R6-01` refund/credit path, and purges all uploaded/intermediate data;
     mid-run GDPR Art. 7(3) cancellation aborts execution and triggers the same
     purge.

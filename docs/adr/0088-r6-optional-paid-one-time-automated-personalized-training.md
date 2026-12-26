@@ -26,14 +26,16 @@ sketch sixth release, **R6**, strictly after R5:
 - **Local self-hosted teacher models for labeling and verification (zero data leakage):**
   to guarantee sensitive user posts and filter snapshots never leak to any
   third-party LLM API, every R6 paid run executes the exact R5
-  `unpolar-post-training` pipeline in `--local-only` mode using **local,
-  self-hosted, open-weights labeling/verification teacher models** (distinct
-  from the *distillation teacher* primary Mac model in
+  `unpolar-post-training` pipeline in `--local-only` mode using the **exact
+  same shared release-manifest pins** of two local, self-hosted, open-weights
+  teacher models (distinct from the *distillation teacher* primary Mac model in
   [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model),
   and approved under `LIC-01` including permission to use model outputs for
   training and verifying other models) inside an isolated, default-deny
-  egress-restricted ephemeral compute worker for **both** (1) **data labeling /
-  pair-to-question attribution (`ATTR-01`)** and (2) **verification of the
+  egress-restricted ephemeral compute worker: (1) **`labeling_teacher`** for
+  **data labeling / pair-to-question attribution (`ATTR-01`)** and
+  (2) **`verification_teacher`** (from a distinct model family per `R5-01` to
+  avoid self-confirmation bias) for **always-local verification of the
   fine-tuned candidate model** alongside metric-based (seeded) `MEAS-04`
   checks. Zero external third-party AI/LLM API calls are permitted on user data
   in R6.
@@ -88,38 +90,46 @@ sketch sixth release, **R6**, strictly after R5:
 3. **Exact parity with the public Apache-2.0 R5 pipeline (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`) [user requirement, design choice].**
    - Every paid R6 run invokes the **exact same published Apache-2.0
      `github.com/bajor/unpolar-post-training` R5 pipeline** in `--local-only`
-     mode (cloud backend flags disabled, pinned teacher model digest recorded
-     in the run report;
+     mode (hard-rejecting `--allow-cloud-attribution`, using the same shared
+     release-manifest teacher pins as R5 DIY, and recording both
+     `attribution_model_digest` and `verification_teacher_digest` in the run
+     report;
      [R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
      1. input schema check (`r5-local-export.schema.json`) and **mandatory**
         `local-training scrub` (enforcing GDPR Art. 5(1)(c) data minimization
         on third-party post text before attribution or training, matching
         `REQ-PII-REDACTION`),
-     2. **local self-hosted teacher-model data labeling / attribution
-        (`ATTR-01`, `R5-05`)**: runs the R5 `--local-only` backend on pinned
-        open-weights labeling/verification teacher models (`LIC-01`, including
-        output-use approval for training) inside the isolated ephemeral worker
-        — **zero external third-party LLM API calls** are ever permitted on
-        user posts or filter snapshots in R6,
+     2. **local self-hosted `labeling_teacher` data labeling / attribution
+        (`ATTR-01`, `R5-05`)**: runs the R5 `--local-only` backend on the
+        shared pinned open-weights `labeling_teacher` model (`LIC-01`,
+        including output-use approval for training) inside the isolated
+        ephemeral worker — **zero external third-party LLM API calls** are ever
+        permitted on user posts or filter snapshots in R6,
      3. dense-only Mac fine-tuning + calibration + iOS derivation
         ([ADR-0082](0082-dense-models-only-no-moe.md), `REQ-ONE-TRAINING`),
-     4. **mandatory multi-domain generalization & local self-hosted
-        teacher-model verification (`MEAS-04`, `R5-06`)**: runs the exact R5
-        `local-training measure-generalization --local-only` gate combining
-        metric-based (seeded paired-bootstrap) held-out / multi-domain checks
-        (`metric_verdict`: `noWorse` vs `degraded`) **and** local self-hosted
-        labeling/verification teacher-model checks (`teacher_verdict`: `pass`
-        vs `failed` -> `teacher_verification_failed`, following the
+     4. **mandatory multi-domain generalization & always-local
+        `verification_teacher` check (`MEAS-04`, `R5-06`)**: runs the exact R5
+        `local-training measure-generalization` gate (zero cloud backend
+        option) combining metric-based (seeded paired-bootstrap) held-out /
+        multi-domain checks (`metric_verdict`: `noWorse` vs `degraded`) **and**
+        the distinct-family `verification_teacher` check (`teacher_verdict`:
+        `pass` vs `failed`, following the
         post-[ADR-0083](0083-withdraw-deterministic-inference.md) protocol in
-        `R5-01`) — refusing to deliver unless **both** pass, and
+        `R5-01`) — refusing to deliver unless **both** pass (emitting
+        `meas04_and_teacher_failed`, `meas04_degraded`, or
+        `teacher_verification_failed`), and
      5. offline qualification via `decisions qualify` (`TOOL-01`).
    - Delivered personalized models pass the exact same on-device admission,
-     Generalization Report display, atomic activation, and rollback path
-     (`ModelArtifactSource`, `MODEL-03`, `BYOM-04` / `077`). `R6-01` locks the
-     signing/provenance mechanism (keeping offline `MODEL-06` project release
-     keys off any online R6 server) and the host topology reconciling macOS-only
-     `scrub`/`check`/`package` steps ([section 8.11](../08-ml-architecture.md#811-open-source-training-framework)
+     **Generalization & Local-Teacher Verification Report** display, atomic
+     activation, and rollback path (`ModelArtifactSource`, `MODEL-03`,
+     `BYOM-04` / `077`). `R6-01` locks the signing/provenance mechanism
+     (keeping offline `MODEL-06` project release keys off any online R6
+     server), the complete digest-pinned pre-staged artifact set sealed into
+     the runner image or delivered over the internal orchestrator channel
+     (starting dense base weights, both local teacher models, `MEAS-04` public
+     evaluation suites, and `decisions qualify`), and the host topology
+     reconciling macOS-only `scrub`/`check`/`package` steps ([section 8.11](../08-ml-architecture.md#811-open-source-training-framework)
      rule 4) with per-job ephemeral isolation (`EPH-01`).
    - All first-party repositories — including `github.com/bajor/unpolar`,
      `unpolar-inference`, `unpolar-sites`, `unpolar-post-training`, and the

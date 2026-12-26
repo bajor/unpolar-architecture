@@ -51,8 +51,10 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
    - Upload the verified `r5-local-export.schema.json` bundle over TLS 1.3,
      show job progress with a working mid-run cancel/withdraw action (GDPR
      Art. 7(3), triggering immediate server-side abort and purge under
-     `EPH-01`) and clear handling of `MEAS-04` withholding, and download the
-     delivered personalized dense model bundle + Generalization Report.
+     `EPH-01`) and clear handling of `meas04_degraded` /
+     `teacher_verification_failed` / `meas04_and_teacher_failed` withholding,
+     and download the delivered personalized dense model bundle +
+     **Generalization & Local-Teacher Verification Report**.
    - Store `PaidJobSession` (receipt-bound job token), `PerRunTransferConsent`,
      and staged downloaded bundles strictly in App Group `Sensitive/`
      (`NSFileProtectionComplete`, backup-excluded, non-printable types,
@@ -64,8 +66,9 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
    - Pass the downloaded personalized bundle strictly through
      `ModelArtifactSource` (`BYOM-04` / `077`) — running the exact same local
      dense-only admission (`ADR-0082`), on-device qualification probe,
-     Generalization Report presentation, explicit atomic activation, and
-     rollback as any manually imported R5 model.
+     **Generalization & Local-Teacher Verification Report** presentation
+     (displaying both `metric_verdict` and `teacher_verdict`), explicit atomic
+     activation, and rollback as any manually imported R5 model.
    - Keep zero background network traffic (`SEC-01`): users who do not initiate
      a paid R6 run generate zero network requests.
 
@@ -80,10 +83,12 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
   - **B2.** Upload refuses to start without fresh explicit per-run consent
     matching the exact preview SHA-256 digest (`EPH-01`, `LEGAL-01`).
   - **B3.** Delivered bundle enters `ModelArtifactSource`, shows its
-    Generalization Report, enforces dense-only `MODEL-03` checks, and
+    Generalization & Local-Teacher Verification Report (both `metric_verdict`
+    and `teacher_verdict`), enforces dense-only `MODEL-03` checks, and
     activates/rolls back atomically without breaking previous models; a
-    withheld `MEAS-04` job leaves the active model untouched and surfaces the
-    `R6-01` refund/withholding notice.
+    withheld (`meas04_degraded`, `teacher_verification_failed`, or
+    `meas04_and_teacher_failed`) job leaves the active model untouched and
+    surfaces the `R6-01` refund/withholding notice.
   - **B4.** `REL-01` confirms `paid-training` is rejected in R1–R5 closures
     and zero training dependencies enter the app in R6.
 

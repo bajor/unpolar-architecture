@@ -36,9 +36,9 @@ compliance before shipping R6.
      `floor-mac`).
    - Run the seeded negative journeys: (a) non-paying user exercises all R1–R5
      features with zero network traffic (`FREE-01`, `SEC-01`), (b) declined
-     per-run consent transmits zero bytes (`EPH-01`), (c) `MEAS-04`-degraded
-     or local-teacher-rejected (`teacher_verification_failed`) run is withheld
-     with refund/credit notice and zero retained user data, (d) worker
+     per-run consent transmits zero bytes (`EPH-01`), (c) `meas04_degraded`,
+     `teacher_verification_failed`, or `meas04_and_teacher_failed` run is
+     withheld with refund/credit notice and zero retained user data, (d) worker
      egress-allowlist audit confirms default-deny outbound firewall blocks
      every connection outside the internal orchestrator/inter-stage allowlist
      (zero public internet / zero third-party LLM API calls during local

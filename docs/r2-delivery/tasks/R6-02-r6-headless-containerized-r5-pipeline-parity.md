@@ -30,45 +30,50 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
 1. **Non-interactive pinned runner for `local-training finetune-user`:**
    - Expose a clean, documented, zero-secret headless runner / container
      entrypoint in `github.com/bajor/unpolar-post-training` pinned by immutable
-     tag and digest (matching the Linux/macOS host topology locked in `R6-01`)
+     tag and digest (matching the Linux/macOS host topology and pre-staged
+     artifact inventory locked in `R6-01`: verifying SHA-256 digests of
+     pre-staged starting dense weights, shared-pin `labeling_teacher` and
+     `verification_teacher` weights, `MEAS-04` evaluation suites, and
+     `decisions qualify` binary without fetching anything from the internet)
      that reads an `r5-local-export.schema.json` bundle and runs the exact
-     public R5 `local-training finetune-user --local-only` steps (with cloud
-     backend flags disabled and pinned teacher model digest recorded in the
-     report): **mandatory** `local-training scrub` (GDPR Art. 5(1)(c)
-     minimization on third-party post text), `ATTR-01` local teacher-model data
-     labeling / attribution (`R5-05`, using the `R5-01`/`R6-01`-pinned `LIC-01`
-     open-weights labeling/verification teacher weights — zero external LLM API
-     calls), dense-only Mac fine-tuning + calibration + iOS derivation
-     (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization
-     guard **and** local teacher-model verification (`R5-06`, verifying the
-     fine-tuned candidate strictly offline inside the worker without sending
-     user pairs or outputs to any external API), and `decisions qualify`
-     (`TOOL-01`).
+     public R5 `local-training finetune-user --local-only` steps (hard-rejecting
+     `--allow-cloud-attribution` and recording `attribution_model_digest` and
+     `verification_teacher_digest` in the report): **mandatory**
+     `local-training scrub` (GDPR Art. 5(1)(c) minimization on third-party post
+     text), `ATTR-01` local `labeling_teacher` data labeling / attribution
+     (`R5-05`, zero external LLM API calls), dense-only Mac fine-tuning +
+     calibration + iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04`
+     metric-based generalization guard **and** always-local distinct-family
+     `verification_teacher` check (`R5-06`, zero cloud option), and
+     `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
-     Generalization & Local-Teacher Verification Report, and either a qualified
-     dense release bundle or a structured withholding code (`meas04_degraded`,
-     `teacher_verification_failed`, `insufficient_pairs`) matching
+     **Generalization & Local-Teacher Verification Report**, and either a
+     qualified dense release bundle or a structured `withholding_code`
+     (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
+     `teacher_verification_failed`, plus full `withholding_reasons[]`) matching
      `docs/specs/r6-training-job.schema.json` (`R6-01`).
 2. **Open parity verification fixture (`PAID-01`):**
-   - Add a CI test comparing direct DIY `local-training finetune-user
-     --local-only` against the headless R6 runner on the same synthetic EN+PL
-     fixture bundle and pinned local teacher model digest, verifying identical
-     pipeline stages, constants, local self-hosted teacher labeling and model
-     verification paths, dense-only enforcement, `MEAS-04` (`degraded`) and
-     local-teacher (`teacher_verification_failed`) pass/fail verdicts, strict
-     rejection of any cloud/external LLM API flag in `--local-only` mode, and
-     zero hidden flags or proprietary code paths.
+   - Add a CI test (using deterministic lightweight `LocalTeacherPort` CI
+     fixtures marked `fixture: true`, refused by real packaging) comparing
+     direct DIY `local-training finetune-user --local-only` against the
+     headless R6 runner on the same synthetic EN+PL fixture bundle, verifying
+     identical pipeline stages, constants, `labeling_teacher` and
+     `verification_teacher` paths, dense-only enforcement, `meas04_degraded` /
+     `teacher_verification_failed` / `meas04_and_teacher_failed` verdicts and
+     precedence, hard rejection of `--allow-cloud-attribution` in
+     `--local-only` mode, and zero hidden flags or proprietary code paths.
    - Ensure zero raw user post text or filter text is written into structured
      job logs or telemetry output.
 
 ## Verification and acceptance
 
-- `make check` in `github.com/bajor/unpolar-post-training` proves DIY
-  `--local-only` vs R6 runner parity on passing, `MEAS-04`-blocked (`degraded`),
-  and local-teacher-rejected (`teacher_verification_failed`) synthetic fixtures,
-  and confirms `--local-only` fails closed on any attempt to enable a cloud /
-  external LLM API backend (`PAID-01`, `TOOL-01`, `ATTR-01`, `MEAS-04`,
-  `LIC-01`).
+- `make check` in `github.com/bajor/unpolar-post-training` (with deterministic
+  `LocalTeacherPort` `fixture: true` stubs) proves DIY `--local-only` vs R6
+  runner parity on passing, `meas04_degraded`, `teacher_verification_failed`,
+  and `meas04_and_teacher_failed` synthetic fixtures, verifies pre-staged
+  artifact digest checks, and confirms `--local-only` hard-rejects
+  `--allow-cloud-attribution` and any external LLM API call (`PAID-01`,
+  `TOOL-01`, `ATTR-01`, `MEAS-04`, `LIC-01`).
 
 ## Stop conditions
 

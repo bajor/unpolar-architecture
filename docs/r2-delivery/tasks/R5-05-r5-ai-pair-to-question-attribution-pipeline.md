@@ -38,13 +38,16 @@ quarantining ambiguous or conflicting items.
      stronger than the disliked post).
    - Multi-question attribution (2–9 active questions): runs a structured,
      auditable AI attribution prompt/verifier **defaulting to the `R5-01`-pinned
-     local on-machine open-weights teacher model** (`LIC-01` approved with
-     output-use permission, recording `attribution_model` and
-     `attribution_model_digest` in the output report) and supports a strict
-     `--local-only` flag that fails closed if any cloud backend is requested
-     (a cloud backend is permitted only in DIY mode via an explicit opt-in flag
-     plus a privacy warning — and suggesting `local-training scrub` first) that
-     outputs per-question matches `(question_id, question, answers,
+     local on-machine open-weights `labeling_teacher` model** (`LIC-01`
+     approved with output-use permission, recording `attribution_model` and
+     `attribution_model_digest` in the output report) behind a typed
+     `LocalTeacherPort` (allowing CI to inject a lightweight deterministic
+     fixture teacher marked `fixture: true`, refused by release packaging,
+     without downloading multi-GB weights in CI), and supports a strict
+     `--local-only` flag that hard-rejects `--allow-cloud-attribution` and any
+     outbound LLM API call (in DIY R5 only, `--allow-cloud-attribution` is
+     opt-in after a privacy warning — suggesting `local-training scrub` first)
+     that outputs per-question matches `(question_id, question, answers,
      hiding_answers, positive_text, negative_text, attribution_confidence,
      attribution_rationale)`.
 2. **Explicit quarantine for ambiguous or conflicting pairs:**

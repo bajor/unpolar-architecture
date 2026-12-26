@@ -57,21 +57,31 @@ starts.
      - the fine-tuning readiness threshold `M_min` (minimum complete pairs
        required before the UI readiness indicator lights up).
 3. **Local teacher-model selection & AI pair-to-question attribution contract (`ATTR-01`, `LIC-01`):**
-   - Select and pin by exact revision and SHA-256 digest the default local
-     open-weights **labeling/verification teacher** model(s) (distinct from the
-     *distillation teacher* primary Mac model in
-     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model))
-     for `unpolar-post-training`, and register their weights as `approved` in
-     the [commercial-use register](../../14-licensing-strategy.md#commercial-use-register)
-     (`LIC-01`), explicitly verifying both commercial-use permission and that
-     the weights license permits using model outputs to label training data and
-     verify other models (zero output-training restriction).
+   - Select and pin in one shared release manifest (by exact revision and
+     SHA-256 digest, reused identically by R6 under `PAID-01`) the two local
+     open-weights teacher models (distinct from the *distillation teacher*
+     primary Mac model in
+     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
+     1. **`labeling_teacher`** for `ATTR-01` data labeling/attribution, and
+     2. **`verification_teacher`** from a **distinct open-weights model family**
+        (avoiding self-confirmation bias where a single teacher merely confirms
+        its own attribution labels; if a single-family fallback is ever
+        documented, it must be explicitly scoped as a `[design choice]`
+        consistency check paired with independent public ground-truth labels).
+   - Register both teacher models' weights as `approved` in the
+     [commercial-use register](../../14-licensing-strategy.md#commercial-use-register)
+     (`LIC-01`), explicitly verifying commercial-use permission and zero
+     license restriction against using model outputs to label training data or
+     verify other models.
+   - Define the **DIY hardware floor** (e.g., Apple Silicon 16 GB+ Mac or a
+     single consumer/rented GPU tier) on which both pinned teacher models run
+     practically so free R5 DIY parity with R6 remains real, not theoretical.
    - Specify the auditable input/output contract, quarantine/drop rules for
      ambiguous or conflicting multi-question pairs, provenance fields
      (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
      `attribution_model_digest`), strict `--local-only` flag semantics
-     (refusing any cloud backend), and golden EN+PL multi-question benchmark
-     thresholds required in `R5-05`.
+     (hard-rejecting `--allow-cloud-attribution` and any cloud backend), and
+     golden EN+PL multi-question benchmark thresholds required in `R5-05`.
 4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
      datasets (supplementing HateCheck EN+PL), register every selected dataset
@@ -81,16 +91,18 @@ starts.
      accuracy, ECE/Brier calibration), paired bootstrap confidence level, and
      protected non-degradation margins (`metric_verdict`: `noWorse` vs
      `degraded`) required in `R5-06`.
-   - Define the formal **local teacher-model verification contract** inside
-     `MEAS-04`: exact evaluation inputs (held-out attributed user pairs +
-     sampled unseen-question EN+PL items), prompt rubric, temperature-0 /
-     statistical-margin repeatability protocol compatible with
-     [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md) (no
-     bit-identical inference assumption), pass/fail agreement and regression
-     thresholds, structured verdict (`teacher_verdict`: `pass` vs `failed` ->
-     `teacher_verification_failed` with reason codes and `teacher_model_digest`),
-     and the combined packaging rule (`metric_verdict == noWorse &&
-     teacher_verdict == pass`).
+   - Define the formal **always-local verification teacher contract** inside
+     `MEAS-04` (zero cloud backend option): exact evaluation inputs (held-out
+     attributed user pairs + sampled unseen-question EN+PL items), prompt
+     rubric, temperature-0 / statistical-margin repeatability protocol
+     compatible with [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
+     (no bit-identical inference assumption), pass/fail agreement and
+     regression thresholds, structured fields (`teacher_verdict`: `pass` vs
+     `failed`, `verification_teacher_digest`, `withholding_reasons[]`),
+     deterministic withholding code precedence (`insufficient_pairs` >
+     `meas04_and_teacher_failed` > `meas04_degraded` >
+     `teacher_verification_failed`), and the combined packaging rule
+     (`metric_verdict == noWorse && teacher_verdict == pass`).
    - Specify the formal separation between R4 project releases (`ops/publish-run`,
      `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 external
      user-run mode (`local-training attribute` / `finetune-user` /
