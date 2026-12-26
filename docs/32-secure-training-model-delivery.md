@@ -4,10 +4,20 @@ status: Proposed
 ---
 # 32. Secure training transfer and Apple model delivery
 
-**[user requirement, 2026-12-21 UTC]** No release exports, uploads or
-downloads anything: the app makes no network request for a dataset or a
-model, and a release file reaches it only when the user imports it
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). R1 has no import path; R2 is engine-first before the June 2027 talk, and custom model import ships in R3 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
+Across **R1–R5** the app makes no network request for a dataset or a model:
+R1–R4 export nothing, R5 supports user-only local self-export to a user-chosen
+destination (`LCOL-01`), and a release file reaches the app only when the user
+imports it ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R6-01`), an optional one-time paid (never subscription) automated
+personalized-training run may upload a previewed `r5-local-export.schema.json`
+bundle after fresh per-run GDPR Art. 9 consent over TLS 1.3 and retrieve the
+resulting qualified dense model bundle into `ModelArtifactSource` with
+immediate zero-retention purge (`PAID-01`, `EPH-01`). R1 has no import path;
+R2 is engine-first before the June 2027 talk, and custom model import ships in
+R3 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
@@ -39,7 +49,12 @@ These later decisions take precedence where they meet this section:
   time, with no category head or request budget, and project models fused
   from adapters with refit calibration
   ([ADR-0032](adr/0032-basal-runtime-prompts.md));
-- no Premium, no collection and no personal training ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+- zero subscriptions, zero background collection, and zero in-app training in
+  any release; R1–R5 have zero paid/upload code, R5 adds local-only opt-in
+  pair collection & user self-export ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+  and R6 sketches optional one-time paid automation of the exact same R5
+  pipeline ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 ## 32.1 Apple constraints and evidence
 
@@ -64,16 +79,29 @@ These constraints support review; Apple's documentation does not preapprove the 
 
 ## 32.2 Consent, transport and storage
 
-Withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): the app exports, uploads and downloads nothing, so it
-holds no transfer grant, endpoint credential or provider session. Imported
-models and model choices are protected like every sensitive store
+Withdrawn for R1–R5 by
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
+across R1–R5 the app uploads and downloads nothing, so it holds no transfer
+grant, endpoint credential or provider session (R5 local self-export writes
+only to a user-chosen destination via file picker/share sheet, `LCOL-01`).
+In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R6-01`), an optional one-time paid run transmits the previewed
+`r5-local-export.schema.json` bundle strictly after fresh per-run GDPR Art. 9
+transfer consent over TLS 1.3 with SHA-256 verification to an isolated
+ephemeral worker and purges all uploaded and intermediate data immediately
+upon completion (`EPH-01`). Imported models and model choices are protected
+like every sensitive store
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 
 ## 32.3 Version 1 dataset and provider protocol
 
-Withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): there is no dataset export, snapshot, batch or provider
-protocol. The [wire schema](specs/secure-delivery.schema.json) keeps only
-the release definitions of [section 32.4](#324-signed-release-and-trust).
+Legacy v1 subscription provider protocol is withdrawn by
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
+the [wire schema](specs/secure-delivery.schema.json) keeps only the release
+definitions of [section 32.4](#324-signed-release-and-trust). R5's local
+self-export schema (`r5-local-export.schema.json`) is defined in `R5-01`, and
+R6's ephemeral one-time job/upload envelope (`r6-training-job.schema.json`) is
+defined in `R6-01` ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 ## 32.4 Signed release and trust
 
@@ -255,11 +283,19 @@ the boundary between bundled model assets and app updates:
   ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
   [ADR-0064](adr/0064-architecture-review-hardening.md),
   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-- **R3+ additions:** review notes showing model import, switch and rollback,
-  and that the app downloads no model and collects nothing ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+- **R3–R5 additions:** review notes showing model import, switch and rollback,
+  that the app downloads no model and collects zero developer data
+  (`Data Not Collected`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+  and (R5) opt-in local-only pair collection and user self-export.
+- **R6 (sketch) additions:** review notes covering the optional one-time paid
+  (never subscription) automated training run (`PAID-01`), per-run GDPR Art. 9
+  transfer consent and zero-retention purge (`EPH-01`), updated R6 App Privacy
+  answers, and App Review 3.1.1 / 5.1.1 compliance (`r6-release-assessment.yaml`,
+  [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
   Submission approval belongs to the app release, not each imported model.
-  Every import passes the same local security and compatibility gates
-  without an account.
+  Every import (including R6 delivered personalized models) passes the same
+  local security and compatibility gates without an account.
 
 **Acceptance:** a seeded untrusted or tampered artifact, replay, interrupted install and stale-generation presentation
 fail the mapped gates; the previous release is preserved. No Apple approval,

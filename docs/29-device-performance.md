@@ -108,9 +108,10 @@ that owns its value; the product reads the inference file at the tag it pins.
 Inference budgets and model checks are due before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md),
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-[scope](20-enforcement.md#203-gate-catalog)). No release has collection
-budgets or an on-device redactor, because no release collects
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), and no standalone tokenizer runs beside the engine
+[scope](20-enforcement.md#203-gate-catalog)). R1–R4 have no collection budgets, and no release has an on-device redactor
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
+R5 opt-in local pair storage bounds are sized in `R5-01`,
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)), and no standalone tokenizer runs beside the engine
 ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
 
 | Profile | Limit basis | Peak footprint cap | Model artifact cap | Measured candidate |
@@ -529,8 +530,10 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
 2. Run shipped R1 workload cases: app launch/idle, extension-inert behavior,
    bridge, scrolling, settings, filter editing and inference cases as delivered
-   (no release has collection or retained-data UI cases,
-   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+   (R1–R4 have no collection or retained-data UI cases,
+   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
+   R5 opt-in local pair UI is bounded in `R5-01`/`R5-03`,
+   [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
    Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
    energy and thermal behavior where applicable. Do not infer energy from simulator
    timing or claim yet-unshipped cases passed.

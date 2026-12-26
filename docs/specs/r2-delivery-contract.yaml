@@ -94,6 +94,8 @@ r2_gates:
     - OPEN-01
     - LCOL-01
     - ATTR-01
+    - PAID-01
+    - EPH-01
 
 exit_criteria:
   closure_card: REL-R2-01

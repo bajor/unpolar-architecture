@@ -1,0 +1,61 @@
+---
+type: Issue
+id: "R6-02"
+trail: R6-SVC
+release: R6
+repository: github.com/bajor/unpolar-post-training
+depends_on: ["R6-01"]
+status: Deferred
+---
+# R6-02. R6 reproducible headless container & parity contract for the public R5 fine-tuning pipeline (`PAID-01`)
+
+**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R6; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
+Packages the exact existing Apache-2.0 R5 user fine-tuning pipeline in
+`github.com/bajor/unpolar-post-training` (`R5-07`) as a deterministic,
+non-interactive, version-pinned headless runner / container image so the R6
+paid automation service executes the **identical process** any user can run
+for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
+
+## Read first
+
+- [Task R6-01](R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md)
+- [Task R5-07](R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
+- [ADR-0082](../../adr/0082-dense-models-only-no-moe.md),
+  [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+  and [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)
+- [PAID-01, TOOL-01, ATTR-01 and MEAS-04 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. **Non-interactive pinned runner for `local-training finetune-user`:**
+   - Expose a clean, documented, zero-secret container / CLI entrypoint in
+     `github.com/bajor/unpolar-post-training` pinned by immutable tag and image
+     digest that reads an `r5-local-export.schema.json` bundle and runs the
+     exact public R5 steps: optional `local-training scrub`, `ATTR-01`
+     attribution (`R5-05`), dense-only Mac fine-tuning + calibration + iOS
+     derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` generalization
+     guard (`R5-06`), and `decisions qualify` (`TOOL-01`).
+   - Emit structured machine-readable progress events, quarantine counts, the
+     Generalization Report, and either a qualified dense release bundle or a
+     structured withholding code (`meas04_degraded`, `insufficient_pairs`)
+     matching `docs/specs/r6-training-job.schema.json` (`R6-01`).
+2. **Open parity verification fixture (`PAID-01`):**
+   - Add a CI test comparing direct DIY `local-training finetune-user` against
+     the headless R6 runner on the same synthetic EN+PL fixture bundle,
+     verifying identical pipeline stages, constants, dense-only enforcement,
+     `MEAS-04` pass/fail verdicts, and zero hidden flags or proprietary code
+     paths.
+   - Ensure zero raw user post text or filter text is written into structured
+     job logs or telemetry output.
+
+## Verification and acceptance
+
+- `make check` in `github.com/bajor/unpolar-post-training` proves DIY-vs-R6
+  runner parity on passing and `MEAS-04`-blocked synthetic fixtures (`PAID-01`,
+  `TOOL-01`, `ATTR-01`, `MEAS-04`).
+
+## Stop conditions
+
+Do not fork or diverge the paid pipeline from the free R5 pipeline, do not
+relax `MEAS-04` or `ADR-0082` dense-only checks for paid runs, and do not log
+raw post or filter text.

@@ -2,6 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0081, 0084, 0086"
+amended_by: "0088 (opens sketch Release R6 after R5 for optional one-time paid automation of the exact public R5 personalized training pipeline; R1-R5 remain 100% free with zero billing/upload code and Apple App Privacy Data Not Collected)"
 ---
 # ADR-0087: Open Release R5 for opt-in local pair collection, AI pair-to-question attribution, self-export, and fine-tuning generalization guard
 

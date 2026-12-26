@@ -23,12 +23,13 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2, R3, R4 and
-   R5 intent recorded, and build R2 after R1 and before the talk, never in R1
+   filter, local inference, content always revealable. Keep the R2, R3, R4, R5
+   and R6 intent recorded, and build R2 after R1 and before the talk, never in R1
    **[user requirement, 2026-12-21; amended 2026-12-24 and 2026-12-26]**
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
-   [ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):
+   [ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+   [ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)):
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
    shipping the Rust engine, pragmatic type-level design, Static Arena/`TCB-01`,
    and correctness-first `FORM-01`/`FORM-02`
@@ -54,8 +55,16 @@ permanently live and is never archived; after each architecture update,
    readiness indicator at `>= M_min` and local "Copy AI instructions" in the
    Data Collection UI), external AI pair-to-question attribution (`ATTR-01`),
    and external fine-tuning with a multi-domain generalization guard
-   (`MEAS-04`) in `github.com/bajor/unpolar-post-training`. No release has
-   Premium, developer data collection, iCloud sync, or in-app training.
+   (`MEAS-04`) in `github.com/bajor/unpolar-post-training`. **R6 (sketch)**
+   ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+   gated by `R6-01`) amends ADR-0081's blanket paid-feature ban strictly to
+   offer an optional **one-time paid** (never a subscription) convenience
+   automation of the exact same public R5 export + personalized fine-tuning
+   pipeline (`PAID-01`) with explicit per-run GDPR Art. 9 transfer consent and
+   zero-retention ephemeral execution (`EPH-01`). All core and R1–R5 DIY
+   capabilities remain permanently free and open source; no release has
+   subscriptions, background developer data collection/telemetry, iCloud sync,
+   or in-app training.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every

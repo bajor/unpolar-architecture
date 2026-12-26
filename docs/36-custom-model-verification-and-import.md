@@ -54,8 +54,10 @@ working tuple (`REQ-MODEL-ATOMIC`).
 
 **[user requirement, 2026-12-26 UTC; [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 On the **Models / Custom Model Import** screen (`BYOM-04`; no data-collection
-UI exists in any release per
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+UI exists in R1–R4 per
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md); R5
+adds a separate opt-in local Data Collection UI per
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 the app offers a local **"Copy AI instructions to create your own model"**
 button ([BYOM-07](r2-delivery/tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md))
 copying a self-contained external-authoring prompt with zero network requests

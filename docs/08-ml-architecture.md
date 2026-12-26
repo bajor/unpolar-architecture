@@ -5,8 +5,8 @@ status: Proposed
 # 8. Models: filters, training and device checks
 
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
-2026-12-21 UTC by ADR-0081, and 2026-12-24 UTC by ADR-0084]** R1 is
-inference-only (`basal` defaults;
+2026-12-21 UTC by ADR-0081, 2026-12-24 UTC by ADR-0084, and 2026-12-26 UTC by
+ADR-0087 and ADR-0088]** R1 is inference-only (`basal` defaults;
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). R2 ships the project's
 own Rust engine before the June 2027 talk (unblocked from `BYOM-01`,
 [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
@@ -17,7 +17,14 @@ by the hard R3 blocker `BYOM-01`
 ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0082](adr/0082-dense-models-only-no-moe.md)).
 R4 adds full CUDA builds and the project's open model tuning on public datasets
-(8.8). No release has Premium, data collection or training on a user's data
+(8.8). R5 adds opt-in (`OFF` by default) local-only user pair collection, user
+self-export, external AI attribution, and generalization-guarded external
+fine-tuning ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+and R6 sketches an optional one-time paid (never subscription) automation of
+that exact same public R5 personalized training pipeline
+([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+No release has subscriptions, background developer data collection, CloudKit
+sync, or in-app training
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 **Deferred, 2026-12-06; moved to R4, 2026-12-21 (renumbered by ADR-0084).**
@@ -825,10 +832,13 @@ Rules:
    800 tokens per second the floor Mac CPU prefilled with one sequence
    **[computed from M-2026-11-11; assumption: lengths and question count]**.
    A rented GPU is expected to be faster **[assumption]**.
-8. **Withdrawn** by
+8. **Legacy Premium history withdrawn** by
    [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-   Premium and its model history do not exist. A device keeps the releases
-   the user imported and can activate any of them (rule 6).
+   subscription Premium and cloud-hosted model history do not exist. A device
+   keeps the releases the user imported (including any R5 DIY or R6 one-time
+   paid personalized model imported through `ModelArtifactSource`,
+   [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+   and can activate any of them locally (rule 6).
 
 **Why the iOS model keeps pico's architecture.** The owner requires the same
 architecture on every device and questions asked at run time (ADR-0032).
@@ -914,21 +924,27 @@ Rules:
    (section 14). Someone who repeats or changes a run outside the project
    gets every input's declared license recorded in the release manifest by
    `check`, and is responsible for what they train on.
-6. **In the app [user requirement, 2026-11-14; amended by ADR-0081, ADR-0086 and ADR-0087].**
-   The app never bundles a training runtime or job launcher (`FREE-01`,
-   `REL-01`). In R1–R4 the app provides no data export; from R3 (`BYOM-07`,
-   `D-03`, [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md))
+6. **In the app [user requirement, 2026-11-14; amended by ADR-0081, ADR-0086, ADR-0087 and ADR-0088].**
+   The app never bundles a training runtime or local training dependency
+   (`FREE-01`, `REL-01`). In R1–R4 the app provides no data export; from R3
+   (`BYOM-07`, `D-03`, [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md))
    it may copy a static local AI prompt pointing to the public repository
-   guides (`URL-01`), and in R5 (`R5-04`,
+   guides (`URL-01`); in R5 (`R5-04`,
    [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
    the user-only Data Collection UI adds local self-export of opted-in pairs
-   plus a local AI prompt pointing to the R5 `unpolar-post-training` guide.
-   The training repository's public `README.md` and guides (item 7 and `R5-07`)
-   remain the authoritative home for training instructions (`scrub`, `train`,
-   `derive`, `measure`, `check`, `package`, and R5 `attribute` /
-   `measure-generalization` / `finetune-user`), stating that a trained model is
-   released or packaged only when measurement shows it is no worse than the
-   original.
+   plus a local AI prompt pointing to the R5 `unpolar-post-training` guide;
+   and in R6 (sketch, `R6-04`,
+   [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+   the Data Collection UI optionally offers a one-time paid (never
+   subscription) automation that submits the previewed R5 export bundle (after
+   explicit per-run consent) to an external ephemeral worker running the exact
+   same public `unpolar-post-training` R5 pipeline (`R6-02`, `PAID-01`,
+   `EPH-01`). The training repository's public `README.md` and guides (item 7
+   and `R5-07`) remain the authoritative home for training instructions
+   (`scrub`, `train`, `derive`, `measure`, `check`, `package`, and R5/R6
+   `attribute` / `measure-generalization` / `finetune-user`), stating that a
+   trained model is released or packaged only when measurement shows it is no
+   worse than the original.
 7. **Guide.** The training repository's `README.md` walks through one example
    end to end: scrub a small public example set, fine-tune and calibrate
    stock pico on it with a fixture question, measure, check, package and

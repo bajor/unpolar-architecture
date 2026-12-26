@@ -190,21 +190,30 @@ messaging (section 5.6).
 `modules.yaml` is the single source for ownership and dependencies. Example:
 [modules.example.yaml](specs/modules.example.yaml).
 
-**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)]**
+**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md) and [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 The example is the free R2/R3 target, not the R1 bootstrap input.
-Root `target_tier` is protected independently of `target_release` and is
-always `Free`: no release has a paid tier. R1 is strictly inference-only
+Root `target_tier` is protected independently of `target_release` and stays
+`Free` across R1–R5 (zero paid features, zero billing/StoreKit code in R1–R5;
+R6 optionally sketches a one-time pay-per-run paid automation module
+`paid-training` without subscriptions or paywalling any R1–R5 capability,
+gated by `R6-01`). R1 is strictly inference-only
 (`ADR-0055`), R2 ships the project's own Rust engine (`ADR-0075`, `ADR-0084`),
 R3 adds BYOM custom model import, Core ML ANE, and imported sites (`ADR-0071`,
-`ADR-0084`), and R4 is the project's open model tuning and full CUDA builds,
-which live in the training and inference repositories, not in this registry.
-Root `target_release` is the protected current milestone (`R1`, `R2`, `R3`, or `R4`).
+`ADR-0084`), R4 is the project's open model tuning and full CUDA builds, R5
+adds opt-in local-only pair collection (`local-collection`) and external user
+fine-tuning (`ADR-0087`), and R6 sketches optional one-time paid automation
+(`paid-training`, `ADR-0088`).
+Root `target_release` is the protected current milestone (`R1`, `R2`, `R3`, `R4`, `R5`, or `R6`).
 The live registry lists only implemented requirement portions and real
-imports: no release has a `feedback-collection`, `device-sync` or
-`training-export` module, a CloudKit dependency or a training module
+imports: no release has a legacy `feedback-collection`, `device-sync` or
+`training-export` module, a CloudKit dependency, subscription billing, or an
+in-app training module
 ([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), and its
-`model-management` edge appears
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)),
+`local-collection` is admitted strictly in R5+, `paid-training` is admitted
+strictly in R6, and its `model-management` edge appears
 only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
 those edges only
 when their capability ships. `release` means the module's first functionality,
@@ -219,7 +228,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
 | `extra_inputs` | Additional repo-relative glob paths read by this module (`docs` or generator modules such as `website`) | Triggers `tools/repo affected` selection for this module when matched, without changing `OWN-01` ownership of those paths |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
-| `release` | `R1`, `R2`, `R3`, or `R4` | Unreleased modules may exist only as empty skeletons; `R1` is inference-only (`ADR-0055`), `R2` ships the own Rust engine (`ADR-0075`, `ADR-0084`), `R3` adds BYOM, Core ML ANE, and imported sites (`ADR-0071`, `ADR-0084`), and `R4` adds full CUDA builds and import of the project's openly tuned releases ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); every release is free |
+| `release` | `R1`, `R2`, `R3`, `R4`, `R5`, or `R6` | Unreleased modules may exist only as empty skeletons; `R1` is inference-only (`ADR-0055`), `R2` ships the own Rust engine (`ADR-0075`, `ADR-0084`), `R3` adds BYOM, Core ML ANE, and imported sites (`ADR-0071`, `ADR-0084`), `R4` adds full CUDA builds and import of the project's openly tuned releases (`ADR-0081`, `ADR-0084`), `R5` adds opt-in local-only pair collection and local self-export (`ADR-0087`), and `R6` sketches optional one-time paid automation of the R5 personalized training pipeline (`ADR-0088`); R1–R5 are 100% free and R6 has zero subscriptions |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
 | `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and `release` of each bundled plugin pinned from `@unpolar/sites` (`github.com/bajor/unpolar-sites` GitHub Releases in `package.json` / `pnpm-lock.yaml`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). Name, patterns, canonical domain aliases and reads come from that pinned package's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from the pinned package's `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 

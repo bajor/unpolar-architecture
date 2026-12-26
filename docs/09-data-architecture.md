@@ -4,8 +4,8 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
-**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087]**
-No release sends content the user browses or marks to the developer, and no
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
+No release sends background or automatic user content to the developer, and no
 release syncs data via iCloud
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 In R1–R4 the app stores no browsed or marked content beyond the memory-only
@@ -13,7 +13,11 @@ decision cache; in **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-att
 only when the user explicitly opts in (`OFF` by default), the app stores up to
 `N` local pairs `(disliked_post, random_previous_ok_post,
 active_filters_snapshot)` in App Group `Sensitive/` (`NSFileProtectionComplete`,
-backup-excluded), visible and exportable solely by the user.
+backup-excluded), visible and exportable solely by the user with zero
+developer egress; and in **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)),
+only an explicit user-purchased, per-run-consented one-time automated training
+run transmits the previewed R5 export bundle over TLS 1.3 for isolated
+ephemeral execution and immediate zero-retention purge (`EPH-01`).
 The app persists the agreement, the site switches, the filters,
 `DecisionSettings`, `DeviceSiteState` and the preparation stamp, from R3
 the imported site documents, imported models and model choices, and from R5
@@ -136,9 +140,14 @@ writes use temp-file + `rename(2)` with `expectedRevision` compare-and-retry
 `ProcessInfo.performExpiringActivity`).
 Background scheduling is a platform opportunity, not a deadline guarantee.
 
-**[user requirement, 2026-12-21 UTC]** Nothing in this table leaves the
-device through the app
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
+In R1–R5 nothing in this table leaves the device to the developer (in R5 only
+an explicit user-confirmed local self-export writes opted-in pairs to a
+user-chosen destination via file picker/share sheet). In R6, only an explicit
+user-purchased, per-run-consented one-time automated training run transmits
+the previewed `r5-local-export.schema.json` bundle over TLS 1.3 to the
+ephemeral automation service, where it is purged immediately upon run
+completion (`EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 | Data | Device persistence | Leaves the device | Development evidence |
 |---|---|---|---|
@@ -153,7 +162,8 @@ device through the app
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | No | Synthetic only |
 | Model performance records (device cost only) | Yes, with the model they belong to | No | Synthetic only |
 | Measurement records and model cards (numbers and digests, no row text) | Yes, with the release they belong to | No: a record arrives inside its release | Synthetic only |
-| Model weights | Local artifact store | No; they arrive only as a file the user imports | Approved public/synthetic artifacts only |
+| Model weights | Local artifact store | No; arrive via user import (R3–R5) or explicit R6 one-time paid run delivery | Approved public/synthetic artifacts only |
+| Opted-in local pairs & filter snapshots (`LocalPairStore`, R5+) | Yes, bounded `<= N` in App Group `Sensitive/` (`PRIV-03`, `OFF` by default) | No in R1–R5 (except explicit user-confirmed R5 local self-export); in R6 only via explicit user-purchased, per-run-consented ephemeral upload (`EPH-01`) | Synthetic only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | Private access, redaction and retention policy |
 
 Filters, imported site documents, imported models, measurement records and
@@ -196,9 +206,10 @@ finalized in `R5-01`), with user-initiated single/bulk deletion and local
 reset.
 
 **Acceptance:** SEC-01 finds no persistence beyond the stores above (including
-R5 `LCOL-01` stores when opted in) and the decision cache, no developer egress
-of user data and no diagnostic content; PRIV-03 checks the protection class and
-backup flag of every sensitive store (including R5 `LocalCollectionChoice` and
-`LocalPairStore`); local reset leaves every `Sensitive/` entity at its empty
-default with a higher revision, and no successful save is returned before the
-atomic rename.
+R5+ `LCOL-01` stores when opted in) and the decision cache, zero background
+developer egress in any release (zero developer egress at all in R1–R5; in R6
+strictly gated by fresh per-run `EPH-01` consent), and no diagnostic content;
+PRIV-03 checks the protection class and backup flag of every sensitive store
+(including R5+ `LocalCollectionChoice` and `LocalPairStore`); local reset
+leaves every `Sensitive/` entity at its empty default with a higher revision,
+and no successful save is returned before the atomic rename.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R2 cross-spec, hardware-TCB, and R2/R3/R4 DAG invariant checks for verify_architecture.py."""
+"""R2 cross-spec, hardware-TCB, and R2–R6 DAG invariant checks for verify_architecture.py."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5}
+RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5, "R6": 6}
 
 
 def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
