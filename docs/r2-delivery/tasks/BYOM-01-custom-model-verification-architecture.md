@@ -51,14 +51,25 @@ Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
    `verify_plan`, `TCB-01`, and `FORM-01`/`FORM-02` — is owned directly by R2
    cards `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03` per
    [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):
-   - **Generalized declarative decision contract, BYOM allowlist,
-     `contract/VERSION` v2+, and `PreparationStamp`:** exact manifest/adapter
-     schema mapping `Question + 2..5 Answers + Post State` to single-token
-     option probabilities on arbitrary non-basal models without executable code
-     or free-text generation (App Review 2.5.2), the machine-readable GGUF
-     architecture/operator/quantization allowlist for BYOM models, the
-     `contract/VERSION` v2+ MAJOR bump schema, and custom-model
-     `PreparationStamp` semantics preserving R1's 5-field invariant (`MODEL-03`).
+   - **Generalized declarative decision contract, golden conformance oracle,
+     BYOM allowlist, `contract/VERSION` v2+, and `PreparationStamp`:** exact
+     manifest/adapter schema mapping `Question + 2..5 Answers + Post State` to
+     single-token option probabilities on arbitrary non-basal models without
+     executable code or free-text generation (App Review 2.5.2), the
+     **`declarative-v2` golden conformance fixture oracle** (oracle source,
+     synthetic Apache-2.0 fixture format, storage layout under
+     `contract/declarative-v2/` in `unpolar-inference`, and the reference
+     renderer specification — implemented and produced by `BYOM-02` —
+     generating frozen prompt string, post-NFC `token_ids`, `state_end`, and
+     option `code_ids` keyed by `(decision_contract, canonical_vocab_sha256,
+     render_config_sha256)` per
+     [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key)
+     for R4+ `DEC-02` and R5+ `TOOL-01` train/serve prompt-parity checks per
+     [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)), the
+     machine-readable GGUF architecture/operator/quantization allowlist for
+     BYOM models, the `contract/VERSION` v2+ MAJOR bump schema, and
+     custom-model `PreparationStamp` semantics preserving R1's 5-field
+     invariant (`MODEL-03`).
    - **Admitted R4 runtime scope & BYOM tokenizer list (`TOK-02` clause 6):**
      which dense architecture families beyond `qwen35` `unpolar-core` admits
      for BYOM (MoE refused per [ADR-0082](../../adr/0082-dense-models-only-no-moe.md)),

@@ -3,8 +3,11 @@
 unpolar is a privacy-preserving Safari extension and Apple app that lets each
 user filter content they find polarizing. Requirements: `docs/architecture/02-product-business-architecture.md`.
 The user writes the filters (a question, the answers that hide an item and a
-threshold); only basal decision models run, on the device, asked at run time;
-filtered content is always revealable.
+threshold); local dense decision models run on the device, asked at run time
+(through R4, bundled `basal` project defaults; from R2 onward decoupled from
+`basal` inside unpolar's own Rust engine; from R4 onward open to any compliant
+dense user-imported model, and from R5 onward open to any dense project release
+per ADR-0082 and ADR-0090); filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
 (ADR-0034, ADR-0055). R2 ships the project's own Rust engine before the owner's
@@ -42,8 +45,13 @@ earlier milestone.
 - Domain and Application targets are pure: immutable values in, new values and
   effect descriptions out. No clocks, randomness, IO, singletons or platform
   frameworks there. Effects run only in Adapters.
-- Only basal models run (REQ-BASAL-MODELS): stock pico on Mac and its derived
-  model on iPhone and iPad. Never add a non-basal model, a category head or a
+- Through R4, bundled project defaults follow `REQ-BASAL-MODELS`: stock pico on
+  Mac and its derived model on iPhone and iPad (from R2 onward decoupled from
+  `basal` inside `unpolar-inference`'s own Rust engine; from R4 onward open to
+  any compliant dense user-imported model under `REQ-USER-MODELS`, and from R5
+  onward open to any compliant dense project release/default per ADR-0082 and
+  ADR-0090). Never add a non-basal user import before R4 `BYOM-01`/`BYOM-04`, a
+  non-basal project default before R5, an MoE model, a category head, or a
   question baked into weights; every question comes from the user's filters at
   run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
 - Only the Mac model is trained, and not before R5 (in `github.com/bajor/unpolar-post-training`,

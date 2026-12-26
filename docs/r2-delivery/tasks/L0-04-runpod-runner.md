@@ -2,7 +2,7 @@
 id: "L0-04"
 trail: L0
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["L0-01"]
+depends_on: ["L0-01", "ENG-R5-01"]
 status: Deferred
 release: R5
 ---
@@ -28,12 +28,15 @@ RUN-01).
 
 ## Deliver
 
-1. The pod image: the training repository at one commit with the basal
-   engine at its pinned tag and the CUDA libraries it needs, pushed to a
-   registry the owner chooses. The protected `ops/runpod/image.lock.json`
-   lists each allowed image by digest, and the runner reads it from the
-   repository's `main`, never from the working tree, so only a reviewed
-   change can add an image.
+1. The pod image: the training repository at one commit with the pinned
+   open-source (`LIC-01`-approved permissive OSI) LoRA/GGUF training
+   toolchain, `unpolar-inference`'s `ENG-R5-01` `linux-cuda` `decisions` CLI,
+   and the CUDA libraries it needs (zero mandatory `basal` engine dependency
+   per [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)),
+   pushed to a registry the owner chooses. The protected
+   `ops/runpod/image.lock.json` lists each allowed image by digest, and the
+   runner reads it from the repository's `main`, never from the working tree,
+   so only a reviewed change can add an image.
 2. `ops/runpod run <manifest>`. Before any pod starts it validates the
    manifest: inputs with digests, a listed image digest, GPU type, cloud
    type, GPU-hour budget, the output store, and one public `local-training`

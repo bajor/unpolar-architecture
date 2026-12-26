@@ -46,8 +46,19 @@ toolchains before the June 2027 talk.
    `unpolar-core` backend trait with zero changes to `unpolar-core`.
 2. Enable the `windows-latest` (`windows-cuda`: `.dll`, `.lib`, `.h`, CLI,
    `dumpbin /dependents`) and `ubuntu-latest` (`linux-cuda`: `.so`, `.a`, `.h`,
-   CLI, `ldd`) jobs in the `unpolar-inference` GitHub Actions build matrix
-   driven by `cargo xtask build` and `cargo xtask verify-artifact` (`BUILD-01`).
+   `decisions` CLI used by R5 `unpolar-post-training` RunPod calibration and
+   study evaluation per
+   [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md), `ldd`) jobs
+   in the `unpolar-inference` GitHub Actions build matrix driven by
+   `cargo xtask build` and `cargo xtask verify-artifact` (`BUILD-01`). Expose an
+   explicit raw/uncalibrated option-logit readout mode (`decisions eval
+   --raw-logits`, requiring no calibration file) and a deterministic prompt-
+   rendering dump subcommand (`decisions render-prompt`, emitting exact
+   `unpolar-core` prompt string, post-NFC `token_ids`, `state_end`, and option
+   `code_ids`) across the macOS and Linux `decisions` CLIs so `L0-05` fits
+   temperature calibration and verifies synthetic tiny-fixture train/serve
+   prompt parity directly against the single pinned `unpolar-inference` engine
+   with zero second inference implementation (`TOOL-01`).
 3. Wire the optional RunPod CUDA `cargo xtask perf-matrix` runner in
    `unpolar-inference` under [ADR-0050](../../adr/0050-runpod-training-and-device-tests.md)
    as amended by [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)
@@ -61,6 +72,15 @@ toolchains before the June 2027 talk.
 - `windows-cuda` and `linux-cuda` build cleanly with a single `crates/ggml-sys`
   compilation (zero duplicate `ggml_*` symbols) and pass `BUILD-01`
   (`dumpbin`/`ldd`, zero `llama`/`Metal` linkage, valid `build-envelope.json`).
+- `decisions eval --raw-logits` emits pre-temperature option logits without
+  requiring a calibration file on both macOS and Linux CLIs, a fixture parity
+  test confirms applying a fitted temperature to `--raw-logits` matches
+  calibrated `decisions` readout within `1e-5`, and `decisions render-prompt`
+  reproduces frozen `contract/basal-format2/` and `contract/declarative-v2/`
+  golden fixtures (keyed by `(decision_contract, canonical_vocab_sha256,
+  render_config_sha256)` per
+  [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key))
+  byte- and token-exactly.
 - `linux-cuda` RunPod runs report `optional` rows keyed by GPU type without
   blocking merges; `windows-cuda` is reported as `not measured` (`build-only`)
   until an owned Windows NVIDIA machine joins the pool.

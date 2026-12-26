@@ -197,7 +197,7 @@ constant early to get a release through is forbidden (MEAS-01).
 | L2 | The first release, tested on the devices and published | The dataset-tuned recipe, `measure` with the constants and the comparison with the project's earlier releases (MEAS-03), publication on the Mac with its run report, measurement record, datasheet and model card (OPEN-01, track D), the guide's example in CI (TOOL-01), the model-artifact pipeline on the floor devices, the record and model card on the app's model screen (MEAS-02) | A dataset-tuned starting model passes `measure`, `check` and the floor devices, the owner approves it and it is public, or its withholding is recorded |
 | L3 | Withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)) | The user's own loop on collected data no longer exists | — |
 | L4 | Withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)) | Comparing a user's releases; the comparison with the project's earlier releases moved to L2 | — |
-| L5 | Loops on a schedule | A run when the basal tag or a constant changes, the model-artifact pipeline started by a project release, budget alerts from the ledger | A changed basal tag produces a measured candidate with no manual step before the owner's approval |
+| L5 | Loops on a schedule | A run when a starting-model / toolchain-lock revision or a constant changes ([ADR-0090](../adr/0090-decouple-from-basal-from-r2-onward.md)), the model-artifact pipeline started by a project release, budget alerts from the ledger | A changed starting-model or toolchain-lock revision produces a measured candidate with no manual step before the owner's approval |
 
 ```text
 Legend: --> must close before.
@@ -705,8 +705,9 @@ closes, using what that loop's runs measured.
   command before the app release that bundles it (MODEL-09).
 - **L3 and L4** are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); the comparison with the project's
   earlier releases and the app's record and model card moved to L2.
-- **L5.** Runs started by a new basal tag or a changed constant, the
-  model-artifact pipeline started by a project release, and budget alerts
+- **L5.** Runs started by a new starting-model / toolchain-lock revision or a
+  changed constant ([ADR-0090](../adr/0090-decouple-from-basal-from-r2-onward.md)),
+  the model-artifact pipeline started by a project release, and budget alerts
   read from the ledger.
 
 <a id="r2-r3-and-r4-completion"></a>

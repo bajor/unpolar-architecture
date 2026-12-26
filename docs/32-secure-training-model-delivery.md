@@ -40,15 +40,19 @@ publishes the versioned import/qualification contract and DecisionKit
 ([ADR-0037](adr/0037-inference-repository.md)).
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 
-**[status, 2026-11-14, updated 2026-11-20, 2026-11-30 and 2026-12-21]**
+**[status, 2026-11-14, updated 2026-11-20, 2026-11-30, 2026-12-21 and 2026-12-26]**
 These later decisions take precedence where they meet this section:
 
 - measurement of every trained model against its original before release
   ([ADR-0047](adr/0047-measured-training-and-premium-model-history.md));
-- only basal decision models in GGUF for project releases, asked at run
-  time, with no category head or request budget, and project models fused
-  from adapters with refit calibration
-  ([ADR-0032](adr/0032-basal-runtime-prompts.md));
+- through R4, only basal decision models in GGUF for project bundled defaults
+  ([ADR-0032](adr/0032-basal-runtime-prompts.md)); from R4 (user imports) and
+  R5 (project releases/defaults) onward, any admitted dense model conforming to
+  an admitted declarative decision contract
+  ([ADR-0082](adr/0082-dense-models-only-no-moe.md),
+  [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), asked at run
+  time, with no category head or request budget, and trained project models
+  fused from adapters with refit calibration;
 - zero subscriptions, zero background collection, and zero in-app training in
   any release; R1–R6 have zero paid/upload code, R6 adds local-only opt-in
   pair collection & user self-export ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
@@ -138,14 +142,19 @@ instead of promising immediate recall.
 
 **OS version metadata.** `min_os_versions` describes the minimum target OS on which the artifact executes (never the CI host OS): `ios-decision` requires `["ios", "ipados"]` and `macos-decision` requires `["macos"]` (matching `secure-delivery.schema.json`).
 
-**What the manifest binds.** The schema binds all blobs, the basal decision
-contract (`basal.json` format 2, tokenizer, chat template and calibration file,
+**What the manifest binds.** The schema binds all blobs, the admitted
+declarative decision contract (in R1–R3, `basal.json` format 2, tokenizer,
+chat template and calibration file; from R4 `BYOM-02` onward, any
+`BYOM-01`-approved declarative decision contract such as `declarative-v2` per
+[ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md),
 [section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models)),
 runtime envelopes, the tuned questions (`trained_filters`), provenance,
-licenses, the
-basal lineage and Mac/derived lineage, and, for a model the pipeline trained,
-its measurement record. A profile's known app-side input/output contract and
-runtime envelope must match, not be redefined by the imported file. Canonical SHA-256 definitions (`RFC 8785` canonical JSON, UTF-8):
+licenses, the base/starting-model lineage (basal base register for R1–R4
+project bundled defaults; generalized dense provenance lineage from R4 for
+user imports and R5 for project releases/defaults per `ADR-0090`) and
+Mac/derived lineage, and, for a model the pipeline trained, its measurement record. A profile's known app-side
+input/output contract and runtime envelope must match, not be redefined by the
+imported file. Canonical SHA-256 definitions (`RFC 8785` canonical JSON, UTF-8):
 
 - `input_contract_sha256`: SHA-256 of RFC 8785 JSON `{contract_version, profile, format, prompt_schema_version, min_post_token_allowance, max_empty_state_prompt_tokens, answer_count_range}` from `contract/VERSION` and `contract/profiles.yaml`.
 - `runtime_envelope_sha256`: SHA-256 of RFC 8785 JSON of the profile's `envelope` block in `contract/profiles.yaml` (`build.binary_sha256`, `backend`, `metal`, `gpu_offload` when present, `load_mode`, `use_extra_bufts`, `kv_unified`, `flash_attn_type`, `lazy_mode`, `sequences_per_decode`, `n_rs_seq`, `n_seq_max`, `n_ctx`, `n_batch`, `n_ubatch`, `n_outputs_max`, `n_threads`, `state_reuse`).
@@ -164,9 +173,10 @@ file. Verify exact size/digest before
 unpacking or invoking a parser. Reject absolute/traversing/duplicate paths,
 links, nested archives, unexpected files, over-expansion and unsupported
 operators. Models are complete GGUF files, with any adapter fused in before
-export, read only by the bundled pinned runtime; the basal directory files are
-bounded JSON, Jinja and tokenizer files, never executed beyond the runtime's
-own template rendering.
+export, read only by the bundled pinned runtime; the model directory's
+declarative metadata files (e.g., `basal.json` or R4+ declarative contract
+manifest, Jinja template, and tokenizer files) are bounded JSON, Jinja and
+tokenizer files, never executed beyond the runtime's own template rendering.
 
 **Audience.** Every release is public: `audience` is always `public` and no
 release names an owner, tenant or account

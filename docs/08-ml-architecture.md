@@ -60,18 +60,29 @@ R1 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap))
 
 ## 8.1 Models and evidence limits
 
-**[user requirement, 2026-11-20; amended for R2 imports 2026-12-11 by ADR-0071; design choice where marked]**
-Project-shipped R1/R2 defaults and project-trained models use basal models
-(REQ-BASAL-MODELS, [ADR-0032](adr/0032-basal-runtime-prompts.md)); from R2
-(after `BYOM-01`), user-imported models open to any architecture passing
-[section 36](36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
-Macs run stock `basal-omni-pico` (`macos-decision`): the primary model, and
-the only model that is trained or fine-tuned. iPhone and iPad run a model
-derived from it with the same architecture (`ios-decision`, 8.10): `pico-t`,
-pico with a trimmed vocabulary, or a distilled student if the spike requires
-one **[design choice]**. Off the device, the basal engine fine-tunes and
-calibrates (`basal-finetune`, `basal-calibrate`) and is the oracle the app's
-runtime is checked against (DEC-01). No step needs a larger basal model
+**[user requirement, 2026-11-20; amended for R4 imports 2026-12-11 by ADR-0071, R2 engine decoupling 2026-12-26 by ADR-0090; design choice where marked]**
+In R1, project-shipped defaults use basal models (`REQ-BASAL-MODELS`,
+[ADR-0032](adr/0032-basal-runtime-prompts.md)); from R2 onward
+([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), `basal-omni-pico`
+and `pico-t` remain initial bundled defaults only, with zero runtime or build
+dependency on `basal` (`BasalRuntime` is removed in `ENG-05`). From R4 (after
+`BYOM-01`), user-imported models open to any dense architecture passing
+[section 36](36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`,
+[ADR-0082](adr/0082-dense-models-only-no-moe.md)), and from R5 project open
+training (`local-training`) trains any `LIC-01`-approved dense starting model
+with a pinned open-source (`LIC-01`-approved permissive OSI)
+LoRA/GGUF/calibration toolchain and measures through `unpolar-inference`'s own
+`decisions` CLI (`ADR-0090`).
+Macs run stock `basal-omni-pico` (`macos-decision`) as the initial bundled
+primary model. For any chosen `LIC-01`-approved dense starting model (whether
+`basal-omni-pico` or another R5+ starting model published as an additional or
+replacement project choice per `ADR-0090`), only its Mac primary model is
+trained or fine-tuned, and its iPhone and iPad model (`ios-decision`, 8.10) is
+derived from that primary (`REQ-ONE-TRAINING`): `pico-t`, a vocabulary trim,
+or a distilled student if the spike requires one **[design choice]**. In R1, the basal engine is the oracle
+the app's `BasalRuntime` is checked against (DEC-01); from R2 onward,
+`unpolar-core`'s `BasalFormat2` adapter is verified against frozen Apache-2.0
+golden fixtures (`ADR-0090`). No step needs a larger basal model
 ([section 14](14-licensing-strategy.md#models-and-tools)). Every model
 and dataset the project uses comes from the commercial-use register
 ([section 14](14-licensing-strategy.md#commercial-use-register)). A starting
@@ -79,26 +90,31 @@ model on iOS is the derived model of the same starting model on Mac.
 Profiles, evidence and rejected options:
 [section 30](30-inference-placement.md).
 
-**[verified, upstream documentation only]** The pinned basal fine-tuning guide
-trains a LoRA adapter on labelled decisions in the model's own prompt format,
-with the loss on the option codes, drops the calibration because "the adapter
-changes how confident the model is", and recommends refitting it with
-`basal-calibrate` on the held-out lines; it was tested end to end only with
+**[verified, upstream documentation only]** Historically, the pinned basal
+fine-tuning guide trained a LoRA adapter on labelled decisions in the model's
+own prompt format, with the loss on the option codes, dropped calibration
+because "the adapter changes how confident the model is", and recommended
+refitting it on held-out lines; it was tested end to end only with
 basal-omni-pico on a Mac
 ([FINETUNE.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FINETUNE.md)).
-basal's GGUF engines refuse an adapter at run time: the adapter is fused into
-the weights with `basal-fuse-adapter` and converted with `basal-export-gguf`
+GGUF runtimes refuse an unfused adapter at run time: the adapter is merged into
+the weights and exported to GGUF
 ([SERVING.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/SERVING.md)).
-**[design choice]** unpolar follows that route, fuses and exports every
-adapter before any device runs it, refits the temperatures on the exported
-model because the user's thresholds compare against these probabilities (8.3),
-and measures the exported model itself rather than reading those tools'
-accuracy reports (8.9).
+**[design choice]** unpolar follows that same workflow using its own pinned
+open-source (`LIC-01`-approved permissive OSI) LoRA/GGUF/calibration toolchain
+from R5 onward ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)):
+it fuses and exports every adapter before any device runs it, refits the
+temperatures on the exported GGUF served by `unpolar-inference`'s `decisions`
+CLI because the user's thresholds compare against these probabilities (8.3),
+and measures the exported model itself rather than reading training-time
+accuracy logs (8.9).
 
-Each profile model's on-device runtime (llama.cpp through `BasalRuntime`, from
-the pinned inference repository,
-[ADR-0037](adr/0037-inference-repository.md)) must be demonstrated on device;
-a Python, MLX or GGUF release alone does not prove iOS support.
+Each profile model's on-device runtime (llama.cpp through `BasalRuntime` in R1;
+the modular Rust engine in R2+, from the pinned inference repository,
+[ADR-0037](adr/0037-inference-repository.md),
+[ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)) must be
+demonstrated on device; a Python, MLX or GGUF release alone does not prove iOS
+support.
 
 ## 8.2 What decides whether a model is used
 
@@ -127,10 +143,12 @@ anything for unpolar. Three things decide, each with its own owner:
 The app is honest about all three: it shows a project release's model card,
 which names the questions the model was tuned on, and its measurement record
 (8.7), and says that results can be wrong
-(section 31.5). `basal-finetune` and `basal-calibrate` print accuracy figures
-of their own; the framework does not gate on them, because they are computed
-on the part that fits the temperatures and before the model is exported
-(8.8, 8.9).
+(section 31.5). Training and calibration runs print accuracy figures of their
+own (historically noted for `basal-finetune`/`basal-calibrate` and equally
+true of the R5 open LoRA/calibration toolchain,
+[ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)); the framework
+does not gate on them, because they are computed on the part that fits the
+temperatures and before the model is exported (8.8, 8.9).
 
 What the measurement cannot show, and the consequences, are recorded once in
 [section 18](18-risks-and-unknowns.md).
@@ -181,7 +199,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, decision contract (`basal.json` format 2 for project/R1/R2 models; generalized declarative contract of [section 36](36-custom-model-verification-and-import.md) for R4 BYOM imports), manifest, digests and provenance (Ed25519 signature for project releases in R4/R5 under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
+| Right profile, decision contract (`basal.json` format 2 for R1–R4 project defaults; generalized declarative contract of [section 36](36-custom-model-verification-and-import.md) for R4+ BYOM imports and R5+ project releases per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), manifest, digests and provenance (Ed25519 signature for project releases under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |
@@ -239,11 +257,11 @@ standalone `local-training` framework need no account or payment
 ## 8.7 Model release record
 
 Record the model GGUF, tokenizer, chat template, calibration file and runtime
-digests, the basal lineage (the base GGUF and, for a fused model, the adapter
-fused into it), the tuned questions (each question the adapter was trained
-on, with its count of examples), recipe and seed, the dataset revisions and
-digests, license approvals, device evidence, signing trust, rollback target
-and user-visible override behavior.
+digests, the base lineage (basal base register for R1–R4 project defaults;
+dense provenance for R4+ user imports and R5+ project releases per `ADR-0090`,
+plus any fused adapter), tuned questions (with example counts), recipe and
+seed, dataset revisions and digests, license approvals, device evidence,
+signing trust, rollback target and override behavior.
 
 Every model also has a **performance record**: its device cost against the
 budgets (section 29): artifact bytes, load increment, peak footprint and
@@ -267,7 +285,7 @@ answer to one row:
 
 | Part | Content |
 |---|---|
-| Identity | Metrics version, the candidate's and the original's tuple hashes, the profile, the framework tag and the basal tag |
+| Identity | Metrics version, the candidate's and the original's tuple hashes, the profile, the framework tag and the toolchain lock digest (zero mandatory `basal` tag per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) |
 | Inputs | Dataset revision digests, test split digest, the count of test items per tuned question, the count of items kept out with the test items, and the retention suite's digest and case counts |
 | Constants | Test share, minimum test items, confidence level, resample count, seed and each margin, as the run used them, the digest of the constants file they came from and the digest of the split rule |
 | Statistics | For each gated statistic, overall and per tuned question or language: the original's value, the candidate's value, the difference, its lower bound and the margin |
@@ -318,36 +336,39 @@ runs these steps:
    item, an item of its group and an exact or near duplicate of it take no
    part in training, the temperature refit or a distillation.
 4. **Examples: the dataset-tuned recipe [design choice; not specified
-   yet].** Each remaining item becomes one labelled format-2 decision in
-   basal's JSONL: a filter-style question with its answer options in every
-   prompt, the item as the state, and a gold answer built from the dataset's
-   published label. No category head and no baked task: the question stays
-   in every prompt, so the tuned model can still be asked any filter
-   (REQ-RUNTIME-PROMPTS). Loop L2 defines the recipe
-   ([later loops](r2-delivery/README.md#later-loops)): the question wording
-   and its options, how a published label (for example a share of
-   annotators) maps to a gold answer, which column is the source group
-   identifier the split hashes, the duplicate rule, and which retention suite
-   is independent of the tuning data. None of these is specified yet
+   yet].** Each remaining item becomes one labelled decision in the
+   framework's declarative decision JSONL schema
+   ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)): a
+   filter-style question with its answer options in every prompt, the item as
+   the state, and a gold answer built from the dataset's published label. No
+   category head and no baked task: the question stays in every prompt, so the
+   tuned model can still be asked any filter (REQ-RUNTIME-PROMPTS). Loop L2
+   defines the recipe ([later loops](r2-delivery/README.md#later-loops)): the
+   question wording and its options, how a published label (for example a
+   share of annotators) maps to a gold answer, which column is the source
+   group identifier the split hashes, the duplicate rule, and which retention
+   suite is independent of the tuning data. None of these is specified yet
    ([section 18](18-risks-and-unknowns.md)); until they are, the pipeline
    releases no dataset-tuned model.
-5. **Train.** `basal-finetune` on the examples of step 4, starting from the
-   starting model: a LoRA adapter on the decoder's linear layers, the loss on
-   the option codes, both option orders, and its default held-out quarter
-   split by source group, which is the calibration part. **[design choice]**
-   The settings `train` passes to basal's tools come only from the training
-   repository's protected constants file (20.7, TOOL-01).
-6. **Fuse, export and calibrate [design choice].** `basal-finetune` already
-   writes the merged weights next to the adapter (`basal-fuse-adapter` does
-   the same for an adapter that arrives alone), and basal's GGUF engines
-   refuse an unfused adapter (8.1). `basal-export-gguf --outtype q8_0` writes
-   the Mac GGUF from those merged weights; its default F16 output would be
-   about `1.4 GiB` **[computed: 774.23 MiB / 1.0625 x 2 bytes]**, over the
-   `858 MiB` Mac cap. `fused_adapter_sha256` records the adapter that was
-   merged. `basal-calibrate` then refits the temperatures on the held-out
-   quarter against that GGUF served by `basal-serve --mode gguf`, and the
-   release ships that file. Its accuracy and threshold reports are not the
-   measurement and are discarded (8.2).
+5. **Train.** The pinned open-source (`LIC-01`-approved permissive OSI) LoRA
+   fine-tuning pipeline (`local-training train`,
+   [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) trains on the
+   examples of step 4, starting from any `LIC-01`-approved dense starting
+   model: a LoRA adapter on the decoder's linear layers, the loss on the
+   option codes, both option orders, and its default held-out quarter split by
+   source group, which is the calibration part. **[design choice]** The
+   settings `train` passes to the training toolchain come only from the
+   training repository's protected constants file (20.7, TOOL-01).
+6. **Fuse, export and calibrate [design choice].** The pipeline merges the
+   LoRA adapter into the base weights (never shipping an unfused adapter) and
+   exports the Mac GGUF (`--outtype q8_0` or recipe quant; an F16 export of a
+   0.8B model would be about `1.4 GiB` **[computed: 774.23 MiB / 1.0625 x 2
+   bytes]**, over the `858 MiB` Mac cap). `fused_adapter_sha256` records the
+   adapter that was merged. The standalone calibration step then refits the
+   temperatures on the held-out quarter against that GGUF served by
+   `unpolar-inference`'s pinned `decisions` CLI, and the release ships that
+   file. Any training-time accuracy log is not the measurement and is
+   discarded (8.2).
 7. **Derive.** The iPhone and iPad model follows 8.10.
 8. **Measure.** `measure` asks each trained model and its original the test
    items and the retention suite, and writes each model's measurement record
@@ -413,9 +434,11 @@ Device cost is measured separately, as before (8.5,
   calibrated probabilities of the question's hiding answers, the number the
   cover decision compares with the threshold (8.3).
 
-Both tuples answer through `basal-serve --mode gguf` with their own
-calibration files, so the measurement reads the probabilities a device would
-compare with the user's threshold, not training-time weights (8.10 rule 1).
+Both tuples answer through `unpolar-inference`'s pinned `decisions` runtime
+with their own calibration files
+([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), so the
+measurement reads the exact probabilities the Rust device engine compares
+with the user's threshold, not training-time weights (8.10 rule 1).
 
 **Statistics [design choice].**
 
@@ -447,10 +470,10 @@ averaged over the questions, weighted by their test items.
    an exact or near duplicate of a test item, by the recipe's duplicate
    rule. No test item has a copy among the items a model learns from. The
    record counts the items kept out this way.
-3. Test items and the items of item 2 reach neither `basal-finetune`,
-   `basal-calibrate` nor a distillation (8.10 rule 2). `basal-finetune`
-   divides the rest into the training part and its held-out quarter, which
-   refits the temperatures (8.8 steps 5 and 6). The parts are disjoint.
+3. Test items and the items of item 2 reach neither LoRA fine-tuning,
+   temperature calibration nor a distillation (8.10 rule 2). `local-training
+   train` divides the rest into the training part and its held-out quarter,
+   which refits the temperatures (8.8 steps 5 and 6). The parts are disjoint.
 4. Each test item is asked the tuned question with no gold answer and is
    counted as positive or negative only by its published label. A tuned
    question that no test item is asked is not measured, and the record says
@@ -579,8 +602,9 @@ the original is never the model trained before. The owner chose on
    outside its Comparisons part, and that part is computed the same way
    whatever the verdict.
 3. **Same items [design choice].** Each compared model answers the test
-   decisions and the retention suite of this run through `basal-serve
-   --mode gguf` with its own calibration file, like the candidate. The Mac
+   decisions and the retention suite of this run through `unpolar-inference`'s
+   pinned `decisions` runtime with its own calibration file, like the
+   candidate. The Mac
    candidate is compared with Mac tuples and the iPhone and iPad candidate
    with iPhone and iPad tuples. The questions are the tuned questions of
    this run.
@@ -710,7 +734,7 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 [labelled format-2 decisions from approved public datasets (8.8)]
      |
      v
-(1) train the primary: basal-finetune, fuse, export, calibrate
+(1) train the primary: open LoRA train, merge, export GGUF, calibrate
     (stock: none)
      |
      v
@@ -735,7 +759,7 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 
 | Step | Work | Signal | Output |
 |---|---|---|---|
-| 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets (8.8). Then `basal-export-gguf --outtype q8_0` on the merged weights and `basal-calibrate` against that GGUF on the held-out split | Gold answers | Fused Mac GGUF and calibration file |
+| 1 Train | Stock: none, stock default. Dataset-tuned: pinned open-source (`LIC-01`-approved permissive OSI) LoRA fine-tuning on approved labelled datasets (8.8), adapter merge + GGUF export (`--outtype q8_0` or recipe quant), and temperature calibration against that GGUF served by `unpolar-inference`'s `decisions` CLI on the held-out split ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) | Gold answers | Fused Mac GGUF and calibration file |
 | 2 Trim | Apply the trim rule above to the primary's tokenizer, close the kept set under its merges, and rewrite the tokenizer and the GGUF embedding; once per primary | None | `pico-t` GGUF and its trimmed tokenizer |
 | 3 Answer | Student only. The shipped primary tuple answers a question bank over the corpus: the questions the primary was tuned on, plus the starter library and generic decision questions **[design choice]** | None | Answer corpus manifest pinned to the primary digest |
 | 4 Distill | Student only. Train the student to reproduce the primary's raw code distributions per prompt (KL divergence, before temperatures), then prune layers if over the latency budget and quantize to Q8_0, each with a recovery pass on the same loss | Primary answers | Student GGUF |
@@ -744,10 +768,11 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 Rules:
 
 1. **Answer with the shipped artifact.** Step 3 runs the exact Mac tuple
-   (the exported GGUF and its calibration file) through
-   `basal-serve --mode gguf`, not training-time float weights, so the student
-   reproduces what Mac users see. An answer corpus whose primary digest
-   differs from the declared parent is rejected.
+   (the exported GGUF and its calibration file) through `unpolar-inference`'s
+   pinned `decisions` runtime ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)),
+   not training-time float weights, so the student reproduces what Mac users
+   see. An answer corpus whose primary digest differs from the declared parent
+   is rejected.
 2. **Corpora.** Only a student needs a corpus. It is unlabeled text approved
    in the license register
    ([section 14](14-licensing-strategy.md#commercial-use-register)): Civil
@@ -779,29 +804,29 @@ Rules:
 5. **Independent Mac and iOS models [user requirement, 2026-11-12]
    (REQ-USER-MODELS).** In distillation terms the primary is the *teacher* and
    a derived model is its *student*. The user chooses the Mac model and the
-   iPhone and iPad model separately. Any basal-derived model is allowed if it
-   passes the app-owned device checks (8.5, MODEL-03), also exposed through
-   `decisions check`. A user's iPhone and iPad model need not be derived from
-   their Mac model. The project's iPhone and iPad models are always derived
-   from a trained Mac model (REQ-ONE-TRAINING). Each device
+   iPhone and iPad model separately. Any admitted dense model (`basal`-derived
+   in R1–R3; any compliant dense model from R4+ per `ADR-0082`/`ADR-0090`) is
+   allowed if it passes the app-owned device checks (8.5, MODEL-03), also
+   exposed through `decisions check`. A user's iPhone and iPad model need not
+   be derived from their Mac model. The project's iPhone and iPad models are
+   always derived from a trained Mac model (REQ-ONE-TRAINING). Each device
    asks its own filters, which never sync
-   ([ADR-0056](adr/0056-filters-stay-on-their-device.md)); a Mac model and an iPhone and iPad model chosen separately
-   answer them separately.
+   ([ADR-0056](adr/0056-filters-stay-on-their-device.md)); a Mac model and an
+   iPhone and iPad model chosen separately answer them separately.
 6. **Release file and model choices [design choice].**
    - *Manifest and signature.* A release is one manifest, `release.json`, and
      its detached signature, `release.sig`. It holds a Mac model, an iPhone
      and iPad model, or both. The manifest lists every file with its SHA-256
      and size, each model's tuple hash (model GGUF, tokenizer, chat
-     template, calibration file and runtime), the basal lineage, and the
-     tuned questions. Each model states its `derivation`:
-     `none` for a basal model as published or a fused Mac model, `trim` or
-     `student` for a derived one, which also records `derived_from` (its
-     teacher's tuple hash) and the derivation record digest, so the signature
-     shows which training it came from. Project
-     releases are signed with the project key, which ships in the app; a
-     release signed with any other key is admitted only under the trust
-     rules of section 32.4. Signature format,
-     trust and the wire schema:
+     template, calibration file and runtime), the base lineage (basal register
+     for R1–R4 project defaults; dense provenance for R4+ user imports and R5+
+     project releases per `ADR-0090`), and the tuned questions. Each model states its `derivation`: `none` for an
+     admitted published base or fused Mac model, `trim` or `student` for a
+     derived one, which also records `derived_from` (its teacher's tuple hash)
+     and the derivation record digest, so the signature shows which training it
+     came from. Project releases are signed with the project key, which ships
+     in the app; a release signed with any other key is admitted only under the
+     trust rules of section 32.4. Signature format, trust and wire schema:
      [section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust).
    - *One file.* For import from the file picker, by AirDrop or from iCloud
      Drive in the file picker, a release is one
@@ -826,13 +851,14 @@ Rules:
      rollback to everyone, and R5 adds the project's tuned releases ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 7. **Cost.** With `pico-t` the iOS side of a tuned model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
-   conversion of minutes]**. Training is `basal-finetune` on pico, which
-   basal ran on a Mac in about 4 GB of unified memory **[verified,
-   FINETUNE.md]**; its time for a corpus of a given size is unmeasured. A student
-   distillation is dominated by step 3. `basal-serve --mode gguf` decodes
-   each pico prompt from its first token (basal `engine.py`, `GGUFBackend`;
-   [research 2026-11-20, 3.4](research/2026-11-20-basal-on-apple-devices.md#34-what-can-run-the-runtime-contract)),
-   so 100,000 items with 5
+   conversion of minutes]**. Order-of-magnitude reference: LoRA training on a
+   0.8B model (as benchmarked by `basal-finetune` on pico on a Mac) uses about
+   4 GB of unified memory **[verified, FINETUNE.md]**; time for a given corpus
+   size under the open R5 LoRA toolchain ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md))
+   is unmeasured until `L0-06`. A student distillation is dominated by step 3.
+   In the historical `basal-serve --mode gguf` estimate (decoding each prompt
+   from its first token, [research 2026-11-20, 3.4](research/2026-11-20-basal-on-apple-devices.md#34-what-can-run-the-runtime-contract)),
+   100,000 items with 5
    questions each, of 40 template tokens, a 150-token state and a 40-token
    question, are 115 million prompt tokens: about 40 hours at the roughly
    800 tokens per second the floor Mac CPU prefilled with one sequence
@@ -856,15 +882,21 @@ pruning with distillation is the published route when more must go
 ## 8.11 Open-source training framework
 
 **[user requirement, 2026-11-12, 2026-11-14, 2026-11-20, 2026-11-25,
-2026-11-30 and 2026-12-21]** Anyone can repeat the project's training and
-derivation with the same framework and checks the project uses, including
-the measurement against the original (REQ-OPEN-TRAINING,
+2026-11-30, 2026-12-21 and 2026-12-26]** Anyone can repeat the project's
+training and derivation with the same framework and checks the project uses,
+including the measurement against the original (REQ-OPEN-TRAINING,
 REQ-MEASURED-RELEASE, REQ-USER-MODELS). The framework is `local-training`, a
 Python package under Apache-2.0 in its own public repository,
 `github.com/bajor/unpolar-post-training`
-([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)), which calls the basal
-engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
-tag. The project builds its releases with it, so there is one pipeline and it
+([ADR-0036](adr/0036-separate-training-repository.md),
+[ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md),
+[ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), decoupled from
+external `basal` CLI tools: it trains any `LIC-01`-approved dense starting
+model using a pinned open-source (`LIC-01`-approved permissive OSI)
+LoRA/GGUF/calibration toolchain and evaluates exported GGUFs through
+`unpolar-inference`'s own `decisions` CLI (`macos-decision` on macOS, `R3-02`
+`linux-decision` / `ENG-R5-01` `linux-cuda` CLI on Linux). The
+project builds its releases with it, so there is one pipeline and it
 is public. The framework starts in R5
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap),
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
@@ -874,9 +906,9 @@ checks run only in the inference repository, not in this framework.
 | Command | What it does | Output |
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers, postal addresses, handles and the personal names Apple's name tagger finds from a corpus with the training repository's own redaction configuration (`NSDataDetector`, the handle pattern and `NLTagger`), through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora), PRIV-01) | Scrubbed corpus and scrub record |
-| `local-training train` | Sets the test items aside (8.9), runs `basal-finetune` from the starting model on the labelled decisions of the dataset-tuned recipe, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 3 to 6) | Fused Mac GGUF, calibration file, the test decisions and the training record |
+| `local-training train` | Sets the test items aside (8.9), runs the pinned open-source (`LIC-01`-approved permissive OSI) LoRA fine-tuning pipeline from any `LIC-01`-approved dense starting model on the labelled decisions of the dataset-tuned recipe, merges and exports the fused GGUF (`--outtype q8_0` or recipe quant), and fits temperature calibration against that GGUF served by `unpolar-inference`'s `decisions` CLI on the held-out split (8.8 steps 3 to 6, [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) | Fused Mac GGUF, calibration file, the test decisions and the training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
-| `local-training measure` | Serves each trained model and its original with `basal-serve --mode gguf`, asks both the test decisions and the retention suite, and computes the statistics, lower bounds and verdict (8.9); it serves the project's earlier releases it is given in the same way and writes the comparison with each, which changes no verdict; it reads no other input and has no setting | The run report, with one measurement record per trained model, bound to both tuple hashes and holding the comparison |
+| `local-training measure` | Serves each trained model and its original with `unpolar-inference`'s pinned `decisions serve` / `decisions` runtime (same Rust engine as on device, [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), asks both the test decisions and the retention suite, and computes the statistics, lower bounds and verdict (8.9); it serves the project's earlier releases it is given in the same way and writes the comparison with each, which changes no verdict; it reads no other input and has no setting | The run report, with one measurement record per trained model, bound to both tuple hashes and holding the comparison |
 | `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through `decisions check`, built for macOS from the inference tag the lock pins, with the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release's tuple hashes and the contract version |
 | `local-training package` | Writes and signs `release.json` with the key it is given (the project's release key for a project release, section 32.4), including the tuned questions and each trained model's measurement record digest, and builds the release file (8.10 rule 6); it refuses a model that `train` produced, or that `derive` made from one, without a `noWorse` record for its tuple and its original's, computed with the protected constants, and a release that lacks any file OPEN-01 requires | One release file to import, with the files it is published with (8.7) |
 
@@ -900,14 +932,16 @@ Rules:
 2. **Device limits built in [user requirement, 2026-11-14].** Every model the
    framework writes fits the devices it targets: `derive` trims, prunes and
    quantizes until the iOS model fits the iOS caps (8.10), `train` writes a
-   fused model only for a basal base whose profile envelope is measured, and
+   fused model only for an approved dense starting model whose profile envelope
+   is measured ([ADR-0082](adr/0082-dense-models-only-no-moe.md),
+   [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), and
    `package` refuses a model without a passing check report.
 3. **Release contents** follow 8.10 rules 5 and 6: a release holds the models
    that pass `check` and, when they were trained, `measure` (8.9). A model
    the framework did not train, such as `pico-t` of the stock base, needs no
    record. The app never requires one to import a model (MODEL-03).
 4. **Where the commands run.** The framework sends nothing anywhere by
-   itself; basal's tools run on the same machine. An Apple silicon Mac runs
+   itself; all training and evaluation tools run on the same machine. An Apple silicon Mac runs
    every command; `check` and `package` build the pinned inference
    repository, which Swift Package Manager fetches. A Linux machine with a
    GPU runs `train`, `derive` and `measure`; `scrub`, `check` and `package`
@@ -925,11 +959,11 @@ Rules:
    optional iPhone Air — plus `floor-mac`). **[design choice]** A pod gets
    only scrubbed approved corpora, and a release's `measure` runs on the Mac
    ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)).
-5. **Licenses.** LIC-01 governs the project's inputs, including the basal
-   engine and the basal base models, over each repository's own register
-   (section 14). Someone who repeats or changes a run outside the project
-   gets every input's declared license recorded in the release manifest by
-   `check`, and is responsible for what they train on.
+5. **Licenses.** LIC-01 governs the project's inputs, including the pinned
+   training toolchain and dense starting models, over each repository's own
+   register (section 14). Someone who repeats or changes a run outside the
+   project gets every input's declared license recorded in the release manifest
+   by `check`, and is responsible for what they train on.
 6. **In the app [user requirement, 2026-11-14; amended by ADR-0081, ADR-0086, ADR-0087 and ADR-0088].**
    The app never bundles a training runtime or local training dependency
    (`FREE-01`, `REL-01`). In R1–R5 the app provides no data export; from R4
@@ -952,10 +986,12 @@ Rules:
    trained model is released or packaged only when measurement shows it is no
    worse than the original.
 7. **Guide.** The training repository's `README.md` walks through one example
-   end to end: scrub a small public example set, fine-tune and calibrate
-   stock pico on it with a fixture question, measure, check, package and
-   import. TOOL-01 runs that example in that repository's CI on a tiny
-   fixture model in basal's format, so the guide cannot go stale. Its
+   end to end: scrub a small public example set, fine-tune and calibrate a
+   dense starting model on it with a fixture question, measure, check, package
+   and import. TOOL-01 runs that example in that repository's CI on a tiny
+   fixture model conforming to an admitted declarative decision contract
+   ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), so the guide
+   cannot go stale. Its
    measurement step runs with fixture constants through the function the
    `measure` command wraps; a separate test covers the command itself
    (MEAS-01). A second run of the example passes the first run's release to

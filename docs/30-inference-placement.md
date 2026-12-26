@@ -587,13 +587,15 @@ dense architecture only;
   option code must be a single token of the model's tokenizer, checked at
   validation and at load. A model or manifest with a category head, a fixed
   question list or prompt text of its own is refused (DEC-02).
-- **Lineage (REQ-BASAL-MODELS).** The manifest names its basal base by
-  digest, and the base must be in the register of basal bases that the
-  inference repository's contract holds, in the version the app was built
-  with ([ADR-0037](adr/0037-inference-repository.md)). Each derivation step (an
-  adapter fused by `basal-fuse-adapter`, a vocabulary trim, a distillation)
-  names its parent digest. A
-  model whose chain does not end at a registered base is refused (MODEL-03).
+- **Lineage (REQ-BASAL-MODELS through R4 project bundled defaults; generalized dense admission from R4 for user imports and R5 for project releases/defaults, [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)).**
+  For R1–R4 project bundled defaults, the manifest names its basal base by
+  digest, and the base must be in the register of bases that the inference
+  repository's contract holds, in the version the app was built with
+  ([ADR-0037](adr/0037-inference-repository.md)). Each derivation step (a
+  fused LoRA adapter, a vocabulary trim, a distillation) names its parent
+  digest. A model whose chain does not end at a registered base (for R1–R4
+  project defaults; or a valid dense provenance manifest for R4+ user imports
+  and R5+ project releases) is refused (MODEL-03).
 - **iPhone and iPad.** The same contract; the model is `pico-t` or a
   distilled student (30.3), and a project-tuned model reaches it as the trim
   of its fused weights or as a distilled student (8.10).
@@ -612,8 +614,9 @@ dense architecture only;
   ([ADR-0036](adr/0036-separate-training-repository.md),
   [ADR-0037](adr/0037-inference-repository.md)). Anyone can make models
   with the open-source framework (`local-training train`, `derive`, `measure`,
-  `check` and `package`, section 8.11, from R5), or directly with basal's own `basal-finetune`,
-  `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
+  `check` and `package`, section 8.11, from R5 — decoupled from `basal` CLI
+  tools per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), or
+  optionally with external tools such as `basal`'s own CLI and then
   `package`; either way the app runs the same
   checks as for project releases
   ([section 8.5](08-ml-architecture.md#85-device-checks)), without a training
@@ -902,14 +905,16 @@ the license of every input in the
 [commercial-use register](14-licensing-strategy.md#commercial-use-register)
 (LIC-01). What the profiles add:
 
-- **Mac.** The only training: a LoRA adapter on pico with `basal-finetune`,
-  fused and exported with `basal-fuse-adapter` and `basal-export-gguf`, and
-  its temperatures refit with `basal-calibrate` against the exported GGUF
-  (8.8). basal reports
-  about 4 GB of unified memory for training pico on a Mac **[verified,
-  FINETUNE.md]**, and its guide recommends at least 500 training and 300
-  held-out decisions per question type; the project trains only on approved
-  public datasets and writes no release below the framework's minimum (8.8).
+- **Mac.** The only training: a LoRA adapter on a `LIC-01`-approved dense
+  starting model using `local-training train`'s pinned open-source LoRA,
+  adapter-merge, GGUF-export, and temperature-calibration pipeline against
+  `unpolar-inference`'s `decisions` CLI (8.8,
+  [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)). As an
+  order-of-magnitude baseline, `basal` reports about 4 GB of unified memory
+  for training pico on a Mac **[verified, FINETUNE.md]**, and its guide
+  recommends at least 500 training and 300 held-out decisions per question
+  type; the project trains only on approved public datasets and writes no
+  release below the framework's minimum (8.8).
   Training is not a shipped in-app feature in any app; the external training
   pipeline is its own public repository and starts in R5
   ([ADR-0036](adr/0036-separate-training-repository.md),
@@ -945,7 +950,7 @@ answer the measurable items before the backlog builds on them are defined in
 5. **Post-R1 `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).
-8. **R5 only:** one project training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture decisions) and, if the spike chose a student, one distillation, each with the device checks of the result.
+8. **R5 only:** one project training run (`local-training train` — open LoRA fine-tuning, GGUF export `--outtype q8_0` or recipe quant, and temperature calibration on fixture decisions per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) and, if the spike chose a student, one distillation, each with the device checks of the result.
 9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); the owner confirmed them unchanged in card `026c` on 2026-12-19 UTC.
 10. Julia-1 as a second iPhone and iPad engine (30.3): read its `provenance.json` and enter it in the register or exclude it (LIC-01); convert it to Core ML and match its Python reference within MODEL-05's tolerance; measure the handler footprint, the tokenizer's resident cost, Polish tokens per character and per-item latency with no filter and with one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS, REQ-ONE-TRAINING); this experiment measures device cost only. Answer quality is measured only by the training pipeline, for the models it trains (8.9). Experiment 33.16.
 11. Active-tab scheduling (30.2) **[verified, task 023 observation, 2026-12-25 UTC]**: Safari strictly serializes `browser.runtime.sendNativeMessage` on both `floor-mobile` (`iPad Air M3`, iPadOS `27.2.1`) and `floor-mac` (`MacBook Air M4`, macOS `26.5.2`), activating the section `30.2` fallback (JS `warmingUp` flag, ~3 s synchronous iPadOS `Warmup` cap, single-decode early `deferred` `ItemBatch` replies); iPadOS Safari supports `windows.WINDOW_ID_NONE` (`-1`) on leave and real window IDs on return (`state-freshness-contract.yaml`).

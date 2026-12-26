@@ -130,10 +130,12 @@ every release (`CFG-01`).
    ([section 8.8](08-ml-architecture.md#88-open-model-tuning-on-public-datasets),
    [8.9](08-ml-architecture.md#89-measurement-against-the-original)).
    No user data enters a run (REQ-OPEN-TRAINING).
-2. It trains a LoRA adapter for the Mac (primary) model with
-   `basal-finetune`, which also writes the merged weights, exports them to a
-   Q8_0 GGUF with `basal-export-gguf`, and refits the temperatures with
-   `basal-calibrate` against that GGUF on held-out calibration items.
+2. It trains a LoRA adapter for the Mac (primary) model using the pinned
+   open-source (`LIC-01`-approved permissive OSI) training toolchain
+   ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), merges the
+   adapter into the weights, exports them to a Q8_0 (or recipe quant) GGUF,
+   and refits the temperatures against that GGUF served by
+   `unpolar-inference`'s pinned `decisions` CLI on held-out calibration items.
 3. Produce a bounded non-executable artifact, its compatibility manifest,
    datasheet, model card, signatures and all provenance digests as one tuple.
    The iPhone and iPad artifact is then derived from the primary
