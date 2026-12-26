@@ -29,24 +29,24 @@ env:
 
 jobs:
   fetch:
-    name: "authenticate public release before parsing models (MODEL-06)"
+    name: "authenticate public release and verify GGUF + pre-compiled .uvocab digests (MODEL-06)"
     runs-on: macos-26
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: tools/repo fetch-artifact --release-url "$MODEL_RELEASE_URL" --release-sha256 "$MODEL_RELEASE_SHA256" --trust-scope project --profile "$MODEL_PROFILE" --out build/candidate
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: tools/repo fetch-artifact --release-url "$MODEL_RELEASE_URL" --release-sha256 "$MODEL_RELEASE_SHA256" --trust-scope project --profile "$MODEL_PROFILE" --out build/candidate --verify-uvocab
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: model-candidate-${{ github.run_id }}
           path: build/candidate/**/*
 
   manifest:
-    name: "MODEL-01, MODEL-04, MEAS-01, DEC-02, BUDGET-03 and LIC-01"
+    name: "MODEL-01, MODEL-04, TOK-02, MEAS-01, DEC-02, BUDGET-03 and LIC-01"
     needs: [fetch]
     runs-on: macos-26
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: model-candidate-${{ github.run_id }}
@@ -54,13 +54,13 @@ jobs:
       - run: make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
 
   host-validity-ios:
-    name: "MODEL-05, TOK-01 and load increment on hosted macOS (ios-decision)"
+    name: "MODEL-05, TOK-01, TOK-02 and load increment on hosted macOS (ios-decision)"
     needs: [manifest]
     if: inputs.model_profile == 'ios-decision'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: model-candidate-${{ github.run_id }}
@@ -72,7 +72,7 @@ jobs:
           path: build/perf/host/**/*
 
   host-validity-macos-metal:
-    name: "MODEL-05, DEC-01, TOK-01 and load increment on bare-metal floor Mac (macos-decision)"
+    name: "MODEL-05, DEC-01, TOK-01, TOK-02 and load increment on bare-metal floor Mac (macos-decision)"
     needs: [manifest]
     if: inputs.model_profile == 'macos-decision'
     runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
@@ -81,7 +81,7 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: model-candidate-${{ github.run_id }}

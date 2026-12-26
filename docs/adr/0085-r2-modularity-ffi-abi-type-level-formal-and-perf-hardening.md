@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0072 (aligns 078p real-load Safari tab-pressure gate to the tightest admitted >= 8 GB mobile floor device), 0074 (two-level ModelExecutor + unpolar-ggml-runtime seam, versioned cross-platform unpolar-ffi C ABI with UnpolarByteSource/cancel_flag/caller error buffer, 256-byte .uvocab v1 header with normalizer_id/flags/section directory, GGML_METAL_EMBED_LIBRARY=ON and SwiftPM linkerSettings, forbidden_links vs forbidden_symbols), 0075 (splits ENG-04 into ENG-04 + ENG-04b, adds unpolar cutover card ENG-05b, defines LlamaRuntime coexistence isolation), 0076 (fixes PERF-13 milestone cumulative_anchor, per-metric thresholds, activation_release filtering, N>=20 + canary thermal gate + TelemetrySink + PrefillGraph/QuestionGraph lm_head slicing), 0080 (two-domain Static Arena Steady State + frozen ggml_backend_sched_reserve Compute Scratch, TLS fail-open TrackingSystemAlloc, backend-aware @autoreleasepool + linear-slope libmalloc check, parametric small-N Kani + ASan/UBSan/TSan + BPE differential fuzzing + raw-logit ENG-05 parity), 0084 (fixes ENG-02a sealed traits, EngineSession Dirty/Option-guarded Drop/active_lang, Bytes(u64) verify_plan, AdmittedModel->VerifiedPlan->BoundArena witness chain, Swift 6 ~Copyable + actor boundary, and overkill simplifications)"
+amends: "0072 (aligns 078p real-load Safari tab-pressure gate to the tightest admitted >= 8 GB mobile floor device), 0074 (two-level ModelExecutor + unpolar-ggml-runtime seam, MOD-01 strict crate DAG modularity + unpolar-arena, versioned cross-platform unpolar-ffi C ABI with UnpolarByteSource/UnpolarTokenizerScratch/AtomicU8 3-state lease/13 UnpolarStatus codes/cancel_flag/caller error buffer, 256-byte .uvocab v1 header with normalizer_id/body_crc32/Section 2 piece_hash_table/Section 3 merges, GGML_METAL_EMBED_LIBRARY=ON and SwiftPM linkerSettings, canonical unprefixed forbidden_symbols), 0075 (splits ENG-04 into ENG-04 + ENG-04b, adds unpolar cutover card ENG-05b, defines LlamaRuntime coexistence isolation forbidding ld -r), 0076 (fixes PERF-13 milestone cumulative_anchor, per-metric thresholds, activation_release filtering, N>=20 + canary thermal gate + TelemetrySink + PrefillGraph/QuestionGraph lm_head slicing), 0080 (two-domain Static Arena Steady State + frozen ggml_backend_sched_reserve Compute Scratch, formal/hardware-tcb.yaml outside contract/, TLS fail-open TrackingSystemAlloc, backend-aware @autoreleasepool + bounded-delta libmalloc check, parametric small-N Kani + ASan/UBSan/TSan + BPE differential fuzzing + centered-logit ENG-05 parity), 0084 (fixes ENG-02a sealed traits, EngineSession Dirty/needs_reset Drop/active_lang, Bytes(u64) verify_plan, AdmittedModel->VerifiedPlan->BoundArena witness chain, Swift 6 ~Copyable + actor boundary, and overkill simplifications)"
 ---
 # ADR-0085: R2 pre-implementation hardening — modular runtime seam, versioned cross-platform FFI ABI, sound type-level design, pragmatic formal/sanitizer verification, and predictable performance
 
@@ -77,13 +77,19 @@ Facts verified in this repository:
      clean internal seams (implementing only R2 concrete types, zero speculative
      R3 code): `ModelFamily` (R2: `Qwen35Hybrid`), `DecisionContract` (R2:
      `BasalFormat2`), and `TokenizerEngine` (R2: `tok-bpe-bytelevel`).
-   - A dedicated `crates/unpolar-ggml-runtime` crate owns the GGUF v3 `mmap`
-     weight loader, Qwen3.5 hybrid forward graph (18 Gated DeltaNet + 6 GQA
-     Attention + 2-slot `HybridStateSlots`), and `BoundedArenaBackend`
-     (removed from `crates/unpolar-ffi/src/arena_bind.rs` so `unpolar-ffi`
-     stays a thin, backend-agnostic C-ABI facade). Whole-model backends (R3
-     `ANE-01`, future LiteRT/ONNX Runtime) implement `ModelExecutor` directly
-     with zero `ggml` or host-arena coupling.
+   - A dedicated `crates/unpolar-arena` crate (zero `ggml-sys` dependency so
+     `Kani` and `Miri` verify `ArenaSlicer` directly) and a dedicated
+     `crates/unpolar-ggml-runtime` crate own the pure arena slicing, GGUF v3
+     `mmap` weight loader, Qwen3.5 hybrid forward graph (18 Gated DeltaNet + 6
+     GQA Attention + unified 1-slot KV + 2-slot GDN `HybridStateSlots`), and
+     `BoundedArenaBackend` (removed from `crates/unpolar-ffi/src/arena_bind.rs`
+     so `unpolar-ffi` stays a thin, backend-agnostic C-ABI facade). Blocking
+     gate **`MOD-01`** (`cargo xtask check-modularity`) enforces the strict
+     crate dependency DAG and independent `--no-default-features` crate builds
+     on every commit and PR so engine optimizations cannot erode module
+     isolation. Whole-model backends (R3 `ANE-01`, future LiteRT/ONNX Runtime)
+     implement `ModelExecutor` directly with zero `ggml` or host-arena
+     coupling.
    - Split Static Arena into two verified domains: **(a) Steady State Arena**
      (KV cache, 18-layer Gated DeltaNet recurrent/conv states, option logits)
      allocated once as a contiguous buffer sliced strictly by `VerifiedPlan`;
@@ -106,25 +112,29 @@ Facts verified in this repository:
      `struct_size < BASE_SIZE` with `UNPOLAR_STATUS_ABI_MISMATCH` and ignores
      trailing zero-initialized extension bytes when `struct_size > BASE_SIZE`),
      `unpolar_capabilities()`; `UnpolarByteSource` represented as a C struct
-     `#[repr(C)] struct UnpolarByteSource { kind: u32, _pad: u32, data:
+     `#[repr(C)] struct UnpolarByteSource { struct_size: u32, kind: u32, data:
      UnpolarByteSourceData }` (validated via `TryFrom<u32>` on `kind` so no
      raw `#[repr(C)] enum` crosses FFI) supporting `PathUtf8` (`1`),
-     `PosixFd { fd, offset, len }` (`2`), `Win32Handle` (`3`), and
-     `MappedSlice { ptr, len, release_cb, release_ctx }` (`4`, where caller
-     guarantees backing memory stays immutable and valid until
-     `unpolar_*_destroy`, which invokes optional `release_cb(release_ctx)`
-     exactly once; R2 implements `PathUtf8`, `MappedSlice`, and POSIX `fd`
-     `mmap`); separate opaque handles (`UnpolarTokenizer*` `Sync` for
-     weight-free `PromptFitPort`, `UnpolarEngine*` owning weights/arena/
-     per-engine `ggml_threadpool`, `UnpolarSession*`); closed `UnpolarStatus`
-     integer codes (`OK = 0`, `INVALID_ARG = 1`, `OOM = 2`, `BACKEND = 3`,
-     `CANCELLED = 4`, `DIRTY_SESSION = 5`, `ABI_MISMATCH = 6`,
-     `UNKNOWN = 255`); mandatory caller-owned `(char* err_buf, size_t
-     err_buf_len)` (forbidding shared static error buffers); and optional
-     `const uint8_t* cancel_flag` on `prefill` and `eval_question` (caller
-     guarantees pointer validity for the duration of the FFI call; Rust reads
-     via `AtomicU8::load(Ordering::Acquire)` inside `ggml_abort_callback` and
-     returns `UNPOLAR_STATUS_CANCELLED`).
+     `PosixFd { fd, offset, len }` (`2`, requiring 16 KiB aligned `offset` for
+     Metal), `Win32Handle` (`3`), and
+     `MappedSlice { ptr, len, release_cb, release_ctx }` (`4`, 16 KiB aligned
+     for Metal, where caller guarantees backing memory stays immutable and
+     valid until `unpolar_*_destroy`, which invokes optional
+     `release_cb(release_ctx)` exactly once; R2 implements `PathUtf8`,
+     `MappedSlice`, and POSIX `fd` `mmap`); separate opaque handles
+     (`UnpolarTokenizer*` `Sync` + `UnpolarTokenizerScratch*` for zero-alloc
+     hot-path encoding, `UnpolarEngine*` owning weights/arena/per-engine
+     `ggml_threadpool` with 3-state `AtomicU8` lease `FREE=0/LEASED=1/DESTROYING=2`,
+     `UnpolarSession*`); closed 13-code `UnpolarStatus` integer codes (`OK = 0`
+     through `BUFFER_TOO_SMALL = 11` plus `UNKNOWN = 255`, with `out_ids ==
+     NULL` size query); mandatory caller-owned `(char* err_buf, size_t
+     err_buf_len)` (including `capabilities` and `engine_destroy`, forbidding
+     shared static error buffers); and optional `const uint8_t* cancel_flag` on
+     `prefill` and `eval_question` (caller guarantees pointer validity for the
+     duration of the FFI call; Rust reads via `AtomicU8::load(Ordering::Acquire)`
+     inside `ggml_abort_callback` and at Metal chunk boundaries and returns
+     `UNPOLAR_STATUS_CANCELLED`). Full C-ABI rules live in
+     [`docs/specs/unpolar-ffi-abi.md`](../specs/unpolar-ffi-abi.md).
    - Enforce compile-time ABI assertions: distinct incomplete C structs (never
      `void*`), `#[repr(transparent)]` raw `u32` inputs converted via `TryFrom`
      (never raw `#[repr(C)] enum` across FFI), Rust `const { assert!(size_of /
@@ -146,13 +156,15 @@ Facts verified in this repository:
      (`DualSlotCopy` in R2; `SingleSlotKvTruncate` slot for R3) on
      `EngineSession`, mirrored by a runtime FSM + monotonic `generation_id` in
      `unpolar-ffi`. To avoid Rust `E0509` (cannot move out of a type that
-     implements `Drop`) without `unsafe` in `#![forbid(unsafe_code)]`
-     `unpolar-core`, `EngineSession<'a, E, S>` stores its state handle in
-     `Option<SessionInner<'a, E>>`: consuming state transitions call `.take()`
-     to transfer ownership cleanly, while `impl Drop for EngineSession<'_, E, S>`
-     sees `Some(inner)` on abnormal drop and calls `inner.executor.reset()` to
-     clear KV/GDN buffers and mark the executor `Clean` (or `Dirty` on reset
-     failure).
+     implements `Drop`) without `unsafe` and without an `Option` wrapper in
+     `#![forbid(unsafe_code)]` `unpolar-core`, `EngineSession<'a, E, S>` wraps
+     a non-`Copy` `SessionInner<'a, E>` that owns `impl Drop` and carries
+     `needs_reset: bool` (starting `false` in `Idle`, set `true` upon entering
+     `Prefilled`/`Evaluated`/`Dirty`, and cleared on clean `reset()`):
+     consuming state transitions move `inner` cleanly without `E0509` (since
+     `EngineSession` itself has no `Drop` impl), while abnormal drop of
+     `SessionInner` calls `executor.reset()` only when `needs_reset == true`
+     (avoiding a wasted ~50 MiB reset when dropping cleanly from `Idle`).
    - Wire the complete witness chain strictly in integer `Bytes(u64)` without
      impossible cross-crate sealing: `AdmittedModel` ->
      `verify_plan(&AdmittedModel, UnverifiedPlan, &CalibratedTcb, &ProfileCap)
@@ -197,13 +209,20 @@ Facts verified in this repository:
      `SIGABRT`) and increment an atomic diagnostic counter
      (`HOT_PATH_VIOLATIONS`).
    - Mandate `@autoreleasepool` inside the Metal `eval_item` boundary
-     (`ENG-04`/`ENG-04b`), inspect all zones via `malloc_get_all_zones` behind
-     an OS-scoped `MemoryTelemetry` adapter, calibrate `ios-decision` CPU
-     jitter and monotonic slope (`<= 0` growth over iter `10..100..200`) in
-     `ENG-01` and `macos-decision` Metal jitter/slope in `ENG-04`/`ENG-05`, and
+     (`ENG-04`/`ENG-04b`), inspect all zones via `malloc_get_all_zones`
+     (`malloc_statistics_t.size_in_use` + `vm_deallocate`, gated to bench/
+     telemetry builds and excluded from App Store release) behind an OS-scoped
+     `MemoryTelemetry` adapter, calibrate `ios-decision` CPU jitter and
+     bounded-delta stability (`delta(10->200) <= max_jitter_kib &&
+     delta(100->200) <= max_jitter_kib` checked separately for `malloc_zones`
+     and `ledger_phys_footprint` over 200 iterations of one fixed worst-case
+     prompt after `ggml_backend_synchronize` + `@autoreleasepool` drain) in
+     `ENG-01` and `macos-decision` Metal jitter in `ENG-04`/`PERF-R2-02`, and
      pin `calibrated_on: { device_model, os_version, os_build, ggml_tag }` +
      per-profile stale-slack warnings (`tcb_headroom_mib > 5.0 MiB` on
-     `ios-decision`, `> 15.0 MiB` on `macos-decision`) in `hardware-tcb.yaml`.
+     `ios-decision`, `> 15.0 MiB` on `macos-decision`) in `POL-01`-protected
+     `formal/hardware-tcb.yaml` (placed under `formal/` outside `contract/` so
+     recalibrations never force a `MODEL-08` MAJOR bump).
    - Replace unbounded "full Kani unwind bounds" with explicit parametric
      small-`N` symbolic bounds (`N <= 8` tensor intervals, `capacity <= 8` hash
      table with inductive proof, pure slice cores for Miri, 30 min CI hang
@@ -220,39 +239,48 @@ Facts verified in this repository:
    - Upgrade `.uvocab` v1 header to a fixed **256-byte** little-endian,
      8-byte-aligned layout (normative binary specification in
      [`docs/specs/uvocab-v1-format.md`](../specs/uvocab-v1-format.md),
-     including sorted `merges`, `header_crc32`, and unified
-     `canonical_vocab_sha256` matching `TOK-02` Tier 2):
+     including 1-file streaming section ordering, `header_crc32` +
+     `body_crc32`, and unified `canonical_vocab_sha256` matching `TOK-02` Tier
+     2):
      - `0..8` (`8 B`): `magic = b"UVOCAB01"`
      - `8..56` (`12 × u32 = 48 B`): `format_version`, `algorithm_id`,
-       `pretokenizer_id`, `normalizer_id`, `flags` (`byte_fallback`,
-       `add_bos`, `add_eos`, `add_dummy_prefix`, `nfc_normalize`),
+       `pretokenizer_id`, `normalizer_id` (the sole authoritative normalizer
+       field — no duplicate `nfc_normalize` flag bit), `flags` (`byte_fallback`,
+       `add_bos`, `add_eos`, `add_dummy_prefix`),
        `vocab_size`, `merge_count`, `special_count`, `bos_id`, `eos_id`,
        `unk_id`, `header_size (= 256)`
      - `56..64` (`8 B`): `total_file_bytes: u64`
-     - `64..96` (`32 B`): `canonical_vocab_sha256` (binding header fields + payload)
+     - `64..96` (`32 B`): `canonical_vocab_sha256` (binding algorithm,
+       pretokenizer, normalizer, vocab, sorted `(left_id, right_id)` merges,
+       and specials — excluding `bos/eos/unk/add_bos/add_eos` so GGUF and
+       `tokenizer.json` agree identically)
      - `96..192` (`6 × (offset: u64, length: u64) = 96 B`): `section_table`
-       (`token_offsets`, `token_bytes_blob`, sorted `merges`,
-       `piece_hash_table`, `special_tokens`, `reserved_section`)
+       (`0: token_offsets`, `1: token_bytes_blob`, `2: piece_hash_table`,
+       `3: merges`, `4: special_tokens`, `5: reserved_section`)
      - `192..196` (`4 B`): `header_crc32` (IEEE CRC-32 over `[0..192]` + `[196..256]`)
-     - `196..256` (`60 B`): zero-filled `reserved` bytes (validated `== 0`).
+     - `196..200` (`4 B`): `body_crc32` (IEEE CRC-32 over payload `[256..total_file_bytes]`, verified in `ModelPreparation`, skipped by `.appex` `from_bytes_header_only`)
+     - `200..256` (`56 B`): zero-filled `reserved` bytes (validated `== 0`).
      Split `TokenizerEngine` into `encode_ordinary` (`SpecialTokenMode::Forbid`
      against untrusted post special-token injection) and
-     `encode_template_with_specials`, specify a zero-alloc hand-written `qwen2`
-     pre-tokenizer + `encode_into(&mut scratch)` + 2-pass disk-backed `mmap`
-     streaming compiler (`<= 16 MiB` heap on 248k `pico`), and add BPE
-     differential fuzzing against Hugging Face / `llama_tokenize` in
-     `ENG-03`/`FV-03`.
+     `encode_template_with_specials`, specify a zero-alloc hand-written `qwen2`/
+     `qwen35` pre-tokenizer + `encode_into(&mut scratch)` (`TokenizerScratch`
+     sized to `7,200 B` post-NFC ordinary / `>= 8,192 B` template) + 1-file
+     Pass 0/1/2 `mmap` streaming compiler (`<= 16 MiB` heap on 248k `pico`) +
+     pre-compiled `.uvocab` published in `unpolar-inference` model releases, and
+     add BPE differential fuzzing against the sole pinned Hugging Face
+     `tokenizers` oracle in `ENG-03`/`FV-03`.
    - Strengthen `ENG-05` parity beyond saturated probabilities: `ENG-04b`
      verifies live against the still-present `llama.cpp b12110` runtime, and
-     `ENG-05` freezes raw pre-temperature option logits + top-16 last-position
-     logits from `llama.cpp b12110` before removing it — enforcing binding
-     raw option-logit parity (`max_abs_diff <= 1e-2`), `MODEL-05 <= 0.01` on
-     calibrated probabilities across `DEC-01`, `n_ubatch`/`n_batch` boundaries
-     (`63/64/65/511/512/513`), multi-question (`1/3/9`) + EN↔PL switches, and
-     the `071b` 200–300 post PL+EN corpus (`Flip Rate <= 0.5%`, `Delta ECE <=
-     0.005`), and extends `EngineSessionIsolation.tla` (`FV-03`) with
-     `PrefillChunk`/`EvalChunk`/`AbortToDirty`/`LangSwitchReprefill`/
-     `SupersedeTimeout`/`Reload`.
+     `ENG-05` freezes centered pre-temperature option logits (`logit_k - mean_j
+     logit_j`) + top-16 last-position logits from `llama.cpp b12110` under
+     `POL-01`-protected `perf/parity-ref-b12110-*.jsonl` (outside `contract/`)
+     before removing it — enforcing binding centered option-logit parity
+     (`max_abs_diff <= 1e-2`), `MODEL-05 <= 0.01` on calibrated probabilities
+     across `DEC-01`, `n_ubatch`/`n_batch` boundaries (`63/64/65/511/512/513`),
+     multi-question (`1/3/9`) + EN↔PL switches, and the `071b` 200–300 post
+     PL+EN corpus (`Flip Rate <= 0.5%`, `Delta ECE <= 0.005`), and extends
+     `EngineSessionIsolation.tla` (`FV-03`) with `PrefillChunk`/`EvalChunk`/
+     `AbortToDirty`/`LangSwitchReprefill`/`SupersedeTimeout`/`Reload`/`Done`.
 
 5. **Packaging, linkage, coexistence isolation, and `unpolar` cutover card
    (`ENG-02`, `ENG-04`, `ENG-04b`, `ENG-05`, `ENG-05b`, `BUILD-01`).**
@@ -260,16 +288,17 @@ Facts verified in this repository:
      `ggml-org/llama.cpp` (guaranteeing every Qwen3.5 Gated DeltaNet op).
    - Mandate `GGML_METAL_EMBED_LIBRARY=ON` (and `GGML_METAL_SHADER_DEBUG=OFF`)
      when Cargo feature `metal` is enabled, define `cargo xtask
-     assemble-xcframework` + SwiftPM wrapper `linkerSettings`
+     assemble-xcframework` + SwiftPM wrapper `UnpolarEngine` `linkerSettings`
      (`.linkedLibrary("c++")`, `Accelerate`, `Foundation`, and `.when(platforms:
-     [.macOS])` for `Metal`/`MetalKit`), isolate `UnpolarEngine.xcframework`
-     from `LlamaRuntime.xcframework` during `ENG-02..ENG-05` (via symbol hiding
-     `ld -r -exported_symbol _unpolar_*` or disjoint SwiftPM test/bench targets
-     never linking both in one Mach-O binary), add `Metal` +
-     `ggml_backend_metal_init` to `macos-decision` required checks, and split
-     `forbidden_links` (Mach-O `LC_LOAD_*` framework/dylib names) from
-     `forbidden_symbols` (exact C-API prefixes like `_llama_model_`,
-     `_llama_decode`, preventing false positives on Rust `LlamaBpe`).
+     [.macOS])` for `Metal`/`MetalKit`) + per-slice `PrivacyInfo.xcprivacy`,
+     isolate `UnpolarEngine.xcframework` from `LlamaRuntime.xcframework` during
+     `ENG-02..ENG-05` strictly via disjoint SwiftPM test/bench targets never
+     linking both in one Mach-O binary (`ld -r` is explicitly forbidden), add
+     `Metal` + `ggml_backend_metal_init` to `macos-decision` required checks,
+     and split `forbidden_links` (Mach-O `LC_LOAD_*` framework/dylib names) from
+     canonical unprefixed `forbidden_symbols` (exact C-API prefixes like
+     `llama_model_`, `llama_decode`, with leading `_` stripped by the auditor,
+     preventing false positives on Rust `LlamaBpe`).
    - Split `ENG-04` into `ENG-04` (GGUF v3 `mmap` loader + `ggml-sys` +
      Apple backend adapters + `ggml_threadpool`/QoS/`GGML_NATIVE=OFF` + Metal
      residency/GPU proof) and `ENG-04b` (Qwen3.5 hybrid GDN+Attention graph +

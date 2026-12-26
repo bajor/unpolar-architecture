@@ -39,27 +39,36 @@ two-process centered option-logit parity against `llama.cpp b12110` before
    contract of [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
    (existing `ggml` operations only; any missing op is recorded as a refusal,
    never written as a kernel):
-   - 24-layer Qwen3.5 hybrid topology: 18 Gated DeltaNet layers (`ggml_ssm_conv`,
-     per-head `ggml_l2_norm`, FP32 decay/beta gates, `ggml_gated_delta_net`,
-     gated RMSNorm) + 6 GQA Attention layers (`QK-norm`, partial RoPE, sigmoid
-     output gating) + RMSNorm + SwiGLU + tied/untied `lm_head` fallback +
-     quantized matmul (`FileQuantRecipe`: `Q8_0`, `Q5_K_M`, `Q4_K_M` over
+   - 24-layer Qwen3.5 hybrid topology strictly matching
+     [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml):
+     18 Gated DeltaNet layers (`ggml_ssm_conv`, `ggml_transpose`, per-head
+     `ggml_l2_norm`, pre-transformed FP32 `ssm_a` = `-exp(A_log)` with zero
+     `ggml_exp`/`ggml_neg`, non-in-place `ggml_gated_delta_net` +
+     `ggml_view_4d` + `ggml_cpy` state writeback, `ggml_rms_norm` + `ggml_scale`
+     gated RMSNorm) + 6 GQA Attention layers (`QK-norm`, partial
+     `GGML_ROPE_TYPE_NEOX` `mode = 2` using `qwen35.rope.dimension_sections`,
+     sigmoid output gating) + RMSNorm + SwiGLU + tied/untied `lm_head` fallback
+     + quantized matmul (`FileQuantRecipe`: `Q8_0`, `Q5_K_M`, `Q4_K_M` over
      per-tensor `QuantFormat` `F32`/`F16`/`BF16`/`Q8_0`/`Q6_K`/`Q5_K`/`Q4_K`).
      Lock **GDN recurrent/conv state dtype to `F32`** throughout R2; keep KV
      cache element dtype configurable (`F32`/`F16`/`Q8_0`) in `ExecutionPlan`
      for `O11` carryover.
-   - **Explicit 2-slot hybrid state layout (`HybridStateSlots`):** `seq0`
-     immutable post-state prefix slot + `seq1` mutable working question slot
-     (`18 GDN` `conv1d`/`s_state` + `6 KV` layers, total `38.54 MiB` GDN +
-     `12.00 MiB` KV on `ios-decision`), parameterized behind
-     `PrefixReuseStrategy::DualSlotCopy` (leaving `SingleSlotKvTruncate` for
-     pure-attention R3 BYOM models). On Metal (`macos-decision`), mandate
-     `ggml_backend_tensor_copy` + explicit GPU barrier for `seq0 -> seq1`
-     copies (never bare host `memcpy` into in-flight GPU buffers). Enforce
-     caller-orchestrated EN↔PL `LangSwitchReprefill` (`reset_or_cancel()` +
-     `prefill(new_lang_tokens, new_lang)`, keeping `EngineSession`
-     tokenizer-free per `ENG-02a`) and strictly forbid a 3rd GDN slot on
-     `ios-decision`.
+   - **Explicit hybrid state layout (`HybridStateSlots`):** **unified 1-slot
+     KV cache** (`n_ctx` shared across `seq0` prefix `[0..n_prefix)` and `seq1`
+     suffix `[n_prefix..n_prefix + n_q)`, `12.00 MiB` iOS / `24.00 MiB` macOS,
+     matching `kv_unified: true` in `contract/profiles.yaml`) **plus 2-slot
+     GDN recurrent/conv state** (`seq0` immutable post-state prefix slot +
+     `seq1` mutable working question slot across 18 GDN layers, `38.54 MiB`),
+     parameterized behind `PrefixReuseStrategy::DualSlotCopy` (leaving
+     `SingleSlotKvTruncate` for pure-attention R3 BYOM models). On Metal
+     (`macos-decision`), mandate **`ggml_backend_synchronize` BEFORE
+     `ggml_backend_tensor_copy`** (or `ggml_backend_tensor_copy_async` on the
+     same queue) for `seq0 -> seq1` copies so in-flight GPU prefill writes
+     finish before reading `seq0` (never bare host `memcpy` into in-flight GPU
+     buffers). Enforce caller-orchestrated EN↔PL `LangSwitchReprefill`
+     (`reset_or_cancel()` + `prefill(new_lang_tokens, new_lang)`, keeping
+     `EngineSession` tokenizer-free per `ENG-02a`) and strictly forbid a 3rd
+     GDN slot on `ios-decision`.
    - **Two static graphs (`PrefillGraph` and `QuestionGraph`, `ADR-0085`):**
      - `PrefillGraph` omits `lm_head` completely (state prefill needs `0`
        logits, saving compute and avoiding full-vocab output allocation).
@@ -81,32 +90,41 @@ two-process centered option-logit parity against `llama.cpp b12110` before
 2. Wire cooperative cancellation using the non-actor `CancelFlag`
    (`const uint8_t* cancel_flag` read via `AtomicU8::load(Acquire)` per
    [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md) ->
-   `ggml_abort_callback` -> `EngineSession<Dirty>` cleanup ->
+   `ggml_abort_callback` on CPU **and** explicit Rust-side polling between
+   prefill chunks and questions on Metal -> `EngineSession<Dirty>` cleanup ->
    `UNPOLAR_STATUS_CANCELLED`), run dominant-graph `ggml_backend_sched_reserve`
-   once at load, and assert `realloc_count == 0` inside `eval_item` on both
-   Steady State Arena and frozen Compute Scratch.
+   once at load (with `ENG-04`'s `ggml-alloc.c` capacity retention patch for
+   `n_nodes_cap`/`n_leafs_cap`), and assert **`vbuffer_realloc_count == 0`**
+   inside `eval_item` on both Steady State Arena and frozen Compute Scratch.
 3. Verify numerical parity in **two separate processes** (preserving disjoint
    `UnpolarEngine` / `UnpolarReference` vs `LlamaRuntime` linkage) and run real
    `DecisionKit` sanitizer coverage (moved from `FV-02` where the real forward
    graph did not yet exist):
-   - Define the frozen reference fixture schema
-     `contract/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` and the
-     `decisions check-parity` CLI subcommand to compare Rust outputs against
-     `llama.cpp b12110` across `DEC-01` golden vectors, `n_ubatch`/`n_batch`
-     chunk boundaries (`63/64/65/511/512/513` tokens), and multi-question
-     (`1/3/9`) + EN↔PL `LangSwitchReprefill` switches.
+   - Define the frozen reference fixture schema under `POL-01`-protected
+     **`perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`** (kept outside
+     `contract/` so parity fixture refreshes do not force a `MODEL-08` MAJOR
+     bump) and the `decisions check-parity` CLI subcommand feeding identical
+     post-NFC `token_ids` to compare Rust outputs against `llama.cpp b12110`
+     across `DEC-01` golden vectors, `n_ubatch`/`n_batch` chunk boundaries
+     (`63/64/65/511/512/513` tokens), and multi-question (`1/3/9`) + EN↔PL
+     `LangSwitchReprefill` switches.
    - Enforce **centered option-logit parity**
      `|(z_i - mean(z))_rust - (z_i - mean(z))_ref|` (eliminating constant
      softmax-invariant logit shifts) and report same-device/same-kernel parity
      separately from cross-backend (`macos-decision` Metal vs `macos-cpu-ref`
-     CPU) parity (`max_abs_diff <= 1e-2` same-device/same-kernel; calibrated
-     tightest passing band recorded for `ENG-05`).
+     CPU) parity (`max_abs_diff <= 1e-2` same-device/same-kernel; note the
+     `F32` vs `vec_dot_q8_0_q8_0` `lm_head` parity note in
+     `qwen35-gguf-contract.yaml`; calibrated tightest passing band recorded for
+     `ENG-05`).
    - Run physical `floor-ipad` (`<= 124 MiB`, `< 115 MiB` real-load gate) and
-     `floor-mac` (`<= 730 MiB` XPC) runs (`PERF-01`, `PERF-11`).
+     `floor-mac` (`<= 730 MiB` IPC) runs (`PERF-01`, `PERF-11`) and re-calibrate
+     `ios-decision.allocator_slack_mib` in `formal/hardware-tcb.yaml` once real
+     `unpolar-ggml-runtime` (`ggml_context` + `ggml_backend_sched_new`) is
+     wired.
    - Run `ASan` + `UBSan` + `TSan` over real `DecisionKit` Swift↔Rust
      `eval_item` + `cancel` (`CancelFlag`) + `unload` + concurrent
-     `PromptFitPort` tests (completing the end-to-end `DecisionKit` sanitizer
-     verification deferred from `FV-02`).
+     `PromptFitPort` tests (CPU-only `UnpolarReference`, completing the
+     end-to-end `DecisionKit` sanitizer verification deferred from `FV-02`).
 
 ## Verification and acceptance
 
@@ -114,20 +132,23 @@ two-process centered option-logit parity against `llama.cpp b12110` before
   (`macos-decision`, `macos-cpu-ref`) build and execute end-to-end on the Rust
   core through `ggml` operations alone (zero `llama_model`/`llama_context`),
   matching [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
-  with `GDN dtype = F32` locked in R2 and Metal `seq0 -> seq1` using
-  `ggml_backend_tensor_copy` + GPU barrier.
+  with unified 1-slot KV + 2-slot `F32` GDN and Metal
+  `ggml_backend_synchronize` before `ggml_backend_tensor_copy` (or
+  `ggml_backend_tensor_copy_async`).
 - `PrefillGraph` runs zero `lm_head` ops and `QuestionGraph` resolves
   `output.weight -> token_embd.weight` fallback and computes logits only for
   the 2–5 option codes, matching full-vocab `lm_head` dequantized to `F32`
   within `<= 1e-5` (indexing proof).
-- `decisions check-parity` passes centered option-logit parity
+- `decisions check-parity` (with identical post-NFC `token_ids`) passes
+  centered option-logit parity
   (`|(z_i - mean(z))_rust - (z_i - mean(z))_ref| <= 1e-2` same-device/same-kernel,
   with cross-backend delta reported separately) and `MODEL-05 <= 0.01`
-  probabilities against `contract/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`
+  probabilities against `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`
   across `1/3/9` questions, EN↔PL `LangSwitchReprefill`, and
   `63/64/65/511/512/513` boundary lengths.
 - Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-11`,
-  `TCB-01` draft ceilings, assert `realloc_count == 0` after dominant-graph
-  `sched_reserve`, populate every `PhaseTimingsUs` sub-phase with `0 B` Rust
-  heap alloc in `strict-alloc-audit`, and pass `ASan`/`UBSan`/`TSan` on real
-  `DecisionKit` `eval_item`/`cancel`/`PromptFitPort` concurrency.
+  `TCB-01` draft ceilings, assert `vbuffer_realloc_count == 0` after
+  dominant-graph `sched_reserve`, populate every `PhaseTimingsUs` sub-phase
+  with `0 B` Rust heap alloc in `strict-alloc-audit`, pass `MOD-01`, and pass
+  `ASan`/`UBSan`/`TSan` on real `DecisionKit` `eval_item`/`cancel`/`PromptFitPort`
+  concurrency.

@@ -1,6 +1,6 @@
 ---
 name: verify-engine-arch-sync
-description: Use before pushing any R2 change in unpolar-inference that touches docs/r2-engine-architecture.md, docs/r2-model-requirements.md, docs/diagrams/, Cargo.toml, crates/*/Cargo.toml, engine-build-config.yaml, or contract/hardware-tcb.yaml. Verifies that unpolar-inference remains the authoritative source of truth for the R2 engine architecture and that every page and monochrome SVG diagram mapped in ../unpolar-performance/data/sync-manifest.json is synchronized (via sync-engine-architecture -> bro-visual-review with bro-model) and passes make check.
+description: Use before pushing any R2 change in unpolar-inference that touches docs/r2-engine-architecture.md, docs/r2-model-requirements.md, docs/diagrams/, Cargo.toml, crates/*/Cargo.toml, engine-build-config.yaml, or formal/hardware-tcb.yaml. Extends verify-performance-sync and sync_manifest.py to verify that unpolar-inference remains the authoritative source of truth for the R2 engine architecture and that every page and monochrome SVG diagram mapped in ../unpolar-performance/data/sync-manifest.json is synchronized (via sync-engine-architecture -> bro-visual-review with bro-model) and passes make check.
 ---
 
 # verify-engine-arch-sync (draft)
@@ -18,7 +18,7 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
     R2/R3/R4 scope)
   - `docs/r2-model-requirements.md`
   - `docs/diagrams/**`
-  - `engine-build-config.yaml`, `contract/hardware-tcb.yaml`, `Cargo.toml`,
+  - `engine-build-config.yaml`, `formal/hardware-tcb.yaml`, `Cargo.toml`,
     `crates/*/Cargo.toml`
 - **Synchronized presentation site:** `github.com/bajor/unpolar-performance`:
   - `data/sync-manifest.json` (declarative map of pages and `src/diagrams/*.svg`
@@ -48,15 +48,19 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
 3. **Validate the site.** Run `make -C ../unpolar-performance build && make -C ../unpolar-performance check`
    and confirm zero errors (links, readability rules, monochrome SVG linter,
    sync manifest integrity, unit tests).
-4. **Commit SHA pinning and non-deadlocking push order (`ADR-0085`).**
+4. **Commit SHA pinning, CI skip flag, and GitHub Ruleset merge order (`ADR-0085`).**
    Resolve `unpolar-performance` via `UNPOLAR_PERFORMANCE_REPO` (falling back to
    `git rev-parse --git-common-dir` sibling `../unpolar-performance` so
-   worktrees work cleanly). On feature branches (`--branch-safe`), never write
-   an unmerged feature-branch SHA into `unpolar-performance/data/meta.json`.
-   On `main`, merge locally to `unpolar-inference` `main`, update
+   worktrees work cleanly). Support `--allow-missing-sibling-in-ci` for
+   stateless CI containers (`CI=true`) while failing closed locally when the
+   sibling checkout is missing. On feature branches (`--branch-safe`), never
+   write an unmerged feature-branch SHA into `unpolar-performance/data/meta.json`.
+   Follow the non-deadlocking Ruleset merge order: merge the PR into
+   `unpolar-inference` `main` via `entire trail merge` / `gh pr merge --rebase`
+   -> pull `unpolar-inference` `main` -> update
    `source_commits.unpolar-inference` + `data/sync-manifest.json` and push
-   `unpolar-performance` `main` first, then run strict
-   `verify-engine-arch-sync` and push `unpolar-inference` `main`.
+   `unpolar-performance` `main` -> run strict `verify-engine-arch-sync` on
+   `unpolar-inference` `main`.
 
 ## Acceptance
 

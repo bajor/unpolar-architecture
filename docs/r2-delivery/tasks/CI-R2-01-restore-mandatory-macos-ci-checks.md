@@ -35,18 +35,31 @@ and consolidate `macos-26` job concurrency to stay within GitHub's runner cap.
 
 ## Deliver (start of R2, after R1 `065a`)
 
-1. In `github.com/bajor/unpolar-inference`:
-   - Restore `.github/workflows/ci.yml` `check-swift` (aligned with
-     [`inference-ci.example.yml`](../../specs/inference-ci.example.yml)) so it
-     runs automatically on `pull_request` and `push` whenever
-     `needs.plan.outputs.run_swift == 'true'` (not `workflow_dispatch`-only),
-     and add `check-swift` back to `ci-gate`'s `needs` and `selected` gate.
+1. In `github.com/bajor/unpolar-inference` (**R2-start phase** — before Rust
+   crates exist):
+   - Restore `.github/workflows/ci.yml` `check-swift` on the existing R1 layout
+     (`plan`, `hygiene`, `policy-gate`/`policy-approval`, `check-swift`,
+     `tag-contract-version`, `ci-gate`) so `check-swift` runs automatically on
+     `pull_request` and `push` whenever `needs.plan.outputs.run_swift == 'true'`
+     (not `workflow_dispatch`-only), and add `check-swift` back to `ci-gate`'s
+     `needs` and `selected` gate.
    - Update `Tests/DecisionKitTests/GitHubActionsMigrationTests.swift` so the
      blocking `check-swift` CI gate is enforced by tests.
+   - **Incremental R2 expansion (do NOT copy Rust/formal jobs in `CI-R2-01`
+     before `Cargo.toml` exists):** the Rust, `MOD-01`, formal, sanitizer, and
+     split device-lab jobs shown in [`inference-ci.example.yml`](../../specs/inference-ci.example.yml)
+     activate incrementally in `ENG-02` (`linux-check-and-unit` + `MOD-01` +
+     `macos-build-and-swift-sanitizers`), `FV-01`..`FV-03` (`linux-kani`,
+     `linux-miri`, `linux-fuzz-corpus`, `linux-tla` on `ubuntu-latest`,
+     `linux-asan-ubsan`, `linux-tsan`), and `PERF-R2-02` (split
+     `device-lab-perf-floor-mobile` / `floor-mac` / `aggregate`).
 2. In `github.com/bajor/unpolar`:
-   - Restore `.github/workflows/ci.yml` `check-apple` so it runs automatically
-     on `pull_request` and `push` whenever `needs.plan.outputs.run_apple == 'true'`
-     (not `workflow_dispatch`-only).
+   - Update the generator sources (`tools/repo/gen_steps.py`,
+     `tools/repo/workflow_templates.py`, and `tools/repo/ci_gate.py`) and
+     regenerate `.github/workflows/ci.yml` via `make gen-steps` (`GEN-01`, never
+     hand-edit generated `ci.yml`) so `check-apple` runs automatically on
+     `pull_request` and `push` whenever `needs.plan.outputs.run_apple == 'true'`
+     within `<= 5` batched concurrent `macos-26` jobs.
    - Restore `if plan_outputs.get("run_apple") == "true": required.append(("check-apple", ...))`
      in `tools/repo/ci_gate.py` and update
      `tools/repo/tests/test_018_apple_target_skeletons.py` accordingly.
@@ -72,12 +85,15 @@ and consolidate `macos-26` job concurrency to stay within GitHub's runner cap.
 
 - [`docs/specs/ci.example.yml`](../../specs/ci.example.yml) passes `actionlint`
   and runs `<= 5` concurrent `macos-26` jobs (down from 13).
-- `unpolar-inference` `.github/workflows/ci.yml` matches
-  [`inference-ci.example.yml`](../../specs/inference-ci.example.yml), executes
-  `check-swift` automatically on Swift PRs, and passes
-  `GitHubActionsMigrationTests.swift`.
-- `unpolar` `.github/workflows/ci.yml` and `tools/repo/ci_gate.py` enforce
-  mandatory `check-apple` on Apple PRs and pass
+- `unpolar-inference` `.github/workflows/ci.yml` executes `check-swift`
+  automatically on Swift PRs, passes `actionlint`, and passes
+  `GitHubActionsMigrationTests.swift` (with Rust/formal jobs in
+  [`inference-ci.example.yml`](../../specs/inference-ci.example.yml) wired
+  incrementally in `ENG-02`/`FV-01`..`FV-03`/`PERF-R2-02`).
+- `unpolar` `.github/workflows/ci.yml` (regenerated cleanly via `make gen-steps`
+  from `tools/repo/{gen_steps,workflow_templates}.py` under `GEN-01`) and
+  `tools/repo/ci_gate.py` enforce mandatory `check-apple` on Apple PRs within
+  `<= 5` concurrent `macos-26` jobs and pass
   `test_018_apple_target_skeletons.py`.
 - Empirical PR runs on both repositories confirm `ci-gate` fails if the macOS
   job fails or is skipped, and merges cleanly when green; evidence is recorded

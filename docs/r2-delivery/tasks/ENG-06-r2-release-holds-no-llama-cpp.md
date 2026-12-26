@@ -24,7 +24,18 @@ of R2 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 ## Deliver
 
-1. A `REL-01` fixture in `tools/repo check-release`: a release closure for
+1. Update `tools/repo/ownership.py` (`VALID_RELEASES = {R1..R5}`),
+   `tools/repo/release_cut.py` (`RELEASE_ORDER = {R1..R5}`),
+   `tools/repo/release_scope.py` (making CloudKit / iCloud / `<all_urls>`
+   always-forbidden across **every** release and keeping
+   `optional_host_permissions` and `NLTagger` forbidden in both `R1` and `R2`,
+   aligned with [`r2-delivery-contract.yaml`](../../specs/r2-delivery-contract.yaml)),
+   and `tools/repo/apple_verify.py` / `tools/repo/apple_audit_policy.py`
+   (scanning both defined and undefined symbols via `nm -g` / `nm -j` with
+   leading-`_` normalization in addition to `nm -u`, so statically linked
+   `llama_*` symbols cannot bypass audit, and forbidding `Metal`/`MetalKit`/
+   `MetalPerformanceShaders` framework linkage in iOS `.appex` binaries).
+2. Add a `REL-01` fixture in `tools/repo check-release`: a release closure for
    R2 that holds `LlamaRuntime`, `LlamaReference`, or `BasalRuntime`, or any
    pinned `DecisionKit` artifact (`UnpolarEngine.xcframework` **or**
    `UnpolarReference.xcframework`) matching `BUILD-01`
@@ -33,10 +44,11 @@ of R2 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
    (normalized across Mach-O leading `_` per
    [`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml),
    never matching bare `"llama"` so Rust `LlamaBpe` does not false-positive),
-   fails. Also verify `CFG-01` remains clean across the release closure.
-2. The R1 release closure, which holds llama.cpp `b12110` by design, still
+   fails. Also verify `CFG-01` (zero CloudKit/iCloud) and R2 scope guards
+   remain clean across the release closure.
+3. The R1 release closure, which holds llama.cpp `b12110` by design, still
    passes.
-3. `make check` runs the seeded fixtures only; the check of the live R2
+4. `make check` runs the seeded fixtures only; the check of the live R2
    release closure runs in the R2 release pipeline, so pull requests stay
    green while ENG-05 is open.
 

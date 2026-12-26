@@ -24,12 +24,28 @@ high-level orchestrator per `ADR-0067`; `github.com/bajor/unpolar` pins it in
 under `github.com/bajor/*` with GitHub Actions CI/CD and GitHub-backed Entire
 Trails under `--project gh/bajor` per `ADR-0070`).
 
-Respect R1 scope rules at all times:
-- Inference-only Free R1 (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0063`, `ADR-0064`,
-  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`, `ADR-0069`, `ADR-0070`,
+Respect the active release's scope rules (`--release R1`, `--release R2`, or `--release OPT`) at all times:
+- **R1 (`--release R1`, default):** Inference-only Free R1 (`ADR-0055`..`ADR-0070`,
   `ADR-0081`): no collection, redaction, iCloud sync, imported sites, model
-  import, training,
-  `optional_host_permissions`, Buildkite, or `et/unpolar/*` hosting.
+  import, training, `optional_host_permissions`, Buildkite, or `et/unpolar/*`
+  hosting; uses `docs/r1-delivery/{README.md,HANDOFF.md,tasks/}`, branches
+  `docs/r1-handoff-<id>` / `docs/r1-stop-<id>`, and R1 `floor-mobile`-only
+  informational `PERF-09` (`ADR-0073`).
+- **R2 (`--release R2`):** Engine-first Free R2 (`ADR-0074`..`ADR-0085`): owns
+  the 20 R2 cards in `docs/r2-delivery/tasks/` plus `O12`/`O14`/`O15` in
+  `docs/optimization-delivery/tasks/`; enforces `MOD-01`, `BUILD-01`, `TOK-02`,
+  `FORM-01`, `FORM-02`, `TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`,
+  `CFG-01`, and **mandatory `floor-mobile` + `floor-mac` blocking `PERF-09`**
+  (`PERF-R2-01`), while keeping R3 BYOM, imported sites, R4 training, and R5
+  collection strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
+  and branches `docs/r2-handoff-<id>` / `docs/r2-stop-<id>`. Multi-repo cards
+  (`POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`) merge in deterministic upstream order
+  (`unpolar-sites` -> `unpolar-inference` -> `unpolar` -> `unpolar-post-training`
+  if created -> `unpolar-architecture`) and record all merged SHAs in
+  `completed_commits` / `completed_refs`.
+- **OPT (`--release OPT`):** Standalone pre-cutover optimization experiments
+  (`O01..O11, O13` under `docs/optimization-delivery/tasks/`); never deadlocks
+  R2 (`O12` unblocks directly from `ENG-05`).
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
   card's own PR via native tests (`Swift Testing` `@Test`, `Vitest`, `XCUITest`).
@@ -50,9 +66,11 @@ Respect R1 scope rules at all times:
    Preserve any unrelated local edits; stop if `main` has unexpected uncommitted changes.
 2. Read [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md) (if present)
    and check its `handoff-state` block.
-3. Run the deterministic selector script:
+3. Run the deterministic selector script for the active release (`R1`, `R2`, or `OPT`):
    ```sh
-   python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --json
+   python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R1 --json
+   # For R2:  --release R2 --json
+   # For OPT: --release OPT --json
    ```
 4. Decide whether to halt or which card to execute:
    - **First — check for `STOP` (`halted: true` / exit code `3` / `handoff.state == "stopped"` / `status: STOP` / `README.md` `STOP` marker):** Unlike soft `blocked` (e.g. awaiting `owner_gate` or an offline iPad before work fails, where an explicit `--id` parallel override is permitted), **`STOP` halts the entire R1 queue unconditionally**. Exit immediately and do nothing — do not select, override, clone, or edit — until the owner resolves the wall and manually clears `STOP`.
@@ -125,11 +143,12 @@ Respect R1 scope rules at all times:
 
 ## Phase 2 — Hardware and Test Device Policy (iPad Air M3 Only)
 
-1. Follow `ADR-0065` and `ADR-0073`: physical `PERF-09` and `perf-check` runs
-   in R1 require **only `floor-mobile` (`iPad Air M3`, `iPad15,3`)**;
-   `floor-mac` is optional for `PERF-09` / `perf-check`, and R1 slowdown deltas
-   past `max_regression_pct` are informational (never blocking merge until R2
-   card `PERF-R2-01`).
+1. Follow `ADR-0065` and `ADR-0073`: in **R1**, physical `PERF-09` and
+   `perf-check` runs require only `floor-mobile` (`iPad Air M3`, `iPad15,3`),
+   `floor-mac` is optional, and slowdown deltas past `max_regression_pct` are
+   informational. In **R2** (from `PERF-R2-01` onward), **both `floor-mobile`
+   (`iPad Air M3`) AND `floor-mac` (`Mac16,12`) are mandatory blocking
+   `PERF-09` and `PERF-13` devices**.
 2. Follow the mandatory **3-stage verification sequence** for Apple/iPad work:
    - **Stage 1 — Host checks:** Run SwiftPM (`swift test`), Vitest, and Python
      gates on the local host.
@@ -298,12 +317,16 @@ at a blocker so the next fresh session starts cleanly:
    python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all \
      --evidence-dir /tmp/verify-unpolar-architecture-proof
    python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
+   python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check
+   python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release OPT --check
    python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.py all \
      --branch-safe --evidence-dir /tmp/verify-performance-sync-proof
    ```
    Perform the qualitative diff wall-hunting pass (`0` errors across links, anchors, specs,
    DAG, R1 walls, and branch-safe perf sync).
-6. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>` or `docs/r1-stop-<id>`),
+6. Commit the architecture update on a fresh branch from `origin/main`
+   (`docs/r1-handoff-<id>` / `docs/r1-stop-<id>` for R1, or
+   `docs/r2-handoff-<id>` / `docs/r2-stop-<id>` for R2),
    publish with `entire trail create`, wait for GitHub Actions `ci-gate`, check
    `entire trail merge --dry-run --json`, merge with `entire trail merge --json`
    (after `M01`; omit `--delete-branch` on GitHub-backed trails), and sync local `main`.
@@ -320,14 +343,16 @@ at a blocker so the next fresh session starts cleanly:
 
 ## Linear Sync
 
-Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3 and R4
+Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3, R4, and R5
 implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
 specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
 live in project `R1 — inference (DSS 2027)`; `release: R2` engine-first cards
-live in `R2 — own Rust engine (DSS 2027)`; `release: R3` BYOM, ANE and imported
-site cards live in `R3 — BYOM, ANE and imported sites`; and `release: R4` open
-model tuning and CUDA cards live in `R4 — open model tuning and CUDA`
-(ADR-0081, ADR-0084). Milestones are trail
+plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine (DSS 2027)`;
+`release: R3` BYOM, ANE and imported site cards live in `R3 — BYOM, ANE and imported sites`;
+`release: R4` open model tuning and CUDA cards live in `R4 — open model tuning and CUDA`;
+and `release: R5` opt-in local pair collection, AI attribution, and generalization
+guard cards live in `R5 — local pair collection and attribution`
+(ADR-0081, ADR-0084, ADR-0087). Milestones are trail
 groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
 `blocked by` relations mirror `depends_on`. The card files stay the source of
 truth: Linear is a mirror, never a merge gate, and is never written while an

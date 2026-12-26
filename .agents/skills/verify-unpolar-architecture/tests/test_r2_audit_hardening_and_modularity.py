@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Unit and seeded-break regression tests for R2 audit hardening, MOD-01 modularity, and R2/OPT delivery tooling."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+NEXT_TICKET = REPO_ROOT / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "next_ticket.py"
+LINEAR_PLAN = REPO_ROOT / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "linear_plan.py"
+SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
+
+sys.path.insert(0, str(SCRIPTS_DIR))
+import r2_checks  # noqa: E402
+import verify_architecture  # noqa: E402
+
+
+def _copy_arch_subset(dst: Path) -> None:
+    """Copy minimal docs/ tree into a disposable temp directory for mutation tests."""
+    for rel in (
+        "docs/specs",
+        "docs/r1-delivery",
+        "docs/r2-delivery",
+        "docs/optimization-delivery",
+        "docs/measurements",
+        "docs/20-enforcement.md",
+        "agents/unpolar-inference/.agents/skills",
+    ):
+        src = REPO_ROOT / rel
+        target = dst / rel
+        if src.is_dir():
+            shutil.copytree(src, target)
+        elif src.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, target)
+
+
+def _set_card_frontmatter(path: Path, updates: dict[str, str]) -> None:
+    raw = path.read_text(encoding="utf-8")
+    header, body = raw.split("\n---\n", 1)
+    lines = header.splitlines()
+    for key, val in updates.items():
+        prefix = f"{key}:"
+        replaced = False
+        for i, line in enumerate(lines):
+            if line.startswith(prefix):
+                lines[i] = f"{key}: {val}"
+                replaced = True
+                break
+        if not replaced:
+            lines.append(f"{key}: {val}")
+    path.write_text("\n".join(lines) + "\n---\n" + body, encoding="utf-8")
+
+
+class R2ToolingAndLifecycleTests(unittest.TestCase):
+    """Verify next_ticket.py R2/OPT selection, cross-release Done prereqs, and linear_plan.py R2 optimization mapping."""
+
+    def test_r2_and_opt_check_pass_on_live_repo(self) -> None:
+        for rel in ("R1", "R2", "OPT"):
+            proc = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(REPO_ROOT), "--release", rel, "--check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"--release {rel} --check failed: {proc.stderr or proc.stdout}")
+
+    def test_r2_active_lifecycle_with_done_r1_prereq_and_explicit_id(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            # Mark 065a Done, activate all 20 R2 cards to Planned, and mark PERF-R2-01 Done.
+            _set_card_frontmatter(
+                root / "docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md",
+                {
+                    "status": "Done",
+                    "completed_at": "2027-01-01",
+                    "completed_commit": '"0123456789abcdef0123456789abcdef01234567"',
+                    "completed_ref": '"https://github.com/bajor/unpolar/pull/999"',
+                },
+            )
+            for p in (root / "docs/r2-delivery/tasks").glob("*.md"):
+                raw = p.read_text(encoding="utf-8")
+                if "release: R2" in raw and "status: Deferred" in raw:
+                    _set_card_frontmatter(p, {"status": "Planned"})
+            _set_card_frontmatter(
+                root / "docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md",
+                {
+                    "status": "Done",
+                    "completed_at": "2027-01-02",
+                    "completed_commit": '"fedcba9876543210fedcba9876543210fedcba98"',
+                    "completed_ref": '"https://github.com/bajor/unpolar/pull/1000"',
+                },
+            )
+
+            # --check must pass with Done PERF-R2-01 depending on cross-release R1 Done 065a.
+            chk = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk.returncode, 0, f"R2 active lifecycle --check failed: {chk.stderr or chk.stdout}")
+
+            # Explicit --id POL-R2-01 must resolve cross-release Done 065a cleanly (zero unmet_dependencies).
+            sel = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--id", "POL-R2-01", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sel.returncode, 0, f"R2 --id POL-R2-01 failed: {sel.stderr or sel.stdout}")
+            data = json.loads(sel.stdout)
+            self.assertEqual(data["next_ticket"]["id"], "POL-R2-01")
+            self.assertEqual(data["next_ticket"]["unmet_dependencies"], [])
+
+    def test_r2_stop_marker_on_o12_halts_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            _set_card_frontmatter(
+                root / "docs/optimization-delivery/tasks/O12-branch-work.md",
+                {
+                    "status": "STOP",
+                    "stopped_at": "2027-02-01",
+                    "stopped_reason": '"Seeded R2 STOP test on O12"',
+                },
+            )
+            r2_readme = root / "docs/r2-delivery/README.md"
+            r2_readme.write_text(
+                r2_readme.read_text(encoding="utf-8").replace(
+                    "- [O12 Post-cutover",
+                    "- **[STOP]** [O12 Post-cutover",
+                ),
+                encoding="utf-8",
+            )
+            r2_handoff = root / "docs/r2-delivery/HANDOFF.md"
+            r2_handoff.write_text(
+                r2_handoff.read_text(encoding="utf-8").replace(
+                    "state: idle\nactive_task: null\nlast_completed: null\nstop_reason: null",
+                    'state: stopped\nactive_task: "O12"\nlast_completed: null\nstop_reason: "Seeded R2 STOP test on O12"',
+                ),
+                encoding="utf-8",
+            )
+            chk = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk.returncode, 0, f"R2 STOP check failed: {chk.stderr or chk.stdout}")
+            sel = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sel.returncode, 3, f"Expected exit 3 on R2 STOP, got {sel.returncode}: {sel.stdout}")
+            self.assertTrue(json.loads(sel.stdout)["halted"])
+
+    def test_linear_plan_includes_r2_optimization_cards_and_rel_r2_01_blocks_on_o15(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(LINEAR_PLAN), "--root", str(REPO_ROOT)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        issues: dict[str, dict[str, Any]] = {item["id"]: item for item in json.loads(proc.stdout)}
+        for oid in ("O12", "O14", "O15"):
+            self.assertIn(oid, issues, f"Missing {oid} in linear_plan.py output")
+            self.assertEqual(issues[oid]["project"], "R2 — own Rust engine (DSS 2027)")
+        self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
+        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05"])
+
+
+class R2ModularityAndAntiRegressionTests(unittest.TestCase):
+    """Seeded-break proofs ensuring MOD-01 and R2 anti-regression checks fail on degradation."""
+
+    def test_live_r2_checks_pass_cleanly(self) -> None:
+        errs = r2_checks.check_r2_specs(root=REPO_ROOT, load_yaml=verify_architecture.ruby_load_yaml)
+        self.assertEqual(errs, [], f"Live R2 checks failed: {errs}")
+
+    def test_seeded_mod01_forbidden_edge_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            text = cfg.read_text(encoding="utf-8")
+            # Seed a modularity violation: allow unpolar-tokenizer -> ggml-sys.
+            mutated = text.replace(
+                "    unpolar-tokenizer: [unpolar-core]",
+                "    unpolar-tokenizer: [unpolar-core, ggml-sys]",
+            )
+            self.assertNotEqual(mutated, text)
+            cfg.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("MOD-01" in e and "unpolar-tokenizer" in e for e in errs), f"Expected MOD-01 error, got {errs}")
+
+    def test_seeded_stale_tcb_path_and_sync_commit_drift_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            fv03 = root / "docs/r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md"
+            fv03.write_text(fv03.read_text(encoding="utf-8") + "\nStale ref: contract/hardware-tcb.yaml and sync_commit.\n", encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("contract/hardware-tcb.yaml" in e for e in errs), errs)
+            self.assertTrue(any("sync_commit" in e for e in errs), errs)
+
+    def test_seeded_ci_regressions_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            ci = root / "docs/specs/inference-ci.example.yml"
+            txt = ci.read_text(encoding="utf-8")
+            mutated = txt.replace("cargo xtask check-modularity", "# removed")
+            ci.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("check-modularity" in e for e in errs), errs)
+
+
+if __name__ == "__main__":
+    unittest.main()

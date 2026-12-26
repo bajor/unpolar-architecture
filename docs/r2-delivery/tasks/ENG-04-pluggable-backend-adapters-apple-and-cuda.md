@@ -57,21 +57,26 @@ hybrid forward graph and sliced `lm_head` sit in
      weight file into Jetsam-visible memory); allow only `MADV_SEQUENTIAL` or
      an `O13`-measured bounded prefetch window, with zero `mlock`, zero weight
      copies, and zero `CPU_REPACK`.
-   - **Pre-allocated graph metadata & dry-run scratch reservation:** build
-     graphs in a pre-allocated `ggml_context` (`mem_buffer != NULL, no_alloc =
-     true`, reset between calls via `ggml_reset`, zero per-call heap growth)
-     and run a dry-run `ggml_backend_sched_reserve_size` on the dominant graph
-     shape **before** `verify_plan` so `compute_arena_bytes` reflects the exact
-     backend scheduler reservation before allocating `BoundArena`
-     ([`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)).
-2. Implement thin backend adapter crates selected exclusively via Cargo
-   features from `engine-build-config.yaml` (existing kernels only, none of the
-   project's own). All `ggml` adapters share **one** `crates/ggml-sys` crate
-   pinned **strictly to `b12110`** through `ENG-05` (guaranteeing exact parity
-   baseline and every Qwen3.5 Gated DeltaNet op), with `GGML_NATIVE=OFF`,
-   `cpu_isa.baseline = armv8.2-a+dotprod`, and runtime `i8mm`/`sme` dispatch
-   (preventing `SIGILL` on M1 while keeping `O06`/`O07` speedups), plus
-   `try/catch` C++ shims across `extern "C"`:
+   - **Explicit 4-phase `unpolar_engine_create` & pre-allocated graph metadata:**
+     implement the 4-phase startup sequence of [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md)
+     (Phase 1 header admission -> Phase 2 dry-run `ggml_backend_sched_reserve_size`
+     with pre-allocated `ggml_context` sized to `graph_size_cap: 1536` +
+     `mem_buffer != NULL, no_alloc = true`, reset via `ggml_reset` -> Phase 3
+     `verify_plan` with exact `compute_arena_bytes` + `ggml_context` metadata
+     accounting -> Phase 4 `BoundArena::try_alloc_once` + `PosixFd`/`MappedSlice`
+     validation requiring `offset == 0` or `16 KiB` aligned for Metal no-copy).
+2. Implement mutually independent thin backend adapter crates (`MOD-01`, zero
+   cross-backend imports) selected exclusively via Cargo features from
+   `engine-build-config.yaml` (existing kernels only, none of the project's
+   own). All `ggml` adapters share **one** `crates/ggml-sys` crate pinned
+   **strictly to `b12110`** through `ENG-05`, with `GGML_NATIVE=OFF`,
+   `cpu_isa.baseline = armv8.2-a+dotprod`, `runtime_dispatch: []` on Apple
+   Silicon R2 (preventing `SIGILL` on M1 while keeping Apple Silicon dotprod
+   baseline clean), `POL-01`-tracked `ggml.patches[]` for Apple Silicon QoS
+   (`pthread_set_qos_class_self_np`) and `ggml-alloc.c` capacity retention
+   (`n_nodes_cap`/`n_leafs_cap` preventing graph-capacity shrink reallocs),
+   plus C++ `try/catch` and ObjC++ `.mm` `@try/@catch (NSException *)` shims
+   across `extern "C"`:
    - `crates/backend-ggml-cpu`: thin adapter over `crates/ggml-sys` (`cpu` +
      `accelerate` when `options.blas == apple-accelerate`; plain `cpu` for
      portable fallback — tying `required_links: [Accelerate]` and
@@ -96,12 +101,19 @@ hybrid forward graph and sliced `lm_head` sit in
      targeted at `ios` / `.appex`, plus **`trybuild` compile-fail test #9**
      moved here from `ENG-02a` proving referencing `MetalBackend` fails
      compilation under `--no-default-features --features ios-decision`).
-     Mandate `GGML_METAL_EMBED_LIBRARY=ON`, `GGML_METAL_SHADER_DEBUG=OFF`, real
-     `@autoreleasepool` around every Metal `eval_item`, `16 KiB` page-rounded
-     slab alignment for Metal `newBufferWithBytesNoCopy:` buffers with
-     non-faulting `BoundArena::drop` teardown (`synchronize -> buffer_free ->
-     free slab`), single-shot Metal `ggml_gallocr_reserve` / buffer
-     reservation, and carry forward **all 3 possible `069p` verdicts**:
+     Mandate `GGML_METAL_EMBED_LIBRARY=ON`, `GGML_METAL_SHADER_DEBUG=OFF`,
+     verify `GGML_METAL_EMBED_LIBRARY=ON` shader compilation under the macOS
+     App Sandbox / IPC cache directory (falling back to Plan B embedded
+     `.metallib` C byte array via `newLibraryWithData:` if sandbox cache writes
+     are blocked), verify runtime `has_bfloat` GPU support before dispatching
+     BF16 kernels (failing closed or falling back per contract if absent on
+     older Apple GPUs), wrap Metal calls in ObjC++ `.mm` `@try/@catch
+     (NSException *)` + real `@autoreleasepool` around every Metal `eval_item`,
+     enforce `16 KiB` page-rounded slab alignment (and `16 KiB` aligned
+     `PosixFd`/`MappedSlice` offsets) for Metal `newBufferWithBytesNoCopy:`
+     buffers with non-faulting `BoundArena::drop` teardown (`synchronize ->
+     buffer_free -> free slab`), single-shot Metal `ggml_gallocr_reserve` /
+     buffer reservation, and carry forward **all 3 possible `069p` verdicts**:
      1. configurable `MTLResidencySet` weight-wiring opt-out (via
         `ggml.patches[]` if `069p` requires it);
      2. optional Plan B precompiled Metal bytecode embedded as a C byte array
@@ -109,9 +121,9 @@ hybrid forward graph and sliced `lm_head` sit in
      3. `MTLCommandBuffer.GPUStartTime` / `GPUEndTime` GPU-time fallback for
         `PERF-08` `MTL0` GPU-execution proof (alongside `cb_eval` placement and
         `wired_memory_delta_mib` reporting).
-     Record initial `floor-mac` Metal `native_alloc_stability` jitter/slope
-     calibration (iter `10..100..200`, feeding `FV-03`/`PERF-R2-02`/`ENG-05`
-     and `contract/hardware-tcb.yaml`).
+     Record initial `floor-mac` Metal `native_alloc_stability` bounded-delta
+     calibration (iter `10..100..200` on one fixed worst-case prompt, feeding
+     `FV-03`/`PERF-R2-02`/`ENG-05` and `formal/hardware-tcb.yaml`).
    - `crates/backend-ggml-cuda`: deferred to **R4** card
      [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md); the
      `ModelExecutor` trait stays platform-agnostic.

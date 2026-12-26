@@ -66,12 +66,16 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    errors return typed `UnpolarStatus` codes to Swift with zero `SIGABRT`.
 4. Record a dated measurement record in `unpolar-inference/docs/measurements/`
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
-   binary size delta, post-free footprint, **physical C/C++ `malloc_get_all_zones`
-   and `ledger_phys_footprint` variance & monotonic slope across `eval_item`
-   iterations `10..100..200`** (calibrating `ios-decision` CPU
-   `native_alloc_stability.max_jitter_kib` in `contract/hardware-tcb.yaml`;
-   `macos-decision` Metal jitter is calibrated separately in `ENG-04`/`ENG-05`
-   per [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
+   binary size delta, post-free footprint, **physical C/C++
+   `malloc_statistics_t.size_in_use` (all zones via `malloc_get_all_zones` +
+   `vm_deallocate`) and `ledger_phys_footprint` bounded-delta stability across
+   `eval_item` iterations `10..100..200` on one fixed worst-case prompt**
+   (`delta(10->200) <= max_jitter_kib && delta(100->200) <= max_jitter_kib`,
+   accounting for `ggml-blas` `std::async` jitter, e.g. `16..64 KiB`, to
+   calibrate `ios-decision` CPU `native_alloc_stability.max_jitter_kib` in
+   `formal/hardware-tcb.yaml`; `macos-decision` Metal jitter is calibrated
+   separately in `ENG-04`/`PERF-R2-02` per
+   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
    `calibrated_on` (`device_model`, `os_version`, `os_build`, `ggml_tag`), and
    the initial calibrated iOS TCB residuals (`os_baseline_mib`,
    `mapped_overhead_mib`, and clean pre-hot-path `allocator_slack_mib` without
@@ -79,7 +83,8 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    `allocator_slack_mib` from the legacy `13.00 MiB` down to the measured value
    + at most `2.00 MiB` margin** per
    [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md))
-   to seed protected `contract/hardware-tcb.yaml` in
+   to seed `POL-01`-protected `formal/hardware-tcb.yaml` (kept outside
+   `contract/` so recalibrations never force a `MODEL-08` MAJOR bump) in
    [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
    ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    and obtain explicit owner approval before `ENG-02` begins. (Note: `ENG-01`

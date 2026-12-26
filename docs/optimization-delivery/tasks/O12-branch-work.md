@@ -2,8 +2,8 @@
 id: "O12"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O09", "ENG-05"]
-optional_inputs: ["O10", "O11"]  # paused if the 2027-03-01 cutoff fires (optimization-delivery/README.md)
+depends_on: ["ENG-05"]
+optional_inputs: ["O09", "O10", "O11"]  # consumed when recorded; O12 uses PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
 status: Planned
 week: "after ENG-05, before the talk; the owner sets the weeks (ADR-0075)"
 ---
@@ -29,13 +29,14 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
 1. Re-measure, on the Rust engine, each result adopted by O05 to O08 (and O10
    or O11 if run), and keep/tune it only where it still holds on top of the
    `ENG-04`/`ENG-04b`/`ENG-05` baseline.
-2. Post-cutover optimizations ranked highest by predicted gain from `O09` and
-   `PhaseTimingsUs` profiles, one per change, strictly above the mandatory
-   `ENG-04`/`ENG-04b` baseline (which already ships `PrefillGraph` skipping
-   `lm_head`, `QuestionGraph` sliced `lm_head`, persistent `ggml_threadpool_t`,
-   and zero-alloc 2-slot `HybridStateSlots` copy):
+2. Post-cutover optimizations ranked highest by predicted gain from `ENG-05` /
+   `PERF-R2-02` `PhaseTimingsUs` profiles (plus `O09` if recorded), one per
+   change, strictly above the mandatory `ENG-04`/`ENG-04b` baseline (which
+   already ships `PrefillGraph` skipping `lm_head`, `QuestionGraph` sliced
+   `lm_head`, persistent `ggml_threadpool_t`, and zero-alloc 2-slot
+   `HybridStateSlots` copy) and preserving `MOD-01` crate DAG isolation:
    - graph caching and shape-bucketed reuse across items (eliminating repeated
-     graph construction/binding in `rust_graph_and_bind_us`),
+     graph construction/binding in `phase_timings_us.graph_bind_us`),
    - carryover tuning of `O05`–`O11` parameters on the Rust `ExecutionPlan`
      (thread counts, `n_ubatch`/`n_ctx` envelope, KV/GDN dtype),
    - bounded `madvise` / read-ahead prefetch tuning on mapped weights and

@@ -48,6 +48,7 @@ R2_MILESTONES = {
     "R2": "OPS · R2 start gates and perf matrix",
     "ENG": "ENG · Own Rust engine",
     "FV": "FV · Formal verification, Static Arena and TCB",
+    "O": "OPT · Post-cutover R2 optimization",
     "R2-REL": "REL · R2 release sign-off",
 }
 R3_MILESTONES = {
@@ -75,11 +76,19 @@ R6_MILESTONES = {
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
 
+R2_OPT_MIRRORED_IDS = {"O12", "O14", "O15"}
+
+
 def load_cards(root: Path) -> dict[str, dict[str, Any]]:
     cards: dict[str, dict[str, Any]] = {}
     for release in ("r1", "r2"):
         for card in load_tasks(root, root / "docs" / f"{release}-delivery" / "tasks").values():
             cards[card["id"]] = {**card, "source": release}
+    opt_dir = root / "docs" / "optimization-delivery" / "tasks"
+    if opt_dir.is_dir():
+        for card in load_tasks(root, opt_dir).values():
+            if card["id"] in R2_OPT_MIRRORED_IDS:
+                cards[card["id"]] = {**card, "source": "opt", "release": "R2"}
     return cards
 
 
@@ -246,9 +255,16 @@ def plan_issue(root: Path, card: dict[str, Any], cards: dict[str, dict[str, Any]
 
 def build_plan(root: Path, only: set[str] | None) -> list[dict[str, Any]]:
     cards = load_cards(root)
-    handoff = load_handoff(root / "docs" / "r1-delivery" / "HANDOFF.md")
+    r1_handoff = load_handoff(root / "docs" / "r1-delivery" / "HANDOFF.md")
+    r2_handoff = load_handoff(root / "docs" / "r2-delivery" / "HANDOFF.md")
+
+    def handoff_for(card: dict[str, Any]) -> dict[str, Any]:
+        if card.get("release") == "R2" or card.get("source") in {"r2", "opt"}:
+            return r2_handoff
+        return r1_handoff
+
     return [
-        plan_issue(root, card, cards, handoff)
+        plan_issue(root, card, cards, handoff_for(card))
         for card in cards.values()
         if is_mirrored(card) and (only is None or card["id"] in only)
     ]

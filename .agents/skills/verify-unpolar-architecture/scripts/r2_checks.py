@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R2 cross-spec, hardware-TCB, and R2–R6 DAG invariant checks for verify_architecture.py."""
+"""R2 cross-spec, MOD-01 modularity, hardware-TCB, anti-drift, and R2–R6 DAG checks."""
 
 from __future__ import annotations
 
@@ -11,6 +11,177 @@ from typing import Any, Callable
 
 RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5, "R6": 6}
 
+REQUIRED_MOD01_CRATES = {
+    "unpolar-core",
+    "unpolar-admission",
+    "unpolar-arena",
+    "unpolar-tokenizer",
+    "unpolar-ggml-runtime",
+    "ggml-sys",
+    "backend-ggml-cpu",
+    "backend-ggml-metal",
+    "unpolar-ffi",
+}
+
+REQUIRED_MOD01_FORBIDDEN_EDGES = {
+    ("unpolar-core", "ggml-sys"),
+    ("unpolar-admission", "ggml-sys"),
+    ("unpolar-arena", "ggml-sys"),
+    ("unpolar-tokenizer", "ggml-sys"),
+    ("unpolar-tokenizer", "unpolar-ggml-runtime"),
+    ("unpolar-ggml-runtime", "unpolar-tokenizer"),
+    ("backend-ggml-cpu", "backend-ggml-metal"),
+    ("backend-ggml-metal", "backend-ggml-cpu"),
+    ("unpolar-ffi", "ggml-sys"),
+}
+
+
+def _check_modularity_policy(build: dict[str, Any]) -> list[str]:
+    """Validate blocking MOD-01 crate DAG isolation rules in engine-build-config.example.yaml."""
+    errors: list[str] = []
+    mod = build.get("modularity_policy")
+    if not isinstance(mod, dict):
+        return ["docs/specs/engine-build-config.example.yaml: missing required `modularity_policy` (MOD-01)"]
+
+    if mod.get("gate") != "MOD-01":
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml: modularity_policy.gate must be `MOD-01`, got {mod.get('gate')!r}"
+        )
+    if mod.get("checker_command") != "cargo xtask check-modularity":
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml: modularity_policy.checker_command must be `cargo xtask check-modularity`"
+        )
+    if mod.get("enforce_independent_crate_compilation") is not True:
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml: modularity_policy.enforce_independent_crate_compilation must be true"
+        )
+
+    allowed_map = mod.get("allowed_crate_dependencies")
+    if not isinstance(allowed_map, dict):
+        errors.append("docs/specs/engine-build-config.example.yaml: modularity_policy.allowed_crate_dependencies must be a mapping")
+        return errors
+
+    missing_crates = sorted(REQUIRED_MOD01_CRATES - set(allowed_map.keys()))
+    if missing_crates:
+        errors.append(f"docs/specs/engine-build-config.example.yaml: allowed_crate_dependencies missing {missing_crates}")
+
+    forbidden_edges = {
+        (pair[0], pair[1])
+        for pair in (mod.get("forbidden_cross_crate_edges") or [])
+        if isinstance(pair, list) and len(pair) == 2
+    }
+    for src, dst in sorted(REQUIRED_MOD01_FORBIDDEN_EDGES):
+        allowed = set(allowed_map.get(src) or [])
+        if dst in allowed:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): crate `{src}` must NEVER allow `{dst}`"
+            )
+        if (src, dst) not in forbidden_edges:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): forbidden_cross_crate_edges must list `[{src}, {dst}]`"
+            )
+
+    for prof_name in ("ios-decision", "macos-decision", "macos-cpu-ref"):
+        prof = (build.get("profiles") or {}).get(prof_name) or {}
+        cpu_isa = prof.get("cpu_isa") or {}
+        if cpu_isa.get("runtime_dispatch") not in ([], None):
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml ({prof_name}): Apple Silicon R2 must set `cpu_isa.runtime_dispatch: []`, got {cpu_isa.get('runtime_dispatch')!r}"
+            )
+    return errors
+
+
+def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
+    """Prevent reintroduction of audited R2 bugs across specs, CI example, and active R2 docs."""
+    errors: list[str] = []
+    specs_dir = root / "docs" / "specs"
+
+    # 1. supported-tokenizers.example.yaml
+    tok_manifest_path = specs_dir / "supported-tokenizers.example.yaml"
+    if not tok_manifest_path.exists():
+        errors.append("docs/specs/supported-tokenizers.example.yaml: missing closed R2 tokenizer allowlist manifest (TOK-02)")
+    else:
+        tok_manifest = load_yaml(tok_manifest_path)
+        families = {f.get("id"): f for f in (tok_manifest.get("supported_families") or []) if isinstance(f, dict)}
+        bpe = families.get("tok-bpe-bytelevel") or {}
+        if not {"qwen35", "qwen2"}.issubset(set(bpe.get("pretokenizers") or [])):
+            errors.append("docs/specs/supported-tokenizers.example.yaml: tok-bpe-bytelevel must list both `qwen35` and `qwen2`")
+        if (bpe.get("tier3_prompt_fit_check") or {}).get("fixture_path") != "contract/prompt-fit-33-7-en-pl.json":
+            errors.append("docs/specs/supported-tokenizers.example.yaml: missing `contract/prompt-fit-33-7-en-pl.json` fixture_path")
+
+    # 2. unpolar-ffi-abi.md anti-regression
+    abi_path = specs_dir / "unpolar-ffi-abi.md"
+    if abi_path.exists():
+        abi_txt = abi_path.read_text(encoding="utf-8")
+        for req_tok in ("AtomicU8", "UnpolarTokenizerScratch", "UNPOLAR_STATUS_BUFFER_TOO_SMALL"):
+            if req_tok not in abi_txt:
+                errors.append(f"docs/specs/unpolar-ffi-abi.md: missing required ABI hardening `{req_tok}`")
+        if "2 * (gdn_slot_bytes + kv_slot_bytes)" in abi_txt:
+            errors.append("docs/specs/unpolar-ffi-abi.md: reintroduced doubled KV cache formula `2 * (gdn_slot_bytes + kv_slot_bytes)`")
+
+    # 3. qwen35-gguf-contract.yaml anti-regression
+    qwen_path = specs_dir / "qwen35-gguf-contract.yaml"
+    if qwen_path.exists():
+        qwen_txt = qwen_path.read_text(encoding="utf-8")
+        for req_tok in ("qwen35.full_attention_interval", "GGML_ROPE_TYPE_NEOX", "vbuffer_realloc_count"):
+            if req_tok not in qwen_txt:
+                errors.append(f"docs/specs/qwen35-gguf-contract.yaml: missing required Qwen3.5 contract field `{req_tok}`")
+
+    # 4. uvocab-v1-format.md anti-regression
+    uvocab_path = specs_dir / "uvocab-v1-format.md"
+    if uvocab_path.exists():
+        uv_txt = uvocab_path.read_text(encoding="utf-8")
+        for req_tok in ("body_crc32", "piece_hash_table", "is_control", "from_bytes_header_only"):
+            if req_tok not in uv_txt:
+                errors.append(f"docs/specs/uvocab-v1-format.md: missing required `.uvocab` v1 field/API `{req_tok}`")
+
+    # 5. inference-ci.example.yml anti-regression
+    ci_path = specs_dir / "inference-ci.example.yml"
+    if ci_path.exists():
+        ci_txt = ci_path.read_text(encoding="utf-8")
+        ci_data = load_yaml(ci_path)
+        jobs = ci_data.get("jobs") or {}
+        if "--package-path DecisionKit" in ci_txt:
+            errors.append("docs/specs/inference-ci.example.yml: forbidden `--package-path DecisionKit` (Package.swift is at repo root)")
+        if "--device floor-mobile --device floor-mac" in ci_txt:
+            errors.append("docs/specs/inference-ci.example.yml: forbidden multi-device `--device` on one device-lock invocation")
+        if "cargo xtask check-modularity" not in ci_txt:
+            errors.append("docs/specs/inference-ci.example.yml: missing blocking `cargo xtask check-modularity` (MOD-01)")
+        if "actions/checkout@11bd7190" in ci_txt:
+            errors.append("docs/specs/inference-ci.example.yml: stale v4 actions/checkout SHA (expected pinned v7.0.1)")
+        tla_job = jobs.get("linux-tla") or {}
+        if tla_job.get("runs-on") != "ubuntu-latest":
+            errors.append("docs/specs/inference-ci.example.yml: `linux-tla` (FORM-01) must run on `ubuntu-latest`")
+
+    # 6. Active R2 docs/cards/draft-skills anti-drift scan
+    drift_targets = [
+        root / "docs" / "20-enforcement.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-formal" / "SKILL.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-arch-sync" / "SKILL.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "engine-perf-matrix" / "SKILL.md",
+    ] + [
+        p
+        for p in sorted((root / "docs" / "r2-delivery" / "tasks").glob("*.md"))
+        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "REL-R2-"))
+    ]
+    drift_patterns = [
+        (re.compile(r"contract/hardware-tcb\.yaml"), "stale `contract/hardware-tcb.yaml` (canonical path is `formal/hardware-tcb.yaml`)"),
+        (re.compile(r"Option<SessionInner"), "stale `Option<SessionInner>` (canonical pattern is `SessionInner { needs_reset }` without Option)"),
+        (re.compile(r"monotonic slope\s*<=\s*0", re.I), "stale `monotonic slope <= 0` (canonical rule is bounded deltas delta(10->200) && delta(100->200))"),
+        (re.compile(r"\bsync_commit\b"), "stale git-SHA `sync_commit` (canonical rebase-invariant field is `covered_tree_sha256`)"),
+        (re.compile(r"rust_graph_and_bind_us"), "stale `rust_graph_and_bind_us` (canonical key is `phase_timings_us.graph_bind_us`)"),
+    ]
+    for path in drift_targets:
+        if not path.exists():
+            continue
+        rel = path.relative_to(root)
+        txt = path.read_text(encoding="utf-8")
+        for pat, desc in drift_patterns:
+            if pat.search(txt):
+                errors.append(f"{rel}: {desc}")
+
+    return errors
+
 
 def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
     """Validate R2 cross-spec invariants (engine-perf-matrix, engine-build-config, hardware-tcb, r2-delivery-contract)."""
@@ -21,36 +192,38 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
     tcb_path = specs_dir / "hardware-tcb.example.yaml"
     r2_contract_path = specs_dir / "r2-delivery-contract.yaml"
 
-    if build_path.exists() and matrix_path.exists():
+    if build_path.exists():
         build = load_yaml(build_path)
-        matrix = load_yaml(matrix_path)
-        profiles = build.get("profiles") or {}
-        for cfg in matrix.get("configurations") or []:
-            cid = cfg.get("id", "<unknown>")
-            prof_name = cfg.get("profile")
-            backend = cfg.get("backend")
-            tok = cfg.get("tokenizer")
-            if prof_name not in profiles:
-                errors.append(
-                    f"docs/specs/engine-perf-matrix.example.yaml ({cid}): unknown profile `{prof_name}` "
-                    "(not in engine-build-config.example.yaml)"
-                )
-                continue
-            prof = profiles[prof_name]
-            enabled_backends = {
-                b.get("name") for b in (prof.get("backends") or {}).get("enabled") or [] if isinstance(b, dict)
-            }
-            if backend not in enabled_backends:
-                errors.append(
-                    f"docs/specs/engine-perf-matrix.example.yaml ({cid}): backend `{backend}` "
-                    f"not in `{prof_name}` enabled backends {sorted(enabled_backends)}"
-                )
-            tok_engines = set((prof.get("tokenizers") or {}).get("engines") or [])
-            if tok not in tok_engines:
-                errors.append(
-                    f"docs/specs/engine-perf-matrix.example.yaml ({cid}): tokenizer `{tok}` "
-                    f"not in `{prof_name}` engines {sorted(tok_engines)}"
-                )
+        errors.extend(_check_modularity_policy(build))
+        if matrix_path.exists():
+            matrix = load_yaml(matrix_path)
+            profiles = build.get("profiles") or {}
+            for cfg in matrix.get("configurations") or []:
+                cid = cfg.get("id", "<unknown>")
+                prof_name = cfg.get("profile")
+                backend = cfg.get("backend")
+                tok = cfg.get("tokenizer")
+                if prof_name not in profiles:
+                    errors.append(
+                        f"docs/specs/engine-perf-matrix.example.yaml ({cid}): unknown profile `{prof_name}` "
+                        "(not in engine-build-config.example.yaml)"
+                    )
+                    continue
+                prof = profiles[prof_name]
+                enabled_backends = {
+                    b.get("name") for b in (prof.get("backends") or {}).get("enabled") or [] if isinstance(b, dict)
+                }
+                if backend not in enabled_backends:
+                    errors.append(
+                        f"docs/specs/engine-perf-matrix.example.yaml ({cid}): backend `{backend}` "
+                        f"not in `{prof_name}` enabled backends {sorted(enabled_backends)}"
+                    )
+                tok_engines = set((prof.get("tokenizers") or {}).get("engines") or [])
+                if tok not in tok_engines:
+                    errors.append(
+                        f"docs/specs/engine-perf-matrix.example.yaml ({cid}): tokenizer `{tok}` "
+                        f"not in `{prof_name}` engines {sorted(tok_engines)}"
+                    )
 
     schema_path = specs_dir / "perf-matrix-record.schema.json"
     if matrix_path.exists() and schema_path.exists():
@@ -71,6 +244,10 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
 
     if tcb_path.exists():
         tcb = load_yaml(tcb_path)
+        if tcb.get("canonical_path_in_inference") != "formal/hardware-tcb.yaml":
+            errors.append(
+                f"docs/specs/hardware-tcb.example.yaml: canonical_path_in_inference must be `formal/hardware-tcb.yaml`, got {tcb.get('canonical_path_in_inference')!r}"
+            )
         for prof_name, pdata in (tcb.get("profiles") or {}).items():
             axioms = pdata.get("tcb_axioms_mib") or {}
             total = pdata.get("total_tcb_mib")
@@ -95,6 +272,7 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
     if r2_contract_path.exists():
         contract = load_yaml(r2_contract_path)
         known_ids: set[str] = set()
+        owner_gate_cards: set[str] = set()
         for d in (
             root / "docs" / "r1-delivery" / "tasks",
             root / "docs" / "r2-delivery" / "tasks",
@@ -102,16 +280,47 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
         ):
             if d.is_dir():
                 for p in d.glob("*.md"):
-                    m = re.search(r"^id:\s*[\"']?([^\"'\n]+)[\"']?", p.read_text(encoding="utf-8"), flags=re.M)
+                    raw = p.read_text(encoding="utf-8")
+                    m = re.search(r"^id:\s*[\"']?([^\"'\n]+)[\"']?", raw, flags=re.M)
                     if m:
-                        known_ids.add(m.group(1).strip())
+                        cid = m.group(1).strip()
+                        known_ids.add(cid)
+                        if re.search(r"^owner_gate:\s*true\b", raw, flags=re.M):
+                            owner_gate_cards.add(cid)
+        active_r2_ids: set[str] = set()
         for group, ids in (contract.get("active_r2_cards") or {}).items():
             for cid in ids or []:
+                active_r2_ids.add(cid)
                 if cid not in known_ids:
                     errors.append(
                         f"docs/specs/r2-delivery-contract.yaml (active_r2_cards.{group}): unknown card `{cid}`"
                     )
+        declared_owner_gates = set(contract.get("owner_gates") or [])
+        expected_r2_owner_gates = active_r2_ids & owner_gate_cards
+        if declared_owner_gates != expected_r2_owner_gates:
+            errors.append(
+                f"docs/specs/r2-delivery-contract.yaml: owner_gates {sorted(declared_owner_gates)} "
+                f"disagrees with card frontmatter {sorted(expected_r2_owner_gates)}"
+            )
+        r2_gates_introduced = set((contract.get("r2_gates") or {}).get("introduced_or_promoted") or [])
+        if "MOD-01" not in r2_gates_introduced:
+            errors.append("docs/specs/r2-delivery-contract.yaml: `MOD-01` must be listed in `r2_gates.introduced_or_promoted`")
+        enf_path = root / "docs" / "20-enforcement.md"
+        if enf_path.exists():
+            enf_txt = enf_path.read_text(encoding="utf-8")
+            catalog_gates = set(re.findall(r"^\|\s*([A-Z]+(?:-[A-Z]+)*-\d+)\s*\|", enf_txt, flags=re.M))
+            for gid in sorted(r2_gates_introduced):
+                if gid not in catalog_gates:
+                    errors.append(
+                        f"docs/specs/r2-delivery-contract.yaml: gate `{gid}` missing from docs/20-enforcement.md"
+                    )
+        closure_card = (contract.get("exit_criteria") or {}).get("closure_card")
+        if closure_card not in active_r2_ids:
+            errors.append(
+                f"docs/specs/r2-delivery-contract.yaml: exit_criteria.closure_card `{closure_card}` not in active_r2_cards"
+            )
 
+    errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors
 
 
@@ -121,7 +330,7 @@ def check_r2_dag_and_readme(
     r2_tasks: dict[str, dict[str, Any]],
     opt_tasks: dict[str, dict[str, Any]],
 ) -> list[str]:
-    """Validate R2/R3/R4 DAG release boundaries, non-Withdrawn/non-Merged deps, and README parity."""
+    """Validate R2/R3/R4/R5 DAG release boundaries, non-Withdrawn/non-Merged deps, and README parity."""
     errors: list[str] = []
     all_cards = {**r1_tasks, **r2_tasks, **opt_tasks}
     r2_readme = root / "docs" / "r2-delivery" / "README.md"

@@ -43,46 +43,61 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 
 1. **Owner distribution-channel decision ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)):**
    confirm and record whether R2 ships as a TestFlight beta update or a public
-   App Store release (including App Store Connect metadata, legal/privacy
-   manifest review, and website link alignment if moving beyond TestFlight).
+   App Store release. If the owner selects public App Store submission, verify
+   the App Store additions explicitly (EU DSA Art. 30–31 trader declaration,
+   App Store Connect metadata, `APP-01` privacy manifest + App Privacy answers
+   with zero collected data, and `WEB-01` website link alignment — or record a
+   dedicated App Store submission follow-up card before public launch).
 2. **Mandatory green R2 exit-gate audit:** verify and archive passing evidence
    on the final R2 release candidate commits across `unpolar`,
-   `unpolar-inference`, `unpolar-sites`, and `unpolar-architecture` for every
-   mandatory R2 exit gate:
+   `unpolar-inference`, `unpolar-sites`, `unpolar-architecture`, and
+   `unpolar-post-training` (if created; otherwise record the `065a(a)`
+   contingency) for every mandatory R2 exit gate:
    - `REL-01` (live R2 closure: zero `LlamaRuntime` / `LlamaReference` /
      `BasalRuntime`, zero R3 BYOM or imported-site paths, zero training,
      billing, collection, or sync code);
    - `REL-02` (immutable `DecisionKit` MAJOR/MINOR release tag from green
      `main` measured on every floor device);
    - `CFG-01` (zero sync or iCloud entitlements in any release closure);
+   - `MOD-01` (`cargo xtask check-modularity`: strict crate DAG isolation and
+     independent `--no-default-features` crate compilability green);
    - `PERF-09` (blocking product regression check on `floor-mobile` and
-     `floor-mac`) and `PERF-13` (every active `required` `(configuration ×
-     language)` row passing against both its own baseline and the `ENG-05`
-     milestone `cumulative_anchor`);
-   - `TCB-01` (blocking physical residual parity on `floor-mobile` and
-     `floor-mac` with zero `null` TCB entries, `tcb_headroom_mib >= 0`, `0 B`
-     Rust hot-path allocations, and backend-aware `native_alloc_stability`
-     within calibrated jitter bounds);
-   - `FORM-01` (`EngineSessionIsolation.tla` via `/statechart`) and `FORM-02`
-     (parametric small-`N` `Kani`, `Miri`, `trybuild`, split `ASan+UBSan` /
-     `TSan` / Swift sanitizer CI matrix, and committed 250k `cargo-fuzz` +
-     pinned Hugging Face `tokenizers` differential corpus);
+     `floor-mac` with temporary `engine-cutover` mode **sunsetted/disabled**)
+     and `PERF-13` (every active `required` `(configuration × language)` row
+     passing against both its own baseline and the `ENG-05` milestone
+     `cumulative_anchor`);
+   - `TCB-01` (blocking physical residual parity against
+     `formal/hardware-tcb.yaml` on `floor-mobile` and `floor-mac` with exact
+     `calibrated_on` match for release sign-off, zero `null` TCB entries,
+     `tcb_headroom_mib >= 0`, `0 B` Rust hot-path allocations, and split
+     `malloc_zones` / `phys_footprint` `native_alloc_stability` within
+     calibrated jitter bounds);
+   - `FORM-01` (`EngineSessionIsolation.tla` on `ubuntu-latest` via `/statechart`)
+     and `FORM-02` (parametric small-`N` `Kani`, `Miri`, `trybuild`, split
+     `ASan+UBSan` / `TSan` / CPU-only Swift sanitizer CI matrix, and committed
+     `cargo-fuzz` + pinned Hugging Face `tokenizers` differential corpus);
    - `BUILD-01` (all active R2 profiles built and verified via `nm` /
      `otool -L`, zero Metal on iOS, zero `llama.cpp` symbols);
    - `TOK-02` (3-tier deterministic tokenizer compatibility, Single Vocab
      Ownership, `.uvocab` v1 read-only `mmap` + `<= 16 MiB` streaming compiler,
      and EN+PL prompt-fit checks green);
-   - `DEAD-01` (`verify-dead-code` green across all active repositories);
+   - `DEAD-01` (`verify-dead-code` green across all active repositories,
+     including `unpolar-post-training` when created or recorded `065a(a)`
+     contingency);
    - `ARCH-SYNC-01` (`verify-engine-arch-sync` green with strict `main` SHA
      parity in `unpolar-performance`);
    - `078p` real-load Safari tab-pressure qualification on the tightest
      admitted `>= 8 GB` mobile floor (`12–15` active tabs, `20` sequential
      posts × `3–5` filters, `< 115 MiB` peak `phys_footprint`, `0` Jetsam
      kills).
-3. **Freeze the 3-device R2 baseline on `github.com/bajor/unpolar-performance`:**
+3. **Freeze the R2 baseline on `github.com/bajor/unpolar-performance`:**
    capture and publish the complete R2 release baseline across all three owned
    devices (`floor-mac` `Mac16,12`, `floor-ipad` `iPad Air M3`, and
-   `floor-iphone`), mirroring `065a`'s R1 baseline format, updating
+   `floor-iphone` `iPhone18,4`; if physical `floor-iphone` remains unpaired per
+   [`device-lab-readiness.yaml`](../../specs/device-lab-readiness.yaml)
+   `optional_third_device`, record an explicit owner-approved `POL-01` 2-device
+   waiver matching `065a(b)` / `O15` with a visible follow-up note in
+   `unpolar-performance`), mirroring `065a`'s R1 baseline format, updating
    `raporty.html`, `postep.html` (R1->R2 trajectory), `plan.html`, and
    `silnik-r2.html`, and running `refresh-limits` + `bro-visual-review` +
    `make build && make check`.
@@ -97,11 +112,13 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 
 ## Verification and acceptance
 
-- Every mandatory R2 exit gate (`REL-01`, `REL-02`, `CFG-01`, `PERF-09`,
-  `PERF-13`, `TCB-01`, `FORM-01`, `FORM-02`, `BUILD-01`, `TOK-02`, `DEAD-01`,
-  `ARCH-SYNC-01`, and `078p` with `0` Jetsam kills) is verified green on the
-  final R2 release commits with recorded evidence links.
-- The 3-device R2 baseline (`floor-mac`, `floor-ipad`, `floor-iphone`) is
+- Every mandatory R2 exit gate (`REL-01`, `REL-02`, `CFG-01`, `MOD-01`,
+  `PERF-09` with `engine-cutover` disabled, `PERF-13`, `TCB-01`, `FORM-01`,
+  `FORM-02`, `BUILD-01`, `TOK-02`, `DEAD-01`, `ARCH-SYNC-01`, and `078p` with
+  `0` Jetsam kills) is verified green on the final R2 release commits with
+  recorded evidence links.
+- The R2 baseline (`floor-mac`, `floor-ipad`, and `floor-iphone` — or
+  owner-approved 2-device `POL-01` waiver if `floor-iphone` is unpaired) is
   published and frozen on `github.com/bajor/unpolar-performance` with strict
   `verify-performance-sync` and `verify-engine-arch-sync` green.
 - The owner's distribution-channel decision (`ADR-0069`) and formal R2

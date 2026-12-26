@@ -32,11 +32,16 @@ PERF_WATCHED_PATHS = (
     "docs/measurements/",
     "docs/specs/budgets.example.yaml",
     "docs/specs/decision-profiles.example.yaml",
+    "docs/specs/device-lab-readiness.yaml",
     "docs/specs/engine-build-config.example.yaml",
     "docs/specs/engine-perf-matrix.example.yaml",
     "docs/specs/hardware-tcb.example.yaml",
     "docs/specs/memory-ledger.example.yaml",
+    "docs/specs/perf-matrix-record.schema.json",
+    "docs/specs/r2-delivery-contract.yaml",
+    "docs/specs/supported-tokenizers.example.yaml",
     "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
     "docs/31-privacy-consent-and-legal-notices.md",
     "docs/08-ml-architecture.md",
     "docs/optimization-delivery/",
@@ -807,6 +812,11 @@ def main() -> int:
         action="store_true",
         help="On non-main branches (HEAD != main), validate doctor, source_commit ancestry, and site make check (warning on dirty sibling tree / logging INFO on unpushed perf commits) while deferring watched-path detect, links, and parity until post-merge on main (runs strictly on main)",
     )
+    parser.add_argument(
+        "--allow-missing-sibling-in-ci",
+        action="store_true",
+        help="When running in CI (CI=true) without a sibling unpolar-performance checkout, exit 0 with an explicit skip diagnostic instead of failing (local runs still fail closed).",
+    )
     args = parser.parse_args()
     arch_root = args.arch_root.resolve()
     if args.perf_root is not None:
@@ -815,6 +825,17 @@ def main() -> int:
         perf_root = Path(os.environ["UNPOLAR_PERFORMANCE_REPO"]).expanduser().resolve()
     else:
         perf_root = resolve_default_perf_root(arch_root)
+
+    if (
+        args.allow_missing_sibling_in_ci
+        and os.environ.get("CI", "").lower() in {"1", "true", "yes"}
+        and not perf_root.exists()
+    ):
+        print(
+            f"SKIP: no sibling unpolar-performance checkout at `{perf_root}` in CI "
+            "(local-only pre-push gate per docs/20-enforcement.md section 20.2)."
+        )
+        return 0
 
     branch_name = current_branch_name(arch_root=arch_root)
     feature_branch = args.branch_safe and branch_name != "main"

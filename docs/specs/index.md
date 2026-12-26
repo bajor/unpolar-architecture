@@ -47,7 +47,7 @@ examples unchanged into R1 or R2.
   and [model-artifact workflow](model-artifact.example.yml): section 24.1;
   each passes YAML and `actionlint` validation.
 - [Sites repository GitHub Actions workflow](sites-ci.example.yml): section 20.9 and section 24; passes YAML and `actionlint` validation.
-- [Inference repository R2 GitHub Actions workflow](inference-ci.example.yml): R2 `unpolar-inference` PR Stage B & Nightly CI pipeline (`ubuntu-latest` clippy/test/Linux check + Kani/Miri/fuzz + split `ASan+UBSan` and `TSan -Z build-std`; `macos-26` XCFrameworks + Swift sanitizers + `FORM-01` TLC + `DEAD-01` Periphery; `device-lab` `PERF-13`/`TCB-01`); passes YAML and `actionlint` validation.
+- [Inference repository R2 GitHub Actions workflow](inference-ci.example.yml): R2 `unpolar-inference` PR Stage B & Nightly CI pipeline (`plan`, `hygiene`, `policy-gate`/`policy-approval`, `ubuntu-latest` `MOD-01` modularity/clippy/test/trybuild/strict-alloc-audit + split `linux-kani`/`linux-miri`/`linux-fuzz-corpus`/`linux-tla` + target-scoped `ASan+UBSan` and `TSan -Z build-std`; `macos-26` XCFrameworks + CPU-only Swift sanitizers + `DEAD-01` Periphery; split `device-lab` `floor-mobile`/`floor-mac` + `aggregate` `PERF-13`/`TCB-01`; `tag-contract-version`); passes YAML and `actionlint` validation.
 - [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `github.com/bajor/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `github.com/bajor/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
   import a site in R3+, [section 6](../06-plugin-architecture.md#the-site-document).
@@ -66,29 +66,39 @@ examples unchanged into R1 or R2.
   ([ADR-0037](../adr/0037-inference-repository.md)).
 - [R2 modular engine build configurator](engine-build-config.example.yaml):
   declarative R2 target-profile build manifest (`ios-decision`, `macos-decision`,
-  `macos-cpu-ref`, `windows-cuda`, `linux-cuda`) specifying pluggable backend
-  adapters, selectable tokenizer engines, Single Vocab Ownership, iOS embedded
-  Rust profile rules, 3-tier tokenizer compatibility checks, and `forbidden_links`
-  verification (`BUILD-01`, `TOK-02`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md); R2 only, not used in R1).
+  `macos-cpu-ref`, `windows-cuda`, `linux-cuda`) specifying `MOD-01` strict
+  crate DAG modularity policy, pluggable backend adapters, selectable tokenizer
+  engines, Single Vocab Ownership, iOS embedded Rust profile rules, 3-tier
+  tokenizer compatibility checks, and `forbidden_links` verification (`BUILD-01`,
+  `MOD-01`, `TOK-02`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md); R2 only, not used in R1).
+- [R2 supported tokenizers manifest](supported-tokenizers.example.yaml):
+  `contract/supported-tokenizers.yaml` of `github.com/bajor/unpolar-inference`,
+  defining the closed R2 tokenizer allowlist (`tok-bpe-bytelevel`, `qwen35`/`qwen2`,
+  Unicode 15.1.0 NFC), pinned Hugging Face `tokenizers` differential oracle,
+  EN/PL/NFD/special-boundary vectors, and Tier 3 `contract/prompt-fit-33-7-en-pl.json`
+  semantic prompt-fit checks (`TOK-02`, `ENG-03`; R2 only, not used in R1).
 - [R2 engine configuration matrix](engine-perf-matrix.example.yaml): the device
   pool and every supported engine configuration (profile, backend, tokenizer,
-  model, device), each measured against its own baseline (`PERF-13`,
+  model, device), each measured against its own baseline under
+  `perf/perf-matrix-baselines/` (`PERF-13`,
   [ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md);
   R2 only, not used in R1).
 - [R2 hardware TCB residual contract](hardware-tcb.example.yaml):
-  `contract/hardware-tcb.yaml` of `github.com/bajor/unpolar-inference`,
-  separating deterministic Static Arena memory (validated by `verify_plan`)
-  from calibrated OS, driver, and upstream `ggml` kernel residuals enforced
-  by blocking gate `TCB-01` ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md);
+  `formal/hardware-tcb.yaml` of `github.com/bajor/unpolar-inference` (kept
+  under `formal/` with `POL-01` protection so recalibrations never force a
+  breaking `contract/VERSION` MAJOR bump), separating deterministic Static Arena
+  memory (validated by `verify_plan`) from calibrated OS, driver, and upstream
+  `ggml` kernel residuals enforced by blocking gate `TCB-01`
+  ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md);
   R2 only, not used in R1).
 - [R2 Qwen3.5 GGUF and hybrid-graph contract](qwen35-gguf-contract.yaml):
-  normative per-tensor `QuantFormat` (`Q6_K`, `BF16`, `Q8_0`, `Q5_K`, `Q4_K`, `F16`, `F32`) vs `FileQuantRecipe`, GGUF metadata & 24-layer tensor catalog (18 GDN + 6 GQA), tied `token_embd.weight` fallback, operator sequence, `GDN dtype = F32` lock, centered-logit parity rule, and Metal `seq0 -> seq1` barrier (`ENG-04`, `ENG-04b`).
+  normative per-tensor `QuantFormat` (`Q6_K`, `BF16`, `Q8_0`, `Q5_K`, `Q4_K`, `F16`, `F32`) vs `FileQuantRecipe`, GGUF metadata (`qwen35.full_attention_interval`, `qwen35.rope.dimension_sections`) & 24-layer tensor catalog (18 GDN + 6 GQA), tied `token_embd.weight` fallback, verified Qwen3.5 operator sequence (unified 1-slot KV + 2-slot GDN, `NEOX` RoPE, pre-transformed `ssm_a`), `GDN dtype = F32` lock, centered-logit parity rule, and Metal `ggml_backend_synchronize` before `ggml_backend_tensor_copy` barrier (`ENG-04`, `ENG-04b`).
 - [R2 `.uvocab` v1 binary format specification](uvocab-v1-format.md):
-  normative 256-byte header with `header_crc32`, sorted `(left_id, right_id, rank, merged_id)` merge table, static FNV-1a `piece_hash_table`, unified `canonical_vocab_sha256` framing, static NFC tables, fixed-capacity `&mut TokenizerScratch`, and Pass 0/1/2 streaming compiler (`ENG-03`, `ENG-05b`).
+  normative 256-byte header with `header_crc32` + `body_crc32`, 1-file streaming layout (`Section 2 = piece_hash_table`, `Section 3 = merges`), `is_control` flag, unified `canonical_vocab_sha256` framing (excluding `bos/eos/unk/add_bos/add_eos`), pinned Unicode 15.1.0 NFC tables, fixed-capacity `&mut TokenizerScratch` (`7,200 B` / `>= 8,192 B`), pre-compiled `.uvocab` release provisioning, and Pass 0/1/2 streaming compiler (`ENG-03`, `ENG-05b`).
 - [R2 `unpolar-ffi` C-ABI specification](unpolar-ffi-abi.md):
-  canonical `UNPOLAR_STATUS_*` enum, `UnpolarByteSource` ownership, single-session `AtomicBool` lease, non-actor `CancelFlag`, runtime introspection for `PERF-08`, `SteadyStateArena` sizing formula, and `UnpolarReference.xcframework` packaging (`ENG-02`, `ENG-02a`, `ENG-04`, `ENG-04b`, `ENG-05`).
+  canonical 13-code `UNPOLAR_STATUS_*` enum (including `BUFFER_TOO_SMALL`), full `#[repr(C)]` config/capabilities/runtime layouts, `UnpolarByteSource` with `struct_size`, `UnpolarTokenizerScratch*`, single-session 3-state `AtomicU8` lease, ObjC++ `.mm` `@try/@catch` + `GGML_ABORT` TCB boundary, non-actor `CancelFlag`, `SteadyStateArena` sizing formula (1-slot KV + 2-slot GDN), `UnpolarEngine` Swift wrapper, and `UnpolarReference.xcframework` packaging (`ENG-02`, `ENG-02a`, `ENG-04`, `ENG-04b`, `ENG-05`).
 - [R2 `PERF-13` engine matrix record JSON Schema](perf-matrix-record.schema.json):
-  normative schema for `PERF-13` / `HIST-01` measurement records including `worst_case_3x313_pl_p99_ms`, `model_load_warm_ms`/`cold_ms`, 7-phase `PhaseTimingsUs`, and `mtl_current_allocated_mib` (`PERF-R2-02`).
+  normative schema for `PERF-13` / `HIST-01` measurement records (`record_stage: raw | scored`, required `device_model`, profile-conditional non-null TCB fields, split `malloc_zones` / `phys_footprint` stability deltas, 7-phase `PhaseTimingsUs`, and `mtl_current_allocated_mib`) (`PERF-R2-02`).
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the product's
   entries plus the pinned engine's, at most each profile's cap in MiB ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 - [`pico-t` quantization and Polish vocabulary benchmark schema](picot-benchmark-golden.schema.json):

@@ -26,17 +26,34 @@ eliminating Metal shader and KV-cache cold starts when Safari recycles the
 
 ## Deliver
 
-1. Implement the sandboxed macOS XPC service target
-   (`Contents/XPCServices/app.unpolar.macos.inference-xpc.xpc`, scaffolded in
-   `018` under `platform/apple/macos/`) hosting `BasalRuntime` (`llama.cpp` +
-   Metal, `n_gpu_layers = -1`, mapping `basal-omni-pico-Q8_0` read-only from
-   `UnpolarBundledModel.framework`, configured `Do Not Embed` with
-   `LD_RUNPATH_SEARCH_PATHS` including `@executable_path/../../../../Frameworks`
-   and audited by `make model-size-built` (`MODEL-02`) in `071a` so zero
-   framework or weight copy nests inside `.xpc/Contents/Frameworks`, zero
-   `com.apple.security.network.client` entitlement per `SEC-01`, sharing the
-   macOS App Group entitlement for read-only `PreparationStamp` verification
-   and Mach service lookup).
+0. **Mandatory empirical signed-sandbox IPC preflight (before writing service
+   wiring):** Under macOS App Sandbox, an XPC service with
+   `ServiceType: Application` bundled inside `Unpolar.app/Contents/XPCServices/`
+   is PID-private to `Unpolar.app` and fails with `NSCocoaErrorDomain Code=4099`
+   when a sandboxed Safari `.appex` calls `NSXPCConnection(serviceName:)`.
+   Therefore, before implementing the full inference bridge, run a minimal
+   signed-sandbox preflight on `floor-mac` (`macOS 26`) verifying that
+   sandboxed `SafariWebExtensionHandler` (`.appex`) connects reliably to the
+   persistent helper via an **App-Group-scoped Mach Service**
+   (`SMAppService.agent` / LoginItem publishing Mach service
+   `$(TeamIdentifierPrefix)app.unpolar.shared.inference` and connected via
+   `NSXPCConnection(machServiceName:)`, zero network entitlements), keeping the
+   exact IPC transport completely encapsulated behind `model-management.Composition`
+   (`DEP-01`) so neither `SafariWebExtensionHandler` nor `DecisionKit` depends
+   on the launch mechanism.
+1. Implement the sandboxed persistent macOS inference IPC service target
+   (App-Group-scoped Mach Service helper `$(TeamIdentifierPrefix)app.unpolar.shared.inference`
+   validated by Step 0, or `app.unpolar.macos.inference-xpc` if Step 0 proves
+   an alternate Apple-supported sandboxed XPC mechanism on macOS 26) hosting
+   `BasalRuntime` (`llama.cpp` + Metal, `n_gpu_layers = -1`, mapping
+   `basal-omni-pico-Q8_0` read-only from `UnpolarBundledModel.framework`,
+   configured `Do Not Embed` with `LD_RUNPATH_SEARCH_PATHS` resolving the
+   containing app's `Contents/Frameworks` and audited by `make model-size-built`
+   (`MODEL-02`) in `071a` so zero framework or weight copy nests inside the
+   helper bundle, zero `com.apple.security.network.client` entitlement per
+   `SEC-01`, sharing the macOS App Group entitlement
+   `$(TeamIdentifierPrefix)app.unpolar.shared` for read-only `PreparationStamp`
+   verification and Mach service lookup).
 2. Implement the macOS `InferencePort` XPC adapter inside `model-management`
    (`platform/apple/macos` composition wires it to `SafariWebExtensionHandler`):
    - **Contract invariance:** `DecisionKit`'s `DecisionEngine` and

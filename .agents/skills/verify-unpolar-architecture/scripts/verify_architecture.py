@@ -41,7 +41,7 @@ R2_ONLY_GATES = {
     "MEAS-01",
     "MEAS-02",
     "MEAS-03",
-    "PERF-07",
+    "MOD-01",
     "PERF-13",
     "FORM-02",
     "TCB-01",
@@ -54,7 +54,7 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"Do not create a separate site-plugins repository in R1", re.I), "retains retired ADR-0064 sites deferral (violates ADR-0068)"),
     (re.compile(r"features/content-filtering/sites"), "references retired in-monorepo `features/content-filtering/sites/` plugin directory (violates ADR-0068)"),
 ]
-R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
+R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01", "PERF-07"}
 # Explicit REQs defined in docs/02 that are R2-or-later, optional in R1, or withdrawn by ADR-0081/0083.
 # Verified against docs/02-product-business-architecture.md & ADR-0055/0063/0081/0083.
 R2_ONLY_REQS = {
@@ -455,13 +455,14 @@ def check_dag(root: Path) -> dict[str, Any]:
     tasks = parse_tasks_dir(tasks_dir)
 
     next_ticket_script = root / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "next_ticket.py"
-    proc = subprocess.run(
-        [sys.executable, str(next_ticket_script), "--root", str(root), "--check"],
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        errors.append(f"next_ticket.py --check failed: {(proc.stderr or proc.stdout).strip()}")
+    for rel_arg in ("R1", "R2", "OPT"):
+        proc = subprocess.run(
+            [sys.executable, str(next_ticket_script), "--root", str(root), "--release", rel_arg, "--check"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            errors.append(f"next_ticket.py --release {rel_arg} --check failed: {(proc.stderr or proc.stdout).strip()}")
 
     # Every mirrored R1/R2 card must map to a Linear project milestone (a new trail needs one).
     linear_plan_script = root / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "linear_plan.py"
@@ -567,6 +568,8 @@ def check_dag(root: Path) -> dict[str, Any]:
                     break
                 if cur in r2_tasks:
                     frontier.extend(r2_tasks[cur]["deps"])
+                elif cur in opt_tasks:
+                    frontier.extend(opt_tasks[cur]["deps"])
 
         errors.extend(check_r2_dag_and_readme(root=root, r1_tasks=tasks, r2_tasks=r2_tasks, opt_tasks=opt_tasks))
 
