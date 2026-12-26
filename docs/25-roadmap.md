@@ -12,24 +12,30 @@ progress (`63 Done / 67 Planned` R1 cards in
 behind the R1 release (`065`) and frozen baseline (`065a`).
 
 **[user requirement, 2026-12-06; amended 2026-12-11 by ADR-0071, 2026-12-21
-by ADR-0081, 2026-12-24 by ADR-0084, and 2026-12-26 by ADR-0087]** R1 is
-inference only and the [optimization program](34-inference-optimization.md)
+by ADR-0081, 2026-12-24 by ADR-0084, and 2026-12-26 by ADR-0087 and ADR-0088]**
+R1 is inference only and the [optimization program](34-inference-optimization.md)
 follows it; R2 ships the project's own Rust engine before the June 2027 talk;
 imported sites, Core ML ANE, and custom model import (BYOM) wait for R3; the
-project's open model tuning and full CUDA builds wait for R4; and opt-in
+project's open model tuning and full CUDA builds wait for R4; opt-in
 local-only user pair collection, user self-export, external AI pair-to-question
-attribution, and generalization-guarded external fine-tuning wait for R5
+attribution, and generalization-guarded external fine-tuning wait for R5; and
+R6 sketches an optional **one-time paid** (never subscription) automation of
+that exact same R5 personalized training workflow
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 **[user requirement, 2026-12-17 and 2026-12-18]** R2 ships after R1 and before
 the owner's talk at Data Science Summit AI Edition in June 2027, and the talk
 shows the project's own Rust engine on existing kernels, which replaces
 llama.cpp in R2 ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-No release has iCloud sync, developer data collection, in-app training, or
-Premium ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+All core and R1–R5 capabilities stay permanently free and open source; no
+release has subscriptions, background developer data collection/telemetry,
+iCloud sync, or in-app training
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 **Hard R3 pre-implementation blocker:** finishing and approving the generalized
 custom-model (non-basal) verification and import architecture
 ([section 36](36-custom-model-verification-and-import.md),
@@ -66,6 +72,9 @@ Legend: --> must merge before.
             |
             v
            R5: opt-in local pair collection, AI attribution & gen guard
+            |
+            v
+           R6 (sketch): optional one-time paid auto personalized training
 ```
 
 ## 25.2 PRs
@@ -176,19 +185,23 @@ lowered (ADR-0023).
 ## 25.4 Releases after bootstrap
 
 **[user requirement, 2026-11-17; amended 2026-12-11 by ADR-0071, 2026-12-21
-by ADR-0081, 2026-12-24 by ADR-0083 and ADR-0084, and 2026-12-26 by ADR-0087]**
-This is the authoritative delivery order. Every release is free and open
-source. R1 is inference only; R2 ships the project's own Rust engine before the
-June 2027 talk (unblocked from `BYOM-01`); R3 adds BYOM after `BYOM-01`, Core
-ML ANE, and imported sites (deterministic inference is withdrawn by
-[ADR-0083](adr/0083-withdraw-deterministic-inference.md)); R4 is full CUDA
-engine builds and the project's open model tuning and publication of its
-models; and R5 adds explicit opt-in local-only user pair collection, user
+by ADR-0081, 2026-12-24 by ADR-0083 and ADR-0084, and 2026-12-26 by ADR-0087
+and ADR-0088]**
+This is the authoritative delivery order. All core and R1–R5 releases are
+100% free and open source. R1 is inference only; R2 ships the project's own
+Rust engine before the June 2027 talk (unblocked from `BYOM-01`); R3 adds BYOM
+after `BYOM-01`, Core ML ANE, and imported sites (deterministic inference is
+withdrawn by [ADR-0083](adr/0083-withdraw-deterministic-inference.md)); R4 is
+full CUDA engine builds and the project's open model tuning and publication of
+its models; R5 adds explicit opt-in local-only user pair collection, user
 self-export, external AI pair-to-question attribution, and
-generalization-guarded external fine-tuning. No release has Premium, developer
-data collection, iCloud sync, or in-app training
+generalization-guarded external fine-tuning; and R6 sketches an optional
+**one-time paid** (never subscription) automation of the exact same R5
+personalized training pipeline. No release has subscriptions, background
+developer data collection/telemetry, iCloud sync, or in-app training
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 | Release | Scope | Requirement coverage added |
 |---|---|---|
@@ -196,10 +209,11 @@ data collection, iCloud sync, or in-app training
 | R2 | **Own Rust Engine (Engine-first, immediately after R1 `065` and `065a` and before the June 2027 talk, unblocked from `BYOM-01`)** ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md), [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md), [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md), [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)): **100% Free & Open Source (Apache-2.0)** — modular Rust inference core (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-05b`, `FV-01`..`FV-03`, `PERF-R2-01/02`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `REL-R2-01`, optional `BMB-R2-01`) with pragmatic Rust type-level design (`ENG-02a`), pluggable compile-time-selectable backend adapters (Apple CPU/Accelerate, macOS Metal, Linux `cargo check` portability; existing kernels only with `POL-01`-protected `ggml.patches[]`; `ENG-05`/`ENG-05b` remove llama.cpp; full `windows-cuda`/`linux-cuda` builds move to R4 `ENG-R4-01`), independent `tok-bpe-bytelevel` tokenizer enforcing Single Vocab Ownership and 3-tier deterministic compatibility checks (`TOK-02`; `tok-unigram-spm`/`tok-wordpiece` defer to R3/R4), declarative build configurator (`BUILD-01`), dual-threshold Static Arena `verify_plan` (`124`/`115 MiB`) + `TrackingSystemAlloc` + C/C++ `libmalloc` guard + blocking `TCB-01`, correctness-first parametric `Kani`/`Miri`/`cargo-fuzz` + split `ASan`+`UBSan` and `TSan` (`FORM-02`) and `EngineSessionIsolation.tla` (`FORM-01`), dual-baseline 7-phase `PhaseTimingsUs` `PERF-13`, and engine optimization cards (`O12`, `O14`, `O15`). Zero training code, paid feature, BYOM, or data collection in R2; deterministic inference (`REQ-DETERMINISTIC-INFERENCE`, `DEC-03`) is withdrawn ([ADR-0083](adr/0083-withdraw-deterministic-inference.md)) | REQ-EFFICIENCY (own Rust engine, Static Arena, `TCB-01`, `PERF-13`), REQ-LOCAL-INFERENCE (llama.cpp removed), REQ-FREE, REQ-OPEN-SOURCE |
 | R3 | **BYOM, Core ML ANE, and Imported Sites (gated by `BYOM-01`, scheduled after DSS 2027 or immediately if R2 finishes ahead of schedule)** ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0082](adr/0082-dense-models-only-no-moe.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)): **100% Free & Open Source (Apache-2.0)** — **Bring Your Own Model (`BYOM-01`..`BYOM-07`, `077`, `FV-04`)** plugging any compliant dense model into iOS/iPadOS and macOS over the R2 Rust engine (dense-only admission refusing MoE, optional `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model, plus local "Copy AI instructions to create your own model" prompt in the Models UI checked by `URL-01`), **Core ML / ANE (`MLState`) fallback backend** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)), imported site documents (`080`–`082a`, plus local "Copy AI instructions to create your own site" prompt in the Sites UI in `SITE-R3-01` checked by `URL-01`), and Bombadil Safari recheck (`BMB-R3-01`). Zero training code, paid feature, or data collection in R3 | REQ-USER-MODELS (any compliant dense model), REQ-MODEL-CHOICE (imported models), REQ-IMPORTED-SITES, REQ-SITE-CHOICE (imported documents), REQ-FREE |
 | R4 | **The project's open model tuning & full CUDA engine builds [user requirement, 2026-12-21; amended 2026-12-24] ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda` and `linux-cuda` engine builds and CI runners (`ENG-R4-01`), plus the Apache-2.0 training framework `github.com/bajor/unpolar-post-training` (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`) and its loops L0, L1, L2 and L5 fine-tuning basal starting models on openly licensed public datasets, training the Mac model once and deriving the iPhone and iPad model, measuring every trained model against its original and against the project's earlier releases, and publishing each release with its framework tag, recipe and constants, dataset revisions and digests, run report, measurement record, datasheet and model card on public Hugging Face, linked from the website (track D, `D-01`, `D-02`, and `D-03` extending the Models UI AI instructions with `unpolar-post-training` training URLs under `URL-01`). The user downloads a release file, imports it and chooses it in the app on each device; the app downloads no model | REQ-OPEN-TRAINING, REQ-ONE-TRAINING, REQ-BASAL-MODELS (project training), REQ-COMMERCIAL-USE (training inputs), REQ-PII-REDACTION (project corpora), REQ-MODEL-CHOICE (project releases), REQ-MEASURED-RELEASE, REQ-MODEL-COMPARISON |
-| R5 | **Opt-in local pair collection, user self-export, AI pair-to-question attribution & generalization guard [user requirement, 2026-12-26] ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):** **100% Free & Open Source (Apache-2.0)** — gated by owner design card `R5-01`, adds an explicit per-device opt-in (`OFF` by default, `R5-02`) enabling a subtle dislike icon (with undo) on posts that saves `(disliked_post, random_previous_ok_post, active_filters_snapshot)` up to cap `N` in App Group `Sensitive/`, a user-only **Data Collection** UI (`R5-03`) with collected count (`count / M_min`), lit readiness indicator at `>= M_min`, pair inspector and deletion, user-only local self-export + local "Copy AI instructions" button (`R5-04`, `URL-01`), external AI pair-to-question attribution (`R5-05`, `ATTR-01`), and multi-domain unseen-question generalization & anti-forgetting verification (`R5-06`, `R5-07`, `MEAS-04`) in `github.com/bajor/unpolar-post-training`. Zero Premium, zero developer collection, zero iCloud sync, and zero in-app training code (`REL-01`) | REQ-LOCAL-PAIR-COLLECTION, REQ-AI-PAIR-ATTRIBUTION, REQ-GENERALIZATION-GUARD, REQ-SENSITIVE-BY-DEFAULT (opted-in local pairs), REQ-NO-COLLECTION (zero developer collection), REQ-FREE |
+| R5 | **Opt-in local pair collection, user self-export, AI pair-to-question attribution & generalization guard [user requirement, 2026-12-26] ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):** **100% Free & Open Source (Apache-2.0)** — gated by owner design card `R5-01`, adds an explicit per-device opt-in (`OFF` by default, `R5-02`) enabling a subtle dislike icon (with undo) on posts that saves `(disliked_post, random_previous_ok_post, active_filters_snapshot)` up to cap `N` in App Group `Sensitive/`, a user-only **Data Collection** UI (`R5-03`) with collected count (`count / M_min`), lit readiness indicator at `>= M_min`, pair inspector and deletion, user-only local self-export + local "Copy AI instructions" button (`R5-04`, `URL-01`), external AI pair-to-question attribution (`R5-05`, `ATTR-01`), and multi-domain unseen-question generalization & anti-forgetting verification (`R5-06`, `R5-07`, `MEAS-04`) in `github.com/bajor/unpolar-post-training`. Zero paid code, zero developer collection, zero iCloud sync, and zero in-app training code (`REL-01`) | REQ-LOCAL-PAIR-COLLECTION, REQ-AI-PAIR-ATTRIBUTION, REQ-GENERALIZATION-GUARD, REQ-SENSITIVE-BY-DEFAULT (opted-in local pairs), REQ-NO-COLLECTION (zero developer collection), REQ-FREE |
+| R6 | **Optional one-time paid automated personalized training — sketch [user requirement, 2026-12-26] ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)):** gated by hard owner design card `R6-01`, adds an optional **one-time pay-per-run** paid service (never a subscription, zero paywalling of core or R1–R5 DIY capabilities) automating the exact same public R5 export + personalized fine-tuning pipeline (`R6-02` pinned headless runner in `unpolar-post-training`, `R6-03` ephemeral managed orchestrator & zero-retention purge in `unpolar-premium`, `R6-04` isolated `paid-training` checkout/preview/per-run GDPR Art. 9 consent/upload/delivery client in `unpolar` handing models into `ModelArtifactSource`, and `R6-05` E2E parity, purge audit & legal sign-off). Zero subscriptions, zero background developer egress, zero CloudKit sync, and zero in-app training runtime (`REL-01`) | REQ-PAID-AUTO-TRAINING, REQ-PAID-PARITY-OPEN-PIPELINE, REQ-EPHEMERAL-TRAINING-TRANSFER, REQ-FREE (zero subscriptions & free R1–R5 DIY parity), REQ-INFORMED-CONSENT (per-run transfer consent) |
 
-**Release names [user requirement, 2026-12-01; amended 2026-12-06, 2026-12-11 by ADR-0071, 2026-12-18 by ADR-0075, 2026-12-21 by ADR-0081, 2026-12-24 by ADR-0084, and 2026-12-26 by ADR-0087].**
-The release identifiers are **R1**, **R2**, **R3**, **R4** and **R5**:
+**Release names [user requirement, 2026-12-01; amended 2026-12-06, 2026-12-11 by ADR-0071, 2026-12-18 by ADR-0075, 2026-12-21 by ADR-0081, 2026-12-24 by ADR-0084, and 2026-12-26 by ADR-0087 and ADR-0088].**
+The release identifiers are **R1**, **R2**, **R3**, **R4**, **R5** and **R6**:
 - **R1** (before the June 2027 talk): free inference only (`ADR-0055`).
 - **R2** (immediately after R1, before the June 2027 talk, unblocked from
   `BYOM-01`, `ADR-0075`, `ADR-0084`): the project's own Rust engine, replacing
@@ -219,14 +233,22 @@ The release identifiers are **R1**, **R2**, **R3**, **R4** and **R5**:
   readiness indicator (`>= M_min`), self-export + "Copy AI instructions",
   external AI pair-to-question attribution (`ATTR-01`), and generalization
   degradation guard (`MEAS-04`).
+- **R6 (sketch)** (after R5, gated by `R6-01`, `ADR-0088`): optional one-time
+  paid (never subscription) convenience automation of the exact same public R5
+  export + personalized fine-tuning pipeline (`PAID-01`) with explicit per-run
+  GDPR Art. 9 transfer consent, encrypted transit, isolated ephemeral execution,
+  and immediate zero-retention purge (`EPH-01`).
 **[design choice]** In ADR-0001 to ADR-0048, apart from amendment notes
 dated 2026-12-01 or later, and in a document or trail dated before
 2026-12-01, "R2" means scope now listed under R1, and "R3" meant the earlier
 export/training scope. In ADR-0049 to ADR-0083 (before ADR-0084's 4-release
 split), "R2" combined what is now R2 (engine) + R3 (BYOM/ANE/imported sites),
-and "R3" meant what is now R4 (open model tuning). Since ADR-0081 no release
-collects data or has Premium. These historical records keep their text; this
-paragraph is how to read them.
+and "R3" meant what is now R4 (open model tuning). ADR-0081 removed
+subscription Premium and background collection; ADR-0087 restored opt-in
+local-only pair collection and external DIY fine-tuning strictly in R5; and
+ADR-0088 sketched optional one-time paid automation of that same R5 workflow
+strictly in R6. These historical records keep their text; this paragraph is how
+to read them.
 
 **[design choice]** Each release retains earlier protections. Partial coverage
 above is not a claim that the complete requirement ships early. R1 has no

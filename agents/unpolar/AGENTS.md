@@ -7,18 +7,21 @@ threshold); only basal decision models run, on the device, asked at run time;
 filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
-(ADR-0034, ADR-0055). Imported sites and model import are R2, which ships
-after R1 and before the owner's talk in June 2027 (ADR-0075); importing the
-project's openly tuned releases is R4; never build them in R1, nor run a
-`Deferred` or `Withdrawn` card.
-No release has Premium, data collection, export, iCloud sync or personal
-training (ADR-0081). Respect
-protected `modules.yaml` `target_release` and
-REL-01; never import later-release modules to implement an earlier milestone.
+(ADR-0034, ADR-0055). R2 ships the project's own Rust engine before the owner's
+talk in June 2027 (ADR-0075, ADR-0084); R3 adds BYOM dense model import and
+imported sites; R4 adds full CUDA builds and the project's openly tuned
+releases; R5 adds opt-in (`OFF` by default) local-only user pair collection and
+self-export (ADR-0087); and R6 sketches optional one-time paid (never
+subscription) automation of that same R5 workflow (ADR-0088). Never build R2–R6
+features in R1, nor run a `Deferred` or `Withdrawn` card. No release has
+subscriptions, background developer collection, CloudKit/iCloud sync, or in-app
+training (ADR-0081, ADR-0087, ADR-0088). Respect protected `modules.yaml`
+`target_release` and REL-01; never import later-release modules to implement an
+earlier milestone.
 
 ## Hard R1 Guardrails (NEVER IN R1)
 
-- **Zero collection/training, in any release:** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, training code, or StoreKit/billing imports (`ADR-0055`, `ADR-0081`).
+- **Zero collection/training/billing in R1 (and zero subscriptions/in-app training in any release):** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, `local-collection` (R5+), `paid-training` (R6), training code, or StoreKit/billing imports in R1 (`ADR-0055`, `ADR-0081`, `ADR-0087`, `ADR-0088`).
 - **Zero iCloud/sync, in any release:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0081`).
 - **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
@@ -82,13 +85,16 @@ REL-01; never import later-release modules to implement an earlier milestone.
   change (section 31.6, LEGAL-01). Keep R1 notices strictly scoped to
   local inference (no mention of collection, sync, import or Premium,
   ADR-0064, LEGAL-01).
-- Every feature of every release is free, with no payment or account
-  (REQ-FREE, FREE-01). In R1 (ADR-0055), ship no model import. From R2
-  (ADR-0071), compliant custom model import (`BYOM`, REQ-USER-MODELS, gated
-  by `BYOM-01`); from R4 (ADR-0081), import and choice of the project's openly
-  tuned releases as files the user downloads (REQ-MODEL-CHOICE); the app
-  never downloads a model. There is no closed repository and no Premium
-  composition seam (OSS-01).
+- Core app features and every R1–R5 capability are permanently free with zero
+  subscriptions or accounts (REQ-FREE, FREE-01). In R1 (ADR-0055), ship no
+  model import. From R3 (ADR-0071, ADR-0084), compliant custom dense model
+  import (`BYOM`, REQ-USER-MODELS, gated by `BYOM-01`); from R4 (ADR-0081),
+  import and choice of the project's openly tuned releases as files the user
+  downloads (REQ-MODEL-CHOICE); from R5 (ADR-0087), opt-in local-only pair
+  collection and self-export; and R6 (ADR-0088, sketch) adds only an optional
+  one-time paid automation of the identical R5 workflow (zero private build
+  dependencies in `unpolar`, OSS-01). R1–R5 closures hold zero billing,
+  StoreKit, or upload code and never download a model.
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Bundled site plugins (`x` and `instagram`, `ADR-0062`) live in

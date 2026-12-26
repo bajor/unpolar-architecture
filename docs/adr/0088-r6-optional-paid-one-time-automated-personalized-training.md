@@ -1,0 +1,140 @@
+---
+type: ADR
+status: Accepted
+amends: "0081, 0084, 0087"
+---
+# ADR-0088: Open Release R6 (sketch) for optional one-time paid automation of personalized model training
+
+## Context
+
+**[user requirement, 2026-12-26 UTC]** The product owner decided to amend the
+blanket ban on paid / Premium features from
+[ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md) and open a
+sketch sixth release, **R6**, strictly after R5:
+
+- **One-time paid convenience automation, never a subscription:** R6 introduces
+  an optional paid ("Premium") feature billed strictly as a **one-time /
+  pay-per-run fee** (no recurring subscription or monthly/annual paywall) that
+  automates exporting the user's R5 collected data and fine-tuning a
+  personalized dense model on that data for the user.
+- **Exact parity with the free R5 DIY workflow:** the paid R6 service automates
+  the **exact same pipeline** a user can already run themselves for free in R5
+  using their local self-export and `github.com/bajor/unpolar-post-training`
+  ([ADR-0087](0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+  Paying buys automation and managed compute, never proprietary model weights,
+  exclusive filters, or paywalled app capabilities.
+- **Sketch status:** R6 is intentionally recorded at sketch depth and blocked
+  behind a hard pre-implementation owner design gate
+  ([R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md))
+  that finalizes pricing, payment rail (StoreKit 2 consumable IAP vs
+  App-Review-compliant external web checkout), failure/refund policy, hosted
+  service topology, and GDPR Art. 9 / Apple App Privacy compliance before any
+  R6 implementation begins.
+
+## Decision
+
+1. **Open Release R6 (`{R1, R2, R3, R4, R5, R6}`) and amend ADR-0081's no-paid-feature rule [user requirement].**
+   - R1 (inference only), R2 (own Rust engine before DSS June 2027), R3 (BYOM,
+     Core ML ANE, imported sites, Sites/Models AI prompts), R4 (full CUDA
+     builds and project open model tuning on public datasets), and R5 (opt-in
+     local-only user pair collection, user self-export, external AI
+     pair-to-question attribution, and generalization-guarded external
+     fine-tuning) keep their exact scope, order, and 100% free & open-source
+     guarantees ([ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+     [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md),
+     [ADR-0087](0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+   - Zero payment, StoreKit, billing, entitlement, or R6 upload code may enter
+     any **R1–R5** release closure (`FREE-01`, `REL-01`).
+   - **Permanent invariants that stay forbidden in every release (including R6):**
+     - **Zero subscriptions:** no recurring billing, no subscription lock-out,
+       and no feature degradation if a user never pays or never pays again.
+     - **Zero paywalling of core or R1–R5 features:** downloading the app,
+       local filtering, user filters, own Rust engine, BYOM dense model import,
+       imported site documents, project openly tuned models, and the full R5
+       DIY local collection / self-export / external fine-tuning / offline
+       import flow stay permanently free and open source (`REQ-FREE`,
+       `REQ-OPEN-SOURCE`).
+     - **Zero background developer data collection or telemetry**, **zero
+       CloudKit/iCloud sync** (`REQ-CONFIG-SYNC`, `CFG-01`), and **zero in-app
+       training or attribution runtime** (`REL-01`).
+2. **Optional one-time paid automation of personalized training (`REQ-PAID-AUTO-TRAINING`, `PAID-01`) [user requirement, sketch].**
+   - Strictly in **R6**, alongside the free local self-export and "Copy AI
+     instructions" controls in the R5 Data Collection screen (once the user's
+     local pair count reaches readiness `>= M_min`), the app offers an optional
+     one-time paid action to automate exporting the local pair bundle and
+     running personalized model fine-tuning on the user's behalf.
+   - The UI states plainly (in `en` and `pl`) that the user can always export
+     and run the exact same pipeline themselves for free using R5 tooling.
+   - Exact pricing, payment rail (StoreKit 2 consumable IAP vs Apple-compliant
+     external web checkout), optional receipt-bound anonymous job recovery (no
+     mandatory persistent account), and transparent failure/withholding/refund
+     rules (including when `MEAS-04` blocks a degraded candidate or `ATTR-01`
+     quarantines too many pairs) are decided and owner-approved in
+     [R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md).
+3. **Exact parity with the public Apache-2.0 R5 pipeline (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`) [user requirement, design choice].**
+   - Every paid R6 run invokes the **exact same published Apache-2.0
+     `github.com/bajor/unpolar-post-training` R5 pipeline**
+     ([R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
+     [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
+     1. input schema check (`r5-local-export.schema.json`) and optional
+        `local-training scrub`,
+     2. AI pair-to-question attribution (`ATTR-01`, `R5-05`),
+     3. dense-only Mac fine-tuning + calibration + iOS derivation
+        ([ADR-0082](0082-dense-models-only-no-moe.md), `REQ-ONE-TRAINING`),
+     4. mandatory multi-domain generalization & anti-forgetting guard
+        (`MEAS-04`, `R5-06`) — refusing to deliver a degraded model, and
+     5. offline qualification via `decisions qualify` (`TOOL-01`).
+   - Delivered personalized models pass the exact same on-device admission,
+     Generalization Report display, atomic activation, and rollback path
+     (`ModelArtifactSource`, `MODEL-03`, `BYOM-04` / `077`).
+   - `github.com/bajor/unpolar`, `unpolar-inference`, `unpolar-sites`, and
+     `unpolar-post-training` remain 100% Apache-2.0 and build cleanly with zero
+     private build dependencies (`OSS-01`). The hosted R6 automation backend
+     (`github.com/bajor/unpolar-premium`, authorized in `R6-01`) is an external
+     operational service and is never a compile/build dependency of `unpolar`.
+4. **Explicit per-run consent, encrypted transit, and zero-retention ephemeral processing (`REQ-EPHEMERAL-TRAINING-TRANSFER`, `EPH-01`) [design choice, sketch].**
+   - A user who does not purchase and initiate an R6 run transmits zero bytes
+     to the developer (identical to R1–R5, `SEC-01`).
+   - Before any upload begins, the app renders an exact preview (pair count,
+     domains, active filter snapshots, byte size, SHA-256 digest, destination,
+     ephemeral retention window, and refund/withholding terms) and requires an
+     explicit **per-run transfer consent** disclosing that the bundle may
+     reveal political opinions (GDPR Art. 9) and names the processors involved.
+   - Bundles travel over TLS 1.3 with SHA-256 digest verification, execute in
+     an isolated single-user ephemeral compute job, are **never** mixed with
+     other users' data or R4 project training corpora, and are **purged
+     automatically** (`EPH-01`): uploaded pairs, attributed intermediates, and
+     temporary weights are deleted immediately upon run completion, and the
+     delivered personalized bundle is purged immediately after verified client
+     download or upon expiry of a short bounded TTL locked in `R6-01`.
+   - **Legal and Apple App Privacy boundary (`LEGAL-01`):** R1–R5 remain Apple
+     App Privacy **"Data Not Collected"**. Because R6 adds an optional
+     user-initiated paid transfer of export bundles and payment verification,
+     `R6-01` requires a dedicated legal, GDPR Art. 6/9, processor (Article 28 /
+     Chapter V), Apple App Privacy, and App Review (3.1.1 / 5.1.1) assessment
+     recorded at `platform/apple/shared/legal/r6-release-assessment.yaml`
+     ([section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission))
+     before any R6 code ships.
+
+## Consequences
+
+- `ADR-0081` is amended for **R6 only**: the blanket ban on all paid/Premium
+  features is narrowed to a permanent ban on **subscriptions**, paywalled core
+  or R1–R5 features, background developer data collection/telemetry, CloudKit
+  sync, and in-app training runtime. R1–R5 stay 100% free with zero billing or
+  upload code.
+- `ADR-0084` and `ADR-0087` are amended to extend the release identifiers to
+  `{R1, R2, R3, R4, R5, R6}` and attach R6's sketch cards (`R6-01`..`R6-05`)
+  strictly after R5 (`R5-04` and `R5-07`).
+- New requirements `REQ-PAID-AUTO-TRAINING`, `REQ-PAID-PARITY-OPEN-PIPELINE`,
+  and `REQ-EPHEMERAL-TRAINING-TRANSFER` are defined in
+  [section 2](../02-product-business-architecture.md#stable-requirement-references),
+  enforced by gates `PAID-01` and `EPH-01` in
+  [section 20](../20-enforcement.md#203-gate-catalog), and sketched across
+  cards `R6-01`..`R6-05` in [docs/r2-delivery/README.md](../r2-delivery/README.md).
+
+Acceptance: R1–R5 scopes, free guarantees, and `"Data Not Collected"` posture
+remain intact; R6 is registered across the roadmap, requirements, enforcement
+catalog, backlog DAG, Linear mirror plan, and validators with
+`verify_architecture.py all` and `next_ticket.py --check` passing with zero
+errors.

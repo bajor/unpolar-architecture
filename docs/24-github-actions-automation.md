@@ -22,10 +22,13 @@ so most failures never reach CI ([section 20](20-enforcement.md)).
 BUDGET-04. Examples below show the R1 workflow target (`ci.example.yml`,
 `nightly.example.yml`, `release.example.yml`) alongside the free R3 registry
 shape (`modules.example.yaml`). Earlier releases omit future jobs/dependencies
-rather than run empty suites. Builds measure inference and browsing; no
-release has collection, sync or export jobs, and the app builds never select
-training jobs, which run only in the training repository in R4
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+rather than run empty suites. Builds measure inference and browsing; no release has CloudKit sync or
+in-app training jobs (training jobs run only in `unpolar-post-training` in
+R4–R6, R5 `LCOL-01` local-collection tests activate in R5, and R6 `PAID-01`/
+`EPH-01` tests activate in R6;
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
 REL-01). R1 validates its bundled defaults inline via `071a`/`072a`, while
 `.github/workflows/model-artifact.yml` activates in R3+ and the training
 framework in R4.

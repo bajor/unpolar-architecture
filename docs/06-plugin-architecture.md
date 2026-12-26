@@ -4,9 +4,13 @@ status: Proposed
 ---
 # 6. Site plugins and site choice
 
-**[user requirement, 2026-12-21 UTC]** The plugin contract exposes item
-extraction and presentation only. No release has a minus or undo control,
-an OK-sample pool or any collection path ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087]**
+Across R1–R4 the plugin contract exposes item extraction and presentation only,
+with no minus/undo control, OK-sample pool, or collection path
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); in
+R5+ only an explicit per-device opt-in (`OFF` by default) adds a subtle local
+dislike icon with undo (`R5-02`, `LCOL-01`,
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 
 **[design choice]** unpolar acts on a website only through a site plugin for
 that website, and a plugin is one of two kinds.

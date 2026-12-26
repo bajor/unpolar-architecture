@@ -7,14 +7,22 @@ status: Proposed
 **[design choice]** Actors execute effects; domain functions only return immutable
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
-**[user requirement, 2026-12-21 UTC; amended 2026-12-24 UTC]** R1 infers and
-presents local filtering. R2 ships the project's own Rust engine. R3 adds
-compliant custom dense model import (including non-basal models), Core ML ANE,
-and imported site documents. R4 adds full CUDA builds and the models the
-project tunes in the open on public datasets, which the user downloads as
-release files and imports. No release collects, syncs or exports user data, and
-the app downloads no model
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+**[user requirement, 2026-12-21 UTC; amended 2026-12-24 and 2026-12-26 UTC]**
+R1 infers and presents local filtering. R2 ships the project's own Rust engine.
+R3 adds compliant custom dense model import (including non-basal models), Core
+ML ANE, and imported site documents. R4 adds full CUDA builds and the models
+the project tunes in the open on public datasets, which the user downloads as
+release files and imports. R5 adds explicit opt-in (`OFF` by default)
+local-only user pair collection, user-only local self-export, external AI
+pair-to-question attribution, and generalization-guarded external fine-tuning
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+R6 sketches an optional one-time paid (never subscription) automation of that
+exact same R5 export + personalized fine-tuning pipeline with explicit per-run
+consent and immediate zero-retention purge
+([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+No release has subscriptions, background developer collection/telemetry, iCloud
+sync, or in-app training, and R1–R5 make zero network requests for a model or
+user data ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
 ```text
@@ -88,9 +96,20 @@ degraded status, not a fabricated classification.
 
 ## Capture, synchronize and export
 
-Withdrawn by
+Withdrawn for R1–R4 by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-no release captures, syncs or exports what the user browses or marks.
+in R1–R4 no release captures, syncs, or exports what the user browses or marks.
+In **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+explicit per-device opt-in (`OFF` by default) captures bounded local pairs in
+App Group `Sensitive/` with user-only local self-export (`LCOL-01`) and zero
+developer upload. In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R6-01`), an optional one-time paid run may upload the previewed R5
+export bundle strictly after fresh per-run GDPR Art. 9 transfer consent to an
+isolated ephemeral worker executing the pinned public `unpolar-post-training`
+R5 pipeline (`PAID-01`), delivering the qualified dense bundle back into
+`ModelArtifactSource` and purging all uploaded/intermediate data immediately
+upon completion (`EPH-01`). CloudKit/iCloud synchronization stays forbidden in
+every release (`CFG-01`).
 
 ## Train, validate, activate and roll back
 

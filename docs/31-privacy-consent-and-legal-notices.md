@@ -5,12 +5,18 @@ status: Proposed
 # 31. Privacy, consent and legal notices
 
 **[design choice]** Keep local inference and the agreement in 31.5; the
-developer collects nothing in any release
+developer collects zero background data in any release, and receives zero user
+data at all across R1–R5
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 In R1–R4 the app stores no browsed or marked content; in R5 an explicit
 per-device opt-in (`OFF` by default) stores user-marked pairs strictly locally
-on the device, visible and exportable only by the user. The project's own corpora are cleaned before any
+on the device, visible and exportable only by the user; and in R6 (sketch,
+gated by `R6-01`), only an explicit user-purchased, per-run-consented one-time
+automated training run transmits the previewed R5 export bundle over TLS 1.3
+to an isolated ephemeral worker that executes the public R5 pipeline and
+purges all uploaded and intermediate data immediately upon completion (`EPH-01`). The project's own corpora are cleaned before any
 training run (31.3). Cleaning reduces exposure. It does not prove anonymity
 or lawfulness.
 **[verified]** GDPR requires lawful processing, data minimisation and appropriate
@@ -22,15 +28,22 @@ not legal clearance.
 
 ## 31.1 What the developer receives
 
-**Nothing, in any release** (REQ-NO-COLLECTION, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). No account,
-analytics, telemetry, advertising identifier, crash payload with content,
-model upload, browsed or marked content or model feedback reaches the
-developer. Every byte unpolar reads or stores stays on the device where it
-was made: nothing syncs (REQ-CONFIG-SYNC), and in R1–R4 nothing is exported
-(in R5 only an explicit, user-confirmed self-export copies opted-in local pairs
-to a destination the user chooses; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). The app
-downloads no model; a release file reaches it only when the user imports it
+**Zero background data in any release; zero user data at all across R1–R5**
+(REQ-NO-COLLECTION, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+No account, analytics, telemetry, advertising identifier, crash payload with
+content, or background browsing/model feedback reaches the developer in any
+release. In R1–R5 every byte unpolar reads or stores stays on the device where
+it was made: nothing syncs (REQ-CONFIG-SYNC), R1–R4 export nothing, R5 exports
+only via user-confirmed local self-export to a user-chosen destination, and
+R1–R5 download no model
 ([section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust)).
+In **R6 (sketch)**, users who never buy an optional one-time paid training run
+still transmit zero bytes to the developer; only an explicit user-purchased,
+per-run-consented run transmits the previewed `r5-local-export.schema.json`
+bundle for isolated ephemeral execution and immediate zero-retention purge
+(`REQ-EPHEMERAL-TRAINING-TRANSFER`, `EPH-01`).
 
 **[design choice]** Site plugins extract only an item's body text, never the
 author's name, handle, avatar, profile link, reply target, timestamps or
@@ -44,13 +57,20 @@ assessment. No developer receipt does not itself settle that role. The user's
 household exemption is not a blanket developer exemption. Section 31.9
 defines the processing-authority check for the project's corpora.
 
-**[user requirement, 2026-12-21 UTC; design choice for the check]** The App
-Privacy answer is "Data Not Collected" in every release ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). It
-holds only while the shipped app meets
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0088; design choice for the check]**
+The App Privacy answer is **"Data Not Collected" across R1–R5**
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+It holds only while the shipped app meets
 [Apple's collection definition](https://developer.apple.com/app-store/app-privacy-details/),
-including SDK behavior. This label is not a GDPR exemption. SEC-01 observes
-network, filesystem and diagnostics for egress; LEGAL-01 checks the label
-against that egress inventory.
+including SDK behavior. When **R6** introduces optional one-time paid
+automated training (`R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)),
+`platform/apple/shared/legal/app-privacy.yaml` and `r6-release-assessment.yaml`
+must be updated to disclose the optional user-initiated paid transfer and
+payment verification accurately rather than claiming `"Data Not Collected"` for
+R6. This label is not a GDPR exemption. SEC-01 observes network, filesystem
+and diagnostics for egress; LEGAL-01 checks the label against that egress
+inventory.
 
 ### Sensitive by default
 
@@ -81,12 +101,16 @@ models, model choices, and R5 local pairs.
 2. **Not in backups.** Every such file is excluded from iCloud Backup and
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
-3. **Stays under app protection until user-initiated R5 self-export.** No
-   release syncs or uploads sensitive data to the developer (`REQ-CONFIG-SYNC`,
-   `REQ-NO-COLLECTION`). In R1–R4 nothing is exported; in R5, user-initiated
-   self-export requires an exact preview and explicit user confirmation
-   disclosing that exported files leave app protection (and that handing them
-   to a third-party cloud AI assistant sends data to that provider).
+3. **Stays under app protection until user-initiated R5 self-export or R6
+   per-run-consented paid upload.** No release syncs or sends background
+   sensitive data (`REQ-CONFIG-SYNC`, `REQ-NO-COLLECTION`). In R1–R4 nothing
+   is exported; in R5, user-initiated self-export requires an exact preview
+   and explicit user confirmation disclosing that exported files leave app
+   protection (and that handing them to a third-party cloud AI assistant sends
+   data to that provider); in R6 (sketch), an optional one-time paid run
+   requires a fresh explicit per-run GDPR Art. 9 transfer consent matching the
+   exact preview digest before encrypted upload and immediate zero-retention
+   purge (`EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 4. **Never summarized for anyone else.** No statistics, counts or summaries of
    sensitive data ever leave the app (in R5 the local pair counter and
    readiness indicator are rendered on-device exclusively for the user). Logs,
@@ -220,10 +244,13 @@ and records no annotator data
 ## 31.5 Notices and consent before first use
 
 **[user requirement, 2026-11-12, amended 2026-12-21 and 2026-12-26]** One
-agreement, mandatory, before the app is used, and no other agreement in any
-release (REQ-INFORMED-CONSENT, gate LEGAL-01,
+mandatory agreement before first use (REQ-INFORMED-CONSENT, gate LEGAL-01,
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md));
+in R1–R5 there is no other agreement, and in R6 an optional paid automated
+training run additionally requires a fresh, explicit per-run GDPR Art. 9
+transfer consent (`EPH-01`) only if the user chooses to buy one.
 
 1. **The agreement.** The first launch of the containing app shows a
    plain-language summary followed by the full Terms of Use and Privacy
@@ -267,11 +294,21 @@ release (REQ-INFORMED-CONSENT, gate LEGAL-01,
      self-export them locally after preview and explicit confirmation (warning
      that exported files leave app protection and that passing them to a cloud
      AI provider shares them with that provider; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-3. **No other agreement.** Everything the agreement describes works without
-   another agreement: nothing is ever sent to the developer. An import
-   (sections 6 and 36) or an R5 user-initiated local self-export (31.7) shows
-   an exact preview and asks the user to confirm it; that confirmation is not
-   a separate agreement.
+   - **Added in R6 (sketch):** zero background collection and zero
+     subscriptions; all R1–R5 features (including DIY self-export and external
+     fine-tuning) remain permanently free; only if the user buys an optional
+     one-time paid automated training run and signs a fresh per-run GDPR Art. 9
+     transfer consent does the app upload the previewed R5 export bundle over
+     TLS 1.3 for isolated ephemeral execution and immediate zero-retention
+     purge (`PAID-01`, `EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+3. **Consent scope.** In R1–R5 everything the agreement describes works
+   without another agreement because nothing is ever sent to the developer. An
+   import (sections 6 and 36) or an R5 user-initiated local self-export (31.7)
+   shows an exact preview and asks the user to confirm it; that confirmation is
+   not a separate agreement. In R6, buying an optional one-time automated
+   training run requires a separate, explicit per-run GDPR Art. 9 transfer
+   consent (`EPH-01`) covering that single run's previewed bundle, named
+   processors, and zero-retention purge.
 4. **Consent record.** The `consent` module ([section 4](04-component-architecture.md#ownership-and-volatility))
    owns it. The app stores, on the device only, the agreement
    version, the SHA-256 of each document, the time and the app version. A
@@ -310,8 +347,14 @@ release (REQ-INFORMED-CONSENT, gate LEGAL-01,
      screen (local pair counter up to cap `N`, readiness indicator at
      `>= M_min`, pair inspector, delete controls, user-only local self-export,
      and local "Copy AI instructions" button; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-   No release has developer data collection, iCloud sync, or Premium
-   ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+   - **R6 (sketch, in addition):** optional one-time paid (never subscription)
+     **"Automated personalized training"** action beside free self-export in
+     Data Collection, with per-run preview, GDPR Art. 9 transfer consent, job
+     status, and Generalization Report / `ModelArtifactSource` handoff
+     ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+   No release has subscriptions, background developer telemetry/collection, or
+   iCloud sync ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+   [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 ## 31.6 Documents and store declarations
 
@@ -323,8 +366,8 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 
 | Document | Must state (split by shipped edition, [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 |---|---|
-| Terms of Use | **R1:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's TestFlight terms govern R1 external beta distribution (and Apple's standard EULA governs post-R1 App Store distribution, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R3+:** imported models and imported site documents are the user's responsibility |
-| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in any release, that imported site documents and models stay on the device where they were imported, and that the app downloads no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user (explicitly noting that exported files leave app protection and that handing them to a third-party cloud AI assistant sends them to that provider under its terms; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
+| Terms of Use | **R1:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's TestFlight terms govern R1 external beta distribution (and Apple's standard EULA governs post-R1 App Store distribution, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R3+:** imported models and imported site documents are the user's responsibility. **Added in R6 (sketch):** terms for the optional one-time paid automated training run (never a subscription), exact parity with free DIY R5, withholding/refund rules when `MEAS-04` blocks a model (`R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
+| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in R1–R5, that imported site documents and models stay on the device where they were imported, and that R1–R5 download no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user (explicitly noting that exported files leave app protection and that handing them to a third-party cloud AI assistant sends them to that provider under its terms; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). **Added in R6 (sketch):** zero background collection; only an explicit user-purchased, per-run-consented one-time automated training run transmits the previewed R5 export bundle (GDPR Art. 9 special-category data) to named ephemeral compute/payment processors for single-user execution and immediate zero-retention deletion (`EPH-01`, `R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 
@@ -332,8 +375,13 @@ Store declarations, checked at release (for TestFlight External Beta in R1 per [
 
 - **Privacy policy link** in App Store Connect (Beta App Information / Store listing) and inside the app
   (**[verified]** [App Review Guidelines 5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/)).
-- **Privacy label** "Data Not Collected" in every release (31.1, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
-  recorded in `platform/apple/shared/legal/app-privacy.yaml`.
+- **Privacy label** `"Data Not Collected"` across **R1–R5** (31.1,
+  [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+  recorded in `platform/apple/shared/legal/app-privacy.yaml`; updated in **R6**
+  (`R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+  to declare optional user-purchased ephemeral training transfer and payment
+  verification accurately.
 - **Privacy manifests** (`PrivacyInfo.xcprivacy`) in the app and the
   extension: no tracking or tracking domains, accurate data declarations, and an
   approved reason for every required-reason API the code uses. **[verified]**
@@ -386,8 +434,10 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 | LCOL-01 | R5 opt-in local-only pair capture (`OFF` by default), cap `N`, readiness indicator (`>= M_min`), inspection, deletion, and preview-confirmed local self-export with zero developer egress (31.7) |
 | CFG-01 | Nothing syncs and no release uses CloudKit |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
-| SEC-01 | No developer egress of user data, no model download from any local action, and no browsing-data persistence beyond the decision cache (in R1–R4) or opted-in `LCOL-01` stores and user-confirmed self-export (in R5) |
+| SEC-01 | Zero background developer egress in any release, no model download in R1–R5, and no browsing-data persistence beyond the decision cache (R1–R4), opted-in `LCOL-01` stores + user-confirmed local self-export (R5), or explicit per-run-consented `EPH-01` transfer (R6) |
 | DATA-01 | Processing authority for the project's corpora under 31.9, separately from detector results |
+| PAID-01 | R6 optional one-time paid automation (zero subscriptions, free R1–R5 DIY parity with public `unpolar-post-training`, `MEAS-04` withholding/refund handling) |
+| EPH-01 | R6 fresh per-run GDPR Art. 9 transfer consent, TLS 1.3 + digest verification, isolated single-user ephemeral compute, and verified automatic zero-retention purge |
 
 ## 31.9 Processing authority and external admission
 
@@ -400,15 +450,24 @@ A political topic is not automatically a person's political opinion. Conversely,
 names, distinctive quotations, filters and models can reveal personal
 or sensitive information after cleaning. Treat them under 31.1's safeguards.
 
-**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
-Processing authority is needed for the project's corpora in R4. The app sends
-no user data to the developer in any release (31.1), so no release needs a
-processor contract for developer-held user data. Before **R5** ships opt-in
-local storage of third-party post text (`LocalPairStore`, `R5-01` step 5), an
-explicit **R5 release assessment** (`platform/apple/shared/legal/r5-release-assessment.yaml`,
+**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md) and [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
+Processing authority is needed for the project's corpora in R4 and for optional
+user-initiated paid automated training runs in R6. Across R1–R5 the app sends
+no user data to the developer (31.1), so R1–R5 need no processor contract for
+developer-held user data. Before **R5** ships opt-in local storage of
+third-party post text (`LocalPairStore`, `R5-01` step 5), an explicit **R5
+release assessment** (`platform/apple/shared/legal/r5-release-assessment.yaml`,
 checked by `LEGAL-01`) must record the developer's controller/non-controller
 role and user household-exemption boundaries for device-local user-controlled
-storage and self-export. Before a project corpus is used, the privacy
+storage and self-export. Before **R6** ships optional one-time paid automated
+personalized training (`R6-01` step 4, `R6-05`), an explicit **R6 release
+assessment** (`platform/apple/shared/legal/r6-release-assessment.yaml`,
+checked by `LEGAL-01` and `APP-01`) must establish GDPR Art. 6 + Art. 9
+explicit per-run consent authority for user-uploaded pairs/filters (which may
+reveal political opinions), name every compute, AI-attribution, and payment
+processor with Article 28 contracts and Chapter V transfer safeguards, verify
+zero-retention purge (`EPH-01`), and reconcile Apple App Privacy and App Review
+3.1.1 / 5.1.1 disclosures. Before a project corpus is used, the privacy
 owner records the operation's roles, subjects, purpose, fields, Article 6
 basis and any Article 9 condition or Article 10 authority. The record also
 covers notices, rights, recipients, processors (31.3), international access
@@ -428,7 +487,8 @@ material or postpone the run when authority is unresolved. Embeddings and
 derived features are not assumed anonymous.
 
 **Acceptance:** LEGAL-01 checks the R1 release assessment at
-`platform/apple/shared/legal/r1-release-assessment.yaml` (and later
-release assessments when scoped). DATA-01 runs in the training repository
-and applies from the first corpus run in R4; no app release holds a corpus
-or a destination for user data.
+`platform/apple/shared/legal/r1-release-assessment.yaml` (and
+`r5-release-assessment.yaml` / `r6-release-assessment.yaml` when R5 / R6 are
+scoped). DATA-01 runs in the training repository and applies from the first
+corpus run in R4; R1–R5 app releases hold no corpus and no developer upload
+destination, and R6 uploads strictly after fresh per-run `EPH-01` consent.

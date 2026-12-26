@@ -1,7 +1,8 @@
 # Agent execution protocol
 
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
-2026-12-21 UTC by ADR-0081, and 2026-12-24 UTC by ADR-0084 / ADR-0085]**
+2026-12-21 UTC by ADR-0081, 2026-12-24 UTC by ADR-0084 / ADR-0085, and
+2026-12-26 UTC by ADR-0087 / ADR-0088]**
 R1 is inference-only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)):
 a `Deferred` card cannot run in R1. **R2** is engine-first before the June
 2027 talk, unblocked from `BYOM-01` (starting after R1's `065a` full-device
@@ -14,10 +15,16 @@ implementation card may start until the hard R3 pre-implementation design
 blocker [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
 is completed and owner-approved. **R4** is the project's open model tuning
 (plus full `windows-cuda`/`linux-cuda` engine builds `ENG-R4-01`); its cards
-run only in R4 after R3. No release has Premium, data collection, iCloud sync,
-export or personal training, and their cards are `Withdrawn`
+run only in R4 after R3. **R5** ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+adds opt-in (`OFF` by default) local-only user pair collection, local
+self-export, external AI attribution, and generalization-guarded external
+fine-tuning (gated by `R5-01`). **R6 (sketch)** ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+adds an optional one-time paid (never subscription) automation of the exact
+same R5 personalized training workflow (gated by `R6-01`). No release has
+subscriptions, background developer collection, CloudKit/iCloud sync, or
+in-app training, and legacy `COL-01`..`COL-03` / `P2-01` remain `Withdrawn`
 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-Older deferred steps never authorize R2/R3/R4 capabilities inside R1.
+Older deferred steps never authorize R2–R6 capabilities inside R1.
 
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
@@ -38,11 +45,14 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   whose status is `Deferred` or `Withdrawn`, and leave out the steps of a
   kept card that build or verify imported sites or model import. Keep
   `feedback-collection`, `device-sync`, `training-export`, training,
-  distillation, CloudKit and StoreKit out of the app and its dependency
-  closure in every release, and add no other model asset or
+  distillation, and CloudKit out of the app and its dependency closure in
+  every release, keep `local-collection` out of R1–R4 and `StoreKit` / billing
+  / `paid-training` out of R1–R5, and add no other model asset or
   `optional_host_permissions` in R1 (REL-01, SITE-01,
   [ADR-0064](../adr/0064-architecture-review-hardening.md),
-  [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+  [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
+  [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.
@@ -230,9 +240,11 @@ local commit SHA:
    `<ID>-bdd-*.md` (or inline in `<ID>.md` for newer cards without a separate
    `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
-3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
-   (imported sites, model import, `optional_host_permissions`) and zero scope
-   no release has (collection, training, sync, export, Premium),
+3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2–R6 scope leaks
+   (imported sites, model import, `optional_host_permissions`, `local-collection`,
+   `paid-training`, billing/StoreKit) and zero scope no release has
+   (subscriptions, background developer collection, CloudKit sync, in-app
+   training),
    zero local `features/content-filtering/sites/` plugin code in
    `github.com/bajor/unpolar`, zero `LINT-01` inline suppressions, no unapproved
    protected-path changes, and

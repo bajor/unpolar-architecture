@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1, R2, R3, R4 and R5 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1, R2, R3, R4, R5 and R6 delivery cards from their frontmatter."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
 R3_PROJECT = "R3 — BYOM, ANE and imported sites"
 R4_PROJECT = "R4 — open model tuning and CUDA"
 R5_PROJECT = "R5 — local opt-in collection, AI attribution and fine-tuning"
+R6_PROJECT = "R6 — optional one-time paid automated personalized training"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -67,6 +68,10 @@ R5_MILESTONES = {
     "R5-COL": "R5-COL · Local opt-in collection and self-export",
     "R5-FT": "R5-FT · AI pair attribution and generalization guard",
 }
+R6_MILESTONES = {
+    "R6-SVC": "R6-SVC · Design gate & ephemeral paid training automation service",
+    "R6-APP": "R6-APP · In-app one-time purchase, consented upload & model delivery",
+}
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
 
@@ -84,6 +89,8 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 def project_of(card: dict[str, Any]) -> str:
     rel = card.get("release")
+    if rel == "R6":
+        return R6_PROJECT
     if rel == "R5":
         return R5_PROJECT
     if rel == "R4":
@@ -94,12 +101,14 @@ def project_of(card: dict[str, Any]) -> str:
         return R2_PROJECT
     if card["source"] == "r1" and card["status"] != "Deferred":
         return R1_PROJECT
-    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5}}")
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5, R6}}")
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
     rel = card.get("release")
+    if rel == "R6":
+        return R6_MILESTONES[trail]
     if rel == "R5":
         return R5_MILESTONES[trail]
     if rel == "R4":

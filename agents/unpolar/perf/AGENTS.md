@@ -2,9 +2,12 @@
 
 On-device performance and energy benchmarks (section 29 of the architecture).
 Apply the release scope in section 20.3: inference and bundled-model budgets
-before R1 (ADR-0055), custom model qualification (`BYOM`) in R2 (ADR-0071),
-and import of the project's released models in R4 (ADR-0081); no release has
-collection, redaction or export checks, because none collects. Unmeasured
+before R1 (ADR-0055), own Rust engine (`PERF-13`/`TCB-01`) in R2 (ADR-0084),
+custom model qualification (`BYOM`) in R3 (ADR-0071, ADR-0084), import of the
+project's released models in R4 (ADR-0081), opt-in local pair collection in R5
+(ADR-0087), and optional one-time paid automation in R6 (ADR-0088); R1–R4 have
+no collection, redaction or export checks, and no release redacts on the
+device. Unmeasured
 applicable budgets fail; if `pico-t` fails
 R1 qualification, R1 ships macOS only rather than an empty iOS build
 (ADR-0064).

@@ -4,10 +4,17 @@ status: Proposed
 ---
 # 7. Contract-first component specification
 
-**[user requirement, 2026-12-21 UTC]** No release has a collection, sync,
-export, Premium or personal-training contract, and this catalog holds none
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). `ModelArtifactSource` is the single import path for the project's
-releases and for external models.
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
+In R1–R4 no release has a collection, sync, export, billing, or personal-training
+contract; R5 introduces opt-in local-only pair collection and user self-export
+contracts (`r5-local-pair-store.schema.json`, `r5-local-export.schema.json`,
+[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+and R6 sketches an optional one-time paid (never subscription) ephemeral
+automated training transfer contract (`r6-training-job.schema.json`, gated by
+`R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+CloudKit sync and subscriptions remain forbidden in every release.
+`ModelArtifactSource` is the single import path for the project's releases,
+external/R5 dense models, and R6 delivered personalized models.
 
 **[design choice]** These are normative language-neutral contracts for subsequent
 schema and binding PRs, not implemented APIs. Each feature owns its contracts
@@ -26,8 +33,10 @@ release wire schema, signed release trust and installation.
 Contracts apply at their [scheduled release](25-roadmap.md#254-releases-after-bootstrap):
 R1 is inference only, R2 ships the project's own modular Rust engine,
 compatible custom dense model import ships to everyone in R3 (gated by
-`BYOM-01`), and the project's training contracts (`local-training`) apply from
-R4.
+`BYOM-01`), the project's training contracts (`local-training`) apply from
+R4, R5 adds opt-in local pair collection and external user fine-tuning
+contracts (`R5-01`, `ADR-0087`), and R6 sketches optional one-time paid
+ephemeral automation contracts (`R6-01`, `ADR-0088`).
 
 The design uses domain-specific types, validated construction and separation of
 pure decisions from effect interpretation, consistent with suitable ideas in

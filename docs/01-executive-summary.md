@@ -15,16 +15,25 @@ project's own modular Rust engine before the June 2027 talk
 custom dense non-basal/basal model import gated by hard design blocker
 `BYOM-01`, Core ML ANE, and imported site documents; R4 adds full CUDA engine
 builds and the project's open tuning of models on public datasets in
-`github.com/bajor/unpolar-post-training`. Every release is free and open
-source, and no release has Premium, data collection or iCloud sync
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+`github.com/bajor/unpolar-post-training`; R5 adds opt-in (`OFF` by default)
+local-only user pair collection, user self-export, external AI
+pair-to-question attribution, and generalization-guarded external fine-tuning
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md));
+and R6 sketches an optional **one-time paid** (never subscription) automation
+of the exact same R5 personalized training pipeline
+([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+The core app and all R1–R5 capabilities remain permanently free and open
+source (Apache-2.0), and no release has subscriptions, background developer
+data collection/telemetry, iCloud sync, or in-app training
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 **[user requirement, 2026-12-17]** Until the owner's talk at Data Science
 Summit AI Edition in June 2027 the project ships R1 and then R2, and the talk
 shows the project's own engine, understood and optimized under the device
 limits and steered by measurement
 ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-**[user requirement, 2026-12-06; amended 2026-12-21 and 2026-12-24]** R1 is
+**[user requirement, 2026-12-06; amended 2026-12-21, 2026-12-24 and 2026-12-26]** R1 is
 inference only ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)); R2
 ships the project's own Rust engine after R1 and before the talk
 ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); imported
@@ -32,8 +41,14 @@ sites, Core ML ANE, and custom dense model import (gated by `BYOM-01`) wait
 for R3; full CUDA builds and open model tuning in
 `github.com/bajor/unpolar-post-training` wait for R4
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); and the
-[optimization program](34-inference-optimization.md) follows R1.
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); opt-in
+local-only user pair collection, self-export, external AI attribution, and
+generalization-guarded fine-tuning wait for R5
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md));
+optional one-time paid automation of that same R5 personalized training
+workflow is sketched for R6
+([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md));
+and the [optimization program](34-inference-optimization.md) follows R1.
 
 All production code will be written by coding agents. Humans approve
 requirements and decisions and review evidence. The architecture therefore puts
@@ -46,8 +61,11 @@ without a human unblocking the build.
 1. **The user writes the filters.** Each filter is a question for the model,
    the answers that hide an item and a threshold; content stays revealable
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
-2. **Local and private.** No browsing data leaves the device, and the app
-   stores none beyond the decision cache
+2. **Local and private.** No background browsing data leaves the device in any
+   release; in R1–R4 the app stores none beyond the decision cache, in R5 only
+   explicit user opt-in stores local pairs visible/exportable solely by the
+   user, and in R6 only an explicit user-purchased, per-run-consented run
+   transmits an R5 export bundle for ephemeral zero-retention training
    ([section 31](31-privacy-consent-and-legal-notices.md)).
 3. **Performance is correctness.** Hard memory and size caps per platform,
    checked from pre-commit to the device lab and enforced again at runtime
@@ -74,8 +92,8 @@ without a human unblocking the build.
 | Dim threshold in the editor | Keep the summed dim-answer probabilities, not the highest-answer rule; the user sets each question's threshold beside accessible help, and every question must have a dim and a non-dim answer | [ADR-0060](adr/0060-summed-dim-probability-and-threshold-help.md), [card 074](r1-delivery/tasks/074-filter-editor-and-try-it.md) |
 | Training | **Deferred to R4 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); R1, R2 and R3 train nothing (late R1 creates `github.com/bajor/unpolar-post-training` solely for weight-preserving BF16 vocab trim + Q4 quantization per [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)).** In R4 the project tunes basal models only on openly licensed public datasets with the public `github.com/bajor/unpolar-post-training`; only the Mac model is trained, with basal's own `basal-finetune`, `basal-export-gguf` and `basal-calibrate`, keeping the question in the prompt; the iPhone and iPad model is derived from it with the same architecture, never trained on labels. The project runs its own training on rented RunPod GPUs, tests every model it releases on the required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) and publishes each release with what is needed to repeat it (REQ-OPEN-TRAINING) | [8.8](08-ml-architecture.md#88-open-model-tuning-on-public-datasets), [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0025](adr/0025-one-training-derived-ios-model.md), [ADR-0050](adr/0050-runpod-training-and-device-tests.md), [ADR-0065](adr/0065-single-mobile-floor-device.md), [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md) |
 | Model quality | **Deferred with training ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); R1 measures device cost and numerical drift, not answer quality.** Nobody labels anything. From R4 the pipeline measures every model it trains against the original it was trained from, on held-out items of the public datasets and a public test suite, and releases only a model it can show to be no worse. On the same test items it reports whether the new model is better, worse or not distinguishable from the project's previous release and from the one that measured best, which decides nothing. Every model passes the same device checks, and the user can reveal, roll back or remove it | [8.9](08-ml-architecture.md#89-measurement-against-the-original), [ADR-0047](adr/0047-measured-training-and-premium-model-history.md), [ADR-0048](adr/0048-compare-with-earlier-releases.md) |
-| Price and openness | Every release is free and open source (Apache-2.0), with no paid tier, account or closed repository: local filtering (R1), own Rust engine (R2), compliant custom dense model import (including non-basal models after `BYOM-01`, R3) and the project's openly tuned models (R4) | [2.1](02-product-business-architecture.md#21-one-free-product), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md) |
-| Privacy and consent | The developer receives no user data and the app collects, exports and syncs nothing, in any release; one mandatory agreement before first use | [31](31-privacy-consent-and-legal-notices.md), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) |
+| Price and openness | The core app and every R1–R5 capability are permanently free and open source (Apache-2.0) with zero subscriptions, accounts, or private build dependencies: local filtering (R1), own Rust engine (R2), custom dense model import and imported sites (R3), project openly tuned models (R4), and opt-in local pair collection, self-export, and DIY external fine-tuning (R5). R6 sketches an optional one-time paid (never subscription) automation of the exact same R5 personalized training pipeline | [2.1](02-product-business-architecture.md#21-one-free-product), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md), [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md) |
+| Privacy and consent | Zero background developer collection, telemetry, or iCloud sync in any release; in R1–R5 the developer receives zero user data (`Data Not Collected`); one mandatory agreement before first use, plus an explicit per-run GDPR Art. 9 transfer consent in R6 strictly when a user purchases an ephemeral one-time automated training run | [31](31-privacy-consent-and-legal-notices.md), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md), [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md) |
 | Sites | One bundled site plugin per website, X and Instagram in R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)), authored in `github.com/bajor/unpolar-sites` from the start of R1 and consumed by `github.com/bajor/unpolar` via immutable HTTPS releases in `github.com/bajor/unpolar-sites` pinned in `pnpm-lock.yaml` ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), while imported site documents, `documents/`, and YouTube remain deferred to R3+. From R3, the user can add a site unpolar does not ship by pasting one declarative site document, which bundled code interprets; the app downloads and executes nothing. Every supported site is on by default, including sites added by updates and imported sites, and the user turns each one off or on in the extension popup or the app; an explicit off is kept, and Safari's per-site access still gates each one | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md), [ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0041](adr/0041-sites-on-by-default.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md) |
 | Licensing | Only inputs usable commercially without anybody's approval | [14](14-licensing-strategy.md#commercial-use-register) |
 
@@ -86,7 +104,9 @@ without a human unblocking the build.
 | R1 | Apps and local filtering only, since 2026-12-06: the agreement, X and Instagram site controls ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)), local inference, user filters with their filter gates and "Try it" on typed text, dim/reveal and compatible prebuilt bundled defaults ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0055](adr/0055-inference-only-until-dss-2027.md)), concluding with an authorized **TestFlight external beta** release and static testing invitations on the project website (`https://bajor.github.io/unpolar-website/`, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)) rather than App Store publication; then the [optimization program](34-inference-optimization.md) until the talk |
 | R2 | **Own Rust Engine (Engine-first, immediately after R1 and before the June 2027 talk, unblocked from `BYOM-01`, [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** the project's modular Rust core on existing `ggml` kernels (`ENG-01`..`ENG-06`, `ENG-02a` type-level design, `tok-bpe-bytelevel`, Static Arena + `TCB-01` + correctness-first `FORM-01`/`FORM-02` in `FV-01`..`FV-03`, `PERF-13`, removing `llama.cpp` in `ENG-05`; deterministic inference is withdrawn by [ADR-0083](adr/0083-withdraw-deterministic-inference.md)) |
 | R3 | **BYOM, Core ML ANE, and Imported Sites (gated by the hard design blocker `BYOM-01`, after the talk or earlier if R2 finishes ahead of schedule, [section 36](36-custom-model-verification-and-import.md), [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0082](adr/0082-dense-models-only-no-moe.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** custom dense non-basal and basal model verification/import/choice/rollback (`BYOM-01`..`BYOM-06`, `077`, `FV-04`), optional Core ML / ANE (`MLState`) backend (`ANE-01`), and imported site documents (`080`..`082a`) |
-| R4 | **Full CUDA builds & open model tuning ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`) and basal models tuned on openly licensed public datasets with the public `github.com/bajor/unpolar-post-training`, measured against their originals and published with their recipe, dataset digests, run report, measurement record, datasheet and model card (REQ-OPEN-TRAINING); the user imports a release file and chooses the model on each device. No release has Premium, data collection or iCloud sync. The authoritative allocation is in section 25.4 |
+| R4 | **Full CUDA builds & open model tuning ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`) and basal models tuned on openly licensed public datasets with the public `github.com/bajor/unpolar-post-training`, measured against their originals and published with their recipe, dataset digests, run report, measurement record, datasheet and model card (REQ-OPEN-TRAINING); the user imports a release file and chooses the model on each device |
+| R5 | **Opt-in local pair collection, AI attribution & generalization guard ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)):** explicit opt-in (`OFF` by default) local-only user pair capture (`(disliked_post, random_previous_ok_post, active_filters_snapshot)` up to cap `N`), user-only Data Collection UI with readiness indicator (`>= M_min`), local self-export + "Copy AI instructions" (`URL-01`), external AI pair-to-question attribution (`ATTR-01`), and multi-domain generalization guard (`MEAS-04`) in `github.com/bajor/unpolar-post-training`; 100% free with zero developer data collection |
+| R6 | **Optional one-time paid automated personalized training — sketch ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md), gated by `R6-01`):** optional pay-per-run (never subscription) convenience automation of the exact same public R5 export + personalized fine-tuning pipeline (`PAID-01`) with explicit per-run GDPR Art. 9 transfer consent, encrypted transit, isolated ephemeral execution, and automatic zero-retention purge (`EPH-01`). All core and R1–R5 DIY capabilities remain permanently free. The authoritative allocation is in section 25.4 |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.
