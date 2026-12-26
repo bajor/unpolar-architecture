@@ -76,9 +76,15 @@ sketch sixth release, **R6**, strictly after R5:
      `github.com/bajor/unpolar-post-training` R5 pipeline**
      ([R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
-     1. input schema check (`r5-local-export.schema.json`) and optional
-        `local-training scrub`,
-     2. AI pair-to-question attribution (`ATTR-01`, `R5-05`),
+     1. input schema check (`r5-local-export.schema.json`) and **mandatory**
+        `local-training scrub` (enforcing GDPR Art. 5(1)(c) data minimization
+        on third-party post text before attribution or training, matching
+        `REQ-PII-REDACTION`),
+     2. AI pair-to-question attribution (`ATTR-01`, `R5-05`), defaulting to
+        the isolated local/worker attribution backend (zero external LLM API
+        calls; any external attribution processor ever authorized in `R6-01`
+        must enforce a contractual zero-data-retention guarantee audited under
+        `EPH-01`),
      3. dense-only Mac fine-tuning + calibration + iOS derivation
         ([ADR-0082](0082-dense-models-only-no-moe.md), `REQ-ONE-TRAINING`),
      4. mandatory multi-domain generalization & anti-forgetting guard
@@ -86,35 +92,55 @@ sketch sixth release, **R6**, strictly after R5:
      5. offline qualification via `decisions qualify` (`TOOL-01`).
    - Delivered personalized models pass the exact same on-device admission,
      Generalization Report display, atomic activation, and rollback path
-     (`ModelArtifactSource`, `MODEL-03`, `BYOM-04` / `077`).
-   - `github.com/bajor/unpolar`, `unpolar-inference`, `unpolar-sites`, and
-     `unpolar-post-training` remain 100% Apache-2.0 and build cleanly with zero
-     private build dependencies (`OSS-01`). The hosted R6 automation backend
-     (`github.com/bajor/unpolar-premium`, authorized in `R6-01`) is an external
-     operational service and is never a compile/build dependency of `unpolar`.
-4. **Explicit per-run consent, encrypted transit, and zero-retention ephemeral processing (`REQ-EPHEMERAL-TRAINING-TRANSFER`, `EPH-01`) [design choice, sketch].**
+     (`ModelArtifactSource`, `MODEL-03`, `BYOM-04` / `077`). `R6-01` locks the
+     signing/provenance mechanism (keeping offline `MODEL-06` project release
+     keys off any online R6 server) and the host topology reconciling macOS-only
+     `scrub`/`check`/`package` steps ([section 8.11](../08-ml-architecture.md#811-open-source-training-framework)
+     rule 4) with per-job ephemeral isolation (`EPH-01`).
+   - All first-party repositories — including `github.com/bajor/unpolar`,
+     `unpolar-inference`, `unpolar-sites`, `unpolar-post-training`, and the
+     external R6 automation service `github.com/bajor/unpolar-premium`
+     (authorized in `R6-01`) — remain **public and Apache-2.0** (`OSS-01`,
+     [section 14](../14-licensing-strategy.md)) so both `PAID-01` parity and
+     `EPH-01` purge code stay publicly auditable; `unpolar-premium` is never a
+     compile/build dependency of `unpolar`.
+4. **Explicit per-run consent, encrypted transit, bounded ephemeral processing, and GDPR Art. 7(3) cancellation purge (`REQ-EPHEMERAL-TRAINING-TRANSFER`, `EPH-01`) [design choice, sketch].**
    - A user who does not purchase and initiate an R6 run transmits zero bytes
      to the developer (identical to R1–R5, `SEC-01`).
    - Before any upload begins, the app renders an exact preview (pair count,
      domains, active filter snapshots, byte size, SHA-256 digest, destination,
-     ephemeral retention window, and refund/withholding terms) and requires an
+     ephemeral delivery TTL, and refund/withholding terms) and requires an
      explicit **per-run transfer consent** disclosing that the bundle may
-     reveal political opinions (GDPR Art. 9) and names the processors involved.
+     reveal political opinions (GDPR Art. 9) and names every processor involved.
+   - Client-side R6 state (`PaidJobSession` receipt-bound job token, per-run
+     transfer consent record, staged downloaded bundle, and imported
+     personalized model) lives strictly in App Group `Sensitive/` under
+     `PRIV-03` (`NSFileProtectionComplete`, backup-excluded, non-printable)
+     and is erased by local reset (`041a`).
    - Bundles travel over TLS 1.3 with SHA-256 digest verification, execute in
      an isolated single-user ephemeral compute job, are **never** mixed with
-     other users' data or R4 project training corpora, and are **purged
-     automatically** (`EPH-01`): uploaded pairs, attributed intermediates, and
-     temporary weights are deleted immediately upon run completion, and the
-     delivered personalized bundle is purged immediately after verified client
-     download or upon expiry of a short bounded TTL locked in `R6-01`.
-   - **Legal and Apple App Privacy boundary (`LEGAL-01`):** R1–R5 remain Apple
-     App Privacy **"Data Not Collected"**. Because R6 adds an optional
-     user-initiated paid transfer of export bundles and payment verification,
-     `R6-01` requires a dedicated legal, GDPR Art. 6/9, processor (Article 28 /
-     Chapter V), Apple App Privacy, and App Review (3.1.1 / 5.1.1) assessment
-     recorded at `platform/apple/shared/legal/r6-release-assessment.yaml`
-     ([section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission))
-     before any R6 code ships.
+     other users' data or R4 project training corpora, and follow strict
+     bounded-ephemeral deletion (`EPH-01`): uploaded pairs, active filter
+     snapshots, attributed intermediates, and temporary weights have **zero
+     post-run retention** (purged immediately upon run completion, failure, or
+     user-initiated mid-run cancellation/withdrawal under GDPR Art. 7(3)), and
+     the delivered personalized bundle is held strictly up to a short bounded
+     download TTL locked in `R6-01` and purged immediately upon verified client
+     download or TTL expiry.
+   - **Legal, third-party post-author data, and Apple App Privacy boundary (`LEGAL-01`):**
+     R1–R5 remain Apple App Privacy **"Data Not Collected"**. Because R6
+     transmits third-party post text (`disliked_post` and
+     `random_previous_ok_post`, whose authors cannot be consented for by the
+     uploading user per [section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission))
+     alongside the user's filter snapshots and payment receipts to a
+     developer-operated service, `R6-01` requires formal GDPR counsel review
+     establishing lawful Art. 6 + Art. 9 authority for **both** the uploading
+     user's data and third-party post-author text (with mandatory
+     `local-training scrub`), Article 28 / Chapter V processor contracts
+     (including ZDR terms for any external AI processor), Apple App Privacy
+     updates, and App Review 3.1.1 / 5.1.1 clearance recorded at
+     `platform/apple/shared/legal/r6-release-assessment.yaml` before any R6
+     code ships.
 
 ## Consequences
 

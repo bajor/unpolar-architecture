@@ -39,34 +39,43 @@ enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
    - Accept TLS 1.3 encrypted `r5-local-export.schema.json` uploads with exact
      SHA-256 digest verification and strict payload bounds matching
      `r6-training-job.schema.json`.
-   - Dispatch an isolated single-user ephemeral GPU worker executing **only**
-     the pinned public `R6-02` container image from
-     `github.com/bajor/unpolar-post-training` (zero shared volumes across jobs,
+   - Dispatch an isolated single-user ephemeral worker following the `R6-01`
+     host topology (including verified VM/snapshot wipe/reset between jobs if
+     macOS hosts are used for `scrub`/`qualify`/`package`) executing **only**
+     the pinned public `R6-02` runner from `github.com/bajor/unpolar-post-training`
+     with mandatory `local-training scrub` and the isolated local/worker
+     attribution backend by default (or contractual ZDR verification for any
+     `R6-01`-approved external AI processor; zero shared volumes across jobs,
      zero access to R4 project corpora, zero reuse of customer pairs).
-3. **Verified delivery & automatic zero-retention purge (`EPH-01`):**
-   - Expose status polling and authenticated, digest-verified download of the
-     qualified dense model bundle + Generalization Report (compatible with
+3. **Verified delivery, GDPR Art. 7(3) mid-run cancellation & bounded-ephemeral purge (`EPH-01`):**
+   - Expose status polling, mid-run cancellation/withdrawal (GDPR Art. 7(3),
+     aborting the worker immediately and triggering immediate input/intermediate
+     purge), and authenticated, digest-verified download of the qualified dense
+     model bundle + Generalization Report (compatible with
      `ModelArtifactSource` / `BYOM-04`).
-   - Automatically purge uploaded pairs, attributed intermediates, and temporary
-     weights immediately upon job completion (pass or fail), and purge the
+   - Automatically purge uploaded pairs, active filter snapshots, attributed
+     intermediates, and temporary weights immediately upon job completion,
+     failure, or mid-run cancellation (zero post-run retention), and purge the
      delivered artifact immediately after verified download or expiry of the
      short bounded TTL locked in `R6-01`, writing a content-free purge audit
      record.
 
 ## Verification and acceptance
 
-- Automated service tests (`PAID-01`, `EPH-01`):
+- Automated service tests (`PAID-01`, `EPH-01`, `OSS-01`):
   - **B1.** Valid one-time receipt + synthetic export runs the exact pinned
-    `R6-02` image and delivers a digest-verified dense bundle + Generalization
-    Report.
+    `R6-02` runner with mandatory `local-training scrub` and delivers a
+    digest-verified dense bundle + Generalization Report.
   - **B2.** Seeded `MEAS-04` failure withholds the model, triggers the `R6-01`
-    refund/credit path, and purges all uploaded/intermediate data.
+    refund/credit path, and purges all uploaded/intermediate data; mid-run
+    GDPR Art. 7(3) cancellation aborts execution and triggers the same purge.
   - **B3.** Cross-job isolation test proves job B cannot observe any byte from
-    job A, and post-completion + post-TTL storage scans find zero surviving
-    export pairs, filter snapshots, or intermediate weights (`EPH-01`).
+    job A (including across macOS host reset if used), and post-completion,
+    post-cancel, and post-TTL storage scans find zero surviving export pairs,
+    filter snapshots, or intermediate weights (`EPH-01`).
   - **B4.** Zero subscription APIs or persistent account requirements exist,
-    and `github.com/bajor/unpolar` has zero compile/build dependency on this
-    repository (`OSS-01`).
+    this repository is Apache-2.0, and `github.com/bajor/unpolar` has zero
+    compile/build dependency on it (`OSS-01`).
 
 ## Stop conditions
 

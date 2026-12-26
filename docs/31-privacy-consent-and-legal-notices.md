@@ -82,9 +82,11 @@ and filter snapshots they collect (R5, `REQ-LOCAL-PAIR-COLLECTION`) can reveal
 their political views, and unpolar cannot know in advance what a user will
 write (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). They are therefore handled as
 special-category data (political opinions, GDPR art. 9), together with the
-imported models, the two model-choice records, and (R5) `LocalCollectionChoice`
-and `LocalPairStore`: filter revisions, imported-site revisions, imported
-models, model choices, and R5 local pairs.
+imported models, the two model-choice records, (R5+) `LocalCollectionChoice`
+and `LocalPairStore`, and (R6) `PaidJobSession`, `PerRunTransferConsent`,
+staged downloaded bundles, and personalized models: filter revisions,
+imported-site revisions, imported models, model choices, R5 local pairs, and
+R6 job/consent state.
 
 1. **Stays on the device.** The boundary is who can read the data: only the
    user, on the device where it was made.
@@ -117,8 +119,9 @@ models, model choices, and R5 local pairs.
    diagnostics and crash reports never contain it: these types have no
    printable description.
 5. **Deletable.** Local reset and removal in Settings delete the user's
-   filters, sites, settings, and (in R5) opted-in `LocalPairStore` records and
-   `LocalCollectionChoice` on the device
+   filters, sites, settings, (in R5+) opted-in `LocalPairStore` records and
+   `LocalCollectionChoice`, and (in R6) `PaidJobSession`,
+   `PerRunTransferConsent`, and staged R6 downloads on the device
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
 
 ## 31.2 Redaction on the device before storage
@@ -462,12 +465,19 @@ role and user household-exemption boundaries for device-local user-controlled
 storage and self-export. Before **R6** ships optional one-time paid automated
 personalized training (`R6-01` step 4, `R6-05`), an explicit **R6 release
 assessment** (`platform/apple/shared/legal/r6-release-assessment.yaml`,
-checked by `LEGAL-01` and `APP-01`) must establish GDPR Art. 6 + Art. 9
-explicit per-run consent authority for user-uploaded pairs/filters (which may
-reveal political opinions), name every compute, AI-attribution, and payment
-processor with Article 28 contracts and Chapter V transfer safeguards, verify
-zero-retention purge (`EPH-01`), and reconcile Apple App Privacy and App Review
-3.1.1 / 5.1.1 disclosures. Before a project corpus is used, the privacy
+checked by `LEGAL-01` and `APP-01`) with formal GDPR legal counsel must
+establish lawful GDPR Art. 6 + Art. 9 processing authority for **both** (a) the
+uploading user's own filters and marks (explicit per-run consent, plus GDPR
+Art. 7(3) mid-run withdrawal/cancellation purge) and (b) **third-party
+post-author personal/political data** inside `disliked_post` and
+`random_previous_ok_post` (for which the uploading user cannot consent on
+behalf of third parties, requiring mandatory `local-training scrub` for
+Art. 5(1)(c) data minimization and explicit counsel-reviewed legal authority /
+DPIA), name every compute, AI-attribution (local worker default, or
+contractual ZDR if external), and payment processor with Article 28 contracts
+and Chapter V transfer safeguards, verify immediate post-job/cancellation
+deletion + bounded delivery TTL (`EPH-01`), and reconcile Apple App Privacy
+and App Review 3.1.1 / 5.1.1 disclosures. Before a project corpus is used, the privacy
 owner records the operation's roles, subjects, purpose, fields, Article 6
 basis and any Article 9 condition or Article 10 authority. The record also
 covers notices, rights, recipients, processors (31.3), international access
