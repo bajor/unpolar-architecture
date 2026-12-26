@@ -8,14 +8,15 @@ depends_on: ["R3-01"]
 owner_gate: false
 status: Deferred
 ---
-# R3-02. Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows, Linux, and hardware-restricted Android
+# R3-02. Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows and Linux
 
 **[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
 Builds, qualifies, and locks per-configuration `PERF-13` baselines in
-`github.com/bajor/unpolar-inference` for the R3 profiles approved in
+`github.com/bajor/unpolar-inference` for the desktop R3 profiles approved in
 [`R3-01`](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md):
-Windows x64, Linux x86_64, and hardware-restricted Android `arm64-v8a`, without
-modifying the `#![no_std]` `unpolar-core` or regressing any R2 Apple profile.
+Windows x64 and Linux x86_64 (macOS Chrome reuses the R2 `macos-decision`
+Metal/CPU engine), without modifying the `#![no_std]` `unpolar-core` or
+regressing any R2 Apple profile.
 
 ## Read first
 
@@ -31,39 +32,44 @@ modifying the `#![no_std]` `unpolar-core` or regressing any R2 Apple profile.
 ## Deliver
 
 1. **Pluggable backend adapters over shared `crates/ggml-sys` (`MOD-01`, `BUILD-01`):**
-   - Add the `R3-01`-approved desktop and Android backend adapter crates (such
-     as `backend-ggml-vulkan` for cross-vendor Windows/Linux/Android GPUs and,
-     if selected in `R3-01`, `backend-ggml-opencl` for Android Adreno) over the
-     single shared `crates/ggml-sys` without violating `MOD-01` crate DAG
-     isolation or adding hand-written kernels (`ADR-0075`).
+   - Add the `R3-01`-approved desktop backend adapter crate(s)
+     (`backend-ggml-cpu` and/or `backend-ggml-vulkan` for Windows and Linux —
+     dedicated CUDA stays in R5 `ENG-R5-01`) over the single shared
+     `crates/ggml-sys` without violating `MOD-01` crate DAG isolation or adding
+     hand-written kernels (`ADR-0075`).
    - Add declarative profiles in `engine-build-config.yaml` for:
      - `windows-decision` (`x86_64-pc-windows-msvc`: `.dll`/`.lib`/CLI,
-       `dumpbin /dependents` `BUILD-01` audit),
+       `dumpbin /dependents` `BUILD-01` audit), and
      - `linux-decision` (`x86_64-unknown-linux-gnu`: `.so`/`.a`/CLI, `ldd`
-       `BUILD-01` audit), and
-     - `android-decision` (`aarch64-linux-android`, ARMv8.2-A+ flags locked in
-       `R3-01`, `readelf -d` `BUILD-01` audit, `.so` for JNI/NDK).
+       `BUILD-01` audit).
 2. **CI cross-platform build matrix (`BUILD-01`, `MOD-01`, `TOK-02`):**
-   - Enable `windows-latest`, `ubuntu-latest`, and Android NDK (`aarch64-linux-android`)
-     build jobs in `unpolar-inference` CI driven by `cargo xtask build` and
+   - Enable `windows-latest` and `ubuntu-latest` build jobs in
+     `unpolar-inference` CI driven by `cargo xtask build` and
      `cargo xtask verify-artifact`, checking `forbidden_links`/`forbidden_symbols`
      and `MODEL-05` parity (`<= 0.01` vs `macos-cpu-ref`) on every target.
-3. **Owned floor device `PERF-13` baselines (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-PLATFORM-FLOOR`):**
-   - Register `floor-windows`, `floor-linux`, and `floor-android` rows in
+3. **Owned floor-laptop `PERF-13` baselines & no-dGPU optimization (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-PLATFORM-FLOOR`):**
+   - Register owned `floor-windows` and `floor-linux` no-dGPU laptop rows (as
+     admitted by `R3-01`, plus optional GPU comparison rows) in
      `engine-perf-matrix.yaml` for both `en` and `pl` (`storage_char_limit:
      1200`, `item_latency_p95_max_ms: 5000`), record owner-approved initial
      baselines, and verify zero regression on all existing R2 Apple rows.
+   - Run a measurement-driven **Windows/Linux engine optimization pass**
+     whenever no-dGPU floor laptops approach or exceed `5 s` p95 (CPU AVX2
+     vs Vulkan iGPU selection, threadpool sizing, `n_ubatch`, prefill/state
+     reuse tuning, and any `R3-01`-approved quantization/model profile
+     adjustment while preserving `MODEL-05` numerical parity `<= 0.01`),
+     logging every before/after delta in `docs/measurements/history/`.
 
 ## Verification and acceptance
 
-- All R3 engine profiles build cleanly from one `crates/ggml-sys`, pass
-  `MOD-01`, `BUILD-01`, `TOK-02`, and `MODEL-05` parity checks, and meet the
-  `<= 5 s` p95 EN+PL latency budget and memory caps on `floor-windows`,
-  `floor-linux`, and `floor-android` (`PERF-13`).
+- All `R3-01`-admitted desktop engine profiles build cleanly from one
+  `crates/ggml-sys`, pass `MOD-01`, `BUILD-01`, `TOK-02`, and `MODEL-05`
+  parity checks, and meet the `<= 5 s` p95 EN+PL latency budget and memory caps
+  on owned `floor-windows` and `floor-linux` hardware (`PERF-13`).
 - Inline behavioral tests (`@task-R3-02`, `@REQ-CROSS-PLATFORM-LIMITS`,
   `@REQ-PLATFORM-FLOOR`) verify ISA/memory admission and artifact contracts.
 
 ## Stop conditions
 
-Do not start before `R3-01` is owner-approved. Do not add BYOM, MoE, or
-training features. Any unowned target must stay `build-only` ("not measured").
+Do not start before `R3-01` is owner-approved. Do not add Android, BYOM, MoE,
+or training features. Any unowned target must stay `build-only` ("not measured").

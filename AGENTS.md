@@ -37,18 +37,16 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)).
    **R3** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
    [section 37](docs/37-cross-platform-and-browser-limits.md), gated by
-   `R3-01`) focuses solely on researching and measuring limits of other
-   platforms and browsers and building native versions for the most popular
-   viable OS × browser combinations (`Windows x64 × Chrome/Edge/Firefox`,
-   `Linux x86_64 × Firefox/Chrome`, `macOS × Chrome/Edge/Firefox`, and
-   hardware-restricted `Android arm64-v8a × Firefox/Edge`, alongside R1/R2's
-   `iOS/iPadOS/macOS × Safari`, excluding infeasible `Android × Chrome` where
-   stock Chrome has no extension support) — after the talk, or immediately if
-   R2 finishes ahead of schedule.
+   `R3-01`) focuses solely on researching and measuring limits of desktop
+   Google Chrome on `Windows 11 x64`, `macOS (Apple Silicon)`, and `Linux x86_64`
+   and building native versions for those three desktop Chrome combinations
+   (alongside R1/R2's `iOS/iPadOS × Safari` and `macOS × Safari`; Android,
+   Edge, and Firefox are excluded) — after the talk, or immediately if R2
+   finishes ahead of schedule.
    **R4** adds custom model import of any compliant dense non-basal or basal
    model after the hard R4 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
-   imported site documents — after R3 (`R3-06`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   imported site documents — after R3 (`R3-05`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
    withdraws deterministic inference). **R5** adds full
    `windows-cuda`/`linux-cuda` engine builds (`ENG-R5-01`,
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),

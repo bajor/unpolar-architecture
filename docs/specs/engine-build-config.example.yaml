@@ -160,7 +160,7 @@ uvocab_contract:
     - decisions-qualify-cli
     - containing-app-model-preparation
 
-# Cross-platform embedded Rust profile (reusable for iOS and future Android mobile; ADR-0085).
+# Embedded Rust profile for constrained targets (iOS/iPadOS; ADR-0085).
 embedded_profile:
   global_allocator: TrackingSystemAlloc  # non-default feature `global-tracking-alloc`; stable zero-alloc `thread_local! { static HOT_PATH_DEPTH: Cell<u32> = const { Cell::new(0) }; }` accessed via `.try_with()` ONLY (zero panic on thread teardown) + per-thread `HOT_PATH_VIOLATIONS_TLS` delta check; fail-open + atomic counter in prod
   opt_level: s
