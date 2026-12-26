@@ -15,6 +15,7 @@
 schema_version: 1
 release: R2
 build_config: engine-build-config.example.yaml
+record_schema: perf-matrix-record.schema.json
 default_languages: [en, pl]  # inherited when an entry omits `languages`; explicit empty `languages: []` is rejected (ADR-0076)
 workload_limits:
   # Standalone mirror of product perf/budgets.yaml (M-2026-12-09, ADR-0057)
@@ -67,14 +68,19 @@ device_pool:
 max_regression_pct:
   item_latency_p95_ms: null
   state_prefill_p95_ms: null
-  model_load_ms: null
+  model_load_warm_ms: null
+  model_load_cold_ms: null
   engine_peak_mib: null
 
-# Dual-baseline slow-creep guard and R1 reference reporting (ADR-0084, fixed by ADR-0085):
-# cumulative_anchor pins an explicit owner-approved milestone tag/SHA (POL-01)
-# so REL-02's per-merge MINOR tags never reset cumulative drift to 0%.
+# Per-row baseline bootstrap and dual-baseline slow-creep guard (ADR-0084, ADR-0085):
+# - PERF-R2-02 (owner_gate: true) records and owner-approves the initial pre-cutover
+#   per-row Rust baselines on ENG-04b (unblocking FV-03 and ENG-05) and calibrates
+#   macos-decision.allocator_slack_mib ahead of FV-03's blocking TCB-01.
+# - ENG-05 sets the post-removal milestone `cumulative_anchor` tag/SHA (POL-01) so
+#   REL-02's per-merge MINOR tags never reset cumulative drift to 0%.
 # Thresholds are split by metric type: % for latency, absolute MiB for memory,
-# and absolute ms band for warm model_load_ms jitter.
+# and absolute ms band for warm model_load_warm_ms jitter.
+baseline_bootstrap_policy: "PERF-R2-02 (owner_gate: true) approves initial per-row baselines on ENG-04b; ENG-05 sets cumulative_anchor"
 dual_baseline:
   cumulative_anchor: "<owner-approved milestone tag/SHA, initialized at ENG-05>"
   pre_anchor_policy: "skipped_pre_anchor until ENG-05 sets cumulative_anchor; hard FAIL if empty from ENG-05 onward"
@@ -83,19 +89,21 @@ dual_baseline:
     state_prefill_p95_ms_pct: 5.0
     ios_engine_peak_mib_abs: 1.0
     macos_engine_peak_mib_abs: 10.0
-    model_load_ms_abs: 25.0
-  report_reference_delta_vs_r1_b0: true
+    model_load_warm_ms_abs: 25.0
+  report_reference_delta_vs_r1_b0: true  # compares against B0-R1-065a engine bench/ baseline
 
 # Tail, fault, and warm-up guardrails (calibrated in PERF-R2-02; ADR-0085).
 tail_and_fault_caps:
   max_ru_majflt_delta: null  # calibrated in PERF-R2-02
   max_cold_to_warm_ratio: null  # calibrated in PERF-R2-02
   worst_case_3x313_pl_p99_ms_max: null  # calibrated in PERF-R2-02
+  wired_memory_delta_mib_max: null  # calibrated in PERF-R2-02 on floor-mac (bounded by steady ledger <= 272.29 MiB)
 
 metrics:
   - item_latency_p95_ms
   - item_latency_p99_ms
-  - worst_case_3x313_pl_ms
+  - worst_case_3x313_pl_p95_ms
+  - worst_case_3x313_pl_p99_ms
   - state_prefill_p95_ms
   # Fine-grained zero-cost TelemetrySink breakdown (PhaseTimingsUs, ADR-0085):
   - tokenize_us
@@ -107,26 +115,30 @@ metrics:
   - sync_us
   - cold_to_warm_ratio
   - ru_majflt
+  - mtl_current_allocated_mib  # macos-decision per-process MTLDevice.currentAllocatedSize
   - wired_memory_delta_mib  # macos-decision Metal residency-set audit (ADR-0085)
   - metal_gpu_execution_verified  # macos-decision PERF-08 MTL0 placement + GPU time > 0
   - post_tokens_at_storage_char_limit
   - prompt_fit_headroom_tokens
   - post_token_allowance_headroom_tokens
-  - model_load_ms
+  - model_load_cold_ms
+  - model_load_warm_ms
   - engine_peak_mib
   - certified_arena_mib
   - measured_residual_mib
   - tcb_headroom_mib
-  - native_alloc_slope_kib_per_iter
+  - native_alloc_delta_10_to_200_kib
+  - native_alloc_delta_100_to_200_kib
   - native_alloc_jitter_kib
   - model05_max_abs_prob_diff
-  - model05_max_abs_option_logit_diff
+  - model05_max_abs_centered_option_logit_diff
 
 configurations:
   - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile
     activation_release: R2
     profile: ios-decision
-    backend: backend-ggml-cpu-accelerate
+    backend: backend-ggml-cpu
+    backend_options: { blas: apple-accelerate }
     tokenizer: tok-bpe-bytelevel
     model: pico-t
     languages: [en, pl]
@@ -135,7 +147,8 @@ configurations:
   - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile-second
     activation_release: R2
     profile: ios-decision
-    backend: backend-ggml-cpu-accelerate
+    backend: backend-ggml-cpu
+    backend_options: { blas: apple-accelerate }
     tokenizer: tok-bpe-bytelevel
     model: pico-t
     languages: [en, pl]
@@ -153,7 +166,8 @@ configurations:
   - id: macos-cpu-ref/ggml-cpu-accelerate/bpe/pico-t/floor-mac
     activation_release: R2
     profile: macos-cpu-ref
-    backend: backend-ggml-cpu-accelerate
+    backend: backend-ggml-cpu
+    backend_options: { blas: apple-accelerate }
     tokenizer: tok-bpe-bytelevel
     model: pico-t
     languages: [en, pl]
@@ -162,7 +176,8 @@ configurations:
   - id: macos-cpu-ref/ggml-cpu-accelerate/bpe/basal-omni-pico/floor-mac
     activation_release: R2
     profile: macos-cpu-ref
-    backend: backend-ggml-cpu-accelerate
+    backend: backend-ggml-cpu
+    backend_options: { blas: apple-accelerate }
     tokenizer: tok-bpe-bytelevel
     model: basal-omni-pico
     languages: [en, pl]
