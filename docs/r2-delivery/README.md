@@ -295,9 +295,9 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
            |
            +--> [BYOM-02] -> [BYOM-03] -> [BYOM-04] (<- [077]) -> [BYOM-05]
            +--> [BYOM-06] (waits BYOM-02; gates BYOM-05, BYOM-07)
-           +--> [BYOM-04] + [BYOM-06] -> [BYOM-07] (AI model prompt, URL-01)
            +--> [FV-04] (waits BYOM-04)
            +--> [ANE-01], imported sites (080..082a; 081 -> [SITE-R3-01])
+           +--> [BYOM-04] + [BYOM-06] + [SITE-R3-01] -> [BYOM-07] (URL-01)
         [BMB-R2-01] + [REL-R2-01] --> [BMB-R3-01] (Bombadil Safari check again)
 
 R4 (open model tuning and full CUDA builds, after R3 ships):
@@ -471,11 +471,10 @@ Adds no R1 or R2 gate and keeps `InferencePort` unchanged.
 
 ### Imported sites AI authoring prompt (R3 Free)
 
-**[user requirement, 2026-12-26 UTC]** Adds a local **"Copy AI instructions to
-create your own site"** button on the R3 Import Site screen
-([081](../r1-delivery/tasks/081-site-import-and-list.md)) and introduces the
-shared `URL-01` freshness gate verifying every repository link embedded in the
-copied prompts.
+**[user requirement, 2026-12-26 UTC; [ADR-0086](../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
+Adds a local **"Copy AI instructions to create your own site"** button on the
+R3 Import Site screen ([081](../r1-delivery/tasks/081-site-import-and-list.md))
+and produces the shared `urls.json` manifest and `URL-01` freshness gate.
 
 - [SITE-R3-01 Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)](tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md) (builds on [081](../r1-delivery/tasks/081-site-import-and-list.md))
 

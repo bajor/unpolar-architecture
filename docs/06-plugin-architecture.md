@@ -246,10 +246,10 @@ the bundled plugin, and the document's own switch is disabled
 **[user requirement, 2026-11-25, amended 2026-11-26 and 2026-12-26]** The
 containing app imports; the extension never does. The app has no downloader: it
 shows a link to the published documents and the format guide in
-`github.com/bajor/unpolar-sites` plus a **"Copy AI instructions to create your
-own site"** button ([SITE-R3-01](r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md),
-copied locally to the clipboard with zero network requests and verified for URL
-freshness by `URL-01`), and the user pastes the text
+`github.com/bajor/unpolar-sites` plus a local **"Copy AI instructions to create
+your own site"** button ([SITE-R3-01](r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md),
+[ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md), verified
+by `URL-01`), and the user pastes the text
 ([ADR-0035](adr/0035-imported-site-plugins.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)).
@@ -257,20 +257,22 @@ freshness by `URL-01`), and the user pastes the text
 ```text
 Legend: --> next step; [ ] what the user sees; ( ) what the app does
 
-[documents link] --> [paste box] --> (decode and validate)
-  + [Copy AI instructions]                |         |
-                         refused: the field         v
-                         and the limit that    [preview: name, patterns,
-                         failed                 selectors, digest, and that
-                                                the app checked only its
-                                                format]
-                                                    |
-                                                    v
-                                                [confirm] --> (save, site on)
-                                                                  |
-                                                                  v
-                                         [site listed On; reads nothing until
-                                          Safari allows its hosts]
+[documents link or Copy AI instructions]
+         |
+         v
+    [paste box] --> (decode and validate)
+                         |         |
+        refused: the     |         v
+        field and the    |    [preview: name, patterns,
+        limit that       |     selectors, digest, and that
+        failed           |     the app checked only its format]
+                                   |
+                                   v
+                               [confirm] --> (save, site on)
+                                                 |
+                                                 v
+                        [site listed On; reads nothing until
+                         Safari allows its hosts]
 ```
 
 1. **Validation refuses, it never repairs.** A document that fails any rule is
