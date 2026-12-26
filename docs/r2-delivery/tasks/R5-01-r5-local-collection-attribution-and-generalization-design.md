@@ -36,7 +36,9 @@ starts.
    - Publish versioned JSON Schemas under `docs/specs/`:
      - `r5-local-pair-store.schema.json` defining each stored record: pair ID,
        timestamp, site/domain ID, bounded `disliked_post` text, bounded
-       `random_previous_ok_post` text (drawn from the same page), immutable
+       `random_previous_ok_post` text (strictly an earlier visible,
+       non-dimmed, unmarked post from the same page — defining the exact
+       refusal behavior when no eligible earlier post exists yet), immutable
        `active_filters_snapshot` (all active domain filters with questions,
        2–5 answers, hiding answers, and thresholds), and undo/tombstone state.
      - `r5-local-export.schema.json` defining the user-only self-export bundle
@@ -57,12 +59,19 @@ starts.
      ambiguous or conflicting multi-question pairs, provenance fields
      (`attribution_confidence`, `attribution_rationale`, `attribution_model`),
      and golden EN+PL multi-question benchmark thresholds required in `R5-05`.
-4. **Generalization & anti-forgetting contract (`MEAS-04`):**
-   - Select the openly licensed (`LIC-01` approved) multi-domain EN+PL
-     unseen-question evaluation datasets (supplementing HateCheck EN+PL),
-     define gated metrics (separation AUROC, balanced decision accuracy,
-     ECE/Brier calibration), paired bootstrap confidence level, and protected
-     non-degradation margins required in `R5-06`.
+4. **Generalization & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
+   - Select the openly licensed multi-domain EN+PL unseen-question evaluation
+     datasets (supplementing HateCheck EN+PL), register every selected dataset
+     as `approved` in the
+     [commercial-use register](../../14-licensing-strategy.md#commercial-use-register)
+     (`LIC-01`), and define gated metrics (separation AUROC, balanced decision
+     accuracy, ECE/Brier calibration), paired bootstrap confidence level, and
+     protected non-degradation margins required in `R5-06`.
+   - Specify the formal separation between R4 project releases (`ops/publish-run`,
+     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 external
+     user-run mode (`local-training attribute` / `finetune-user` /
+     `measure-generalization`, gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`,
+     never entering `ops/` project publication).
 5. **R5 privacy & consent boundary:**
    - Confirm updated R5 Terms/Privacy Policy wording (`LEGAL-01`) preserving
      Apple App Privacy "Data Not Collected" (zero developer collection, zero

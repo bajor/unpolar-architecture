@@ -332,15 +332,19 @@ R5 (opt-in local pair collection, AI attribution & gen guard, after R4):
                              |
    +-------------------------+-------------------------+
    v                                                   v
-[R5-02] -> [R5-03] -> [R5-04] (export + URL-01)    [L1-05] + [R5-01]
-                         |                              |
-                         |                              v
-                         |                          [R5-05] (ATTR-01)
-                         |                              |
-                         |                              v
-                         |                          [R5-06] (MEAS-04)
-                         |                              |
-                         +--------------> [R5-07] <-----+
+[R5-02] -> [R5-03]                                 [L1-05] + [R5-01]
+              |                                         |
+              |                                         v
+              |                                     [R5-05] (ATTR-01)
+              |                                         |
+              |                                         v
+              |                                     [R5-06] (MEAS-04)
+              |                                         |
+              |                                         v
+              |                                     [R5-07] (guide tag)
+              |                                         |
+              +---------------> [R5-04] <---------------+
+                                (export + URL-01)
 
 Not drawn: R3 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for

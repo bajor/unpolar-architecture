@@ -42,16 +42,19 @@ plus a full snapshot of all active filters at that moment.
      small, accessible, non-intrusive icon on each extracted post allowing the
      user to mark a post they dislike (with immediate undo reversing the
      capture).
-   - Keep a bounded in-memory ring buffer of prior unmarked posts already seen
-     on the current page (bounded strictly in count and by `item_text_byte_cap`
-     / `storage_char_limit`, cleared on navigation/disablement, never persisted
+   - Keep a bounded in-memory ring buffer of earlier **visible, non-dimmed,
+     unmarked** posts already seen on the current page (explicitly excluding
+     dimmed posts hidden by an active filter and previously marked posts;
+     bounded strictly in count and by `item_text_byte_cap` /
+     `storage_char_limit`, cleared on navigation/disablement, never persisted
      on its own).
 3. **Random previous OK-post pairing + full active filter snapshot:**
    - When the user clicks the icon on a disliked post, randomly select **one
-     earlier unmarked post** from the current page's bounded ring buffer as the
-     paired control (`random_previous_ok_post`; if no earlier unmarked post
-     exists yet on the page, handle cleanly per `R5-01`'s schema — never
-     fabricate text or pair the disliked post with itself).
+     earlier visible, non-dimmed, unmarked post** from the current page's
+     bounded ring buffer as the paired control (`random_previous_ok_post`).
+     If no eligible earlier post exists yet on the page (for example, on the
+     very first visible post), refuse to store an incomplete or self-paired
+     record and show a brief non-blocking notice explaining why.
    - In the native handler, atomically attach the current authoritative
      **snapshot of all active filters** on that device/domain (every question,
      2–5 answer choices, hiding answers, and threshold) from `FilterRevision`
@@ -66,8 +69,11 @@ plus a full snapshot of all active filters at that moment.
   - **B2.** With `LocalCollectionChoice == on`, marking a disliked post
     captures `(disliked_post, random_previous_ok_post, active_filters_snapshot)`
     bounded by `storage_char_limit`/`item_text_byte_cap`, where the control
-    post is strictly an earlier distinct unmarked post from the same page and
-    the snapshot matches every active filter question/answer/threshold.
+    post is strictly an earlier distinct visible, non-dimmed, unmarked post
+    from the same page (never a dimmed post) and the snapshot matches every
+    active filter question/answer/threshold; clicking the icon before any
+    eligible earlier post exists stores nothing and displays a non-blocking
+    notice.
   - **B3.** Pressing undo atomically reverses the pair capture so it never
     appears in the active pair count or export.
   - **B4.** Zero network requests (`SEC-01`) and zero CloudKit activity

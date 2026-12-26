@@ -46,17 +46,20 @@ data collection visible and exportable **only by the user**:
    - Marking a disliked post saves **one pair** locally on that device:
      1. the disliked post text (bounded by `storage_char_limit` /
         `item_text_byte_cap`),
-     2. **one randomly selected earlier unmarked post from the same page**
-        drawn from a bounded in-memory ring buffer (forming a balanced
-        negative/positive contrast pair from the same feed context), and
+     2. **one randomly selected earlier visible, non-dimmed, unmarked post from
+        the same page** drawn from a bounded in-memory ring buffer (excluding
+        dimmed or previously marked posts so contrast labels stay clean; if no
+        eligible earlier post exists yet on the page, the capture is refused
+        with a brief non-blocking notice instead of storing an incomplete
+        pair), and
      3. an immutable **snapshot of all active filters** on that device/domain
         at capture time (every question, answer list, hiding answers, and
         threshold).
-   - Pairs live strictly in the App Group `Sensitive/` store
-     (`NSFileProtectionComplete`, excluded from backups, `PRIV-03`), bounded by
-     a hard cap of **`N` pairs**, visible and deletable (single or all) only by
-     the user, and never transmitted to the developer (Apple App Privacy stays
-     "Data Not Collected").
+   - Pairs and `LocalCollectionChoice` live strictly in the App Group
+     `Sensitive/` store (`NSFileProtectionComplete`, excluded from backups,
+     `PRIV-03`), bounded by a hard cap of **`N` pairs**, visible and deletable
+     (single or all) only by the user, and never transmitted to the developer
+     (Apple App Privacy stays "Data Not Collected").
 3. **Data Collection UI, readiness indicator, user-only self-export, and AI instructions button [user requirement].**
    - The R5 **Data Collection** screen (reachable in Settings only in R5,
      visible only to the user) shows:
@@ -69,29 +72,44 @@ data collection visible and exportable **only by the user**:
      - full pair inspection, single-pair delete, and clear-all controls,
      - user-initiated **local self-export** (exact preview + digest + explicit
        confirmation via system file picker / AirDrop / share sheet, zero
-       developer upload, `SEC-01`), and
+       developer upload, `SEC-01`), explicitly warning that the exported file
+       leaves app protection and that handing it to a cloud AI provider sends
+       potentially political/personal data to that provider under its terms, and
      - a local **"Copy AI instructions to fine-tune your own model from
-       exported data"** button extending
+       exported data"** button ([R5-04](../r2-delivery/tasks/R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md),
+       depending on [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
+       so the tagged R5 guide exists before `URL-01` pins it) extending
        `platform/apple/shared/ai-instructions/urls.json` and `URL-01`
        ([ADR-0086](0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
 4. **External AI pair-to-question attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
    - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
-     ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)).
+     ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)),
+     defaulting to a **local on-machine model backend** (with an explicit
+     privacy warning if the user opts into a cloud backend, and optional local
+     `local-training scrub` beforehand).
    - Takes the user's exported `(disliked_post, random_previous_ok_post,
      active_filters_snapshot)` pairs, runs an auditable AI attribution step
      assigning each pair to the matching question(s) in its snapshot, outputs
      structured per-question pairs with attribution rationale/confidence, and
      explicitly quarantines or drops ambiguous/conflicting pairs instead of
      guessing silently.
-5. **Fine-tuning generalization & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) [user requirement, design choice].**
+5. **Fine-tuning generalization & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) and R5 user-run scope [user requirement, design choice].**
    - Lives in `github.com/bajor/unpolar-post-training`
      ([R5-06](../r2-delivery/tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)).
+   - **Separation from R4 project releases:** `OPEN-01`, `DATA-01`, `PRIV-01`,
+     `RUN-01`, and `MEAS-01` continue to govern the project's public-dataset
+     releases (`ops/publish-run`). R5 **user runs** (`local-training attribute`,
+     `local-training finetune-user`, `local-training measure-generalization`)
+     operate strictly offline/externally on the user's own exported bundle,
+     never enter `ops/` project publication, and are gated by `ATTR-01`,
+     `MEAS-04`, and `decisions qualify` (`TOOL-01`).
    - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md)) fine-tuned
      externally on attributed user pairs is evaluated against its starting
      model across:
      1. held-out attributed user pairs (strict zero-leakage group split), and
      2. a multi-domain, unseen-question EN+PL generalization & retention suite
+        approved in the [commercial-use register](../14-licensing-strategy.md#commercial-use-register)
         (beyond HateCheck alone), checking separation (AUROC), balanced
         decision accuracy, and calibration (ECE/Brier) via paired bootstrap
         lower bounds.
