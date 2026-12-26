@@ -489,7 +489,7 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 **[user requirement, 2026-12-21 UTC]** Adds deterministic Static Arena
 execution (`verify_plan`, `BoundedArenaBackend`, stable TLS `TrackingSystemAlloc`
 `0 B` Rust heap alloc during `eval_item`, plus backend-aware `libmalloc` guard),
-calibrated TCB residual validation (`contract/hardware-tcb.yaml`, blocking gate
+calibrated TCB residual validation (`formal/hardware-tcb.yaml`, blocking gate
 `TCB-01`), `Kani` + `Miri` + split `ASan`/`UBSan`/`TSan` + `cargo-fuzz` safety
 verification (`FORM-02`), 3-model TLA+ state-machine checking via `/statechart`
 (`FORM-01`), and anti-drift verification skills

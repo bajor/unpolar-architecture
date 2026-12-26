@@ -118,6 +118,8 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
                 errors.append(f"docs/specs/unpolar-ffi-abi.md: missing required ABI hardening `{req_tok}`")
         if "2 * (gdn_slot_bytes + kv_slot_bytes)" in abi_txt:
             errors.append("docs/specs/unpolar-ffi-abi.md: reintroduced doubled KV cache formula `2 * (gdn_slot_bytes + kv_slot_bytes)`")
+        if "uint8_t  _pad[5]" in abi_txt or "uint8_t _pad[5]" in abi_txt:
+            errors.append("docs/specs/unpolar-ffi-abi.md: UnpolarRuntimeInfo _pad[5] leaves 4 B implicit padding before u64 (use _pad[1])")
 
     # 3. qwen35-gguf-contract.yaml anti-regression
     qwen_path = specs_dir / "qwen35-gguf-contract.yaml"
@@ -155,7 +157,12 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
 
     # 6. Active R2 docs/cards/draft-skills anti-drift scan
     drift_targets = [
+        root / "docs" / "07-module-catalog-contracts.md",
         root / "docs" / "20-enforcement.md",
+        root / "docs" / "23-feature-maps-and-formal-verification.md",
+        root / "docs" / "29-device-performance.md",
+        root / "docs" / "36-custom-model-verification-and-import.md",
+        root / "docs" / "r2-delivery" / "README.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-formal" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-arch-sync" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "engine-perf-matrix" / "SKILL.md",

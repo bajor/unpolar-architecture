@@ -36,8 +36,8 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
   `docs/optimization-delivery/tasks/`; enforces `MOD-01`, `BUILD-01`, `TOK-02`,
   `FORM-01`, `FORM-02`, `TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`,
   `CFG-01`, and **mandatory `floor-mobile` + `floor-mac` blocking `PERF-09`**
-  (`PERF-R2-01`), while keeping R3 BYOM, imported sites, R4 training, and R5
-  collection strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
+  (`PERF-R2-01`), while keeping R3 BYOM, imported sites, R4 training, R5
+  collection, and R6 paid automation strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
   and branches `docs/r2-handoff-<id>` / `docs/r2-stop-<id>`. Multi-repo cards
   (`POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`) merge in deterministic upstream order
   (`unpolar-sites` -> `unpolar-inference` -> `unpolar` -> `unpolar-post-training`
@@ -343,16 +343,18 @@ at a blocker so the next fresh session starts cleanly:
 
 ## Linear Sync
 
-Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3, R4, and R5
-implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
+Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3, R4, R5, and
+R6 implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
 specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
 live in project `R1 — inference (DSS 2027)`; `release: R2` engine-first cards
 plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine (DSS 2027)`;
 `release: R3` BYOM, ANE and imported site cards live in `R3 — BYOM, ANE and imported sites`;
 `release: R4` open model tuning and CUDA cards live in `R4 — open model tuning and CUDA`;
-and `release: R5` opt-in local pair collection, AI attribution, and generalization
-guard cards live in `R5 — local pair collection and attribution`
-(ADR-0081, ADR-0084, ADR-0087). Milestones are trail
+`release: R5` opt-in local pair collection, AI attribution, and generalization
+guard cards live in `R5 — local opt-in collection, AI attribution and fine-tuning`;
+and `release: R6` optional one-time paid automation sketch cards live in
+`R6 — optional paid automated personalized training`
+(ADR-0081, ADR-0084, ADR-0087, ADR-0088). Milestones are trail
 groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
 `blocked by` relations mirror `depends_on`. The card files stay the source of
 truth: Linear is a mirror, never a merge gate, and is never written while an

@@ -239,7 +239,7 @@ bytes (`steady_arena_mib + compute_arena_mib`, computed and checked by pure
 during `eval_item` enforced by `TrackingSystemAlloc`), and (2) calibrated
 external **TCB residuals** (OS handler/XPC baseline, upstream `ggml`/Metal
 driver and scratch buffers, clean `mmap` page-table overhead, and pre-hot-path
-allocator slack) declared in protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml).
+allocator slack) declared in `POL-01`-protected [`formal/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml).
 Blocking gate **`TCB-01`** checks `engine_peak_mib - certified_arena_mib <= total_tcb_mib`
 on every `PERF-11` and `PERF-13` floor-device run so OS or upstream `ggml`
 memory growth is caught immediately rather than silently eroding headroom.

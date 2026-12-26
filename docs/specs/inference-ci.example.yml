@@ -166,10 +166,10 @@ jobs:
       UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install pinned nightly toolchain, rust-src, and matching clang version
+      - name: Install pinned nightly toolchain and matching clang version
         run: |
           NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
-          rustup toolchain install "${NIGHTLY_TOOLCHAIN}" --component rust-src
+          rustup toolchain install "${NIGHTLY_TOOLCHAIN}"
           cargo xtask check-formal --verify-clang-match
       - name: Run target-scoped Rust+C ASan and C/C++ ASan+UBSan harness (no CFLAGS leak into build.rs)
         run: |
@@ -195,7 +195,7 @@ jobs:
       TSAN_OPTIONS: "halt_on_error=1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install pinned nightly toolchain, rust-src, and matching clang version
+      - name: Install pinned nightly toolchain and matching clang version
         run: |
           NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
           rustup toolchain install "${NIGHTLY_TOOLCHAIN}" --component rust-src

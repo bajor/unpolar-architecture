@@ -144,7 +144,7 @@ Per [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md), R2
 engine-first design decisions (Rust workspace boundaries, `BUILD-01`
 configurator schema, `ENG-01` iPad spike criteria, `.uvocab` v1 /
 `tok-bpe-bytelevel`, dual-threshold `verify_plan`, pragmatic Rust type-level
-design `ENG-02a`, `contract/hardware-tcb.yaml` / `TCB-01`, and
+design `ENG-02a`, `formal/hardware-tcb.yaml` / `TCB-01`, and
 correctness-first `FORM-01`/`FORM-02`) are owned directly by R2 cards
 (`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `FV-01`, `FV-02`, `FV-03`) and do
 not block on `BYOM-01`.
