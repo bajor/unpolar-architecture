@@ -1,0 +1,12 @@
+Review commit `4e692deb6271faadf465b165530a86ca9d88121f` (`git diff origin/main...HEAD`) in `/Users/m/repos/current/unpolar-architecture`.
+
+Scope of the change:
+Per user requirement (2026-12-26), narrow Release R3 strictly to desktop Google Chrome on `Windows x64`, `macOS (Apple Silicon)`, and `Linux x86_64` alongside R1/R2 `iOS/iPadOS × Safari` and `macOS × Safari`, completely excluding Android, Edge, and Firefox. Consolidate R3 from 6 cards (`R3-01`..`R3-06`) to 5 cards (`R3-01`..`R3-05`), remove the Android companion card, and retarget R4 dependencies from `R3-06` to `R3-05`.
+
+Please check thoroughly (read-only; do NOT modify files):
+1. Are there any remaining stale references to `R3-06`, old R3 filenames, Android, Edge, or Firefox as active R3 targets (other than explicit exclusion explanations or pre-existing historical ADR-0076 context)?
+2. Are all technical facts about Chrome MV3, Chrome Native Messaging (`1 MiB` / `64 MiB`, open port keep-alive since Chrome 105, post-port-close 30 s idle SW teardown, `allowed_origins` pinning, macOS App Sandbox restriction requiring non-sandboxed Developer ID `arm64`-only `unpolar-host`), Windows/Linux hardware floors, and `PLAT-01` internally consistent across `ADR-0089`, `docs/37`, `docs/02`, `docs/20`, `docs/25`, `docs/r2-delivery/README.md`, and `R3-01`..`R3-05`?
+3. Are the R3->R4 DAG dependencies (`R3-01`..`R3-05` -> `BYOM-02`, `ANE-01`, `BMB-R4-01`, `077`, `080`), Linear project/milestone names (`linear_plan.py` vs `SKILL.md`), ASCII diagram column widths (`<= 80` cols), and REQ definitions (`docs/02` only) consistent and bug-free?
+4. Do any R1/R2/R4/R5/R6/R7 contracts or protections regress?
+
+Report confirmed findings categorized by severity (Critical / Major / Minor / Nit) with exact file paths and line numbers, or explicitly state "No confirmed findings" if clean.

@@ -1,0 +1,67 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MASTS6SVWD32CY1TB10N6YAC",
+  "strategy": "manual-commit",
+  "branch": "docs/r3-drop-android",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "README.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/25-roadmap.md",
+    "docs/37-cross-platform-and-browser-limits.md",
+    "docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md",
+    "docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
+    "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+    "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/077-model-import-and-rollback.md",
+    "docs/r1-delivery/tasks/080-site-document-contract.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md",
+    "docs/r2-delivery/tasks/BMB-R4-01-bombadil-safari-recheck-and-test-plan.md",
+    "docs/r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md",
+    "docs/r2-delivery/tasks/BYOM-02-generalized-decision-contract-and-cli.md",
+    "docs/r2-delivery/tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md",
+    "docs/r2-delivery/tasks/R3-02-r3-windows-linux-android-native-engine-builds.md",
+    "docs/r2-delivery/tasks/R3-02-r3-windows-linux-native-engine-builds.md",
+    "docs/r2-delivery/tasks/R3-03-r3-chrome-mv3-extension-and-native-messaging-host.md",
+    "docs/r2-delivery/tasks/R3-03-r3-shared-mv3-extensions-and-native-messaging-host.md",
+    "docs/r2-delivery/tasks/R3-04-r3-windows-linux-macos-desktop-builds-and-e2e.md",
+    "docs/r2-delivery/tasks/R3-05-r3-hardware-restricted-android-app-and-browser-extension.md",
+    "docs/r2-delivery/tasks/R3-05-r3-release-signoff-and-chrome-desktop-closure.md",
+    "docs/r2-delivery/tasks/R3-06-r3-release-signoff-and-multi-platform-closure.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 26,
+    "cache_creation_tokens": 85276,
+    "cache_read_tokens": 976500,
+    "output_tokens": 4635,
+    "api_call_count": 13
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
