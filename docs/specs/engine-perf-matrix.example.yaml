@@ -105,19 +105,19 @@ metrics:
   - worst_case_3x313_pl_p95_ms
   - worst_case_3x313_pl_p99_ms
   - state_prefill_p95_ms
-  # Fine-grained zero-cost TelemetrySink breakdown (PhaseTimingsUs, ADR-0085):
-  - tokenize_us
-  - graph_bind_us
-  - prefill_compute_us
-  - state_copy_us
-  - question_compute_us
-  - readout_us
-  - sync_us
+  # Fine-grained zero-cost TelemetrySink breakdown (metrics.phase_timings_us, ADR-0085):
+  - phase_timings_us.tokenize_us
+  - phase_timings_us.graph_bind_us
+  - phase_timings_us.prefill_compute_us
+  - phase_timings_us.state_copy_us
+  - phase_timings_us.question_compute_us
+  - phase_timings_us.readout_us
+  - phase_timings_us.sync_us
   - cold_to_warm_ratio
   - ru_majflt
   - mtl_current_allocated_mib  # macos-decision per-process MTLDevice.currentAllocatedSize
   - wired_memory_delta_mib  # macos-decision Metal residency-set audit (ADR-0085)
-  - metal_gpu_execution_verified  # macos-decision PERF-08 MTL0 placement + GPU time > 0
+  - backend_options.metal_gpu_execution_verified  # macos-decision PERF-08 MTL0 placement + GPU time > 0
   - post_tokens_at_storage_char_limit
   - prompt_fit_headroom_tokens
   - post_token_allowance_headroom_tokens
@@ -127,9 +127,9 @@ metrics:
   - certified_arena_mib
   - measured_residual_mib
   - tcb_headroom_mib
-  - native_alloc_delta_10_to_200_kib
-  - native_alloc_delta_100_to_200_kib
-  - native_alloc_jitter_kib
+  - native_alloc_stability.delta_10_to_200_kib
+  - native_alloc_stability.delta_100_to_200_kib
+  - native_alloc_stability.jitter_kib
   - model05_max_abs_prob_diff
   - model05_max_abs_centered_option_logit_diff
 

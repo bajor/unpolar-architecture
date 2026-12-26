@@ -90,12 +90,12 @@
         "model_load_cold_ms",
         "model_load_warm_ms",
         "cold_to_warm_ratio",
-        "prefill_ms",
-        "eval_ms",
+        "state_prefill_p95_ms",
+        "item_latency_p95_ms",
         "item_latency_p99_ms",
         "worst_case_3x313_pl_p95_ms",
         "worst_case_3x313_pl_p99_ms",
-        "ledger_phys_footprint_peak_mib",
+        "engine_peak_mib",
         "mtl_current_allocated_mib",
         "wired_memory_delta_mib",
         "certified_arena_mib",
@@ -113,12 +113,12 @@
         "model_load_cold_ms": { "type": "number", "minimum": 0 },
         "model_load_warm_ms": { "type": "number", "minimum": 0 },
         "cold_to_warm_ratio": { "type": "number", "minimum": 0 },
-        "prefill_ms": {
+        "state_prefill_p95_ms": {
           "type": "number",
           "minimum": 0,
           "description": "State prefill p95 latency in milliseconds (median across 3 fresh processes)."
         },
-        "eval_ms": {
+        "item_latency_p95_ms": {
           "type": "number",
           "minimum": 0,
           "description": "Per-item decision evaluation p95 latency in milliseconds (median across 3 fresh processes)."
@@ -126,10 +126,10 @@
         "item_latency_p99_ms": { "type": "number", "minimum": 0 },
         "worst_case_3x313_pl_p95_ms": { "type": "number", "minimum": 0 },
         "worst_case_3x313_pl_p99_ms": { "type": "number", "minimum": 0 },
-        "ledger_phys_footprint_peak_mib": {
+        "engine_peak_mib": {
           "type": "number",
           "minimum": 0,
-          "description": "Peak physical footprint in binary MiB (max across 3 fresh processes)."
+          "description": "Peak physical footprint (`ledger_phys_footprint_peak`) in binary MiB (max across 3 fresh processes)."
         },
         "mtl_current_allocated_mib": {
           "type": ["number", "null"],
@@ -147,7 +147,7 @@
         },
         "measured_residual_mib": {
           "type": "number",
-          "description": "ledger_phys_footprint_peak_mib - certified_arena_mib measured on empty-cache bench/ run."
+          "description": "engine_peak_mib - certified_arena_mib measured on empty-cache bench/ run."
         },
         "tcb_headroom_mib": {
           "type": "number",

@@ -174,11 +174,12 @@ def facts_of(card: dict[str, Any], deps: list[str], bdd: dict[str, Any] | None) 
 
 def description_of(root: Path, card: dict[str, Any], deps: list[str], bdd: dict[str, Any] | None) -> str:
     rel = card.get("release") or "R1"
-    updater = (
-        "The `implement-next-r1-ticket` skill updates this issue."
-        if rel == "R1"
-        else f"The delivery skill (`next_ticket.py --release {rel}`) updates this issue."
-    )
+    if rel == "R1":
+        updater = "The `implement-next-r1-ticket` skill updates this issue."
+    elif rel == "R2":
+        updater = "The delivery skill (`next_ticket.py --release R2`) updates this issue once R2 activates."
+    else:
+        updater = f"This {rel} card is Deferred and has no active automated ticket selector yet."
     return "\n\n".join(
         [
             summary_of(root, card),

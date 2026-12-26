@@ -182,11 +182,13 @@ All arithmetic uses checked `u64` (`Bytes(u64)`) in `unpolar_core::plan_validato
 ```text
 align_up(n, a) = checked_mul(checked_add(n, a - 1) / a, a) // a power of 2
 
+conv_channels = d_inner + 2 * group_count * d_state  // convolved QKV width
 gdn_slot_bytes = 18 * (
-    align_up(d_inner * (d_conv - 1) * 4, tensor_align) +   // conv_state F32
-    align_up(n_heads * d_state * d_head * 4, tensor_align) // s_state    F32
+    align_up(conv_channels * (d_conv - 1) * 4, tensor_align) + // conv F32
+    align_up(n_heads * d_state * d_head * 4, tensor_align)     // s_state F32
 )
-kv_elem = n_ctx * n_kv_heads * d_head * kv_elem_bytes
+// Supports both unquantized (F32/F16) and block-quantized (Q8_0: 34 B / 32) KV
+kv_elem = QuantFormat::checked_tensor_bytes([d_head, n_kv_heads, n_ctx, 1])
 kv_slot_bytes = 6 * 2 * align_up(kv_elem, tensor_align)
 logits_bytes  = align_up(max_options * 4, tensor_align)    // max_options = 5
 
@@ -195,6 +197,12 @@ steady_arena_bytes = align_up(
     slab_align
 )
 ```
+
+- **GGUF/ggml verification (`ENG-04`):** `conv_channels` (`d_inner + 2 *
+  group_count * d_state`) matches the convolved `attn_qkv` channel width in
+  [qwen35-gguf-contract.yaml](qwen35-gguf-contract.yaml) and must be
+  cross-checked in `ENG-04` against `llama.cpp b12110`'s `r` recurrent-state
+  tensor dimensions on `basal-omni-pico-Q8_0.gguf` and `pico-t`.
 
 - **`slab_align` vs `tensor_align`:** `slab_align` aligns the contiguous slab
   backing allocation (`16,384 B` / `16 KiB` on Apple Silicon `aarch64`;

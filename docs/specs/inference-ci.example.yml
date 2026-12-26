@@ -53,13 +53,20 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned nightly toolchain, Miri, Kani, and cargo-fuzz (versions pinned in rust-toolchain.toml / FV-01)
+        run: |
+          NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
+          rustup toolchain install "${NIGHTLY_TOOLCHAIN}" --component miri --component rust-src
+          cargo install --locked kani-verifier --version "$(cat formal/kani-version.txt)"
+          cargo kani setup
+          cargo install --locked cargo-fuzz --version "$(cat formal/cargo-fuzz-version.txt)"
       - name: Parametric small-N Kani proofs (30-min hang guard per invocation)
         run: |
           timeout 30m cargo kani -p unpolar-core -p unpolar-admission
           timeout 30m cargo kani -p unpolar-ffi --no-default-features
           timeout 30m cargo kani -p unpolar-tokenizer --features kani-layout
       - name: Miri UB check on pure Rust slices and aligned buffers
-        run: cargo +nightly miri test -p unpolar-core -p unpolar-admission -p unpolar-tokenizer
+        run: cargo +"$(cat formal/nightly-toolchain.txt)" miri test -p unpolar-core -p unpolar-admission -p unpolar-tokenizer
       - name: Committed 250k cargo-fuzz corpus and BPE differential fuzzing
         run: cargo xtask check-fuzz --runs 250000
 
@@ -78,10 +85,15 @@ jobs:
       UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned nightly toolchain and rust-src
+        run: |
+          NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
+          rustup toolchain install "${NIGHTLY_TOOLCHAIN}" --component rust-src
       - name: Build and run ggml-sys (CPU) + C unpolar-ffi harness without global-tracking-alloc
         run: |
           # Deliberately omit `global-tracking-alloc` so ASan intercepts every allocation cleanly.
-          cargo +nightly test --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
+          NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
+          cargo +"${NIGHTLY_TOOLCHAIN}" test --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
           cargo xtask run-c-ffi-harness --sanitizer asan-ubsan
 
   linux-tsan:
@@ -98,10 +110,14 @@ jobs:
       TSAN_OPTIONS: "halt_on_error=1"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned nightly toolchain and rust-src for -Z build-std
+        run: |
+          NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
+          rustup toolchain install "${NIGHTLY_TOOLCHAIN}" --component rust-src
       - name: Build and run ggml-sys (CPU) + C unpolar-ffi harness under TSan (-Z build-std + rust-src)
         run: |
-          rustup component add rust-src --toolchain nightly
-          cargo +nightly test -Z build-std --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
+          NIGHTLY_TOOLCHAIN="$(cat formal/nightly-toolchain.txt)"
+          cargo +"${NIGHTLY_TOOLCHAIN}" test -Z build-std --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
           cargo xtask run-c-ffi-harness --sanitizer tsan
 
   macos-build-and-swift-sanitizers:
@@ -111,6 +127,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Apple Rust targets, pinned JRE/TLC, and Periphery
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin
+          cargo xtask bootstrap-formal-tools --tla --periphery
       - name: Build UnpolarEngine.xcframework and UnpolarReference.xcframework (BUILD-01)
         run: |
           cargo xtask build --config ios-decision

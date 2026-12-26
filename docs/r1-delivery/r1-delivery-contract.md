@@ -121,7 +121,7 @@ into three prerequisite tiers:
    enforcement), and `PERF-02` (`079`).
 
 Superseded gate `CMT-01` (replaced by `LINT-01` per ADR-0064), deferred nightly
-gate `PERF-07` (R2 host benchmarks), and manual/weekly advisory reporting
+retired gate `PERF-07` (superseded in R2 by `PERF-13` + blocking `PERF-09`), and manual/weekly advisory reporting
 check `PERF-12` (stage `—` in section 20.3, delivered by `P01a`/`P03c`/`066g`)
 are outside the blocking R1 gate set.
 
@@ -229,7 +229,7 @@ has collection, redaction of stored content, sync or export.
     `floor-mac` (`MacBook Air M4`), exercising `x` and `instagram` separately
     against the `5,000 ms` p95 target, `130 MB` iOS / `730 MB` macOS handler
     caps, and `600 MB` iOS / `900 MB` macOS model caps.
-  - Excluded until R2: `PERF-07` (host benchmarks) and imported-site document
+  - Retired / excluded from R1: `PERF-07` (retired in R2, superseded by `PERF-13` + blocking `PERF-09`) and imported-site document
     engine benchmarks.
 - **R1-only legal and beta wording:**
   - The mandatory R1 agreement (`LEGAL-01`) and project website (`WEB-01`)

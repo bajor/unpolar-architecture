@@ -10,7 +10,7 @@ entry_prerequisites:
 
 activation_checklist_after_065a:
   - "Confirm 065 (R1 TestFlight beta) and 065a (frozen B0-R1-065a baseline on unpolar-performance) are status: Done."
-  - "Flip all active R2 cards listed in active_r2_cards below from status: Deferred to status: Planned in docs/r2-delivery/tasks/ (and activate O12, O14, O15 once prerequisites close)."
+  - "Flip all 20 R2 cards in docs/r2-delivery/tasks/ listed in active_r2_cards below from status: Deferred to status: Planned (O12, O14, O15 already carry status: Planned in docs/optimization-delivery/tasks/ and unblock automatically once O09/ENG-05/ENG-05b/078c finish)."
   - "Update docs/r2-delivery/HANDOFF.md state from idle (awaiting 065a) to active R2 delivery."
   - "Run python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check and python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all."
 
@@ -20,8 +20,8 @@ delivery_tooling:
   readme_file: "docs/r2-delivery/README.md"
   task_directories:
     - "docs/r2-delivery/tasks"
-    - "docs/optimization-delivery/tasks"
-    - "docs/r1-delivery/tasks"  # read-only prerequisite lookup (065, 065a, O09, 078c)
+    - "docs/optimization-delivery/tasks"  # O12, O14, O15 (and prerequisite O09)
+    - "docs/r1-delivery/tasks"  # read-only prerequisite lookup (065, 065a, 078c)
 
 active_r2_cards:
   start_gates:
@@ -96,6 +96,6 @@ exit_criteria:
   unlocks_release: R3
   required_evidence:
     - "UnpolarEngine.xcframework and UnpolarReference.xcframework ship with zero llama.cpp/BasalRuntime linkage (BUILD-01, ENG-06, REL-01)."
-    - "All FORM-01, FORM-02, TCB-01, PERF-09, PERF-13, DEAD-01, ARCH-SYNC-01, CFG-01, and 078p real-load gates pass on the release candidate."
+    - "All FORM-01, FORM-02, TOK-02, TCB-01, PERF-09, PERF-13, DEAD-01, ARCH-SYNC-01, CFG-01, and 078p real-load gates pass on the release candidate."
     - "Frozen 3-device R2 baseline and combined R1->R2 trend chart published on github.com/bajor/unpolar-performance."
     - "Owner signs off REL-R2-01 distribution channel (TestFlight beta or public App Store per ADR-0069)."

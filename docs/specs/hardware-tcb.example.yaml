@@ -8,7 +8,8 @@
 # `product_reserve_mib: 2.00` strictly in `verify_plan`'s `plan_total_mib`) inside
 # PERF-11 and PERF-13 on floor-mobile and floor-mac:
 #   certified_arena_mib   = steady_arena_mib + compute_arena_mib
-#   measured_residual_mib = ledger_phys_footprint_peak_mib - certified_arena_mib
+#   measured_residual_mib = engine_peak_mib - certified_arena_mib
+#   (where engine_peak_mib is measured from kernel ledger_phys_footprint_peak)
 # and FAILS (blocking merge/release) whenever measured_residual_mib > total_tcb_mib,
 # requiring explicit recalibration under POL-01 and re-validation of `verify_plan`.
 # Not used in R1 (ADR-0055).
@@ -30,7 +31,8 @@ rule: >-
   imported BYOM models (ADR-0084, ADR-0085); BUDGET-03 requires non-null cites
   whenever measured_mib != null (while CalibratedTcb rejects measured_mib ==
   null in release builds); TCB-01 runs on empty-cache bench/ runs and enforces
-  (ledger_phys_footprint_peak_mib - certified_arena_mib) <= total_tcb_mib plus
+  (engine_peak_mib - certified_arena_mib) <= total_tcb_mib (where
+  engine_peak_mib is kernel ledger_phys_footprint_peak in MiB) plus
   0 B Rust hot-path alloc (per-thread stable TrackingSystemAlloc checked at
   HotPathGuard::drop / post-eval_item under strict-alloc-audit, never SIGABRT
   inside GlobalAlloc), backend-aware OS-scoped native alloc stability
