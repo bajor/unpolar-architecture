@@ -1,6 +1,6 @@
 ---
 name: verify-engine-formal
-description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-arena, crates/unpolar-tokenizer, crates/unpolar-ggml-spi, crates/unpolar-ggml-runtime, crates/ggml-sys, crates/unpolar-ffi, formal/kani, or formal/hardware-tcb.yaml. Runs MOD-01 modularity check, parametric Kani + Miri + split ASan/UBSan/TSan/CPU-only Swift sanitizers + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart on ubuntu-latest (FORM-01), checks per-module rebase-invariant module_tree_sha256 against covered files (refreshing only impacted proofs locally; full suite on PR CI), and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
+description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-arena, crates/unpolar-tokenizer, crates/unpolar-ggml-spi, crates/backend-ggml-cpu, crates/backend-ggml-metal, crates/unpolar-ggml-runtime, crates/ggml-sys, crates/unpolar-ffi, formal/kani, formal/tla, or formal/hardware-tcb.yaml. Runs MOD-01 modularity check, parametric Kani + Miri + split ASan/UBSan/TSan/CPU-only Swift sanitizers + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart on ubuntu-latest (FORM-01), checks per-module rebase-invariant module_tree_sha256 against covered files (refreshing only impacted proofs locally; full suite on PR CI), and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
 ---
 
 # verify-engine-formal (draft)
@@ -20,10 +20,13 @@ unavailable commands honestly.
   - `arena`: `<sha256>` -> `crates/unpolar-arena/src/**` (pure `ArenaSlicer` and `slab_align` vs `tensor_align` slicing math, zero `ggml-sys`, verified directly by `Kani` and `Miri`; depends on `core`)
   - `tokenizer`: `<sha256>` -> `crates/unpolar-tokenizer/src/**` (`.uvocab` v1 `mmap` `parse_layout`, `piece_hash_table` termination, `verify_canonical_sha256`, `<= 16 MiB` streaming compiler, BPE encoder; depends on `core`)
   - `ggml_spi`: `<sha256>` -> `crates/unpolar-ggml-spi/src/**` (`GgmlBackendProvider` trait boundary between `backend-ggml-*` and `unpolar-ggml-runtime`; depends on `core`, `ggml_sys`)
+  - `backend_cpu`: `<sha256>` -> `crates/backend-ggml-cpu/src/**` (CPU + Accelerate BLAS `GgmlBackendProvider`, `ggml_threadpool_t`/QoS; depends on `core`, `ggml_spi`, `ggml_sys`)
+  - `backend_metal`: `<sha256>` -> `crates/backend-ggml-metal/src/**` (Metal `GgmlBackendProvider`, `.mm` `@try/@catch`, `@autoreleasepool`, residency/no-copy alignment; depends on `core`, `ggml_spi`, `ggml_sys`)
   - `ggml_runtime`: `<sha256>` -> `crates/unpolar-ggml-runtime/src/**` (two-domain Static Arena `SteadyStateArena` + dry-run `ggml_backend_sched_reserve_size` / frozen compute scratch binding, `GraphProvider`, `arena_ptr + offset` bounds, non-faulting `BoundArena::drop`; depends on `core`, `admission`, `arena`, `ggml_spi`, `ggml_sys`)
   - `ggml_sys`: `<sha256>` -> `crates/ggml-sys/**` (pinned upstream `ggml/` FFI bindings, C++ `try/catch` + ObjC++ `.mm` `@try/@catch` shims, `ggml.patches[]` surface)
-  - `ffi`: `<sha256>` -> `crates/unpolar-ffi/src/**` (versioned `extern "C"` ABI contracts including `unpolar_engine_diagnostics` and `unpolar_engine_warmup`, stable TLS `.try_with()` fail-open `TrackingSystemAlloc` `0 B` hot-path guard; depends on `core`, `admission`, `tokenizer`, `ggml_runtime`)
+  - `ffi`: `<sha256>` -> `crates/unpolar-ffi/src/**` (versioned `extern "C"` ABI contracts including `unpolar_engine_diagnostics` and `unpolar_engine_warmup`, stable TLS `.try_with()` fail-open `TrackingSystemAlloc` `0 B` hot-path guard; depends on `core`, `admission`, `tokenizer`, `ggml_runtime`, `backend_cpu`, `backend_metal`)
   - `kani`: `<sha256>` -> `formal/kani/**` (sole legal path for `kani::assume(...)` annotations, protected under `POL-01`)
+  - `tla`: `<sha256>` -> `formal/tla/**` (`EngineSessionIsolation.tla` state-machine specification and invariants; depends on `core`)
   - `hardware_tcb`: `<sha256>` -> `formal/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`, outside `contract/` under `POL-01`)
 
 ## Steps

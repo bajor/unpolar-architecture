@@ -79,12 +79,17 @@ hardware-TCB calibration before `ENG-05` replaces `llama.cpp`
      item ID and language before any question evaluation);
    - `MonotonicGenerationNoStaleWrite` (superseded or timed-out generations
      never write results into the current generation);
-   - `CleanAfterResetOrEvict` (`Reset` and `Evict` always restore `ArenaState
-     = Clean` and clear active item/language bindings);
+   - `CleanAfterResetOrEvict` (`Reset` always restores `ArenaState = Clean`
+     and clears active item bindings — clearing all KV/GDN under `DualSlotCopy`,
+     or clearing post `seq0`/`seq1` + KV `[S..n_ctx)` while preserving
+     language-bound `seq_sys` + KV `[0..S)` under macOS-only
+     `MacSystemPrefix3Slot`; `Evict` always clears every slot including
+     `seq_sys`);
    - `MacSystemPrefixSlotImmutable` (when optional macOS-only
-     `PrefixReuseStrategy::MacSystemPrefix3Slot` is enabled, `seq_sys` holds
-     only the immutable language-specific system prefix and never contains
-     post-item state; absent and forbidden on `ios-decision`);
+     `PrefixReuseStrategy::MacSystemPrefix3Slot` is enabled, both GDN `seq_sys`
+     and unified KV `[0..S)` hold only the immutable system prefix for active
+     `sys_lang` and never contain post-item state; re-prefilled on EN↔PL
+     `LangSwitchReprefill`; absent and hard-rejected on `ios-decision`);
    paired with a stateful `proptest` trace-refinement suite driving the real
    `unpolar-ffi` handle while poisoning KV+GDN arena bytes between sessions
    ([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md),
@@ -127,17 +132,19 @@ hardware-TCB calibration before `ENG-05` replaces `llama.cpp`
    `create-formal-verification-skill` (from the draft, covering
    `crates/unpolar-core/src/**`, `crates/unpolar-admission/src/**`,
    `crates/unpolar-arena/src/**`, `crates/unpolar-tokenizer/src/**`,
-   `crates/unpolar-ggml-spi/src/**`, `crates/unpolar-ggml-runtime/src/**`,
-   `crates/ggml-sys/**`, `crates/unpolar-ffi/src/**`, `formal/kani/**`, and
-   `formal/hardware-tcb.yaml`), recording exact covered files as a
-   **per-module rebase-invariant `module_tree_sha256` map**
-   (`{ core, admission, arena, tokenizer, ggml_spi, ggml_runtime, ggml_sys,
-   ffi, kani, hardware_tcb }`) paired with the crate dependency matrix (so
-   local formal runs only re-verify proofs affected by modified modules — e.g.
-   editing `unpolar-tokenizer` never invalidates `unpolar-arena` or
-   `EngineSessionIsolation.tla` — while PR CI continues running the full
-   correctness-first suite), and wire per-module `module_tree_sha256` drift
-   detection + `MOD-01` verification into `verify_inference_contract.py`.
+   `crates/unpolar-ggml-spi/src/**`, `crates/backend-ggml-cpu/src/**`,
+   `crates/backend-ggml-metal/src/**`, `crates/unpolar-ggml-runtime/src/**`,
+   `crates/ggml-sys/**`, `crates/unpolar-ffi/src/**`, `formal/kani/**`,
+   `formal/tla/**`, and `formal/hardware-tcb.yaml`), recording exact covered
+   files as a **per-module rebase-invariant `module_tree_sha256` map**
+   (`{ core, admission, arena, tokenizer, ggml_spi, backend_cpu, backend_metal,
+   ggml_runtime, ggml_sys, ffi, kani, tla, hardware_tcb }`) paired with the
+   crate dependency matrix (so local formal runs only re-verify proofs affected
+   by modified modules — e.g. editing `unpolar-tokenizer` never invalidates
+   `unpolar-arena` or `formal/tla/EngineSessionIsolation.tla` — while PR CI
+   continues running the full correctness-first suite), and wire per-module
+   `module_tree_sha256` drift detection + `MOD-01` verification into
+   `verify_inference_contract.py`.
 
 ## Verification and acceptance
 

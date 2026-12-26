@@ -62,26 +62,32 @@ hybrid forward graph and sliced `lm_head` sit in
      (Phase 1 header admission reading dynamic `block_count` /
      `full_attention_interval` -> Phase 2 dry-run
      `ggml_backend_sched_reserve_size` with `K = graph_context_slots`
-     pre-allocated `ggml_context` buffers sized to `graph_size_cap: 1536` +
-     `mem_buffer != NULL, no_alloc = true`, reset via `ggml_reset` -> Phase 3
-     `verify_plan` with exact `compute_arena_bytes` + `K * graph_context`
-     metadata accounting -> Phase 4 `BoundArena::try_alloc_once` +
-     `PosixFd`/`MappedSlice` validation requiring `offset == 0` or `16 KiB`
-     aligned for Metal no-copy), plus `unpolar_engine_diagnostics` and
-     `unpolar_engine_warmup` (`bit0=metal_shaders`, `bit1=bounded_prefetch`).
+     pre-allocated `ggml_context` buffers sized to `64 * block_count` nodes
+     (`1536` for 24-layer R2 Qwen3.5) + `mem_buffer != NULL, no_alloc = true`,
+     reset via `ggml_reset` -> Phase 3 `verify_plan` with Domain B
+     `compute_arena_bytes = sched_reserve_bytes + K * graph_context_meta_bytes`
+     -> Phase 4 `BoundArena::try_alloc_once` + `PosixFd`/`MappedSlice`
+     validation requiring `offset == 0` or `16 KiB` aligned for Metal no-copy),
+     plus `unpolar_engine_diagnostics` and `unpolar_engine_warmup` (atomic
+     `CAS(FREE -> LEASED)` / `store(FREE)` leaving arena `Clean`;
+     `bit0=metal_shaders` rejected with `INVALID_ARG` on Metal-free profiles,
+     `bit1=bounded_prefetch`).
 2. Implement `crates/unpolar-ggml-spi` (`GgmlBackendProvider` trait between
-   `backend-ggml-*` and `unpolar-ggml-runtime`) and mutually independent thin
-   backend adapter crates (`MOD-01`, zero cross-backend imports, each verified
-   against `unpolar-testkit::assert_backend_provider_contract`) selected
-   exclusively via Cargo features from `engine-build-config.yaml` (existing
-   kernels only, none of the project's own). All `ggml` adapters share **one**
-   `crates/ggml-sys` crate pinned **strictly to `b12110`** through `ENG-05`,
-   with `GGML_NATIVE=OFF`, `cpu_isa.baseline = armv8.2-a+dotprod`,
-   `runtime_dispatch: []` on Apple Silicon R2 (preventing `SIGILL` on M1 while
-   keeping Apple Silicon dotprod baseline clean), `POL-01`-tracked
-   `ggml.patches[]` (`<= 5` active patches, each carrying a mandatory
-   `verify_test` regression test) for Apple Silicon QoS
-   (`pthread_set_qos_class_self_np`) and `ggml-alloc.c` capacity retention
+   `backend-ggml-*` and `unpolar-ggml-runtime`; neither `backend-ggml-*` nor
+   `unpolar-ggml-runtime` may `pub use unpolar_ggml_spi`, and `unpolar-ffi`
+   dispatches via a closed enum over concrete `GgmlRuntime<CpuBackend>` /
+   `GgmlRuntime<MetalBackend>` types) and mutually independent thin backend
+   adapter crates (`MOD-01`, zero cross-backend imports, each verified against
+   `unpolar-testkit` with optional feature `ggml-spi` for
+   `assert_backend_provider_contract`) selected exclusively via Cargo features
+   from `engine-build-config.yaml` (existing kernels only, none of the
+   project's own). All `ggml` adapters share **one** `crates/ggml-sys` crate
+   pinned **strictly to `b12110`** through `ENG-05`, with `GGML_NATIVE=OFF`,
+   `cpu_isa.baseline = armv8.2-a+dotprod`, `runtime_dispatch: []` on Apple
+   Silicon R2 (preventing `SIGILL` on M1 while keeping Apple Silicon dotprod
+   baseline clean), `POL-01`-tracked `ggml.patches[]` (`<= 5` active patches,
+   each carrying a mandatory `verify_test` regression test) for Apple Silicon
+   QoS (`pthread_set_qos_class_self_np`) and `ggml-alloc.c` capacity retention
    (`n_nodes_cap`/`n_leafs_cap` preventing graph-capacity shrink reallocs),
    plus C++ `try/catch` and ObjC++ `.mm` `@try/@catch (NSException *)` shims
    across `extern "C"`:

@@ -79,12 +79,16 @@ compile-time backend isolation and automated pre- and post-build verification
      `#[cfg(feature = "debug-tap")]` `DebugTap` in `ENG-04b`;
      [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
    - `crates/unpolar-testkit` (dev-only `[dev-dependencies]` crate forbidden in
-     production dependency graphs by `MOD-01`, hosting shared trait contract
-     suites `assert_tokenizer_contract<T: TokenizerEngine>()`,
-     `assert_executor_contract<E: ModelExecutor>()` [state isolation `A->B->A`,
-     cancel, `Dirty`, EN↔PL switch on `MockExecutor` and real backends], and
-     `assert_backend_provider_contract<B: GgmlBackendProvider>()`, plus
-     per-module micro-benchmarks)
+     all production dependency graphs and forbidden as a dev-dep of
+     `unpolar-core` by `MOD-01` to avoid Cargo duplicate-crate cycles; default
+     deps are `[unpolar-core]` only — zero `ggml-sys`/CMake so pure crates run
+     Miri and `dev-check` in `< 30 s` — hosting `assert_tokenizer_contract<T:
+     TokenizerEngine>()` and `assert_executor_contract<E: ModelExecutor>()`
+     [state isolation `A->B->A`, cancel, `Dirty`, EN↔PL switch on `MockExecutor`
+     and real backends], with `assert_backend_provider_contract<B:
+     GgmlBackendProvider>()` gated behind optional feature `ggml-spi` enabled
+     only by `backend-ggml-*` and `unpolar-ggml-runtime`, plus per-module
+     micro-benchmarks)
    - `crates/ggml-sys` (**single shared** CMake/FFI build crate pinned
      **exactly** to the `ggml/` subtree of `ggml-org/llama.cpp` tag `b12110`
      through `ENG-05`, parameterized by Cargo features `cpu`, `accelerate`,
@@ -102,10 +106,12 @@ compile-time backend isolation and automated pre- and post-build verification
      `unpolar_ffi.h` checked by `cargo xtask check-ffi-header`,
      `unpolar_abi_version() -> u32`, `struct_size` including in
      `UnpolarByteSource`, `unpolar_capabilities()` with caller `err_buf`,
-     `unpolar_engine_diagnostics()` (`UnpolarEngineDiagnostics` reading atomic
-     `HOT_PATH_VIOLATIONS` total/thread, `vbuffer_realloc_count`, and
-     `warmup_runs_completed`), `unpolar_engine_warmup()` (Metal shader warm-up
-     and `O13` bounded prefetch requiring a `FREE` lease),
+     `unpolar_engine_diagnostics()` (`UnpolarEngineDiagnostics` reading
+     process-wide `HOT_PATH_VIOLATIONS`, thread TLS, `vbuffer_realloc_count`,
+     and `warmup_runs_completed`), `unpolar_engine_warmup()` (atomic
+     `CAS(FREE -> LEASED)` / `store(FREE)` Metal shader warm-up and `O13`
+     bounded prefetch leaving arena `Clean`, rejecting invalid `flags` or
+     `bit0=metal_shaders` on Metal-free profiles with `INVALID_ARG`),
      `UnpolarByteSource` [`PathUtf8` | `PosixFd` | `Win32Handle` |
      `MappedSlice`], separate opaque structs `UnpolarTokenizer*` /
      `UnpolarTokenizerScratch*` / `UnpolarEngine*` / `UnpolarSession*`, raw
@@ -142,17 +148,21 @@ compile-time backend isolation and automated pre- and post-build verification
      `cargo xtask check-modularity` reads `modularity_policy` from
      `engine-build-config.yaml`, parses `cargo metadata --format-version 1` and
      `cargo tree` per crate, verifies every allowed/forbidden edge (`unpolar-core`
-     & `unpolar-admission` pure `#![no_std]`; `unpolar-arena` zero `ggml-sys`;
-     `unpolar-arena` zero `ggml-sys`/`unpolar-ggml-spi`; `unpolar-tokenizer`
+     & `unpolar-admission` pure `#![no_std]`; `unpolar-arena` zero
+     `ggml-sys`/`unpolar-ggml-spi`; `unpolar-tokenizer`
      zero `ggml-sys`/`unpolar-ggml-spi`/`unpolar-ggml-runtime`/backends;
      `unpolar-ggml-spi` only `[unpolar-core, ggml-sys]`; `unpolar-ggml-runtime`
-     zero `unpolar-tokenizer`/`unpolar-ffi`/`backend-ggml-*`; backends mutually
-     independent and depending on `unpolar-ggml-spi`; `unpolar-ffi` zero direct
-     `ggml-sys` or `unpolar-ggml-spi`; `unpolar-testkit` strictly
-     `[dev-dependencies]` only), runs independent `cargo check -p <crate>
-     --no-default-features` for every pure/independent crate, and audits
-     `Package.swift` targets for disjoint `LlamaRuntime` vs `UnpolarEngine`
-     linkage.
+     zero `unpolar-tokenizer`/`unpolar-ffi`/`backend-ggml-*` and zero
+     `pub use unpolar_ggml_spi` re-exports; backends mutually independent,
+     depending on `unpolar-ggml-spi` without re-exporting it; `unpolar-ffi`
+     zero direct `ggml-sys` or `unpolar-ggml-spi` (using closed enum dispatch
+     over concrete `GgmlRuntime<CpuBackend>` / `GgmlRuntime<MetalBackend>`
+     types, never `Box<dyn GgmlBackendProvider>`); `unpolar-testkit` strictly
+     `[dev-dependencies]` only, forbidden in `unpolar-core` dev-deps, and
+     keeping `ggml-spi` behind an optional feature), runs independent
+     `cargo check -p <crate> --no-default-features` for every pure/independent
+     crate, and audits `Package.swift` targets for disjoint `LlamaRuntime` vs
+     `UnpolarEngine` linkage.
    - **Pre-compile fail-fast checks (`BUILD-01` + `LIC-01`):** reject illegal
      platform/backend combos (e.g., `ios-decision` + `backend-ggml-metal` or
      `backend-ggml-cuda`), forbid `debug-tap` in release profiles
@@ -258,9 +268,10 @@ compile-time backend isolation and automated pre- and post-build verification
      modules, zero unjustified `#[allow(...)]`, and `<= 1,000` lines).
    - Extend `tools/lib/contract_checks.py` (`MODEL-08`) to watch
      `crates/unpolar-core/**` alongside `contract/**` (explicitly keeping
-     `formal/hardware-tcb.yaml`, `perf/perf-matrix-baselines/**`, and
-     `perf/parity-ref-b12110-*.jsonl` outside `contract/` under `POL-01` only
-     so recalibrations never force breaking `contract/VERSION` MAJOR bumps).
+     `formal/hardware-tcb.yaml`, `perf/perf-matrix-baselines/**`,
+     `perf/parity-ref-b12110-*.jsonl`, and `perf/debug-tap-ref-b12110-*.jsonl`
+     outside `contract/` under `POL-01` only so recalibrations never force
+     breaking `contract/VERSION` MAJOR bumps).
    - Update `tools/lib/policy_and_release.py`, `tools/protected-paths.yaml`,
      and `Tests/DecisionKitTests/InferenceRepositoryArchitectureTests.swift`
      to recognize the R2 Cargo workspace, `MOD-01` modularity gate, and

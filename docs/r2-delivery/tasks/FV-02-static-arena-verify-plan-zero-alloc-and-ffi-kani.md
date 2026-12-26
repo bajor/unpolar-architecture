@@ -86,11 +86,12 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
    - **Domain A — Steady State Arena:** owning `BoundArena` (no `'a`) consumes
      `VerifiedPlan` via `BoundArena::try_alloc_once(plan)` and allocates one
      pre-allocated contiguous slab aligned to `slab_align` (`16 KiB` / `4 KiB`)
-     for unified 1-slot KV cache + 2-slot 18-layer Gated DeltaNet recurrent/conv
-     states (`HybridStateSlots`) + option logits
-     (`ggml_backend_cpu_buffer_from_ptr` / Metal shared buffer) sliced strictly
-     by `unpolar_arena::ArenaSlicer` at `arena_base + plan.offset[i]` (with
-     `tensor_align = max(64, buft_align)` per tensor), with
+     for unified 1-slot KV cache + dynamic `gdn_layer_count` (18 on R2
+     `pico`/`pico-t`) 2-slot Gated DeltaNet recurrent/conv states (or 3 slots
+     under macOS-only `MacSystemPrefix3Slot`, `HybridStateSlots`) + option
+     logits (`ggml_backend_cpu_buffer_from_ptr` / Metal shared buffer) sliced
+     strictly by `unpolar_arena::ArenaSlicer` at `arena_base + plan.offset[i]`
+     (with `tensor_align = max(64, buft_align)` per tensor), with
      `ArenaState { Clean, Dirty }` and **non-faulting `BoundArena::drop`**
      ordering (`backend synchronize -> ggml_backend_buffer_free -> free slab`;
      active slots are zeroed in `reset()` while mapped and synchronized, never
@@ -98,14 +99,14 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
    - **Domain B — Frozen Compute Scratch & pre-allocated `ggml_context`:**
      query worst-case scratch size via dry-run
      `ggml_backend_sched_reserve_size` **before** calling `verify_plan`
-     (`RC-02`, `RC-16`), admit the resulting `compute_arena_bytes` (plus
-     `K * ggml_context` metadata for `graph_context_slots = K` and
-     `graph_size_cap: 1536`, preparing `GraphProvider` for `O12` `GraphCache`)
-     through `verify_plan`, reserve the scratch **once** at model load, and
-     reuse pre-allocated `ggml_context` buffers (`no_alloc = true`, reset via
-     `ggml_reset` per step) with zero `sched_reserve` or
-     `vbuffer_realloc_count == 0` during `eval_item` (readable via
-     `unpolar_engine_diagnostics`).
+     (`RC-02`, `RC-16`), admit Domain B `compute_arena_bytes =
+     sched_reserve_bytes + K * graph_context_meta_bytes` (`graph_context_slots
+     = K`, `graph_size_cap = 64 * block_count` = `1536` on 24-layer R2,
+     preparing `GraphProvider` for `O12` `GraphCache`) through `verify_plan`,
+     reserve the scratch **once** at model load, and reuse pre-allocated
+     `ggml_context` buffers (`no_alloc = true`, reset via `ggml_reset` per
+     step) with zero `sched_reserve` or `vbuffer_realloc_count == 0` during
+     `eval_item` (readable via `unpolar_engine_diagnostics`).
 3. Verify the **per-thread fail-open `TrackingSystemAlloc`** (non-default
    Cargo feature `global-tracking-alloc`) and **OS-scoped `MemoryTelemetry`**
    (`RC-03`, `FV-A03`, `FV-A04`):
