@@ -473,11 +473,14 @@ consent, plus GDPR Art. 7(3) mid-run withdrawal/cancellation purge) and (b)
 `random_previous_ok_post` (for which the uploading user cannot consent on
 behalf of third parties, requiring mandatory `local-training scrub` for
 Art. 5(1)(c) data minimization, recording whether external GDPR legal counsel
-is retained as in ADR-0064's Civil Comments precedent), name every compute,
-AI-attribution (local worker default, or contractual ZDR if external), and
-payment processor with Article 28 contracts and Chapter V transfer safeguards,
-verify immediate post-job/cancellation deletion + bounded delivery TTL
-(`EPH-01`), and reconcile Apple App Privacy and App Review 3.1.1 / 5.1.1
+is retained as in ADR-0064's Civil Comments precedent), name every compute
+infrastructure and payment processor with Article 28 contracts and Chapter V
+transfer safeguards (explicitly certifying **zero** external third-party AI/LLM
+API processors, since both data labeling/attribution and fine-tuned model
+verification run exclusively on local self-hosted open-weights teacher models
+inside the egress-blocked ephemeral worker), verify immediate post-job/cancellation
+deletion + bounded delivery TTL (`EPH-01`), and reconcile Apple App Privacy
+and App Review 3.1.1 / 5.1.1
 disclosures. Before a project corpus is used, the privacy
 owner records the operation's roles, subjects, purpose, fields, Article 6
 basis and any Article 9 condition or Article 10 authority. The record also

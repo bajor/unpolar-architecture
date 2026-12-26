@@ -105,10 +105,13 @@ App Group `Sensitive/` with user-only local self-export (`LCOL-01`) and zero
 developer upload. In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
 gated by `R6-01`), an optional one-time paid run may upload the previewed R5
 export bundle strictly after fresh per-run GDPR Art. 9 transfer consent to an
-isolated ephemeral worker executing the pinned public `unpolar-post-training`
-R5 pipeline (`PAID-01`), delivering the qualified dense bundle back into
-`ModelArtifactSource` and purging all uploaded/intermediate data immediately
-upon completion (`EPH-01`). CloudKit/iCloud synchronization stays forbidden in
+isolated, **egress-blocked** ephemeral worker executing the pinned public
+`unpolar-post-training` R5 pipeline (`PAID-01`) with strictly **local
+self-hosted open-weights teacher models** for data labeling (`ATTR-01`) and
+fine-tuned model verification (`MEAS-04`) — zero external third-party LLM API
+calls — delivering the qualified dense bundle back into `ModelArtifactSource`
+and purging all uploaded/intermediate data immediately upon completion
+(`EPH-01`). CloudKit/iCloud synchronization stays forbidden in
 every release (`CFG-01`).
 
 ## Train, validate, activate and roll back

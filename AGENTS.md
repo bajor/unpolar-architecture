@@ -60,8 +60,11 @@ permanently live and is never archived; after each architecture update,
    gated by `R6-01`) amends ADR-0081's blanket paid-feature ban strictly to
    offer an optional **one-time paid** (never a subscription) convenience
    automation of the exact same public R5 export + personalized fine-tuning
-   pipeline (`PAID-01`) with explicit per-run GDPR Art. 9 transfer consent and
-   zero-retention ephemeral execution (`EPH-01`). All core and R1–R5 DIY
+   pipeline (`PAID-01`) using strictly **local self-hosted open-weights teacher
+   models** for data labeling and fine-tuned model verification (zero external
+   third-party LLM API calls), with explicit per-run GDPR Art. 9 transfer
+   consent and egress-blocked zero-retention ephemeral execution (`EPH-01`).
+   All core and R1–R5 DIY
    capabilities remain permanently free and open source; no release has
    subscriptions, background developer data collection/telemetry, iCloud sync,
    or in-app training.

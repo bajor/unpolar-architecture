@@ -43,8 +43,11 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
      APIs, zero paywalling of any R1–R5 screen or action).
    - Before transmitting a single byte, display an exact upload preview (pair
      count, domains, active filter snapshots, byte size, SHA-256 digest,
-     destination, processors, zero-retention purge window, and withholding /
-     refund policy) and require fresh, explicit per-run consent (`EPH-01`).
+     destination, compute/payment processors, explicit guarantee that data
+     labeling and fine-tuned model verification run strictly on local
+     self-hosted teacher models with zero external third-party AI/LLM APIs,
+     zero-retention purge window, and withholding / refund policy) and require
+     fresh, explicit per-run consent (`EPH-01`).
    - Upload the verified `r5-local-export.schema.json` bundle over TLS 1.3,
      show job progress with a working mid-run cancel/withdraw action (GDPR
      Art. 7(3), triggering immediate server-side abort and purge under
