@@ -53,23 +53,29 @@ from exported data"** button directly in the R5 **Data Collection** screen
    - Copy the bundled static prompt locally (`UIPasteboard`/`NSPasteboard`)
      with zero network calls (`SEC-01`) and **zero user post text or user
      filters embedded in the prompt** (`REQ-SENSITIVE-BY-DEFAULT`).
-   - The prompt includes an explicit privacy warning requiring strictly local
-     on-machine execution (never uploading exported user posts or filter
-     snapshots to external LLM APIs or remote servers) and instructs the
-     assistant how to take the user's locally exported file and run the
-     strictly local off-app R5 pipeline in
+   - The prompt includes a mandatory **non-inspection privacy guardrail**
+     explicitly forbidding the AI assistant (including cloud coding assistants
+     or chat tools) from opening, reading (`cat`), printing, summarizing, or
+     ingesting the user's locally exported file (`r5-local-export.schema.json`),
+     attributed pair outputs, or quarantine report into its context/API: the
+     assistant must **only** emit parameterized local shell commands with a
+     file-path placeholder (e.g., `<path-to-export.json>`), leaving quarantine
+     review strictly to the user or a local on-machine model, and instructs the
+     user/assistant to run the strictly offline local off-app R5 pipeline in
      `github.com/bajor/unpolar-post-training`:
-     1. strictly local AI pair-to-question labeling (`R5-05`, `ATTR-01`,
+     1. one-time pre-staging (`local-training fetch-artifacts`, zero user data
+        read) of pinned starting weights, teacher models, and `MEAS-04` suites,
+     2. strictly offline AI pair-to-question labeling (`R5-05`, `ATTR-01`,
         pinned local open-weights `labeling_teacher` model only — zero external
-        LLM APIs),
-     2. local dense-only fine-tuning & iOS derivation (`ADR-0082`,
+        LLM APIs and zero network access),
+     3. local offline dense-only fine-tuning & iOS derivation (`ADR-0082`,
         `REQ-ONE-TRAINING`),
-     3. mandatory local fine-tuning evaluation: generalization,
+     4. mandatory offline fine-tuning evaluation: generalization,
         anti-forgetting & pinned local `verification_teacher` guard (`R5-06`,
-        `MEAS-04` — zero external LLM APIs),
-     4. offline qualification via `decisions qualify` (`github.com/bajor/unpolar-inference`),
+        `MEAS-04` — zero external LLM APIs and zero network access),
+     5. offline qualification via `decisions qualify` (`github.com/bajor/unpolar-inference`),
         and
-     5. offline file import back into `unpolar` (`BYOM-04` / `077`).
+     6. offline file import back into `unpolar` (`BYOM-04` / `077`).
 3. **Extend `urls.json` and `URL-01` (after `R5-07` tags the R5 guide):**
    - Record the `R5-07` `unpolar-post-training` release tag in `unpolar`'s R5
      release manifest and register every new R5 documentation and repository
@@ -88,8 +94,11 @@ from exported data"** button directly in the R5 **Data Collection** screen
     validates against `r5-local-export.schema.json`, excludes undone/deleted
     pairs, and deduplicates overlapping control posts.
   - **B2.** Pressing the "Copy AI instructions" button in `en` and `pl` copies
-    the localized prompt containing every cataloged R5 URL and zero user post
-    or filter content.
+    the localized prompt containing every cataloged R5 URL, the mandatory
+    non-inspection clause forbidding the AI assistant from opening, reading, or
+    ingesting export/attribution/quarantine files into its context, and zero
+    user post or filter content; a seeded EN or PL prompt fixture omitting the
+    non-inspection clause fails (`LCOL-01`).
   - **B3.** Network observation records zero requests across preview, export,
     and clipboard copy (`SEC-01`), and `REL-01` confirms zero training
     dependencies enter the app.

@@ -23,12 +23,14 @@ sketch sixth release, **R6**, strictly after R5:
   ([ADR-0087](0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
   Paying buys automation and managed compute, never proprietary model weights,
   exclusive filters, or paywalled app capabilities.
-- **Local self-hosted teacher models for labeling and verification (zero data leakage):**
+- **Network-isolated self-hosted teacher models for labeling and verification (zero external LLM APIs):**
   to guarantee sensitive user posts and filter snapshots never leak to any
-  third-party LLM API, every R6 paid run executes the exact strictly-local-only
-  R5 `unpolar-post-training` pipeline (which itself exposes zero cloud
-  attribution backend and zero external LLM API calls) using the **exact
-  same shared release-manifest pins** of two local, self-hosted, open-weights
+  third-party LLM API, R6 (the sole optional, explicitly user-consented
+  exception to R5's on-machine no-upload boundary under `EPH-01`) executes the
+  exact same **offline, zero-external-LLM-API** R5 `unpolar-post-training`
+  pipeline (which itself exposes zero cloud attribution backend and zero
+  external LLM API calls) using the **exact
+  same shared release-manifest pins** of two self-hosted, open-weights
   teacher models (distinct from the *distillation teacher* primary Mac model in
   [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model),
   and approved under `LIC-01` including permission to use model outputs for
@@ -90,25 +92,25 @@ sketch sixth release, **R6**, strictly after R5:
      quarantines too many pairs) are decided and owner-approved in
      [R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md).
 3. **Exact parity with the public Apache-2.0 R5 pipeline (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`) [user requirement, design choice].**
-   - Every paid R6 run invokes the **exact same published strictly-local-only
-     Apache-2.0 `github.com/bajor/unpolar-post-training` R5 pipeline** (zero
-     cloud attribution backend or external LLM API code anywhere in the
-     pipeline, using the same shared release-manifest teacher pins as R5 DIY
-     and recording both `attribution_model_digest` and
-     `verification_teacher_digest` in the run report;
+   - Every paid R6 run invokes the **exact same published offline,
+     zero-external-LLM-API Apache-2.0 `github.com/bajor/unpolar-post-training`
+     R5 pipeline** (zero cloud attribution backend or external LLM API code
+     anywhere in the pipeline, using the same shared release-manifest teacher
+     pins as on-machine R5 DIY and recording both `attribution_model_digest`
+     and `verification_teacher_digest` in the run report;
      [R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
      1. input schema check (`r5-local-export.schema.json`) and **mandatory**
         `local-training scrub` (enforcing GDPR Art. 5(1)(c) data minimization
         on third-party post text before attribution or training, matching
         `REQ-PII-REDACTION`),
-     2. **local self-hosted `labeling_teacher` data labeling / attribution
-        (`ATTR-01`, `R5-05`)**: runs the strictly-local R5 `local-training
-        attribute` command on the shared pinned open-weights
-        `labeling_teacher` model (`LIC-01`, including output-use approval for
-        training) inside the isolated ephemeral worker — **zero external
-        third-party LLM API calls** are ever permitted on user posts or filter
-        snapshots in R5 or R6,
+     2. **self-hosted `labeling_teacher` data labeling / attribution
+        (`ATTR-01`, `R5-05`)**: runs the offline R5 `local-training attribute`
+        command on the shared pinned open-weights `labeling_teacher` model
+        (`LIC-01`, including output-use approval for training) inside the
+        network-isolated ephemeral worker — **zero external third-party LLM API
+        calls** are ever permitted on user posts or filter snapshots in R5 or
+        R6,
      3. dense-only Mac fine-tuning + calibration + iOS derivation
         ([ADR-0082](0082-dense-models-only-no-moe.md), `REQ-ONE-TRAINING`),
      4. **mandatory multi-domain generalization & always-local

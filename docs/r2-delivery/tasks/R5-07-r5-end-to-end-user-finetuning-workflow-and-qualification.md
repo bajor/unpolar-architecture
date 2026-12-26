@@ -34,26 +34,36 @@ verifies the complete workflow on synthetic fixtures in CI.
 
 ## Deliver
 
-1. **End-to-end strictly local personal fine-tuning command (`local-training finetune-user`):**
-   - Orchestrates the strictly local on-machine user-run workflow (off-app in
-     `unpolar-post-training`, explicitly separate from R4 `ops/publish-run`
-     project releases, never uploading personal user exports to RunPod,
-     external LLM APIs, or any remote server) on a user's
-     `r5-local-export.schema.json` file:
-     1. validates `r5-local-export.schema.json` and verifies attributed pair
-        count meets `M_min` (refusing silently under-sized runs unless the user
-        runs an explicit diagnostic dry-run that writes no package),
-     2. runs `local-training attribute` (`R5-05`, `ATTR-01`, strictly on the
-        pinned local open-weights `labeling_teacher` model — zero cloud backend
-        flags and zero outbound network calls, with optional local
-        `local-training scrub` beforehand for defense-in-depth),
-     3. runs local dense-only Mac fine-tuning + calibration + iOS derivation
-        (`ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train and
-        held-out user split),
+1. **Pre-staging (`local-training fetch-artifacts`) & strictly offline personal fine-tuning (`local-training finetune-user`):**
+   - Expose a separate one-time **`local-training fetch-artifacts`** command
+     (reads **zero** user data) that downloads and SHA-256-verifies the pinned
+     starting dense weights, `labeling_teacher` and `verification_teacher`
+     weights, `MEAS-04` unseen-question EN+PL suites, and HateCheck EN+PL into
+     the local artifact cache (skipped in R6 where the worker image pre-stages
+     those exact artifacts).
+   - `local-training finetune-user` orchestrates the strictly offline,
+     on-machine user-run workflow over pre-staged artifacts and the user's
+     `r5-local-export.schema.json` file (off-app in `unpolar-post-training`,
+     explicitly separate from R4 `ops/publish-run` project releases, never
+     uploading personal user exports to RunPod, external LLM APIs, or any
+     remote server — R6 is the sole optional, per-run GDPR Art. 9 consented
+     upload exception under `ADR-0088`):
+     1. validates `r5-local-export.schema.json`, verifies SHA-256 digests of all
+        pre-staged artifacts offline (refusing to make any network download
+        when an artifact is missing), and verifies attributed pair count meets
+        `M_min` (refusing silently under-sized runs unless the user runs an
+        explicit diagnostic dry-run that writes no package),
+     2. runs `local-training attribute` (`R5-05`, `ATTR-01`, strictly offline
+        on pre-staged `labeling_teacher` weights — zero cloud backend flags and
+        zero outbound network calls, with optional local `local-training scrub`
+        beforehand for defense-in-depth),
+     3. runs local offline dense-only Mac fine-tuning + calibration + iOS
+        derivation (`ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train
+        and held-out user split),
      4. runs `local-training measure-generalization` (`R5-06`, `MEAS-04`,
-        combining metric-based generalization/calibration checks and
-        always-local `verification_teacher` verification — zero external LLM
-        API or cloud backend option), refusing packaging on `meas04_degraded`,
+        combining metric-based generalization/calibration checks and offline
+        `verification_teacher` verification — zero external LLM API or cloud
+        backend option), refusing packaging on `meas04_degraded`,
         `teacher_verification_failed`, or `meas04_and_teacher_failed`, and
      5. runs `decisions qualify` (pinned from `unpolar-inference`, `TOOL-01`)
         and packages the qualified offline bundle + Generalization &
@@ -61,32 +71,38 @@ verifies the complete workflow on synthetic fixtures in CI.
         `unpolar` (`BYOM-04` / `077`).
 2. **Versioned R5 user guide & release tag (producer for `R5-04`'s `URL-01` pins):**
    - Publish and tag a clear, step-by-step R5 user & AI-assistant guide in
-     `github.com/bajor/unpolar-post-training` documenting every command, how to
-     download and SHA-256-verify the pinned `labeling_teacher` and
-     `verification_teacher` weights on the `R5-01` local DIY hardware floor,
-     expected inputs/outputs, quarantine review, strictly local offline
-     execution & privacy guidance (zero external LLM APIs and zero data
-     uploads), Generalization & Local-Teacher Verification Report
-     interpretation, and offline import steps, so
+     `github.com/bajor/unpolar-post-training` documenting every command
+     (separating `local-training fetch-artifacts` from offline user-data
+     commands), how to verify SHA-256 digests of the pinned `labeling_teacher`
+     and `verification_teacher` weights on the `R5-01` local DIY hardware
+     floor, expected inputs/outputs, strictly local user/local-model
+     quarantine review (forbidding cloud AI assistants from reading export,
+     attribution, or quarantine files), offline execution & privacy guidance
+     (zero external LLM APIs and zero data uploads), Generalization &
+     Local-Teacher Verification Report interpretation, and offline import
+     steps, so
      [R5-04](R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md)
      can pin immutable URLs against an already-published tag under `URL-01`.
-3. **Synthetic end-to-end CI test (`TOOL-01`, `ATTR-01`, `MEAS-04`):**
-   - Exercise the complete guide workflow in CI using a tiny synthetic fixture
-     model, lightweight deterministic `LocalTeacherPort` CI fixtures (marked
-     `fixture: true`, refused by real packaging), and a synthetic EN+PL
-     `r5-local-export.schema.json` bundle: normal offline run produces a
-     qualified dense bundle passing `MEAS-04` (metric + local teacher
-     verification) and `decisions qualify` with zero outbound network calls,
-     while seeded `meas04_degraded`, `teacher_verification_failed`, and
-     `meas04_and_teacher_failed` runs are blocked before packaging.
+3. **Synthetic end-to-end offline CI test (`TOOL-01`, `ATTR-01`, `MEAS-04`):**
+   - Exercise the complete guide workflow in CI under the `ATTR-01`
+     socket-blocking test harness and LLM-SDK import/lockfile denylist using a
+     tiny synthetic pre-staged fixture model, lightweight deterministic
+     `LocalTeacherPort` CI fixtures (marked `fixture: true`, refused by real
+     packaging), and a synthetic EN+PL `r5-local-export.schema.json` bundle:
+     normal offline run produces a qualified dense bundle passing `MEAS-04`
+     (metric + local teacher verification) and `decisions qualify` with zero
+     outbound network calls, while seeded `meas04_degraded`,
+     `teacher_verification_failed`, `meas04_and_teacher_failed`,
+     outbound-socket, and forbidden-SDK-import runs fail.
 
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` executes the full
-  synthetic R5 workflow end to end offline (with `LocalTeacherPort` CI
-  fixtures) and verifies the passing strictly-local path (zero outbound network
-  calls, zero cloud/external-API flags) as well as seeded `meas04_degraded`,
-  `teacher_verification_failed`, and `meas04_and_teacher_failed` blocks.
+  synthetic R5 workflow end to end offline under the socket-blocking harness
+  and LLM-SDK denylist (with `LocalTeacherPort` CI fixtures) and verifies the
+  passing offline path (zero outbound network calls, zero cloud/external-API
+  flags) as well as seeded `meas04_degraded`, `teacher_verification_failed`,
+  `meas04_and_teacher_failed`, outbound-socket, and forbidden-import blocks.
 - The tagged R5 guide is published on `github.com/bajor/unpolar-post-training`
   ready for `R5-04` to pin under `URL-01`.
 

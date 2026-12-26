@@ -85,8 +85,20 @@ data collection visible and exportable **only by the user**:
        depending on [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
        so the tagged R5 guide exists before `URL-01` pins it) extending
        `platform/apple/shared/ai-instructions/urls.json` and `URL-01`
-       ([ADR-0086](0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
-4. **Strictly local (off-app) AI pair-to-question labeling / attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
+       ([ADR-0086](0086-in-app-ai-authoring-prompts-and-url-freshness.md)); the
+       bundled prompt explicitly forbids the AI assistant from opening,
+       reading, printing, or ingesting the user's export bundle, attributed
+       outputs, or quarantine report into its context/API (the assistant only
+       emits parameterized local CLI commands).
+4. **Strictly local (off-app) AI pair-to-question labeling / attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, 2026-12-26 UTC; design choice].**
+   - **Amendment note [user requirement, 2026-12-26 UTC]:** withdraws the
+     earlier DIY `--allow-cloud-attribution` / cloud-AI option so both R5
+     labeling and evaluation run strictly on local open-weights models with
+     zero external LLM APIs and zero outbound network calls during user-data
+     processing (explicitly separating one-time `local-training
+     fetch-artifacts` weight/suite pre-staging — which reads zero user data —
+     from offline user-data commands enforced by blocked-socket tests and
+     import/lockfile SDK denylists).
    - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
      ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)),
      running **exclusively** on a pinned **local on-machine open-weights
@@ -111,15 +123,22 @@ data collection visible and exportable **only by the user**:
    - Lives in `github.com/bajor/unpolar-post-training`
      ([R5-06](../r2-delivery/tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)).
-   - **Separation from R4 project releases:** `OPEN-01`, `DATA-01`, `PRIV-01`,
-     `RUN-01`, and `MEAS-01` continue to govern the project's public-dataset
-     releases (`ops/publish-run`). R5 **personal local user runs**
-     (`local-training attribute`, `local-training finetune-user`,
-     `local-training measure-generalization`) operate strictly offline and
-     locally on the user's own machine over the user's own exported bundle
-     (never uploading personal exports to RunPod, external LLM APIs, or any
-     remote server, and never entering `ops/` project publication), and are
-     gated by `ATTR-01`, `MEAS-04`, and `decisions qualify` (`TOOL-01`).
+   - **Separation from R4 project releases and R6 optional paid automation:**
+     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, and `MEAS-01` continue to
+     govern the project's public-dataset releases (`ops/publish-run`). R5
+     **personal local user runs** (`local-training attribute`, `local-training
+     finetune-user`, `local-training measure-generalization`) operate strictly
+     offline on the user's own machine over pre-staged digest-verified
+     artifacts and the user's own exported bundle (never uploading personal
+     exports to RunPod, external LLM APIs, or any remote server, and never
+     entering `ops/` project publication), gated by `ATTR-01`, `MEAS-04`, and
+     `decisions qualify` (`TOOL-01`). The **sole** optional, explicitly
+     user-consented exception to R5's no-upload boundary is sketch Release **R6**
+     ([ADR-0088](0088-r6-optional-paid-one-time-automated-personalized-training.md)),
+     where a user who chooses to purchase a one-time automated run signs a
+     fresh per-run GDPR Art. 9 transfer consent (`EPH-01`) to execute this
+     exact same offline, zero-external-LLM-API pipeline inside an isolated
+     ephemeral worker.
    - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md))
      fine-tuned locally on attributed user pairs is evaluated strictly locally
      against its starting model across:

@@ -93,8 +93,11 @@ calibration degrade beyond protected margins.
     yields `teacher_verification_failed` (and when combined with metric
     degradation yields `meas04_and_teacher_failed` with both reasons in
     `withholding_reasons[]`) and is refused by `package`;
-    `measure-generalization` exposes zero external LLM API or cloud backend
-    option and performs zero outbound network calls.
+    `measure-generalization` reads only pre-staged, SHA-256-verified weights
+    and suites, exposes zero external LLM API or cloud backend flags, and
+    passes the `ATTR-01` socket-blocking test harness and LLM-SDK
+    import/lockfile denylist (with seeded outbound-socket and forbidden-import
+    negative fixtures failing).
   - Any overlap between training inputs and generalization-suite items fails
     before training starts.
 
