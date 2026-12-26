@@ -52,9 +52,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      mandatory `local-training scrub` and the complete `R6-01` digest-verified
      pre-staged artifact set (starting dense base weights, shared-pin `LIC-01`
      `labeling_teacher` and distinct-family `verification_teacher` weights,
-     `MEAS-04` evaluation suites, and `decisions qualify` binary — sealed in
-     the worker image or staged via the internal orchestrator channel so the
-     worker fetches zero bytes from the public internet) — **zero external
+     `MEAS-04` evaluation suites, `decisions qualify` binary, and pinned
+     `scrub` redaction config + pre-installed OS NaturalLanguage assets with
+     zero `NLTagger.requestAssets` calls at job time — sealed in the worker
+     image or staged via the internal orchestrator channel so the worker
+     fetches zero bytes from the public internet) — **zero external
      third-party LLM API calls**, zero shared volumes across jobs, zero access
      to R4 project corpora, and zero reuse of customer pairs.
 3. **Verified delivery, GDPR Art. 7(3) mid-run cancellation & bounded-ephemeral purge (`EPH-01`):**

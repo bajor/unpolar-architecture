@@ -78,9 +78,11 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      during a user job: (1) starting dense base model weights, (2) pinned
      `labeling_teacher` and `verification_teacher` weights (`LIC-01`), (3)
      `R5-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
-     EN+PL evaluation suites, and (4) pinned `decisions qualify` binary
-     (`unpolar-inference`, `TOOL-01`). Lock the worker's **default-deny
-     outbound network policy** under `EPH-01`, allowlisting strictly the
+     EN+PL evaluation suites, (4) pinned `decisions qualify` binary
+     (`unpolar-inference`, `TOOL-01`), and (5) pinned `local-training scrub`
+     redaction configuration plus pre-installed OS NaturalLanguage assets
+     (zero `NLTagger.requestAssets` calls at job time, matching `PRIV-01`).
+     Lock the worker's **default-deny outbound network policy** under `EPH-01`, allowlisting strictly the
      internal orchestrator callback channel (progress events + encrypted
      artifact return) and, if two-stage Linux GPU + macOS topology is chosen,
      the authenticated per-job inter-stage channel (zero public internet access
@@ -135,9 +137,10 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
   both teacher models share the single `R5-01` release-manifest pin with
   `LIC-01` commercial + output-use approval, the complete pre-staged artifact
   inventory (starting weights, both teachers, `MEAS-04` suites, `decisions
-  qualify`) and default-deny egress allowlist are locked, every open decision
-  above has an explicit owner sign-off, and `R6-02`..`R6-05` stay `Deferred`
-  until `R6-01` closes.
+  qualify`, and pinned `scrub` config + pre-installed NaturalLanguage assets)
+  and default-deny egress allowlist are locked, every open decision above has
+  an explicit owner sign-off, and `R6-02`..`R6-05` stay `Deferred` until
+  `R6-01` closes.
 
 ## Stop conditions
 

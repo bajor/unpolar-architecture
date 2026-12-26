@@ -128,8 +128,10 @@ sketch sixth release, **R6**, strictly after R5:
      server), the complete digest-pinned pre-staged artifact set sealed into
      the runner image or delivered over the internal orchestrator channel
      (starting dense base weights, both local teacher models, `MEAS-04` public
-     evaluation suites, and `decisions qualify`), and the host topology
-     reconciling macOS-only `scrub`/`check`/`package` steps ([section 8.11](../08-ml-architecture.md#811-open-source-training-framework)
+     evaluation suites, `decisions qualify`, and the pinned `scrub` redaction
+     config plus pre-installed OS NaturalLanguage assets with zero
+     `NLTagger.requestAssets` calls at job time per `PRIV-01`), and the host
+     topology reconciling macOS-only `scrub`/`check`/`package` steps ([section 8.11](../08-ml-architecture.md#811-open-source-training-framework)
      rule 4) with per-job ephemeral isolation (`EPH-01`).
    - All first-party repositories — including `github.com/bajor/unpolar`,
      `unpolar-inference`, `unpolar-sites`, `unpolar-post-training`, and the
