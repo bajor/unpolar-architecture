@@ -12,9 +12,10 @@ This is the full-V1 draft, not the qualified R1 skill. For R1, follow section
 29.8.1 and PERF-09: run physical comparisons on the two required floor devices
 (`floor-mobile` — `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`)
 on `main`, nightly, release and `perf/*` branches (ADR-0064), excluding
-`docs-only` changes. Feature PRs run host gates locally and on Buildkite;
-physical device verification runs in Buildkite `device-lab` on `main`/nightly/
-release/`perf/*` (never blocking local `pre-push`). Task P09 creates and
+`docs-only` changes. Feature PRs run host gates locally and on GitHub Actions;
+physical device verification runs on the self-hosted GitHub Actions `device-lab`
+runner (`ADR-0070`) on `main`/nightly/release/`perf/*` (never blocking local
+`pre-push`). Task P09 creates and
 qualifies the product-local R1 version; until then, use the authoritative
 native procedure in section 29.8.1 rather than claiming this draft was
 qualified.
@@ -23,8 +24,8 @@ qualified.
 
 | Profile | Peak handler footprint cap | Model artifact cap | Measured basis |
 |---|---:|---:|---|
-| `ios-decision` (iPhone, iPad) | 130 MB | 600 MB | Limit 188.7 MB, enforced by kernel kills |
-| `macos-decision` (Mac) | 730 MB | 900 MB | Kernel-reported limit 1,048.6 MB |
+| `ios-decision` (iPhone, iPad) | 124 MiB | 572 MiB | Jetsam limit 180 MiB (`ADR-0072`), enforced by kernel kills |
+| `macos-decision` (Mac) | 730 MiB | 858 MiB | Kernel-reported limit 1,000 MiB (`ADR-0072`) |
 
 ## Steps
 
@@ -74,7 +75,7 @@ qualified.
    `model-artifact-check` skill.
 8. If the change can alter on-device memory or latency (runtime, model,
    batching, governor, handler code), state whether `device-perf` ran. If it
-   did not, write "device benchmark not run; Buildkite runs PERF-01 on the floor
+   did not, write "device benchmark not run; GitHub Actions `device-lab` runs PERF-01 on the floor
    devices".
 
 ## Report

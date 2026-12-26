@@ -84,7 +84,7 @@ external Gherkin runner):
 ## Architecture checks
 
 - **A1.** Given `release-publish` pipeline scripts and `release.json`, when
-  scanned for consumer names (`unpolar`, `unpolar-inference`, `unpolar-training`),
+  scanned for consumer names (`unpolar`, `unpolar-inference`, `unpolar-post-training`, legacy `unpolar-training`),
   then zero consumer references appear (`ADR-0038`, `ADR-0052`).
 - **A2.** Given a pre-existing `vMAJOR.MINOR.0` tag on `github.com/bajor/unpolar-sites`
   or a tag outside `main`, when `REL-02` runs, then it fails refusing overwrite

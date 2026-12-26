@@ -31,7 +31,7 @@ Every scenario carries `@task-066h`; B1 to B7 and A3 also carry
 `@agent`, because they need the `unpolar-performance` checkout that a local session has and
 the GitHub Actions run does not.
 
-- **B1.** Given a pushed commit with no report for `unpolar-training`,
+- **B1.** Given a pushed commit with no report for `unpolar-post-training`,
   when the pre-push hook runs, then PERF-12 fails naming the repository and
   the commit.
 - **B2.** Given the skill run for that range, when `make check-perf-reports` runs,
@@ -55,7 +55,7 @@ the GitHub Actions run does not.
 
 - **A1.** Given this repository's tree, when it is searched, then it holds
   no copy of `unpolar-performance`'s helpers, and the skill calls them with
-  `--repo unpolar-training`.
+  `--repo unpolar-post-training`.
 - **A2.** Given this repository's GitHub Actions workflow, when it is read, then
   no step runs `check-perf-reports`.
 - **A3.** Given a fresh session in this repository, when it lists its

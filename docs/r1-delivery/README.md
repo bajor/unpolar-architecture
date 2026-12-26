@@ -146,7 +146,7 @@ bundled `x` and `instagram` plugins (publishing immutable `vMAJOR.MINOR.0`
 tarballs on `github.com/bajor/unpolar-sites`), reactivating `036b`,
 `036b-bdd`, and `036d`, adding `036e`/`036f`/`036g`, moving `036a` and `045`
 into `github.com/bajor/unpolar-sites`, and keeping imported sites (`080`–`082a`) and
-YouTube deferred to R2+.
+YouTube deferred to R3 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
 On 2026-12-10 UTC [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)
 scoped R1 completion to an authorized **Apple TestFlight external beta** release
@@ -538,14 +538,14 @@ R3 (BYOM and imported sites):
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
 
-R4 (the project's open model tuning):
+R4 (the project's open model tuning in `github.com/bajor/unpolar-post-training`):
 
-- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
-- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
-- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
-- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
-- [066j Training pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066j-training-performance-sync-skill.md), in the training repository
-- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
+- [066b Extend `unpolar-post-training` with `local-training` skeleton and R4 contract pins (R4)](tasks/066b-training-repository-and-pin.md), in `unpolar-post-training`; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
+- [066e Architecture-diagram verification skill for `unpolar-post-training` (R4)](tasks/066e-training-architecture-diagram-skill.md), in `unpolar-post-training`; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
+- [066f Training metrics history for `unpolar-post-training` (R4)](tasks/066f-training-metrics-history.md), in `unpolar-post-training`; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
+- [066h Performance report skill for `unpolar-post-training` (R4)](tasks/066h-training-performance-report-skill.md), in `unpolar-post-training`; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
+- [066j Pre-push performance-sync verification skill (`verify-performance-sync`) for `unpolar-post-training` (R4)](tasks/066j-training-performance-sync-skill.md), in `unpolar-post-training`
+- [078d Take each engine release in `unpolar-post-training` (R4)](tasks/078d-training-takes-each-engine-release.md), in `unpolar-post-training`; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
 
 Withdrawn:
 

@@ -124,6 +124,20 @@ def format_num_variants(val: int) -> tuple[str, ...]:
     return (s,)
 
 
+def format_float_variants(val: float) -> tuple[str, ...]:
+    """Return English and Polish decimal renderings (e.g. 44, 44.00, 44,00, 153.5, 153,50)."""
+    candidates: list[str] = []
+    if float(val).is_integer():
+        candidates.append(str(int(val)))
+    for fmt in (f"{val:.1f}", f"{val:.2f}"):
+        if fmt not in candidates:
+            candidates.append(fmt)
+        pl = fmt.replace(".", ",")
+        if pl not in candidates:
+            candidates.append(pl)
+    return tuple(candidates)
+
+
 def load_meta(perf_root: Path) -> dict[str, Any]:
     data = json.loads((perf_root / "data" / "meta.json").read_text(encoding="utf-8"))
     if not isinstance(data, dict):
@@ -506,6 +520,137 @@ def check_parity(
             errors.append(
                 f"{perf_root.name}: missing unit-qualified item latency p95 cap `{lat_ms} ms` in charts/src"
             )
+
+    errors.extend(_check_r2_parity(arch_root=arch_root, perf_root=perf_root, charts_data=charts_data))
+    return errors
+
+
+def _has_mib_value(text: str, val: float) -> bool:
+    for v in format_float_variants(val):
+        if f"{v} MiB" in text or f"{v}&#8239;MiB" in text or f"/{v}&#8239;MiB" in text:
+            return True
+    return False
+
+
+def _check_r2_parity(
+    arch_root: Path,
+    perf_root: Path,
+    charts_data: dict[str, Any],
+) -> list[str]:
+    """Verify R2 hardware-TCB, arena-tcb-split chart, and engine-perf-matrix parity."""
+    errors: list[str] = []
+    silnik_path = perf_root / "src" / "silnik-r2.html"
+    bezp_path = perf_root / "src" / "bezpieczenstwo-r2.html"
+    for p in (silnik_path, bezp_path):
+        if not p.exists():
+            errors.append(f"missing R2 page `{p}`")
+    if errors:
+        return errors
+
+    silnik = silnik_path.read_text(encoding="utf-8")
+    bezp = bezp_path.read_text(encoding="utf-8")
+    r2_corpus = silnik + "\n" + bezp
+
+    for fname, txt in (("src/silnik-r2.html", silnik), ("src/bezpieczenstwo-r2.html", bezp)):
+        if "unpolar_ffi_abi_version" in txt:
+            errors.append(
+                f"{perf_root.name}/{fname}: stale `unpolar_ffi_abi_version` (canonical C symbol is `unpolar_abi_version`)"
+            )
+
+    tcb_path = arch_root / "docs" / "specs" / "hardware-tcb.example.yaml"
+    if tcb_path.exists():
+        tcb = ruby_load_yaml(tcb_path)
+        ios = (tcb.get("profiles") or {}).get("ios-decision") or {}
+        mac = (tcb.get("profiles") or {}).get("macos-decision") or {}
+
+        ios_cap = ios.get("profile_cap_mib")
+        ios_gate = ios.get("real_load_gate_mib")
+        ios_jetsam = ios.get("jetsam_limit_mib")
+        ios_tcb = ios.get("total_tcb_mib")
+        ios_reserve = ios.get("product_reserve_mib")
+        mac_tcb = mac.get("total_tcb_mib")
+
+        axioms = ios.get("tcb_axioms_mib") or {}
+        ios_measured_vals = [
+            float(v["measured_mib"])
+            for v in axioms.values()
+            if isinstance(v, dict) and isinstance(v.get("measured_mib"), (int, float))
+        ]
+        ios_measured_sum = round(sum(ios_measured_vals), 2) if ios_measured_vals else None
+
+        for label, val, txt in (
+            ("ios-decision real_load_gate_mib", ios_gate, bezp),
+            ("ios-decision total_tcb_mib", ios_tcb, bezp),
+            ("macos-decision total_tcb_mib", mac_tcb, bezp),
+        ):
+            if isinstance(val, (int, float)) and not _has_mib_value(txt, float(val)):
+                errors.append(
+                    f"{perf_root.name}/src/bezpieczenstwo-r2.html: missing R2 {label} `{val} MiB`"
+                )
+
+        arena_chart = charts_data.get("arena-tcb-split")
+        if not isinstance(arena_chart, dict):
+            errors.append(f"{perf_root.name}/data/charts.json: missing R2 `arena-tcb-split` chart")
+        else:
+            mark_vals = {
+                float(m["value"])
+                for m in arena_chart.get("marks") or []
+                if isinstance(m, dict) and isinstance(m.get("value"), (int, float))
+            }
+            for label, expected in (
+                ("real_load_gate_mib", ios_gate),
+                ("profile_cap_mib", ios_cap),
+                ("jetsam_limit_mib", ios_jetsam),
+            ):
+                if isinstance(expected, (int, float)) and float(expected) not in mark_vals:
+                    errors.append(
+                        f"{perf_root.name}/data/charts.json (arena-tcb-split.marks): "
+                        f"missing ios-decision {label} `{expected}` (got {sorted(mark_vals)})"
+                    )
+            rows = arena_chart.get("rows") or []
+            if len(rows) >= 2:
+                budget_parts = [
+                    float(p["value"])
+                    for p in (rows[0].get("parts") or [])
+                    if isinstance(p, dict) and isinstance(p.get("value"), (int, float))
+                ]
+                measured_parts = [
+                    float(p["value"])
+                    for p in (rows[1].get("parts") or [])
+                    if isinstance(p, dict) and isinstance(p.get("value"), (int, float))
+                ]
+                if isinstance(ios_tcb, (int, float)) and not any(abs(v - float(ios_tcb)) < 0.01 for v in budget_parts):
+                    errors.append(
+                        f"{perf_root.name}/data/charts.json (arena-tcb-split.rows[0]): "
+                        f"missing ios-decision total_tcb_mib `{ios_tcb}`"
+                    )
+                if isinstance(ios_reserve, (int, float)) and not any(
+                    abs(v - float(ios_reserve)) < 0.01 for v in budget_parts
+                ):
+                    errors.append(
+                        f"{perf_root.name}/data/charts.json (arena-tcb-split.rows[0]): "
+                        f"missing ios-decision product_reserve_mib `{ios_reserve}`"
+                    )
+                if ios_measured_sum is not None and not any(
+                    abs(v - ios_measured_sum) < 0.01 for v in measured_parts
+                ):
+                    errors.append(
+                        f"{perf_root.name}/data/charts.json (arena-tcb-split.rows[1]): "
+                        f"measured TCB sum mismatch (expected `{ios_measured_sum}`, parts={measured_parts})"
+                    )
+
+    matrix_path = arch_root / "docs" / "specs" / "engine-perf-matrix.example.yaml"
+    if matrix_path.exists():
+        matrix = ruby_load_yaml(matrix_path)
+        n_iter = (matrix.get("benchmark_protocol") or {}).get("measured_iterations")
+        if isinstance(n_iter, int):
+            if f"N &ge; {n_iter}" not in r2_corpus and f"N >= {n_iter}" not in r2_corpus:
+                errors.append(
+                    f"{perf_root.name}/src/*-r2.html: missing R2 benchmark_protocol measured_iterations `N >= {n_iter}`"
+                )
+        if any(str(m).startswith("phase_timings_us.") for m in (matrix.get("metrics") or [])):
+            if "PhaseTimingsUs" not in r2_corpus:
+                errors.append(f"{perf_root.name}/src/*-r2.html: missing R2 `PhaseTimingsUs` telemetry reference")
 
     return errors
 

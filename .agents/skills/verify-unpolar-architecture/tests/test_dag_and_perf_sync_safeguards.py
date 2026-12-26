@@ -13,6 +13,9 @@ from pathlib import Path
 from types import ModuleType
 
 ARCH_ROOT = Path(__file__).resolve().parents[4]
+_VERIFY_SCRIPTS_DIR = str(ARCH_ROOT / ".agents" / "skills" / "verify-unpolar-architecture" / "scripts")
+if _VERIFY_SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _VERIFY_SCRIPTS_DIR)
 
 
 def _load_module(name: str, path: Path) -> ModuleType:
@@ -162,6 +165,31 @@ class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = val
+
+    def test_given_stale_r2_tcb_and_abi_symbol_when_r2_parity_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            perf = Path(tmpdir) / "perf"
+            (perf / "src").mkdir(parents=True)
+            (perf / "src" / "silnik-r2.html").write_text(
+                "<code>unpolar_ffi_abi_version()</code> PhaseTimingsUs N &ge; 20",
+                encoding="utf-8",
+            )
+            (perf / "src" / "bezpieczenstwo-r2.html").write_text(
+                "limit 115 MiB oraz 99,00 MiB i 153,50 MiB",
+                encoding="utf-8",
+            )
+            charts = {
+                "arena-tcb-split": {
+                    "marks": [{"value": 115}, {"value": 124}, {"value": 180}],
+                    "rows": [
+                        {"parts": [{"value": 60.25}, {"value": 99.0}, {"value": 2.0}]},
+                        {"parts": [{"value": 60.25}, {"value": 41.61}, {"value": 2.0}]},
+                    ],
+                }
+            }
+            errs = vps._check_r2_parity(arch_root=ARCH_ROOT, perf_root=perf, charts_data=charts)
+            self.assertTrue(any("unpolar_ffi_abi_version" in e for e in errs), msg=errs)
+            self.assertTrue(any("ios-decision total_tcb_mib" in e for e in errs), msg=errs)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
 `29-device-performance.md` sections 29.3 and 29.4. The R1 `make` targets
 (`check-models`, `check-conformance`, `check-artifact`, `model-size-built`) are
 delivered in R1 cards `071a` and `072a` (`make artifact-load-delta` and the
-`unpolar-model-artifact` pipeline activate in R2). The checks are the inference
+`unpolar-model-artifact` GitHub Actions workflow activate in R2/R3, ADR-0070). The checks are the inference
 repository's (ADR-0037): `check-models`, `check-conformance` and
 `check-artifact` run `decisions check` from the tag `Package.resolved` pins and
 never reimplement it.
@@ -25,17 +25,19 @@ never reimplement it.
    (REQ-BASAL-MODELS).
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
-3. `ios-decision`, `pico-t`: in R1, produced only by `decisions derive` in
-   `github.com/bajor/unpolar-inference` (ADR-0055, task 071), against the pinned
-   import contract (from R2+, `local-training derive` in
-   `github.com/bajor/unpolar-training` derives iOS variants from trained Mac
-   primaries). It applies the deterministic, corpus-free, BPE-merge-closed
-   Polish + English balanced trim (section 8.10): keeps all byte tokens, every
-   format-2 code as a single token, the chat template's control tokens, and a
-   balanced Polish + English Latin-script vocabulary up to the 40,000-token
-   (`<= 600 MB`) budget with every token and merge on each kept token's merge
-   chain, drops the other embedding rows and merges, and stays Q8_0 like its
-   parent.
+3. `ios-decision`, `pico-t`: in R1, produced by weight-preserving post-training
+   in `github.com/bajor/unpolar-post-training` (`071c`/`071d`, ADR-0077;
+   verified by `decisions check` from `github.com/bajor/unpolar-inference`,
+   ADR-0055, task `071e`), against the pinned import contract (from R4,
+   `local-training derive` in `github.com/bajor/unpolar-post-training` derives
+   iOS variants from trained Mac primaries, ADR-0081, ADR-0084). It applies the
+   deterministic, corpus-free, BPE-merge-closed Polish + English balanced trim
+   (section 8.10): keeps all byte tokens, every format-2 code as a single token,
+   the chat template's control tokens, and a balanced Polish + English
+   Latin-script vocabulary up to the 40,000-token (`<= 572 MiB`, ADR-0072)
+   budget with every token and merge on each kept token's merge chain, drops the
+   other embedding rows and merges, and quantizes single-step BF16 -> `Q4_K_M`
+   (or `Q5_K_M`/`Q8_0` comparison variants).
 4. `ios-decision`, student: pico's architecture with fewer layers and the
    trimmed tokenizer, distilled only on answers of the shipped primary tuple.
 5. No file or manifest carries a category head, a question list or prompt text
@@ -47,8 +49,8 @@ never reimplement it.
    cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
    `ios-decision`, the parent's architecture), DEC-02 (the basal contract and
    no baked task), BUDGET-03 (every budget number cites a measurement), LIC-01
-   (every input approved in `licenses.yaml`), and — starting in R2+ for
-   trained models (`ADR-0055`) — MEAS-01 (a model with a fused adapter, or
+   (every input approved in `licenses.yaml`), and — starting in R4 for
+   trained models (`ADR-0055`, `ADR-0081`, `ADR-0084`) — MEAS-01 (a model with a fused adapter, or
    derived from one, lists a `noWorse` measurement record) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
    (DEC-01): the model's DEC-01 golden prompts through `BasalRuntime`, then
@@ -80,8 +82,8 @@ never reimplement it.
    the trim rule version or answer corpus digest and the tokenizer digest. It holds no
    quality number: a trained model's quality is in its measurement record
    (step 1), which this skill checks for presence and never recomputes.
-6. Device (R2+): hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
-   which runs `device-perf` on the floor devices with 3 completions per case.
+6. Device (R2+): hand the artifact to the `unpolar-model-artifact` GitHub Actions
+   `device-lab` workflow (`ADR-0070`), which runs `device-perf` on the floor devices with 3 completions per case.
 
 ## Report
 

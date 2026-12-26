@@ -6,7 +6,7 @@ depends_on: ["066b-bdd", "BYOM-01"]
 status: Deferred
 release: R4
 ---
-# 066f. Record training metrics with time and commit before every push
+# 066f. Record training metrics with time and commit before every push in `unpolar-post-training` (R4)
 
 **Moved to R4 (formerly R3 in ADR-0081; renumbered by ADR-0084)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): the project's open model tuning and the publication of its models ship in R4; this card does not run in R1, R2 or R3.
 
@@ -29,7 +29,7 @@ follow-up card waits for this one.
 ## Dependencies
 
 - 066b: the repository, its pinned generic skills including
-  `create-verification-skill`, the locks and the R1 `derive`, `check` and
+  `create-verification-skill`, the locks and the R4 `derive`, `check` and
   `package` commands whose runs produce the metrics.
 
 ## Deliver
