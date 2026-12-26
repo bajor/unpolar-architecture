@@ -9,6 +9,11 @@ release: R3
 ---
 # FV-04. Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill
 
+*(Note: this file retains its historical `-sync-` filename slug for link
+stability; sync and collection were withdrawn by
+[ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+`FV-A14`.)*
+
 **Amended, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): no release collects or syncs data, so the capture and sync model and its dependency on the withdrawn card COL-02 are removed.
 
 **[user requirement, 2026-12-21 UTC]** Delivers the two product-side TLA+
@@ -57,7 +62,8 @@ generates the local anti-drift `verify-product-formal` skill
 - Seeded breaks produce plain-language `/statechart` counterexamples that replay
   against real Swift code:
   - writing `probe_in_progress` after `LoadCandidate` breaks `MarkerBeforeAnyWeight`
-    and `NoCrashLoopOnRejected`;
+    and `NoAutoResumeCrashLoop` (explicit user-initiated retry after warning
+    remains allowed, while automatic resume on launch is never allowed);
   - removing the `PromptFitPort` guard breaks `ModelActivationRollback`;
 - `verify-product-formal` detects a scratch edit to a covered Swift file past
   `sync_commit`.

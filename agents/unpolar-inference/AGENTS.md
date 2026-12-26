@@ -4,8 +4,9 @@ This repository is the decision engine for iOS and macOS (architecture
 sections 30.2 to 30.6, ADR-0037): the Swift package `DecisionKit`, the
 versioned model import contract in `contract/`, the `decisions` command for
 macOS and the device harness `bench/`. The app pins a tag of it in
-`Package.resolved`, and the training repository, once R2 creates it, pins one
-in `model-import.lock.json`; this repository depends on neither. It ships in
+`Package.resolved`, and `github.com/bajor/unpolar-post-training` (created in
+late R1 `071c` per ADR-0077) pins one in `model-import.lock.json`; this
+repository depends on neither. It ships in
 R1, and since ADR-0055 it also produces the iOS default `pico-t` with
 `decisions derive`. After R1 it runs the inference optimization program
 (`docs/34-inference-optimization.md` in `github.com/bajor/unpolar-architecture`,
@@ -18,7 +19,7 @@ same device (MODEL-05), each with its measurement record.
 - **Zero Metal on iOS:** never set `GGML_METAL=ON`, link `Metal`, or embed `.metallib` in iOS/iPadOS build flags or XCFramework slices (`PERF-08`).
 - **Always bump `contract/VERSION`:** any change under `contract/**` or to `BasalRuntime` format-2 rules must increment `contract/VERSION` (`MODEL-08`, `REL-02`).
 - **Keep contract pure:** `DecisionContract` and `ModelAdmission` never import `llama`, `Metal`, clocks, randomness, or file/network IO (`PURE-01`).
-- **Zero consumer coupling:** never name or import `unpolar` or `unpolar-training` (`ADR-0052`).
+- **Zero consumer coupling:** never name or import `unpolar` or `unpolar-post-training` (`ADR-0052`, `ADR-0077`).
 - **Protect the 5-field `PreparationStamp` and `MMAP`:** never add `OS build` or `app build number` to `PreparationStamp`, and never enable `use_extra_bufts`, weight repacking, `mlock`, or multi-sequence `llama_decode` (`MODEL-03`, `PERF-08`).
 - **Zero weights in git & zero HF uploads in R1:** publish `pico-t` and XCFramework assets only to `github.com/bajor/unpolar-inference` (`HYG-01`, `ADR-0067`).
 - **Zero suppressions:** never commit `swiftlint:disable`, `# noqa`, `# type: ignore`, or `--no-verify` (`LINT-01`).

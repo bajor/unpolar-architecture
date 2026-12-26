@@ -1,4 +1,5 @@
 ---
+type: Issue
 id: "BMB-R2-01"
 trail: R2
 release: R2

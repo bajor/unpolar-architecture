@@ -6,17 +6,23 @@ description: Use on R2 main, perf/*, bump/*, nightly, release, and pre-ENG-05 en
 # engine-perf-matrix (draft)
 
 Draft for `github.com/bajor/unpolar-inference`, R2+. Rules come from ADR-0076,
-ADR-0084, ADR-0085, gate PERF-13, and section 29.5.1 of the architecture. Card
-PERF-R2-02 adds `cargo xtask perf-matrix` and qualifies this skill; until they
-exist, report each step as "not available". Local routine feature `pre-push`
-runs `check-config` + `BUILD-01` + `FORM-02`, while the full physical matrix
-runs on `main`, `perf/*`, `bump/*`, nightly, release, and pre-`ENG-05`.
+ADR-0084, ADR-0085, gate PERF-13, `perf-matrix-record.schema.json`, and
+section 29.5.1 of the architecture. Card PERF-R2-02 adds
+`cargo xtask perf-matrix` and qualifies this skill; until they exist, report
+each step as "not available". Local routine feature `pre-push` stays fast and
+runs `check-config` + `BUILD-01` (never full `FORM-02`, which runs in PR Stage
+`B` and via `verify-engine-formal` on covered files; `FV-A09`), while the full
+physical matrix runs on `main`, `perf/*`, `bump/*`, nightly, release, and
+pre-`ENG-05`.
 
 ## Terms
 
-- **Active configuration:** one profile, backend, tokenizer engine, model,
-  declared languages (`en`, `pl`, ...), and device from `engine-perf-matrix.yaml`
-  whose `activation_release <= current_release` (skipping R4 CUDA profiles in R2).
+- **Active configuration:** one profile, backend (matching canonical IDs in
+  `engine-build-config.yaml`, e.g., `backend-ggml-cpu` with optional
+  `backend_options: { blas: apple-accelerate }`, `backend-ggml-metal`, or R4
+  `backend-ggml-cuda`), tokenizer engine, model, declared languages (`en`,
+  `pl`, ...), and device from `engine-perf-matrix.yaml` whose
+  `activation_release <= current_release` (skipping R4 CUDA profiles in R2).
 - **Baseline:** the last passing `main` record of the same `(configuration ×
   language)` row (and same GPU type on a GPU).
 - **Milestone `cumulative_anchor`:** explicit owner-approved tag/SHA in
@@ -40,18 +46,20 @@ runs on `main`, `perf/*`, `bump/*`, nightly, release, and pre-`ENG-05`.
    configuration per declared language under `benchmark_protocol` (`warmup >= 3`,
    `measured >= 20`, 3 fresh processes, inter-row cooldown + `±5%` canary
    thermal gate, wireless `devicectl` `systemCrashLogs` + on-device timestamp
-   verification) and writes one `HIST-01` entry per `(configuration × language)`
+   verification) and writes one `HIST-01` entry conforming to
+   `perf-matrix-record.schema.json` per `(configuration × language)`
    with `PhaseTimingsUs`, `item_latency_p95_ms`/`p99_ms`, `worst_case_3x313_pl_ms`,
    `ru_majflt`, `cold_to_warm_ratio`, `wired_memory_delta_mib` + `MTL0` GPU
-   proof (macOS), Arena/TCB split, `native_alloc_stability` slope/jitter, and
+   proof (macOS), Arena/TCB split, `native_alloc_stability` deltas/jitter
+   (`delta(10->200)` and `delta(100->200)` `<= max_jitter_kib`), and
    raw option-logit + prob diff (`MODEL-05`).
 6. **Compare.** Run `cargo xtask perf-matrix compare`. Checks per-row delta vs
    last passing `main`, per-metric cumulative drift vs milestone
    `cumulative_anchor` (`+5%` latency, `+1.0 MiB` iOS / `+10.0 MiB` macOS RAM,
    `+25.0 ms` load), reference delta vs frozen R1 `B0`, profile/prompt-fit/tail
    caps, and blocking gate `TCB-01` (`tcb_headroom_mib >= 0`, `0 B` Rust alloc,
-   backend-aware `malloc_get_all_zones` + slope check, `@autoreleasepool` on
-   Metal).
+   backend-aware `malloc_get_all_zones` + `ledger_phys_footprint` bounded-delta
+   check, `@autoreleasepool` on Metal).
 7. **Decide.** The change passes only when every active `required`
    `(configuration × language)` row was measured and is `pass`. Any `regressed`,
    `cumulative-drift`, `over-budget`, `tcb-exceeded`, `missing`, `no-baseline`,

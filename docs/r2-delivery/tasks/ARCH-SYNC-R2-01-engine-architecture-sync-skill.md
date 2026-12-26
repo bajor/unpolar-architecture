@@ -67,6 +67,18 @@ the source of truth, failing before push if drift exists.
      `verify-performance-sync` scripts and falling back to `git rev-parse
      --git-common-dir` sibling `../unpolar-performance` so git worktrees never
      fail path lookup);
+   - **CI / container behavior without sibling checkout (`PO-08`, `SG-08`):**
+     consistent with the local-only sibling-checkout exception in
+     [section 20.2](../../20-enforcement.md#202-layers) (`PERF-12` / `SMK-02`),
+     `ARCH-SYNC-01` (`Stage: P I`) runs locally on developer pushes where
+     `../unpolar-performance` (or `UNPOLAR_PERFORMANCE_REPO`) is present and
+     fails closed if a local checkout is missing or dirty. In stateless CI
+     runners or ephemeral containers where no sibling `unpolar-performance`
+     checkout exists (and `CI=true` with `--allow-missing-sibling-in-ci`),
+     the script exits `0` with an explicit `"skipped: no sibling
+     unpolar-performance checkout in CI (local-only pre-push gate per
+     section 20.2)"` diagnostic rather than failing Stage-`B` CI builds or
+     requiring cross-repo checkout tokens;
    - supports `--branch-safe` on unmerged feature branches (avoiding pinning
      unmerged feature-branch SHAs into `unpolar-performance/data/meta.json`)
      and defines the non-deadlocking two-repo `main` push order: merge locally
@@ -88,7 +100,11 @@ the source of truth, failing before push if drift exists.
   `data/meta.json`.
 - The seeded-break test fails on unsynced architecture edits and passes once
   synced or reverted.
-- The `pre-push` hook executes the skill (`ARCH-SYNC-01`).
+- The `pre-push` hook executes the skill (`ARCH-SYNC-01`), failing closed on
+  local developer machines when `../unpolar-performance` is missing or drifted
+  and emitting an explicit local-only skip diagnostic in stateless CI
+  containers without a sibling checkout (matching
+  [section 20.2](../../20-enforcement.md#202-layers)).
 
 ## Stop conditions
 

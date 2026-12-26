@@ -3,7 +3,7 @@ type: Issue
 id: "BYOM-02"
 trail: BYOM
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065-bdd"]
+depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065a", "REL-R2-01"]
 status: Deferred
 release: R3
 ---
@@ -19,8 +19,10 @@ and [ENG-03](ENG-03-independent-tokenizer-and-deterministic-checks.md).
 
 ## Read first
 
-- [ENG-05](ENG-05-replace-llama-cpp-with-the-rust-engine.md): BYOM qualifies on
-  the Rust engine, not llama.cpp
+- [ENG-05](ENG-05-replace-llama-cpp-with-the-rust-engine.md),
+  [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md), and
+  [REL-R2-01](REL-R2-01-r2-release-signoff-and-cutover-closure.md): BYOM
+  qualifies on the shipped R2 Rust engine, not llama.cpp
   ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md))
 - [Task BYOM-01](BYOM-01-custom-model-verification-architecture.md) and its
   approved specs in [section 36](../../36-custom-model-verification-and-import.md)

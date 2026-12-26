@@ -1,9 +1,10 @@
 ---
+type: Issue
 id: "BMB-R3-01"
 trail: J
 release: R3
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["BMB-R2-01", "ENG-05"]
+depends_on: ["BMB-R2-01", "REL-R2-01"]
 owner_gate: false
 status: Deferred
 ---
@@ -22,6 +23,8 @@ imported site documents (`080`–`082a`).
 
 - [BMB-R2-01](BMB-R2-01-bombadil-safari-check-and-test-plan.md) and its
   recorded result
+- [REL-R2-01](REL-R2-01-r2-release-signoff-and-cutover-closure.md) (R2 release
+  closure unlocking R3)
 - [R2 delivery README](../README.md) (R3 section and track J)
 - [080](../../r1-delivery/tasks/080-site-document-contract.md) and
   [082a](../../r1-delivery/tasks/082a-run-imported-sites.md) (imported site
