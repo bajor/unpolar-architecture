@@ -36,8 +36,8 @@ non-empty section starts on an 8-byte boundary.
 | `8..12` | 4 | `u32` | `format_version` | Must equal `1` |
 | `12..16` | 4 | `u32` | `algorithm_id` | `1 = tok-bpe-bytelevel` (`2 = unigram`, `3 = wordpiece` deferred R3/R4) |
 | `16..20` | 4 | `u32` | `pretokenizer_id` | `1 = qwen2`, `2 = gpt2`, `3 = llama-bpe` |
-| `20..24` | 4 | `u32` | `normalizer_id` | `0 = none`, `1 = nfc` (`2 = nfkc` deferred R3/R4) |
-| `24..28` | 4 | `u32` | `flags` | Bit 0 `byte_fallback`, bit 1 `add_bos`, bit 2 `add_eos`, bit 3 `add_dummy_prefix`, bit 4 `nfc_normalize`; bits `5..31` must be `0` |
+| `20..24` | 4 | `u32` | `normalizer_id` | `0 = none`, `1 = nfc` (`2 = nfkc` deferred R3/R4); sole authority for normalization |
+| `24..28` | 4 | `u32` | `flags` | Bit 0 `byte_fallback`, bit 1 `add_bos`, bit 2 `add_eos`, bit 3 `add_dummy_prefix`; bits `4..31` must be `0` (parser rejects any non-zero reserved bit) |
 | `28..32` | 4 | `u32` | `vocab_size` | Total token count (`>= 256`, `<= 1_048_576`) |
 | `32..36` | 4 | `u32` | `merge_count` | Number of BPE merge records (`0` for non-BPE) |
 | `36..40` | 4 | `u32` | `special_count` | Number of special token records |
@@ -148,6 +148,28 @@ untrusted social-media text from emitting special or control token IDs.
 exact same 32-byte digest whether computed from GGUF metadata, `tokenizer.json`,
 or `.uvocab` v1.
 
+To guarantee cross-format bit-exact equality between GGUF (which stores
+`tokens`, `token_type`, `merges`, `pre`, special IDs, and `add_*` flags — not
+Hugging Face's per-special `lstrip`/`rstrip`/`single_word`/`normalized` flags or
+separate `normalizer_id` metadata) and `tokenizer.json`:
+
+- **Deterministic `pretokenizer_id` derivation table (GGUF -> header):**
+  `tokenizer.ggml.pre == "qwen2"` maps to `(pretokenizer_id = 1, normalizer_id = 1 [nfc], byte_fallback = 0)`;
+  `"gpt2"` maps to `(pretokenizer_id = 2, normalizer_id = 0 [none], byte_fallback = 0)`;
+  `"llama-bpe"` maps to `(pretokenizer_id = 3, normalizer_id = 0 [none], byte_fallback = 0)`.
+  `tokenizer.json` and `.uvocab` v1 must match the same tuple for listed variants.
+- **GGUF embedding-row padding rule:** when a GGUF file pads `tokenizer.ggml.tokens`
+  beyond `tokenizer.json`'s base + `added_tokens` length up to `n_vocab`
+  (`<= embed_tokens.shape[0]`) with synthetic `[PAD{id}]` slots, the
+  `tokenizer.json` canonical hasher appends identical `[PAD{id}]` slots for
+  `id in len..n_vocab` before hashing so both sources hash the same ordered
+  `0..vocab_size` table.
+- **Special-token flags excluded from canonical digest:** HF-only
+  `SpecialTokenRecord.flags` (`lstrip`, `rstrip`, `single_word`, `normalized`)
+  stay in `.uvocab` section 4 for runtime matching, while `canonical_vocab_sha256`
+  hashes only the sorted `token_id` list (present identically in GGUF
+  `token_type == CONTROL/USER_DEFINED`, `tokenizer.json`, and `.uvocab`).
+
 Feed SHA-256 with the following little-endian, length-prefixed byte sequence:
 
 1. Domain separator: `b"unpolar-vocab-v1"` (16 bytes).
@@ -160,7 +182,7 @@ Feed SHA-256 with the following little-endian, length-prefixed byte sequence:
    right_id: u32, merged_id: u32)`. (For future Unigram models, `vocab_size`
    little-endian IEEE-754 `f32` score bit patterns replace merges.)
 5. Specials (sorted by `token_id` ascending): `special_count: u32`, then for
-   each special: `(token_id: u32, flags: u32)`.
+   each special: `token_id: u32`.
 
 ## 4. Hot-path zero-alloc normalization and BPE scratch
 

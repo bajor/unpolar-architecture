@@ -469,20 +469,21 @@ def _print_human_report(
     ready: list[dict[str, Any]],
     recommended: dict[str, Any] | None,
     selection_reason: str,
+    release: str = "R1",
 ) -> None:
-    print(f"R1 status counts: {counts}")
+    print(f"{release} status counts: {counts}")
     print(f"Handoff state: {handoff.get('state', 'idle')} (active_task={handoff.get('active_task')}, last_completed={handoff.get('last_completed')})")
     if errors:
         print("DAG errors:")
         for err in errors:
             print(f"  - {err}")
     if stop_triggers:
-        print("\nSTOP: R1 delivery pipeline is HALTED. Do NOT select or implement any ticket.")
+        print(f"\nSTOP: {release} delivery pipeline is HALTED. Do NOT select or implement any ticket.")
         for trig in stop_triggers:
             tid = trig.get("id") or trig.get("active_task") or "-"
             detail = trig.get("stopped_reason") or trig.get("stop_reason") or trig.get("line") or trig.get("state") or ""
             print(f"  - [{trig['source']}] id={tid}: {detail}")
-        print("Resolve the fatal wall and manually clear STOP before resuming R1 delivery.")
+        print(f"Resolve the fatal wall and manually clear STOP before resuming {release} delivery.")
         return
     print(f"\nReady tickets ({len(ready)}):")
     for item in ready:
@@ -594,6 +595,7 @@ def main() -> int:
         ready=ready,
         recommended=recommended,
         selection_reason=selection_reason,
+        release=args.release,
     )
     return exit_code
 

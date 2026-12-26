@@ -69,6 +69,9 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
      pinned Hugging Face `tokenizers` differential corpus);
    - `BUILD-01` (all active R2 profiles built and verified via `nm` /
      `otool -L`, zero Metal on iOS, zero `llama.cpp` symbols);
+   - `TOK-02` (3-tier deterministic tokenizer compatibility, Single Vocab
+     Ownership, `.uvocab` v1 read-only `mmap` + `<= 16 MiB` streaming compiler,
+     and EN+PL prompt-fit checks green);
    - `DEAD-01` (`verify-dead-code` green across all active repositories);
    - `ARCH-SYNC-01` (`verify-engine-arch-sync` green with strict `main` SHA
      parity in `unpolar-performance`);
@@ -95,7 +98,7 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 ## Verification and acceptance
 
 - Every mandatory R2 exit gate (`REL-01`, `REL-02`, `CFG-01`, `PERF-09`,
-  `PERF-13`, `TCB-01`, `FORM-01`, `FORM-02`, `BUILD-01`, `DEAD-01`,
+  `PERF-13`, `TCB-01`, `FORM-01`, `FORM-02`, `BUILD-01`, `TOK-02`, `DEAD-01`,
   `ARCH-SYNC-01`, and `078p` with `0` Jetsam kills) is verified green on the
   final R2 release commits with recorded evidence links.
 - The 3-device R2 baseline (`floor-mac`, `floor-ipad`, `floor-iphone`) is

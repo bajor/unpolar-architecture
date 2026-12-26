@@ -364,7 +364,7 @@ owner approves its first baseline.
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
 | GitHub Actions `main`, `nightly`, `release` & `perf/*` | Affected/full closure | PERF-09 baseline/candidate comparison (`floor-mobile` required in R1, `floor-mac` optional for R1 `PERF-09` per [ADR-0073](adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md) and restored as required in R2 `PERF-R2-01`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); never blocking local `pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)) | Measured by workload |
 | GitHub Actions PR, `ubuntu-latest` and `macos-26` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host | Minutes |
-| GitHub Actions Nightly, `macos-26` | Full closure | PERF-07 host benchmarks against the `main` baseline | Minutes |
+| GitHub Actions Nightly, `macos-26` | Full closure | Nightly validation (`MUT-01` / `FORM-01`; `PERF-07` retired in R2, superseded by `PERF-13` + blocking `PERF-09`) | Minutes |
 | GitHub Actions `device-lab` (`main`, `perf/*`) | Applicable product/perf closure | PERF-09 (`floor-mobile` required in R1; `floor-mac` optional in R1 per [ADR-0073](adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md) and required again in R2 `PERF-R2-01`) and PERF-01 / PERF-10 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 

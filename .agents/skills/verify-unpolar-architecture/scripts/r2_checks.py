@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, Callable
@@ -49,6 +50,23 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                 errors.append(
                     f"docs/specs/engine-perf-matrix.example.yaml ({cid}): tokenizer `{tok}` "
                     f"not in `{prof_name}` engines {sorted(tok_engines)}"
+                )
+
+    schema_path = specs_dir / "perf-matrix-record.schema.json"
+    if matrix_path.exists() and schema_path.exists():
+        matrix = load_yaml(matrix_path)
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        defs = schema.get("$defs") or {}
+        metric_props = set((defs.get("metrics") or {}).get("properties") or {})
+        phase_props = {f"phase_timings_us.{k}" for k in ((defs.get("phaseTimingsUs") or {}).get("properties") or {})}
+        alloc_props = {f"native_alloc_stability.{k}" for k in ((defs.get("nativeAllocStability") or {}).get("properties") or {})}
+        opt_props = {f"backend_options.{k}" for k in ((defs.get("backendOptions") or {}).get("properties") or {})}
+        allowed_metric_keys = metric_props | phase_props | alloc_props | opt_props
+        for mkey in matrix.get("metrics") or []:
+            if mkey not in allowed_metric_keys:
+                errors.append(
+                    f"docs/specs/engine-perf-matrix.example.yaml: metric `{mkey}` "
+                    "does not exist in docs/specs/perf-matrix-record.schema.json"
                 )
 
     if tcb_path.exists():
