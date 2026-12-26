@@ -46,12 +46,12 @@ data collection visible and exportable **only by the user**:
    - Marking a disliked post saves **one pair** locally on that device:
      1. the disliked post text (bounded by `storage_char_limit` /
         `item_text_byte_cap`),
-     2. **one randomly selected earlier visible, non-dimmed, unmarked post from
-        the same page** drawn from a bounded in-memory ring buffer (excluding
-        dimmed or previously marked posts so contrast labels stay clean; if no
-        eligible earlier post exists yet on the page, the capture is refused
-        with a brief non-blocking notice instead of storing an incomplete
-        pair), and
+     2. **one randomly selected earlier post from the same page holding a final
+        `show` (non-dimmed) decision at draw time** (excluding `pending`,
+        `dimmed`, manually revealed, and previously marked posts so contrast
+        labels stay clean even under asynchronous 5 s inference; if no eligible
+        earlier post exists yet on the page, the capture is refused with a
+        brief non-blocking notice instead of storing an incomplete pair), and
      3. an immutable **snapshot of all active filters** on that device/domain
         at capture time (every question, answer list, hiding answers, and
         threshold).

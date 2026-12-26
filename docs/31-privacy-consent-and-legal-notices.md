@@ -93,7 +93,8 @@ models, model choices, and R5 local pairs.
    diagnostics and crash reports never contain it: these types have no
    printable description.
 5. **Deletable.** Local reset and removal in Settings delete the user's
-   filters, sites and settings on the device
+   filters, sites, settings, and (in R5) opted-in `LocalPairStore` records and
+   `LocalCollectionChoice` on the device
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
 
 ## 31.2 Redaction on the device before storage
@@ -385,7 +386,7 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 | LCOL-01 | R5 opt-in local-only pair capture (`OFF` by default), cap `N`, readiness indicator (`>= M_min`), inspection, deletion, and preview-confirmed local self-export with zero developer egress (31.7) |
 | CFG-01 | Nothing syncs and no release uses CloudKit |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
-| SEC-01 | No egress of user data and no model download from any local action |
+| SEC-01 | No developer egress of user data, no model download from any local action, and no browsing-data persistence beyond the decision cache (in R1–R4) or opted-in `LCOL-01` stores and user-confirmed self-export (in R5) |
 | DATA-01 | Processing authority for the project's corpora under 31.9, separately from detector results |
 
 ## 31.9 Processing authority and external admission
@@ -399,10 +400,15 @@ A political topic is not automatically a person's political opinion. Conversely,
 names, distinctive quotations, filters and models can reveal personal
 or sensitive information after cleaning. Treat them under 31.1's safeguards.
 
-**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)]** Processing authority is needed only for
-the project's corpora. The app processes no user data off the device and the
-developer receives none (31.1), so no release needs a DPIA for collection or
-a processor contract for user data. Before a corpus is used, the privacy
+**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+Processing authority is needed for the project's corpora in R4. The app sends
+no user data to the developer in any release (31.1), so no release needs a
+processor contract for developer-held user data. Before **R5** ships opt-in
+local storage of third-party post text (`LocalPairStore`, `R5-01` step 5), an
+explicit **R5 release assessment** (`platform/apple/shared/legal/r5-release-assessment.yaml`,
+checked by `LEGAL-01`) must record the developer's controller/non-controller
+role and user household-exemption boundaries for device-local user-controlled
+storage and self-export. Before a project corpus is used, the privacy
 owner records the operation's roles, subjects, purpose, fields, Article 6
 basis and any Article 9 condition or Article 10 authority. The record also
 covers notices, rights, recipients, processors (31.3), international access

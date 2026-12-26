@@ -36,9 +36,11 @@ starts.
    - Publish versioned JSON Schemas under `docs/specs/`:
      - `r5-local-pair-store.schema.json` defining each stored record: pair ID,
        timestamp, site/domain ID, bounded `disliked_post` text, bounded
-       `random_previous_ok_post` text (strictly an earlier visible,
-       non-dimmed, unmarked post from the same page — defining the exact
-       refusal behavior when no eligible earlier post exists yet), immutable
+       `random_previous_ok_post` text (evaluated **at draw time** strictly over
+       earlier posts on the same page that already received a final `show`
+       decision — excluding `pending`, `dimmed`, manually revealed, and
+       previously marked posts — and defining the refusal notice when no
+       eligible earlier post exists yet), immutable
        `active_filters_snapshot` (all active domain filters with questions,
        2–5 answers, hiding answers, and thresholds), and undo/tombstone state.
      - `r5-local-export.schema.json` defining the user-only self-export bundle
@@ -72,11 +74,15 @@ starts.
      user-run mode (`local-training attribute` / `finetune-user` /
      `measure-generalization`, gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`,
      never entering `ops/` project publication).
-5. **R5 privacy & consent boundary:**
+5. **R5 privacy, release assessment & consent boundary:**
    - Confirm updated R5 Terms/Privacy Policy wording (`LEGAL-01`) preserving
      Apple App Privacy "Data Not Collected" (zero developer collection, zero
-     iCloud sync, local opt-in user-visible/exportable storage only) and
-     confirm `REL-01` keeps all training and attribution dependencies outside
+     iCloud sync, local opt-in user-visible/exportable storage only), define
+     the required `platform/apple/shared/legal/r5-release-assessment.yaml`
+     record ([section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission),
+     evaluating developer role and user household-exemption boundaries for
+     device-local third-party post storage and self-export), and confirm
+     `REL-01` keeps all training and attribution dependencies outside
      `github.com/bajor/unpolar`.
 
 ## Verification and acceptance
