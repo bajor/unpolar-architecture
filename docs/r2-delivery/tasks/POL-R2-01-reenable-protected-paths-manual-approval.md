@@ -54,8 +54,9 @@ and formal-verification paths.
    path) and `.github/CODEOWNERS` cover the R2 engine-manifest, lock, baseline,
    and formal paths (`DC-11`, `FV-A06`):
    - `engine-build-config.yaml` (including `modularity_policy` and `ggml.patches[]`);
-   - `engine-perf-matrix.yaml`, `perf/perf-matrix-baselines/**`, and
-     `perf/parity-ref-b12110-*.jsonl` (all kept outside `contract/` so
+   - `engine-perf-matrix.yaml`, `perf/perf-matrix-baselines/**`,
+     `perf/parity-ref-b12110-*.jsonl`, and
+     `perf/debug-tap-ref-b12110-*.jsonl` (all kept outside `contract/` so
      refreshes stay `POL-01`-gated without forcing a `MODEL-08` MAJOR bump);
    - `formal/**`, including `formal/hardware-tcb.yaml` (outside `contract/`)
      and `formal/kani/**` (sole legal path for `kani::assume`);
@@ -86,6 +87,7 @@ and formal-verification paths.
 - `unpolar-inference`'s `tools/protected-paths.yaml` and `.github/CODEOWNERS`
   list `engine-build-config.yaml`, `engine-perf-matrix.yaml`,
   `perf/perf-matrix-baselines/**`, `perf/parity-ref-b12110-*.jsonl`,
+  `perf/debug-tap-ref-b12110-*.jsonl`,
   `formal/**` (`formal/hardware-tcb.yaml`, `formal/kani/**`), `Cargo.lock`, and
   `rust-toolchain.toml`.
 - Empirical PR check confirms `policy-approval` pauses in `waiting` until

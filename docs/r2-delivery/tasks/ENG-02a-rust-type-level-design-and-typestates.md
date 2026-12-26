@@ -85,9 +85,11 @@ at compile time with zero runtime overhead
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
      (`slab_align` + per-tensor `tensor_align`, zero floats in `verify_plan`;
      YAML `MiB` converted conservatively at load: ceil TCB charges, floor caps).
-   - Witness types `UnverifiedPlan` (carrying `graph_context_slots: u32` for
-     `GraphProvider` — default `K = 1` in `ENG-04b`, `K >= 1` for `O12`
-     `GraphCache` — and dynamic `block_count` / `full_attention_interval`
+   - Witness types `UnverifiedPlan` (carrying `prefix_reuse_strategy:
+     PrefixReuseStrategy` — yielding `gdn_slot_count = 2` for `DualSlotCopy` or
+     `3` for macOS `MacSystemPrefix3Slot` — `graph_context_slots: u32` for
+     `GraphProvider` [default `K = 1` in `ENG-04b`, `K >= 1` for `O12`
+     `GraphCache`], and dynamic `block_count` / `full_attention_interval`
      derived from `AdmittedModel` rather than hardcoded `24 / 18 / 6`),
      `ArenaConstraints`, `CalibratedTcb` (rejecting any `null` entry in release
      builds), `ProfileCap`, `PlanAdmission { plan: VerifiedPlan, warnings }`,
@@ -132,6 +134,12 @@ at compile time with zero runtime overhead
        (EngineSession<'a, E, Dirty>, EngineErr)>` available on both `Prefilled`
        and `Dirty`, clearing KV/GDN buffers and returning `Idle` only when
        backend reset succeeds (otherwise keeping `Dirty` with the typed error).
+       Under `DualSlotCopy` (default), reset clears all `seq0`/`seq1` GDN and
+       KV buffers; under optional macOS-only `MacSystemPrefix3Slot`, inter-item
+       reset clears post buffers (`seq0`/`seq1` and KV `[S..n_ctx)`) while
+       preserving the immutable language-bound system prefix (`seq_sys` + KV
+       `[0..S)`, `S = 37`), which is cleared and re-prefilled only on EN↔PL
+       `LangSwitchReprefill` or `Evict`/`Reload`.
    - **Clean `Drop` without `Option` or `unreachable!()` and zero wasted `Idle`
      reset:** implement `Drop` on the inner field `SessionInner<'a, E>` (which
      carries `needs_reset: bool`, initialized `false` in `Idle`, set `true` on

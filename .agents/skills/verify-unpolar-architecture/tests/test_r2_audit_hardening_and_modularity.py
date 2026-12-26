@@ -76,7 +76,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
-            # Mark 065a Done, activate all 20 R2 cards to Planned, and mark PERF-R2-01 Done.
+            # Mark 065a Done, activate all 21 R2 cards to Planned, and mark PERF-R2-01 Done.
             _set_card_frontmatter(
                 root / "docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md",
                 {

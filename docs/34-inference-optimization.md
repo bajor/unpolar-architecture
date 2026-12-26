@@ -211,12 +211,13 @@ measures it.
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
    keeping their immutable prefix state between items is restricted to
    `macos-decision` (`505 MiB` headroom, modeled in R2 as optional
-   `PrefixReuseStrategy::MacSystemPrefix3Slot` with an immutable language-bound
-   `seq_sys` slot) and **hard-rejected on `ios-decision`**
+   `PrefixReuseStrategy::MacSystemPrefix3Slot` where a single language-bound
+   GDN `seq_sys` slot plus KV prefix `[0..37)` survive inter-item
+   `reset_or_cancel()` while post slots `seq0`/`seq1` and KV `[37..n_ctx)` are
+   cleared) and **hard-rejected on `ios-decision`**
    (`PlanReject::ForbiddenThirdGdnSlotOnIos` in `verify_profile_policy`),
    where a third Gated DeltaNet slot (`+19.27 MiB`) would breach the `115 MiB`
-   real-load gate in R1 (`llama.cpp` 2-slot `llama_memory_seq_cp`) and conflict
-   with R2 `EngineSession` full-arena reset between items
+   real-load gate and conflict with iOS's 2-slot full-arena reset between items
    ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md),
    [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
 

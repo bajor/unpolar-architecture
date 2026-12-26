@@ -37,41 +37,55 @@ against the pinned `llama.cpp b12110` reference across every hybrid layer (all
      L2 norm, and raw F32 slices/checksums for key tap points) on identical
      post-NFC `token_ids`.
    - **Candidate process (Rust `unpolar-ggml-runtime` built with `--features
-     debug-tap`):** captures the exact same tap points (`token_embd`, every
-     `blk.{i}.attn_norm`, `blk.{i}.gdn_out` / `blk.{i}.gqa_out`,
-     `blk.{i}.ffn_out`, `output_norm`, `lm_head_sliced`, and diagnostic
-     `lm_head_full`).
+     debug-tap`, explicitly excluded from `strict-alloc-audit`):** captures the
+     exact same tap points aligned via the canonical `tap_point_mapping` table
+     in [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
+     (`inp_embd` <-> `token_embd`, `attn_norm-{i}` <-> `blk.{i}.attn_norm`,
+     `ssm_out-{i}` <-> `blk.{i}.gdn_out`, `l_out-{i}` <-> `blk.{i}.gqa_out`,
+     `ffn_out-{i}` <-> `blk.{i}.ffn_out`, `result_norm` <-> `output_norm`,
+     `result_output` <-> `lm_head_full` / `lm_head_sliced`).
 2. Execute `decisions debug-tap-compare` on both R2 default models (`pico-t`
    under `macos-cpu-ref` / `ios-decision` CPU path and `basal-omni-pico` under
    `macos-cpu-ref` and `macos-decision` Metal) across representative `DEC-01`
    EN and PL prompts, `n_ubatch` chunk boundaries (`63/64/65`), multi-question
    `seq0 -> seq1` GDN copy, and EN↔PL `LangSwitchReprefill`:
-   - Report per-layer `max_abs_diff`, `l2_rel_err`, and `cosine_sim` in a
-     structured JSON report, flagging the **exact first diverging layer and
-     operator** if any threshold is exceeded.
+   - Enforce the quantitative thresholds in
+     [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
+     (`same_device_same_kernel`: `norm_and_embed_max_abs_diff <= 1e-3`,
+     `layer_out_l2_rel_err <= 5e-3`, `layer_out_min_cosine_sim >= 0.9999`,
+     `centered_option_logit_max_abs_diff <= 1e-2`; `cross_backend_metal_vs_cpu`
+     reported separately with `layer_out_min_cosine_sim >= 0.999` and
+     `centered_option_logit_max_abs_diff <= 1e-2`), reporting per-layer metrics
+     in a structured JSON report and flagging the **exact first diverging layer
+     and operator** whenever any threshold is exceeded.
    - Export compact, `POL-01`-protected layer-summary reference snapshots
      (`perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl`, kept outside
-     `contract/` so reference updates never trigger a `MODEL-08` MAJOR bump)
+     `contract/` and listed under `POL-01` in `docs/20-enforcement.md` /
+     `POL-R2-01` so reference updates never trigger a `MODEL-08` MAJOR bump)
      for regression checks during `ENG-05` switchover and `O12` graph
      optimizations after `llama.cpp` is removed.
 3. Verify `BUILD-01` release isolation: confirm that `cargo xtask check-config`
    and `cargo xtask verify-artifact` reject any release profile
    (`ios-decision`, `macos-decision`, `macos-cpu-ref`) that enables
-   `debug-tap`, guaranteeing zero instrumentation symbols or runtime overhead
-   in shipped XCFrameworks.
+   `debug-tap` (checking both Cargo feature flags and `nm` on Rust object files
+   for zero Rust `debug_tap` symbols and zero undefined Rust references to
+   `ggml_backend_sched_set_eval_callback` — distinct from the stock definition
+   inside `libggml`), guaranteeing zero instrumentation overhead in shipped
+   XCFrameworks.
 
 ## Verification and acceptance
 
 - `decisions debug-tap-compare` completes across all `block_count` layers (18
-  GDN + 6 GQA + `token_embd` + `output_norm` + `lm_head`) on both `pico-t` and
-  `basal-omni-pico` (same-device/same-kernel and cross-backend reported
-  separately) with zero unexplained layer divergence and passing centered
-  option-logit parity (`<= 1e-2`).
+  GDN + 6 GQA) plus `token_embd`, `output_norm`, and `lm_head` on both `pico-t`
+  and `basal-omni-pico` (same-device/same-kernel and cross-backend reported
+  separately) passing every quantitative threshold in
+  `qwen35-gguf-contract.yaml` (`debug_tap.thresholds`).
 - A seeded single-layer defect (e.g. wrong RoPE mode on GQA layer `3` or
   missing `ssm_a` sign on GDN layer `0`) is pinpointed by `decisions
   debug-tap-compare` to that exact layer index and tap point.
 - A seeded release build enabling `--features debug-tap` fails `BUILD-01`
   (`cargo xtask check-config` / `verify-artifact`), while standard release
-  builds contain zero `debug-tap` symbols (`0 B` overhead).
+  builds contain zero Rust `debug_tap` symbols and zero Rust references to
+  `ggml_backend_sched_set_eval_callback` (`0 B` overhead).
 - Compact `perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl` fixtures
-  are committed and ready for `ENG-05` switchover verification.
+  are committed under `POL-01` and ready for `ENG-05` switchover verification.

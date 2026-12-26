@@ -41,8 +41,10 @@ two-process centered option-logit parity against `llama.cpp b12110` before
    never written as a kernel):
    - Dynamic Qwen3.5 hybrid topology derived from `AdmittedModel` GGUF metadata
      (`block_count` and `full_attention_interval`, requiring
-     `block_count % full_attention_interval == 0` — yielding 18 GDN + 6 GQA on
-     R2 `pico`/`pico-t` without hardcoding `24 / 18 / 6`) strictly matching
+     `full_attention_interval >= 2 && block_count >= full_attention_interval &&
+     block_count % full_attention_interval == 0` and agreeing with optional
+     `qwen35.attention.recurrent_layers` — yielding 18 GDN + 6 GQA on R2
+     `pico`/`pico-t` without hardcoding `24 / 18 / 6`) strictly matching
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml):
      Gated DeltaNet layers (`ggml_ssm_conv`, `ggml_transpose`, per-head
      `ggml_l2_norm`, pre-transformed FP32 `ssm_a` = `-exp(A_log)` with zero
@@ -97,9 +99,10 @@ two-process centered option-logit parity against `llama.cpp b12110` before
    - **Feature-gated `DebugTap` (`#[cfg(feature = "debug-tap")]`) for
      layer-by-layer parity (`ENG-04c`):** wire upstream
      `ggml_backend_sched_set_eval_callback` behind non-default Cargo feature
-     `debug-tap` (forbidden in release artifacts by `BUILD-01`, `0 B` / zero
-     overhead when disabled) capturing `token_embd`, every `blk.{i}` GDN/GQA
-     and FFN output, `output_norm`, and `lm_head` per
+     `debug-tap` (forbidden in release artifacts by `BUILD-01`, excluded from
+     `strict-alloc-audit` since diagnostic callbacks serialize summaries on
+     heap, `0 B` / zero overhead when disabled) capturing the canonical tap
+     points and `llama.cpp b12110` name mapping in
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml) so
      [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md) can
      pinpoint any layer divergence against `llama.cpp b12110` in minutes.

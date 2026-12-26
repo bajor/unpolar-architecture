@@ -114,6 +114,18 @@ a TOCTOU use-after-free between `session_create` and `engine_destroy`:
   frees the engine; if the state is `LEASED` or already `DESTROYING`, it
   returns `UNPOLAR_STATUS_BUSY` without freeing the engine (and aborts in
   debug/sanitizer builds to surface caller lifecycle bugs immediately).
+- `unpolar_engine_warmup` participates in the exact same 3-state `AtomicU8`
+  lease: it atomically acquires `compare_exchange(FREE, LEASED, AcqRel,
+  Acquire)` on entry (returning `UNPOLAR_STATUS_BUSY` if `LEASED` or
+  `DESTROYING`) and unconditionally restores `store(FREE, Release)` via a
+  scope guard on exit (never merely reading `FREE`, which would reintroduce
+  TOCTOU use-after-free). Any warm-up decode (`O13`) MUST reset
+  `SteadyStateArena` back to `ArenaState::Clean` before releasing the lease.
+- Read-only inspection functions (`unpolar_engine_runtime_info`,
+  `unpolar_engine_diagnostics`) require a live `const UnpolarEngine*` handle
+  and MUST NOT be called concurrently with `unpolar_engine_destroy` (caller
+  synchronizes destruction; enforced in Swift by `~Copyable` ownership inside
+  `actor RustDecisionExecutor`).
 
 ### Normative `#[repr(C)]` config, source, and output structs
 
@@ -169,7 +181,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
     uint32_t kv_cache_dtype;     // 0=F32, 1=F16, 8=Q8_0
     uint32_t gdn_state_dtype;    // 0=F32 (locked in R2)
     uint32_t flags;              // bit0=verify_expected_vocab_sha256
-    uint32_t _pad;               // must be 0
+    uint32_t prefix_reuse_strategy; // 0=DualSlotCopy, 1=MacSystemPrefix3Slot
     uint64_t profile_cap_bytes;  // integer Bytes(u64) floor cap
     uint64_t real_load_gate_bytes; // 115 MiB on iOS (0 if unused)
     uint64_t tcb_total_bytes;    // integer Bytes(u64) ceil TCB sum
@@ -197,10 +209,10 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 #[repr(C)] struct UnpolarEngineDiagnostics {
     uint32_t struct_size;                // sizeof(...) = 40
     uint32_t _pad;                       // must be 0
-    uint64_t hot_path_violations_total;  // atomic HOT_PATH_VIOLATIONS
+    uint64_t hot_path_violations_total;  // process-wide atomic counter
     uint64_t hot_path_violations_thread; // calling thread TLS counter
-    uint64_t vbuffer_realloc_count;      // 0 after sched_reserve
-    uint64_t warmup_runs_completed;      // incremented by warmup
+    uint64_t vbuffer_realloc_count;      // per-engine; 0 after reserve
+    uint64_t warmup_runs_completed;      // per-engine warmup counter
 };
 
 #[repr(C)] struct UnpolarPhaseTimingsUs {
@@ -245,8 +257,8 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 | `unpolar_engine_create` | `(const UnpolarByteSource* model_src, const UnpolarEngineConfig* cfg, UnpolarEngine** out, char* err, size_t err_len) -> UnpolarStatus` | Runs 4-phase init pipeline (below) |
 | `unpolar_engine_destroy` | `(UnpolarEngine* eng, char* err, size_t err_len) -> UnpolarStatus` | `CAS(FREE -> DESTROYING)`; returns `BUSY` if leased; safe on `NULL` (`OK`) |
 | `unpolar_engine_runtime_info` | `(const UnpolarEngine* eng, UnpolarRuntimeInfo* out, char* err, size_t err_len) -> UnpolarStatus` | Populates `PERF-08` proof fields |
-| `unpolar_engine_diagnostics` | `(const UnpolarEngine* eng, UnpolarEngineDiagnostics* out, char* err, size_t err_len) -> UnpolarStatus` | Reads atomic `HOT_PATH_VIOLATIONS` (total + calling thread TLS), `vbuffer_realloc_count`, and `warmup_runs_completed` (`0 B` alloc) |
-| `unpolar_engine_warmup` | `(UnpolarEngine* eng, uint32_t flags, char* err, size_t err_len) -> UnpolarStatus` | Explicit Metal shader warm-up (`bit0=metal_shaders`) and `O13` bounded prefetch (`bit1=bounded_prefetch`; whole-file `MADV_WILLNEED` remains forbidden on `ios-decision`); requires `FREE` lease (`UNPOLAR_STATUS_BUSY` if leased/destroying) |
+| `unpolar_engine_diagnostics` | `(const UnpolarEngine* eng, UnpolarEngineDiagnostics* out, char* err, size_t err_len) -> UnpolarStatus` | Reads process-wide `hot_path_violations_total`, calling-thread TLS `hot_path_violations_thread` (call from eval thread or inspect `_total` from Swift), and per-engine `vbuffer_realloc_count` / `warmup_runs_completed` (`0 B` alloc; caller must not race with `destroy`) |
+| `unpolar_engine_warmup` | `(UnpolarEngine* eng, uint32_t flags, char* err, size_t err_len) -> UnpolarStatus` | Acquires atomic `CAS(FREE -> LEASED)` and releases `FREE` on exit (`BUSY` if leased/destroying); `bit0=metal_shaders` (`INVALID_ARG` on Metal-free profiles), `bit1=bounded_prefetch` (no whole-file `MADV_WILLNEED` on iOS); unknown `flags` bits return `INVALID_ARG`; leaves arena `Clean` |
 | `unpolar_session_create` | `(UnpolarEngine* eng, UnpolarSession** out, char* err, size_t err_len) -> UnpolarStatus` | `CAS(FREE -> LEASED)` (`BUSY` if leased/destroying) |
 | `unpolar_session_destroy` | `(UnpolarSession* sess) -> void` | Resets arena if dirty, releases lease (`FREE`); safe on `NULL` |
 | `unpolar_session_prefill` | `(UnpolarSession* sess, const uint32_t* token_ids, size_t token_len, uint32_t lang_id, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Populates `seq0`; `timings_out` is `NULL` in prod (`tokenize_us = 0`) |
@@ -305,14 +317,17 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 All arithmetic uses checked `u64` (`Bytes(u64)`) in `unpolar_core::plan_validator`.
 Layer counts are derived dynamically from `AdmittedModel` GGUF metadata
 (`block_count` and `full_attention_interval`, requiring
-`block_count % full_attention_interval == 0`, so larger Qwen3.5 variants in R3
-work without changing the formula; for R2 `pico`/`pico-t`, `24 / 4 = 6` GQA and
+`full_attention_interval >= 2 && block_count >= full_attention_interval &&
+block_count % full_attention_interval == 0` and agreeing with optional
+`qwen35.attention.recurrent_layers`, so larger Qwen3.5 variants in R3 work
+without changing the formula; for R2 `pico`/`pico-t`, `24 / 4 = 6` GQA and
 `18` GDN). **Unified KV rule:** GQA prefix KV entries `[0..P)` are strictly
 read-only during question evaluation (`QuestionGraph` writes `[P..P+Q)` and
 reads `[0..P+Q)` in one unified buffer), so only the recurrent GDN layers need
 multiple state slots (`gdn_slot_count = 2` for `PrefixReuseStrategy::DualSlotCopy`
-default in R2; optional `gdn_slot_count = 3` only for macOS
-`PrefixReuseStrategy::MacSystemPrefix3Slot`, which `verify_profile_policy`
+default in R2; `gdn_slot_count = 3` only for macOS
+`PrefixReuseStrategy::MacSystemPrefix3Slot` selected via
+`UnpolarEngineConfig.prefix_reuse_strategy = 1`, which `verify_profile_policy`
 hard-rejects on `ios-decision`), while the GQA layers use **1 unified KV
 buffer** (`12.00 MiB` on `ios-decision` at `n_ctx = 1024`, `24.00 MiB` on
 `macos-decision` at `n_ctx = 2048`):
@@ -322,8 +337,10 @@ align_up(n, a) = checked_mul(checked_add(n, a - 1) / a, a) // a power of 2
 
 gqa_layer_count = block_count / full_attention_interval  // 6 on pico/pico-t
 gdn_layer_count = block_count - gqa_layer_count          // 18 on pico/pico-t
-// gdn_slot_count = 2 (DualSlotCopy default; 3 macOS MacSystemPrefix3Slot only)
-gdn_slot_count  = 2
+// Derived from UnpolarEngineConfig.prefix_reuse_strategy:
+//   0 (DualSlotCopy)         -> 2 (default R2; all profiles)
+//   1 (MacSystemPrefix3Slot) -> 3 (macos-decision only; rejected on iOS)
+gdn_slot_count  = (prefix_reuse_strategy == 1) ? 3 : 2
 
 conv_channels = d_inner + 2 * group_count * d_state  // convolved QKV width
 gdn_slot_bytes = gdn_layer_count * (
@@ -335,19 +352,21 @@ kv_elem = QuantFormat::checked_tensor_bytes([d_head_k, n_kv_heads, n_ctx, 1])
 kv_unified_bytes = gqa_layer_count * 2 * align_up(kv_elem, tensor_align)
 logits_bytes     = align_up(max_options * 4, tensor_align) // max_options = 5
 
-// GraphProvider contexts (K = 1 in ENG-04b; K >= 1 for O12 GraphCache):
-graph_meta_bytes = graph_context_slots *
-                   align_up(single_graph_ctx_bytes, tensor_align)
-
+// Domain A (SteadyStateArena):
 steady_arena_bytes = align_up(
     gdn_slot_count * gdn_slot_bytes + kv_unified_bytes + logits_bytes,
     slab_align
 )
+
+// Domain B (Compute Scratch + K GraphProvider contexts, K=1 in ENG-04b):
+graph_meta_bytes = graph_context_slots *
+                   align_up(single_graph_ctx_bytes, tensor_align)
+compute_arena_bytes = sched_reserve_bytes + graph_meta_bytes
 ```
-*(Note: `graph_meta_bytes` is budgeted explicitly inside `verify_plan`'s
-`compute_arena_bytes` / metadata sum alongside `ggml_backend_sched_reserve_size`
-so `O12` shape-bucketed `GraphCache` (`K` cached `ggml_context` slots) never
-hides unbudgeted heap growth.)*
+*(Domain B unambiguously owns `graph_meta_bytes` inside `compute_arena_bytes`
+so `O12` shape-bucketed `GraphCache` (`K` cached `ggml_context` slots) is
+accounted identically by `verify_plan` and `TCB-01` without mixing into
+`steady_arena_bytes`.)*
 
 - **Verified iOS `pico-t` arithmetic (`n_ctx = 1024`, `F16` KV):**
   `2 * gdn_slot_bytes = 38.53 MiB` + `kv_unified_bytes = 12.00 MiB` +
@@ -404,8 +423,11 @@ hides unbudgeted heap growth.)*
 - `Kani` (`unpolar-ffi --no-default-features`), `ASan`/`UBSan`, and `TSan` pass
   null/length/error-buffer validation, `BUFFER_TOO_SMALL` / `out_ids == NULL`
   size queries, TOCTOU-free `AtomicU8` `UNPOLAR_STATUS_BUSY` concurrent
-  `session_create`/`engine_destroy` checks, `MappedSlice` `release_cb`
-  non-invocation on failed `create`, and concurrent `CancelFlag` cancellation.
+  `session_create` / `engine_warmup` / `engine_destroy` checks (including
+  invalid warmup `flags`, `bit0=metal_shaders` rejection on Metal-free
+  profiles, and post-warmup `ArenaState::Clean`), `unpolar_engine_diagnostics`
+  zero-alloc readback, `MappedSlice` `release_cb` non-invocation on failed
+  `create`, and concurrent `CancelFlag` cancellation.
 - `BUILD-01` and `MOD-01` confirm `UnpolarEngine.xcframework` and
   `UnpolarReference.xcframework` pass `nm`, `otool -L`, `PrivacyInfo.xcprivacy`,
   and crate modularity checks on every slice.

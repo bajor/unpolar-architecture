@@ -97,22 +97,26 @@ Facts verified in this repository:
      split of `unpolar-ggml-runtime` into standalone `unpolar-gguf` and
      `unpolar-graph-qwen35` crates to **R3** when a second BYOM model arrives.
      Blocking gate **`MOD-01`** (`cargo xtask check-modularity`) enforces the
-     strict crate dependency DAG, dev-only isolation of `unpolar-testkit`
-     (shared trait contract suites `assert_tokenizer_contract`,
-     `assert_executor_contract`, `assert_backend_provider_contract` paired with
-     fast `< 30 s` `cargo xtask dev-check --module <crate>`), and independent
+     strict crate dependency DAG (including forbidding `pub use unpolar_ggml_spi`
+     re-exports so `unpolar-ffi` uses closed enum dispatch rather than
+     `dyn GgmlBackendProvider`), dev-only isolation of `unpolar-testkit`
+     (default deps `[unpolar-core]` with zero `ggml-sys` so pure crates run
+     Miri/`dev-check` in `< 30 s`, optional feature `ggml-spi` for
+     `assert_backend_provider_contract`, and forbidden as a dev-dep of
+     `unpolar-core` to prevent duplicate-crate cycles), and independent
      `--no-default-features` crate builds on every commit and PR so engine
      optimizations cannot erode module isolation. Whole-model backends (R3
      `ANE-01`, future LiteRT/ONNX Runtime) implement `ModelExecutor` directly
      with zero `ggml` or host-arena coupling.
    - Split Static Arena into two verified domains: **(a) Steady State Arena**
-     (KV cache, 18-layer Gated DeltaNet recurrent/conv states, option logits)
-     allocated once as a contiguous buffer sliced strictly by `VerifiedPlan`;
-     **(b) Compute Scratch** reserved once at model load via
-     `ggml_backend_sched_reserve` on the worst-case graph shape, queried via
-     `ggml_backend_sched_get_buffer_size`, validated against `verify_plan`'s
-     `compute_arena_bytes` cap before admission, and frozen (zero reallocations
-     during `eval_item`).
+     (KV cache, dynamically derived `gdn_layer_count` — 18 on R2 `pico`/`pico-t`
+     — Gated DeltaNet recurrent/conv states, option logits) allocated once as a
+     contiguous buffer sliced strictly by `VerifiedPlan`; **(b) Compute Scratch**
+     reserved once at model load via `ggml_backend_sched_reserve` on the
+     worst-case graph shape (plus `K * graph_context` metadata for
+     `GraphProvider`), queried via `ggml_backend_sched_get_buffer_size`,
+     validated against `verify_plan`'s `compute_arena_bytes` cap before
+     admission, and frozen (zero reallocations during `eval_item`).
    - Separate pure arena math (`unpolar_core::plan_validator::verify_arena_layout`
      with profile-parameterized `min_align_bytes` supporting both `16 KiB` Apple
      Silicon and `4 KiB` x86_64/Android) from platform/product policy
@@ -294,13 +298,15 @@ Facts verified in this repository:
    - Strengthen `ENG-05` parity beyond saturated probabilities: `ENG-04b`
      implements feature-gated `#[cfg(feature = "debug-tap")]` `DebugTap`
      (using upstream `ggml_backend_sched_set_eval_callback`, forbidden in
-     production release artifacts by `BUILD-01`) and verifies live against the
-     still-present `llama.cpp b12110` runtime; dedicated card **`ENG-04c`**
-     runs layer-by-layer `DebugTap` tensor parity across all 24 layers
-     (18 GDN + 6 GQA + `output_norm` + `lm_head`) before switchover; and
-     `ENG-05` freezes centered pre-temperature option logits (`logit_k - mean_j
-     logit_j`) + top-16 last-position logits + key `DebugTap` layer references
-     from `llama.cpp b12110` under `POL-01`-protected
+     production release artifacts by `BUILD-01` and excluded from
+     `strict-alloc-audit`) and verifies live against the still-present
+     `llama.cpp b12110` runtime; dedicated card **`ENG-04c`** runs
+     layer-by-layer `DebugTap` tensor parity across all 24 layers (18 GDN + 6
+     GQA) plus `token_embd`, `output_norm`, and `lm_head` and freezes
+     `POL-01`-protected `perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl`
+     (outside `contract/`) before switchover; and `ENG-05` freezes centered
+     pre-temperature option logits (`logit_k - mean_j logit_j`) + top-16
+     last-position logits from `llama.cpp b12110` under `POL-01`-protected
      `perf/parity-ref-b12110-*.jsonl` (outside `contract/`) before removing
      it — enforcing binding centered option-logit parity (`max_abs_diff <= 1e-2`),
      `MODEL-05 <= 0.01` on calibrated probabilities across `DEC-01`,
@@ -309,11 +315,12 @@ Facts verified in this repository:
      (`Flip Rate <= 0.5%`, `Delta ECE <= 0.005`), extends
      `EngineSessionIsolation.tla` (`FV-03`) with `PrefillChunk`/`EvalChunk`/
      `AbortToDirty`/`LangSwitchReprefill`/`SupersedeTimeout`/`Reload`/`Done`
-     (plus optional macOS-only `seq_sys` invariant), and replaces single-hash
-     formal drift tracking in `verify-engine-formal` with per-module
-     `module_tree_sha256` + dependency matrix so local formal refreshes only
-     re-run proofs affected by changed modules (keeping full CI PR proofs
-     unchanged).
+     (plus optional macOS-only `seq_sys` + KV `[0..S)` invariant), and replaces
+     single-hash formal drift tracking in `verify-engine-formal` with
+     per-module `module_tree_sha256` (covering all 10 production crates,
+     `formal/kani`, `formal/tla`, and `formal/hardware-tcb.yaml`) + dependency
+     matrix so local formal refreshes only re-run proofs affected by changed
+     modules (keeping full CI PR proofs unchanged).
 
 5. **Packaging, linkage, coexistence isolation, and `unpolar` cutover card
    (`ENG-02`, `ENG-04`, `ENG-04b`, `ENG-05`, `ENG-05b`, `BUILD-01`).**
