@@ -26,8 +26,9 @@ the `URL-01` checker introduced in
 > user browsing data in any release (`REQ-NO-COLLECTION`, `REL-01`). This
 > control belongs on the **Models / Custom Model Import** screen (`BYOM-04` /
 > `077`). Once R4 ships the full open training framework
-> (`github.com/bajor/unpolar-post-training` loops `L0`–`L2` and public releases
-> `D-01`/`D-02`), [D-03](D-03-models-ui-r4-training-ai-instructions.md) extends
+> (`github.com/bajor/unpolar-post-training` loops `L0`, `L1`, `L2`, and `L5`,
+> and public releases `D-01`/`D-02`),
+> [D-03](D-03-models-ui-r4-training-ai-instructions.md) extends
 > this same prompt (keeping the same button label) with the live R4
 > open-training URLs and commands.
 
@@ -59,10 +60,10 @@ the `URL-01` checker introduced in
 2. **Bundled R3 model-authoring AI prompt and URL catalog entries:**
    - Extend `platform/apple/shared/ai-instructions/urls.json` (created by
      [SITE-R3-01](SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md))
-     with every external URL referenced by the model prompt, using
+     with every external URL referenced by the model prompt, using bare
      `ref_kind: "repo_root"` or `ref_kind: "immutable_pin"` matching the app's
-     lockfiles (`architecture.lock.json` and pinned `DecisionKit` tag; never
-     unpinned `blob/main/` file paths, [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
+     lockfiles (`architecture.lock.json` and `Package.resolved` for
+     `DecisionKit`; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
    - Author the static EN and PL R3 model-authoring prompt templates reading
      their links from `urls.json`. The prompt instructs an AI assistant to:
      - Read the pinned repository docs in `github.com/bajor/unpolar-inference`
@@ -80,10 +81,10 @@ the `URL-01` checker introduced in
        caps directly from the pinned contract files or point to the pinned
        section 36.2 table instead of hand-duplicating magic numbers in prose.
      - State clearly that any external model preparation or fine-tuning runs
-       outside the app on openly licensed public datasets (or the user's own
-       external corpora), never on unpolar browsing data or filters, and guide
-       the user to import the resulting model bundle offline via the system
-       file picker, AirDrop, or the iCloud Drive file picker.
+       outside the app strictly on openly licensed public datasets and never on
+       unpolar browsing data or filters, and guide the user to import the
+       resulting model bundle offline via the system file picker, AirDrop, or
+       the iCloud Drive file picker.
 3. **URL freshness verification (`URL-01`):**
    - Extend `tools/repo check-ai-instruction-urls` (from `SITE-R3-01`) to cover
      the model-prompt templates and pinned `unpolar-inference` /

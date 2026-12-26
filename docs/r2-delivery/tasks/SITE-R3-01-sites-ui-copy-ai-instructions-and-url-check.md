@@ -47,12 +47,14 @@ and introduce the single URL manifest and `URL-01` freshness checker.
      [BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md) and
      [D-03](D-03-models-ui-r4-training-ai-instructions.md)), so UI copy and
      verification have one source of truth.
-   - Classify each URL entry with `ref_kind`: either `repo_root` (stable
-     repository landing URL) or `immutable_pin` (file or `#anchor` permalink
-     pinned to an immutable release tag or commit SHA matching the app's
-     lockfiles — `architecture.lock.json` and the pinned `@unpolar/sites`
-     tag — never an unpinned `blob/main/` file path, so shipped app binaries
-     never break after a later file rename; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
+   - Classify each URL entry with `ref_kind` under a positive structural
+     invariant: either `repo_root` (strictly a bare
+     `https://github.com/bajor/<repo>` URL with an empty path) or
+     `immutable_pin` (required for every URL with a non-empty path, pinned to
+     an immutable release tag or commit SHA matching the app's lockfiles —
+     `architecture.lock.json` and `pnpm-lock.yaml` for `@unpolar/sites` — so
+     shipped app binaries never break after a later file rename;
+     [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
    - Author the static EN and PL site-authoring prompt templates reading their
      links from `urls.json`. The prompt instructs an AI assistant to:
      - Read the pinned `github.com/bajor/unpolar-sites` format guide,
@@ -71,13 +73,15 @@ and introduce the single URL manifest and `URL-01` freshness checker.
    - Implement `tools/repo check-ai-instruction-urls` with two modes:
      - **Offline mode (`make check-fast`, Stages `C`, `P`, `B`):** parses every
        URL from rendered EN and PL prompts, fails on any URL absent from
-       `urls.json`, any non-`https://` or legacy `entire.com` URL, any unpinned
-       `blob/main/` file path, any `immutable_pin` ref that disagrees with the
-       app's current lockfiles, or any pinned local path/anchor mismatch
-       against `docs/architecture/` and the pinned `unpolar-sites` package;
-       also runs deterministic fake-HTTP fixture tests verifying that `404`,
-       unexpected redirects, missing Markdown `#anchor` fragments, and
-       transport errors each fail the checker.
+       `urls.json`, any non-`https://` or legacy `entire.com` URL, any
+       `repo_root` entry with a non-empty path, any URL carrying a path without
+       `ref_kind: "immutable_pin"` matching its authoritative lockfile
+       (`architecture.lock.json`, `pnpm-lock.yaml`, `Package.resolved`, or R4
+       release manifest), or any pinned local path/anchor mismatch against
+       `docs/architecture/` and the pinned `unpolar-sites` package; also runs
+       deterministic fake-HTTP fixture tests verifying that `404`, unexpected
+       redirects, missing Markdown `#anchor` fragments, and transport errors
+       each fail the checker.
      - **Live mode (`tools/repo check-ai-instruction-urls --live`, Stages `N`
        nightly and `R` release):** fetches every URL in `urls.json` over HTTPS
        with bounded timeouts/retries, verifies `HTTP 200`, and for GitHub
@@ -96,8 +100,10 @@ and introduce the single URL manifest and `URL-01` freshness checker.
     rendering the screen or pressing the copy button.
   - **B3.** `URL-01` offline tests pass on the shipped manifest and fail on
     seeded regressions: an uncataloged URL in prompt text, a legacy
-    `entire.com` URL, an unpinned `blob/main/` file path, a stale lock ref, a
-    broken pinned anchor, a fake-HTTP `404`, and a fake-HTTP missing `#anchor`.
+    `entire.com` URL, a `repo_root` entry carrying a path (such as
+    `.../tree/main/docs`), an unpinned `blob/main/` file path, a stale lock
+    ref, a broken pinned anchor, a fake-HTTP `404`, and a fake-HTTP missing
+    `#anchor`.
   - **B4.** `tools/repo check-ai-instruction-urls --live` passes against the
     live GitHub repositories before release closure and is wired into nightly
     and release workflows.
