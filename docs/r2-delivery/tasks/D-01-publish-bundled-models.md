@@ -2,7 +2,7 @@
 id: "D-01"
 trail: D
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["BYOM-01", "065-bdd", "L0-08"]
+depends_on: ["BYOM-01", "065a", "L0-08"]
 status: Deferred
 release: R4
 ---
@@ -74,12 +74,14 @@ download, check and reuse the exact model a release runs.
    dataset it read and the model card, and refuses a release missing one of
    them (OPEN-01). Each published revision is tagged with the release's
    version and never overwritten.
-4. Once `unpolar-post-training` ships project-trained bundled models (R1 uses
-   stock `pico` read-only from upstream Hugging Face and distributes `pico-t`
-   via GitHub Releases on `github.com/bajor/unpolar-inference` with zero
-   Hugging Face upload), publish the bundled defaults at the revision of the
-   released manifest and record each repository URL and revision in the
-   handoff for task D-02.
+4. Once `unpolar-post-training` ships project-trained bundled models (late R1
+   card [071f](../../r1-delivery/tasks/071f-publish-r1-picot-q4-huggingface.md)
+   already publishes quantized 4-bit `pico-t` to public Hugging Face from the
+   Mac per [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md),
+   while R1 uses stock `pico` read-only from upstream Hugging Face), publish
+   the remaining R4 bundled defaults and project-trained releases at the
+   revision of the released manifest and record each repository URL and
+   revision in the handoff for task D-02 (`SG-10`).
 
 ## Verification and evidence
 
@@ -102,7 +104,9 @@ covers its public release; stock pico and `pico-t` read no corpus.
 ## Acceptance
 
 - Every bundled model from the released manifest is public on Hugging Face
-  with the manifest bytes and digests, each with its model card (R1
-  publishes nothing to Hugging Face per ADR-0067).
+  with the manifest bytes and digests, each with its model card (extending
+  late-R1 `071f`'s public 4-bit `pico-t` publication per
+  [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)
+  to all remaining R4 tuned releases and links).
 - Every project release is public with all of OPEN-01's files.
 - Each seeded case is refused before any upload.

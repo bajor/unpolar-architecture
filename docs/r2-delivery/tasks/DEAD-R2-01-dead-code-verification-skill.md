@@ -1,4 +1,5 @@
 ---
+type: Issue
 id: "DEAD-R2-01"
 trail: R2
 release: R2
@@ -37,6 +38,7 @@ repository with language tools.
 | `github.com/bajor/unpolar` | Swift, TypeScript, Python tools |
 | `github.com/bajor/unpolar-inference` | Swift, Python tools |
 | `github.com/bajor/unpolar-sites` | TypeScript, Python tools |
+| `github.com/bajor/unpolar-post-training` | Python (`vulture`; created in late R1 `071c` per [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), `SG-10`) |
 
 The card covers the languages each repository holds when it runs; list them
 again from the repository, not from this table. No Rust exists before
@@ -80,16 +82,21 @@ service and its license is compatible with Apache-2.0.
    dead-code tools (`rustc -D dead_code -D unused`, `cargo-machete` rather than
    nightly `cargo-udeps`, `knip`, `vulture`) in `pre-push`, and run whole-repo
    Swift `Periphery` (full Xcode build + index store) in PR Stage `B` and
-   Nightly CI so local `git push` is not slowed by 1–5 min Xcode index rebuilds.
-   Gate `DEAD-01` in [section 20.3](../../20-enforcement.md#203-gate-catalog)
-   is already defined; update its row if the command differs.
+   Nightly `N` CI so local `git push` is not slowed by 1–5 min Xcode index
+   rebuilds. Confirm the Stage split matches gate `DEAD-01` in
+   [section 20.3](../../20-enforcement.md#203-gate-catalog) (`Stage: P B N I S`,
+   plus `T` for `unpolar-post-training` Python `vulture`); update the row if
+   the command differs.
 
 ## Done when
 
-- Each repository of the scope has `verify-dead-code`, passing on `main`
-  with every allowlist entry carrying a reason.
-- The seeded-break proof of step 3 is recorded.
-- Each repository's `pre-push` hook runs the skill, matching gate `DEAD-01`.
+- Each repository of the scope (`unpolar`, `unpolar-inference`, `unpolar-sites`,
+  `unpolar-post-training`) has `verify-dead-code`, passing on `main` with
+  every allowlist entry carrying a reason.
+- The seeded-break proof of step 3 is recorded in [../HANDOFF.md](../HANDOFF.md).
+- Fast scanners run in each repository's `pre-push` hook and whole-repo Swift
+  `Periphery` runs in PR Stage `B` and Nightly `N`, matching gate `DEAD-01`
+  (`Stage: P B N I S`).
 
 ## Stop conditions
 

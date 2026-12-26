@@ -4,26 +4,41 @@ id: "FV-02"
 trail: FV
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "ENG-02a"]
+owner_gate: false
 status: Deferred
 release: R2
 ---
 # FV-02. Two-domain Static Arena (`verify_plan`), TLS fail-open `TrackingSystemAlloc`, backend-aware `libmalloc` guard, and `FORM-02` Kani/Miri/Sanitizers
 
 **[user requirement, 2026-12-21 UTC; hardened by ADR-0085]** Implements the
-pure `#![no_std]` + `#![forbid(unsafe_code)]` Static Arena layout validator
-(`verify_arena_layout`) and admission policy (`verify_profile_policy`), the
-two-domain `BoundedArenaBackend` in `crates/unpolar-ggml-runtime`, the
-per-thread fail-open `TrackingSystemAlloc` hot-path guard, the backend-aware
-C/C++ `libmalloc` stability check, and `FORM-02` verification (`Kani` + `Miri`
-+ `ASan`/`UBSan`/`TSan`) over arena slicing, `unpolar-ffi`, and
-`unpolar-admission` ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
+pre-`ENG-04` formal and Static Arena foundation: the pure `#![no_std]` +
+`#![forbid(unsafe_code)]` Static Arena layout validator (`verify_arena_layout`)
+and admission policy (`verify_profile_policy`), Domain A `BoundArena` +
+`ArenaSlicer` and the dry-run `ggml_backend_sched_reserve_size` contract on a
+synthetic graph in `crates/unpolar-ggml-runtime`, the stable TLS fail-open
+`TrackingSystemAlloc` hot-path guard, the backend-aware `MemoryTelemetry`
+native-allocation check verified on a synthetic C `malloc` leak, and `FORM-02`
+verification (`Kani` + `Miri` + split sanitizer matrix over synthetic
+`unpolar-ffi` stubs + C++ `try/catch`) over arena slicing, `unpolar-ffi`, and
+`unpolar-admission`
+([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
 [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
+
+**Explicit pre-`ENG-04` scope boundary (`FV-A01`, `DC-09`):** real
+`ggml_backend_sched_reserve` on Qwen3.5 graphs, real Metal `@autoreleasepool`
+verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
+`PromptFitPort` sanitizer tests are explicitly deferred to
+[ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md),
+[ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md), and
+[FV-03](FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md).
 
 ## Read first
 
 - [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md), and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
+- [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md) (deterministic `SteadyStateArena` sizing formula, ABI layout, and error-buffer rules) and
+  [`inference-ci.example.yml`](../../specs/inference-ci.example.yml) (split sanitizer CI matrix)
 - [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md),
   [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md), and
   [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
@@ -36,12 +51,16 @@ C/C++ `libmalloc` stability check, and `FORM-02` verification (`Kani` + `Miri`
    converted conservatively at load: ceil TCB charges, floor caps):
    - **Mechanism (`unpolar_core::plan_validator::verify_arena_layout`):**
      checks non-overlapping byte intervals for all live tensor pairs
-     (`live(a) ∩ live(b) => disjoint(a, b)`), profile-parameterized
-     `min_align_bytes` (`64 B` CPU / `4 KiB` or `16 KiB` page/GPU),
-     `offset <= isize::MAX as u64`, and checked `u64` arithmetic.
+     (`live(a) ∩ live(b) => disjoint(a, b)`), distinguishing **`slab_align`**
+     (`16 KiB` on Apple Silicon / `4 KiB` on 4 KiB-page targets) from
+     **`tensor_align`** (`64 B` CPU cache-line / backend tensor alignment;
+     `RC-02`, `RC-08`), `offset <= isize::MAX as u64`, and checked `u64`
+     arithmetic matching the deterministic `SteadyStateArena` sizing formula
+     in [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md).
    - **Policy (`unpolar_admission::verify_profile_policy` / `verify_plan`):**
-     takes `&AdmittedModel`, `UnverifiedPlan`, `&CalibratedTcb` (rejecting
-     `null` entries in release), and `&ProfileCap`, returning
+     takes `&AdmittedModel`, `UnverifiedPlan` (populated after the dry-run
+     `ggml_backend_sched_reserve_size` query below), `&CalibratedTcb`
+     (rejecting `null` entries in release), and `&ProfileCap`, returning
      `Result<PlanAdmission { plan: VerifiedPlan, warnings }, PlanReject>`:
      checks `plan_total_bytes = steady_arena_bytes + compute_arena_bytes +
      total_tcb_bytes + product_reserve_bytes` against `contract/hardware-tcb.yaml`
@@ -53,66 +72,98 @@ C/C++ `libmalloc` stability check, and `FORM-02` verification (`Kani` + `Miri`
      `sequences_per_decode = 1`), and `PromptFit` / `vocab_size <= embed_rows`.
 2. Implement the **two-domain Static Arena (`BoundedArenaBackend`)** in
    `crates/unpolar-ggml-runtime` (never in `crates/unpolar-ffi/src/arena_bind.rs`,
-   keeping `unpolar-ffi` free of `ggml-sys`; [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
+   keeping `unpolar-ffi` free of `ggml-sys`; [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
+   exercised in `FV-02` on a synthetic CPU graph (real Qwen3.5 and Metal
+   wiring follow in `ENG-04`/`ENG-04b`):
    - **Domain A — Steady State Arena:** owning `BoundArena` (no `'a`) consumes
      `VerifiedPlan` via `BoundArena::try_alloc_once(plan)` and allocates one
-     pre-allocated contiguous slab for KV cache + 18-layer Gated DeltaNet
-     recurrent/conv states (`HybridStateSlots`: `seq0` prefix + `seq1` work) +
-     option logits (`ggml_backend_cpu_buffer_from_ptr` / Metal shared buffer)
-     sliced strictly at `arena_base + plan.offset[i]`, with `ArenaState {
-     Clean, Dirty }` and `Drop` zeroing.
-   - **Domain B — Frozen Compute Scratch:** reserved **once** at model load
-     via `ggml_backend_sched_reserve` on the worst-case graph shape, queried
-     via `ggml_backend_sched_get_buffer_size()`, validated against
-     `VerifiedPlan.compute_arena_bytes` before admission, and frozen (zero
-     `sched_reserve` or reallocation calls during `eval_item`).
+     pre-allocated contiguous slab aligned to `slab_align` (`16 KiB` / `4 KiB`)
+     for KV cache + 18-layer Gated DeltaNet recurrent/conv states
+     (`HybridStateSlots`: `seq0` prefix + `seq1` work) + option logits
+     (`ggml_backend_cpu_buffer_from_ptr` / Metal shared buffer) sliced strictly
+     at `arena_base + plan.offset[i]` (with `tensor_align` per tensor), with
+     `ArenaState { Clean, Dirty }` and **non-faulting `BoundArena::drop`**
+     ordering (`backend synchronize -> ggml_backend_buffer_free -> zero & free
+     slab`, so neither CPU workers nor GPU command buffers ever touch freed or
+     zeroed memory; `RC-08`).
+   - **Domain B — Frozen Compute Scratch & pre-allocated `ggml_context`:**
+     query worst-case scratch size via dry-run
+     `ggml_backend_sched_reserve_size` **before** calling `verify_plan`
+     (`RC-02`, `RC-16`), admit the resulting `compute_arena_bytes` through
+     `verify_plan`, reserve the scratch **once** at model load, and reuse a
+     pre-allocated `ggml_context` (`no_alloc = true`, reset via `ggml_reset`
+     per step) with zero `sched_reserve` or reallocation calls during
+     `eval_item`.
 3. Verify the **per-thread fail-open `TrackingSystemAlloc`** (feature-gated
-   `global-tracking-alloc`, using a thread-local hot-path depth counter
-   `#[thread_local]` / `pthread_getspecific` TLS so concurrent host threads
-   calling `PromptFitPort`/`cancel`/tests are never intercepted; hard-fail
-   **only** in tests/`bench/`/`TCB-01` via
-   `#[cfg(any(test, feature = "strict-alloc-audit"))]`, while production
-   release builds allow the allocation for true fail-open without `SIGABRT`
-   and increment `HOT_PATH_VIOLATIONS`), **and** the **OS-scoped,
-   backend-aware `MemoryTelemetry` native-allocation check** (on Apple:
-   `malloc_get_all_zones` — not default zone alone — plus
-   `ledger_phys_footprint` monotonic linear-slope `<= 0` across iter
-   `10..100..200` with CPU vs Metal calibrated jitter bounds from `ENG-01`
-   [iOS CPU] and `ENG-04`/`ENG-05` [macOS Metal], and mandatory
-   `@autoreleasepool` around Metal `eval_item`).
-4. Write `FORM-02` verification harnesses covering both pure Rust and the real
-   C++/FFI/Swift boundary:
-   - **Parametric small-`N` `Kani` (`#[kani::proof]` with explicit bounded
-     symbolic scope, e.g. `N <= 8` tensor intervals, plus 30 min CI hang
-     timeout)** over `verify_arena_layout`, `verify_profile_policy`,
-     `ArenaSlicer` bounds/alignment, `TrackingAlloc<MockInner>` + `Drop`,
-     `unpolar-ffi` marshalling (`null`, `len = 0`, `len > isize::MAX`, OOM
-     error returns, caller-owned error buffer), and `unpolar-admission`
-     GGUF/archive `MODEL-06` integer-overflow bounds; pair with `proptest` at
-     full 1,000-tensor model scale.
-   - **`Miri`** over syscall-free pure-Rust slices and Rust-allocated aligned
-     buffers (`#[cfg(not(miri))]` boundary wrappers around `ggml_*`/`mmap`).
-   - **`ASan` + `UBSan` + `TSan`** over `ggml-sys` + C++ `try/catch` shims +
-     `unpolar-ffi` + `DecisionKit` Swift↔Rust tests (`eval_item` + `cancel` +
-     `unload` + `PromptFitPort` concurrency), plus compile-time Rust `const`
-     and C `_Static_assert` ABI layout checks (`size_of`/`align_of`/`offset_of`).
+   `global-tracking-alloc`) and **OS-scoped `MemoryTelemetry`** (`RC-03`,
+   `FV-A03`, `FV-A04`):
+   - Use **stable zero-alloc TLS** — `thread_local! { static HOT_PATH_DEPTH:
+     Cell<u32> = const { Cell::new(0) }; }` (never nightly `#[thread_local]`)
+     with a re-entrancy guard inside `GlobalAlloc`, so concurrent host threads
+     calling `PromptFitPort`/`cancel`/tests are never intercepted; forbid
+     allocating Rust callbacks on `ggml` worker threads.
+   - Inside `GlobalAlloc`, **never** panic or `SIGABRT` (which would crash
+     under `panic = "abort"`): increment `HOT_PATH_VIOLATIONS` and allow the
+     allocation to proceed (true fail-open in production), while enforcing
+     `strict-alloc-audit` via `assert_eq!(HOT_PATH_VIOLATIONS, 0)` in
+     `HotPathGuard::drop` and post-`eval_item` in tests/`bench/`/`TCB-01`.
+   - Verify `MemoryTelemetry` (`malloc_get_all_zones` + `ledger_phys_footprint`
+     on Darwin) on a synthetic C `malloc` leak using the non-flaky bounded-delta
+     stability rule: `delta(10->200) <= max_jitter_kib && delta(100->200) <=
+     max_jitter_kib` evaluated **separately** for `malloc_zones` and
+     `phys_footprint` (replacing flaky `max_monotonic_slope_kib_per_iter: 0.0`,
+     `FV-A04`). Real Metal `@autoreleasepool` and physical jitter calibration
+     run in `ENG-04`/`PERF-R2-02`/`FV-03`.
+4. Write `FORM-02` verification harnesses (placing all `kani::assume(...)`
+   annotations strictly under `formal/kani/**`, `FV-A06`):
+   - **Parametric small-`N` `Kani` (`#[kani::proof]` with explicit
+     `#[kani::unwind(K)]` bounds and 30 min CI hang timeout)** over
+     `verify_arena_layout`, `verify_profile_policy`, `ArenaSlicer`
+     bounds/alignment (`slab_align` vs `tensor_align`),
+     `TrackingAlloc<MockInner>` + `Drop`, `unpolar-ffi` marshalling isolated
+     behind `--no-default-features` (zero `ggml-sys` / Apple framework linkage:
+     `null`, `len = 0`, `len > isize::MAX`, OOM error returns, caller-owned
+     error buffer; `FV-A03`), and `unpolar-admission` GGUF/archive `MODEL-06`
+     integer-overflow bounds with fixed `MAX_KV` / `MAX_TENSORS` arrays; pair
+     with `proptest` at full 1,000-tensor model scale.
+   - **`Miri`** over syscall-free pure-Rust slices (`BoundArena` / `ArenaSlicer`
+     over Rust-allocated aligned buffers, with `#[cfg(not(miri))]` boundary
+     wrappers around `ggml_*`/`mmap`).
+   - **Split sanitizer CI matrix (`FV-A02`, `FV-A01`):** run on synthetic
+     `unpolar-ffi` stubs + C++ `try/catch` shims + synthetic `ggml-sys` CPU
+     graph:
+     - `ubuntu-latest` job 1 (`ASan + UBSan`, without `global-tracking-alloc`);
+     - `ubuntu-latest` job 2 (`TSan` with `-Z build-std` + `rust-src`, without
+       `global-tracking-alloc`);
+     - `macos-26` separate `swift test --sanitize=address` and
+       `swift test --sanitize=thread` over synthetic `DecisionKit` FFI stubs
+       (never mixing Rust nightly `compiler-rt` with Xcode `libclang_rt.*.dylib`);
+     plus compile-time Rust `const` and C `_Static_assert` ABI layout checks
+     (`size_of`/`align_of`/`offset_of`). Full-stack `DecisionKit` (`eval_item`
+     + `cancel` + `unload` + `PromptFitPort`) sanitizer verification runs in
+     [FV-03](FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md).
 
 ## Verification and acceptance
 
 - `cargo xtask check-formal` passes on PR Stage `B`, Nightly, and release
-  (correctness-first with explicit parametric small-`N` Kani bounds + 30 min
-  CI hang guard + `ASan`/`UBSan`/`TSan` on the FFI/C++ boundary per
-  [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) and
-  [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
+  (correctness-first with explicit parametric small-`N` `#[kani::unwind(K)]`
+  bounds + 30 min CI hang guard + split sanitizer jobs on synthetic FFI/C++
+  stubs per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
+  and [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
 - Seeded breaks each fail `FORM-02` deterministically:
-  - removing live-interval overlap check, exceeding `profile_cap_bytes` by
-    1 byte, or exceeding `real_load_gate_mib` (`115 MiB`) for a project
-    default on `ios-decision` fails `verify_plan` / `Kani`;
+  - removing live-interval overlap check, violating `slab_align` /
+    `tensor_align`, exceeding `profile_cap_bytes` by 1 byte, or exceeding
+    `real_load_gate_mib` (`115 MiB`) for a project default on `ios-decision`
+    fails `verify_plan` / `Kani`;
   - allowing `offset + aligned_len > arena_len` fails `ArenaSlicer` `Kani`;
-  - removing `null`/`len`/caller-error-buffer validation fails `unpolar-ffi`
-    `Kani`;
-  - allocating `1 B` in Rust inside `eval_item` fails `strict-alloc-audit`
-    while a concurrent non-decode thread allocating succeeds;
-  - a seeded C/C++ `malloc` leak inside `eval_item` fails `malloc_get_all_zones`
-    / monotonic slope check, and a seeded C++ out-of-bounds write or data race
-    across FFI fails `ASan`/`TSan`.
+  - removing `null`/`len`/caller-error-buffer validation fails `--no-default-features`
+    `unpolar-ffi` `Kani`;
+  - allocating `1 B` in Rust inside a `HotPathGuard` scope increments
+    `HOT_PATH_VIOLATIONS` without aborting inside `GlobalAlloc` and fails
+    `assert_eq!(HOT_PATH_VIOLATIONS, 0)` on `HotPathGuard::drop` under
+    `strict-alloc-audit`, while a concurrent non-hot-path thread allocating
+    succeeds;
+  - a seeded synthetic C `malloc` leak fails `delta(10->200) <= max_jitter_kib
+    && delta(100->200) <= max_jitter_kib` in `MemoryTelemetry`, and a seeded
+    C++ out-of-bounds write or data race across synthetic FFI stubs fails the
+    respective `ASan+UBSan` / `TSan` job.
