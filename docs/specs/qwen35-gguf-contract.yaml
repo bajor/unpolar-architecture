@@ -365,22 +365,23 @@ debug_tap:
   reference_fixture_pattern: "perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl"  # frozen in ENG-04c under POL-01 (outside contract/)
   cli_command: "decisions debug-tap-compare"
 
-# Hybrid state layout: 2 GDN slots (seq0, seq1) + 1 unified KV buffer, plus optional macOS 3rd system-prefix slot (ENG-04b, FV-02, FV-03).
+# Hybrid state layout: 2 GDN slots (seq0, seq1) + 1 unified KV buffer, plus optional 3rd system-prefix slot gated fail-closed by per-profile allow_system_prefix_slot (ENG-04b, FV-02, FV-03, ADR-0085, ADR-0089).
 hybrid_state_slots:
   r2_default_total_gdn_slots: 2
-  macos_optional_total_gdn_slots: 3  # seq_sys + seq0 + seq1 under PrefixReuseStrategy::MacSystemPrefix3Slot (section 34.5 lead 7: 37-token system prefix on macos-decision only)
+  optional_total_gdn_slots: 3  # seq_sys + seq0 + seq1 under PrefixReuseStrategy::SystemPrefix3Slot (section 34.5 lead 7: 37-token system prefix; allowed iff profile declares allow_system_prefix_slot: true)
+  allow_system_prefix_slot_default: false  # fail-closed: ios-decision and macos-cpu-ref default false; macos-decision and opt-in R3 desktop profiles set true in engine-build-config.yaml
   kv_unified_buffer: true
   slots:
     seq_sys:
-      role: "Optional macOS-only single immutable system-prefix GDN slot bound to active (sys_lang, cached_sys_prefix_tokens[0..S]) paired with unified KV prefix [0..S) (dynamic S derived from template, 37 tokens on R2 default; absent under DualSlotCopy and hard-rejected on ios-decision)."
+      role: "Optional single immutable system-prefix GDN slot bound to active (sys_lang, cached_sys_prefix_tokens[0..S]) paired with unified KV prefix [0..S) (dynamic S derived from template, 37 tokens on R2 default; absent under DualSlotCopy and rejected unless profile sets allow_system_prefix_slot: true)."
       lifecycle: "Populated lazily on first prefill for active sys_lang (never contains post text); reused only when lang_id == sys_lang AND token_ids[0..S] match cached_sys_prefix_tokens bit-for-bit; survives inter-item reset_or_cancel() and clean session_destroy() while post slots seq0/seq1 and KV [S..n_ctx) are zeroed; rebuilt on lang/prefix mismatch and cleared on warmup or Evict/Reload."
     seq0:
       role: "Immutable post-state GDN prefix slot bound to active_lang (KV prefix sits read-only at [0..P) in unified KV)."
-      lifecycle: "Populated by PrefillGraph (starting from seq_sys copy when MacSystemPrefix3Slot is active); cleared and re-prefilled on EN<->PL language switch (LangSwitchReprefill) or session reset."
+      lifecycle: "Populated by PrefillGraph (starting from seq_sys copy when SystemPrefix3Slot is active); cleared and re-prefilled on EN<->PL language switch (LangSwitchReprefill) or session reset."
     seq1:
       role: "Mutable working GDN question slot copied from seq0 before each QuestionGraph evaluation (KV question slice overwrites [P..P+Q) in unified KV with zero KV copy)."
       lifecycle: "Overwritten by GDN seq0 -> seq1 copy before every question; zeroed on session reset/cancel/Drop."
-  ios_third_slot_forbidden: true  # verify_profile_policy returns PlanReject::ForbiddenThirdGdnSlotOnIos
+  third_slot_fail_closed_policy: true  # verify_profile_policy returns PlanReject::SystemPrefixSlotNotAllowed whenever allow_system_prefix_slot != true (including ios-decision and macos-cpu-ref)
   state_copy_contract:
     cpu_profiles: [ios-decision, macos-cpu-ref]
     cpu_mechanism: "Bounded slice copy between seq0 and seq1 GDN tensors inside SteadyStateArena."

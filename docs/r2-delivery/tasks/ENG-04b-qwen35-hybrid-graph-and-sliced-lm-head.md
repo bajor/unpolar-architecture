@@ -34,7 +34,12 @@ two-process centered option-logit parity against `llama.cpp b12110` before
 ## Deliver
 
 1. Implement the `ModelFamily` (`Qwen35Hybrid`) and `DecisionContract`
-   (`BasalFormat2`) modules in `unpolar-core` + graph builder in
+   (`BasalFormat2` prompt rendering, `\u{200B}` neutralization, and
+   `OptionLogits::into_probs` calibration — `[design choice]`: kept
+   authoritatively in `crates/unpolar-core`, not duplicated in Swift
+   `DecisionKit`, so R3's Rust `unpolar-host` reuses the exact same
+   `DecisionContract` and calibration logic) modules in `unpolar-core` + graph
+   builder in
    `crates/unpolar-ggml-runtime` strictly following the op sequence and tensor
    contract of [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
    (existing `ggml` operations only; any missing op is recorded as a refusal,
@@ -65,10 +70,12 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      GDN recurrent/conv state** (`seq0` immutable post-state prefix slot +
      `seq1` mutable working question slot across 18 GDN layers, `38.54 MiB`),
      parameterized behind `PrefixReuseStrategy::DualSlotCopy` (default in R2;
-     optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
-     section 34.5 lead 7's 37-token system prefix — hard-rejected on
-     `ios-decision` in `verify_profile_policy`; and `SingleSlotKvTruncate` for
-     pure-attention R4 BYOM models). On Metal
+     optional `PrefixReuseStrategy::SystemPrefix3Slot` for
+     section 34.5 lead 7's 37-token system prefix — gated fail-closed by
+     per-profile `allow_system_prefix_slot: bool` [default `false`; `true` on
+     `macos-decision`, `false` on `ios-decision` and `macos-cpu-ref`, and
+     opt-in for R3 desktop profiles in `engine-build-config.yaml`];
+     and `SingleSlotKvTruncate` for pure-attention R4 BYOM models). On Metal
      (`macos-decision`), mandate **`ggml_backend_synchronize` BEFORE
      `ggml_backend_tensor_copy`** (or `ggml_backend_tensor_copy_async` on the
      same queue) for `seq0 -> seq1` copies so in-flight GPU prefill writes

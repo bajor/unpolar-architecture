@@ -109,7 +109,7 @@ a TOCTOU use-after-free between `session_create` and `engine_destroy`:
   `UNPOLAR_STATUS_BUSY` without mutating state.
 - `unpolar_session_destroy` resets/clears post slots (`seq0`+`seq1`+KV under
   `DualSlotCopy`; or `seq0`+`seq1`+KV `[S..n_ctx)` while preserving valid
-  `seq_sys`+KV `[0..S)` on the engine under macOS `MacSystemPrefix3Slot`) if
+  `seq_sys`+KV `[0..S)` on the engine under `SystemPrefix3Slot`) if
   dirty and releases the lease (`store(FREE, Release)`).
 - `unpolar_engine_destroy` performs `compare_exchange(FREE, DESTROYING,
   AcqRel, Acquire)`. Only the caller that transitions `FREE -> DESTROYING`
@@ -188,7 +188,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
     uint32_t kv_cache_dtype;     // 0=F32, 1=F16, 8=Q8_0
     uint32_t gdn_state_dtype;    // 0=F32 (locked in R2)
     uint32_t flags;              // bit0=verify_expected_vocab_sha256
-    uint32_t prefix_reuse_strategy; // 0=DualSlotCopy, 1=MacSystemPrefix3Slot
+    uint32_t prefix_reuse_strategy; // 0=DualSlotCopy, 1=SystemPrefix3Slot
     uint64_t profile_cap_bytes;  // integer Bytes(u64) floor cap
     uint64_t real_load_gate_bytes; // 115 MiB on iOS (0 if unused)
     uint64_t tcb_total_bytes;    // integer Bytes(u64) ceil TCB sum
@@ -268,9 +268,9 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 | `unpolar_engine_warmup` | `(UnpolarEngine* eng, uint32_t flags, char* err, size_t err_len) -> UnpolarStatus` | Acquires atomic `CAS(FREE -> LEASED)` and releases `FREE` on exit (`BUSY` if leased/destroying); `bit0=metal_shaders` (`INVALID_ARG` on Metal-free profiles), `bit1=bounded_prefetch` (no whole-file `MADV_WILLNEED` on iOS); unknown `flags` bits return `INVALID_ARG`; leaves arena `Clean` |
 | `unpolar_session_create` | `(UnpolarEngine* eng, UnpolarSession** out, char* err, size_t err_len) -> UnpolarStatus` | `CAS(FREE -> LEASED)` (`BUSY` if leased/destroying) |
 | `unpolar_session_destroy` | `(UnpolarSession* sess) -> void` | Resets arena if dirty, releases lease (`FREE`); safe on `NULL` |
-| `unpolar_session_prefill` | `(UnpolarSession* sess, const uint32_t* token_ids, size_t token_len, uint32_t lang_id, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Under `DualSlotCopy`, populates `seq0` + KV `[0..P)`. Under macOS `MacSystemPrefix3Slot`, verifies `lang_id == sys_lang` AND exact equality `token_ids[0..S] == cached_sys_prefix_tokens` (dynamic `S` from template): if matched, copies `seq_sys -> seq0` and prefills `[S..P)`; if uninitialized or mismatched, clears and rebuilds `seq_sys` + KV `[0..S)` first. `timings_out` is `NULL` in prod (`tokenize_us = 0`) |
+| `unpolar_session_prefill` | `(UnpolarSession* sess, const uint32_t* token_ids, size_t token_len, uint32_t lang_id, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Under `DualSlotCopy`, populates `seq0` + KV `[0..P)`. Under `SystemPrefix3Slot` (permitted iff profile sets `allow_system_prefix_slot: true`), verifies `lang_id == sys_lang` AND exact equality `token_ids[0..S] == cached_sys_prefix_tokens` (dynamic `S` from template): if matched, copies `seq_sys -> seq0` and prefills `[S..P)`; if uninitialized or mismatched, clears and rebuilds `seq_sys` + KV `[0..S)` first. `timings_out` is `NULL` in prod (`tokenize_us = 0`) |
 | `unpolar_session_eval_question` | `(UnpolarSession* sess, const uint32_t* q_ids, size_t q_len, const uint32_t* option_ids, size_t option_len, float* out_logits, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Validates every `option_id < vocab_size && option_id <= i32::MAX` (for `ggml_get_rows` `I32`), copies GDN `seq0 -> seq1`, writes `2..5` `F32` logits |
-| `unpolar_session_reset_or_cancel` | `(UnpolarSession* sess, char* err, size_t err_len) -> UnpolarStatus` | Clears `seq0`+`seq1`+KV under `DualSlotCopy` (or clears `seq0`+`seq1`+KV `[S..n_ctx)` preserving valid `seq_sys`+KV `[0..S)` under `MacSystemPrefix3Slot`), increments `generation_id`, transitions `Idle`/`Prefilled`/`Dirty` -> `Idle` |
+| `unpolar_session_reset_or_cancel` | `(UnpolarSession* sess, char* err, size_t err_len) -> UnpolarStatus` | Clears `seq0`+`seq1`+KV under `DualSlotCopy` (or clears `seq0`+`seq1`+KV `[S..n_ctx)` preserving valid `seq_sys`+KV `[0..S)` under `SystemPrefix3Slot`), increments `generation_id`, transitions `Idle`/`Prefilled`/`Dirty` -> `Idle` |
 
 ### Strict 4-phase `unpolar_engine_create` initialization pipeline
 
@@ -303,14 +303,17 @@ All structs use explicit padding so no uninitialized padding bytes exist:
   extension cancels its per-request `Progress` / XPC cancellation token; the
   service's cancellation handler flips the local `CancelFlag` box without
   waiting on the inference actor.
-- **DEC-01-preserving prompt tokenization:** `BasalFormat2` keeps `\u{200B}`
-  neutralization on untrusted post bytes (`DEC-01`), and splits tokenization
-  strictly at trusted special-token boundaries (`<|im_start|>`, `<|im_end|>`,
-  `<think>`, `</think>` — which never BPE-merge across boundaries in Hugging
-  Face `tokenizers`), running NFC + `qwen2` BPE continuously across each
-  non-special text span (`"State:\n" + neutralized_post + "\nQuestion:..."`)
-  under `SpecialTokenMode::Forbid` so whitespace/newline BPE merges match
-  `basal/prompt.py` bit-for-bit.
+- **DEC-01-preserving prompt tokenization (`[design choice]` single Rust authority):**
+  `BasalFormat2` prompt rendering, `\u{200B}` neutralization on untrusted post
+  bytes (`DEC-01`), and `OptionLogits::into_probs` calibration live
+  authoritatively in `crates/unpolar-core` (not duplicated in Swift
+  `DecisionKit`, so R3's Rust `unpolar-host` reuses the exact same logic).
+  Tokenization splits strictly at trusted special-token boundaries
+  (`<|im_start|>`, `<|im_end|>`, `<think>`, `</think>` — which never BPE-merge
+  across boundaries in Hugging Face `tokenizers`), running NFC + `qwen2` BPE
+  continuously across each non-special text span (`"State:\n" +
+  neutralized_post + "\nQuestion:..."`) under `SpecialTokenMode::Forbid` so
+  whitespace/newline BPE merges match `basal/prompt.py` bit-for-bit.
 - **Tokenizer-free `EngineSession` & `LangSwitchReprefill`:** `UnpolarSession`
   receives only `uint32_t` token IDs and `lang_id` (`en`, `pl`, ...); it never
   calls the tokenizer (`timings_out.tokenize_us` is always `0` inside
@@ -332,10 +335,12 @@ without changing the formula; for R2 `pico`/`pico-t`, `24 / 4 = 6` GQA and
 read-only during question evaluation (`QuestionGraph` writes `[P..P+Q)` and
 reads `[0..P+Q)` in one unified buffer), so only the recurrent GDN layers need
 multiple state slots (`gdn_slot_count = 2` for `PrefixReuseStrategy::DualSlotCopy`
-default in R2; `gdn_slot_count = 3` only for macOS
-`PrefixReuseStrategy::MacSystemPrefix3Slot` selected via
+default in R2; `gdn_slot_count = 3` only for
+`PrefixReuseStrategy::SystemPrefix3Slot` selected via
 `UnpolarEngineConfig.prefix_reuse_strategy = 1`, which `verify_profile_policy`
-hard-rejects on `ios-decision`), while the GQA layers use **1 unified KV
+rejects fail-closed unless the profile declares `allow_system_prefix_slot: true`
+— `false` on `ios-decision` and `macos-cpu-ref`, `true` on `macos-decision` and
+opt-in R3 desktop profiles), while the GQA layers use **1 unified KV
 buffer** (`12.00 MiB` on `ios-decision` at `n_ctx = 1024`, `24.00 MiB` on
 `macos-decision` at `n_ctx = 2048`):
 
@@ -345,12 +350,12 @@ align_up(n, a) = checked_mul(checked_add(n, a - 1) / a, a) // a power of 2
 gqa_layer_count = block_count / full_attention_interval  // 6 on pico/pico-t
 gdn_layer_count = block_count - gqa_layer_count          // 18 on pico/pico-t
 // Validated via TryFrom<u32> on UnpolarEngineConfig.prefix_reuse_strategy:
-//   0 (DualSlotCopy)         -> 2 (default R2; all profiles)
-//   1 (MacSystemPrefix3Slot) -> 3 (macos-decision only; rejected on iOS)
-//   any other value          -> UNPOLAR_STATUS_INVALID_ARG
+//   0 (DualSlotCopy)      -> 2 (default R2; all profiles)
+//   1 (SystemPrefix3Slot) -> 3 (fail-closed: allow_system_prefix_slot: true)
+//   any other value       -> UNPOLAR_STATUS_INVALID_ARG
 gdn_slot_count  = match PrefixReuseStrategy::try_from(prefix_reuse_strategy)? {
     DualSlotCopy => 2,
-    MacSystemPrefix3Slot => 3,
+    SystemPrefix3Slot => 3,
 }
 
 conv_channels = d_inner + 2 * group_count * d_state  // convolved QKV width

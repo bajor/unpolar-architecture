@@ -263,6 +263,7 @@ profiles:
         - name: declarative-v2
           activation_release: R4
       single_sequence_decode: true
+      allow_system_prefix_slot: false  # fail-closed default: ios-decision rejects SystemPrefix3Slot (PlanReject::SystemPrefixSlotNotAllowed)
     pinned_default_model_check:
       expected_arch: qwen35
       expected_tokenizer_engine: tok-bpe-bytelevel
@@ -340,6 +341,7 @@ profiles:
         - name: declarative-v2
           activation_release: R4
       single_sequence_decode: true
+      allow_system_prefix_slot: true  # macos-decision permits optional SystemPrefix3Slot (37-token system prefix, section 34.5 lead 7)
     pinned_default_model_check:
       expected_arch: qwen35
       expected_tokenizer_engine: tok-bpe-bytelevel
@@ -402,6 +404,7 @@ profiles:
         - name: declarative-v2
           activation_release: R4
       single_sequence_decode: true
+      allow_system_prefix_slot: false
 
   # Full Windows/Linux CUDA builds and CI CUDA runners move to R5 (card ENG-R5-01, ADR-0084).
   # In R2 (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`.
@@ -458,6 +461,7 @@ profiles:
         - name: declarative-v2
           activation_release: R4
       single_sequence_decode: true
+      allow_system_prefix_slot: false  # fail-closed default until R5 ENG-R5-01 measures and explicitly opts in
 
   linux-cuda:
     activation_release: R5  # ENG-R5-01 (ADR-0084)
@@ -511,3 +515,4 @@ profiles:
         - name: declarative-v2
           activation_release: R4
       single_sequence_decode: true
+      allow_system_prefix_slot: false  # fail-closed default until R5 ENG-R5-01 measures and explicitly opts in

@@ -90,8 +90,11 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
      `ModelPreparation` / `decisions check`, verifying `body_crc32` and all
      invariants) so `Kani` and `Miri` verify header/CRC/table parsing without
      OS `mmap` syscalls. Runtime loading in `SafariWebExtensionHandler` maps
-     `.uvocab` read-only via `mmap` with zero `serde_json` DOM allocation and
-     zero per-token heap strings.
+     `.uvocab` read-only via a thin OS-scoped file-mapping module
+     (`[design choice]`: `#[cfg(unix)]` `mmap` + `MADV_RANDOM` in R2, leaving a
+     clean `#[cfg(windows)]` seam for R3 `CreateFileMappingW`/`MapViewOfFile`
+     without leaking POSIX `libc` into `UvocabView`) with zero `serde_json` DOM
+     allocation and zero per-token heap strings.
    - **1-file Pass 0/1/2 disk-backed streaming `.uvocab` compiler
      (`compile_uvocab_streaming`) and `decisions compile-uvocab` CLI:**
      - **Pass 0** streams and deduplicates unsorted `tokenizer.json`

@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0076 (opens dedicated R3 desktop Chrome cross-platform limits study and native builds on Windows, macOS, and Linux beyond Apple+Safari while explicitly excluding Android, Edge, Firefox, and Flatpak/Snap Linux Chrome; Windows/Linux R3 select between ggml-cpu and ggml-vulkan while dedicated CUDA stays in R5 ENG-R5-01), 0081, 0084, 0086, 0087, 0088 (shifts every release after R2 by +1: former R3->R4 BYOM/ANE/imported sites, former R4->R5 open model tuning & CUDA, former R5->R6 opt-in local pair collection/attribution/generalization guard, former R6->R7 sketch optional one-time paid automation; opens new Release R3 for desktop Chrome cross-platform limits research and native builds so release identifiers become {R1, R2, R3, R4, R5, R6, R7})"
+amends: "0076 (opens dedicated R3 desktop Chrome cross-platform limits study and native builds on Windows, macOS, and Linux beyond Apple+Safari while explicitly excluding Android, Edge, Firefox, and Flatpak/Snap Linux Chrome; Windows/Linux R3 select between ggml-cpu and ggml-vulkan while dedicated CUDA stays in R5 ENG-R5-01), 0081, 0084, 0085 (shifts post-R2 SingleSlotKvTruncate / BYOM / ANE references to R4 and generalizes PrefixReuseStrategy::MacSystemPrefix3Slot to SystemPrefix3Slot gated fail-closed by per-profile allow_system_prefix_slot: bool, default false), 0086, 0087, 0088 (shifts every release after R2 by +1: former R3->R4 BYOM/ANE/imported sites, former R4->R5 open model tuning & CUDA, former R5->R6 opt-in local pair collection/attribution/generalization guard, former R6->R7 sketch optional one-time paid automation; opens new Release R3 for desktop Chrome cross-platform limits research and native builds so release identifiers become {R1, R2, R3, R4, R5, R6, R7})"
 ---
 # ADR-0089: Shift all releases after R2 by +1 (`R3..R6 -> R4..R7`) and open new Release R3 for desktop Chrome (`macOS`, `Windows`, `Linux`) limits research and native builds
 
@@ -157,6 +157,16 @@ the R3 target matrix (full breakdown and source links live in
      - **macOS Apple Silicon:** non-sandboxed Developer ID signed
        **`arm64`-only** `unpolar-host` helper / DMG reusing R2's Metal Rust
        engine (outside App Store sandbox).
+     - **R2 engine cross-platform readiness (`ADR-0085` amendment, `[design choice]`):**
+       generalize `PrefixReuseStrategy::MacSystemPrefix3Slot` to
+       `PrefixReuseStrategy::SystemPrefix3Slot` gated **fail-closed** by a
+       per-profile declarative `allow_system_prefix_slot: bool` (default
+       `false`; `true` on `macos-decision`, `false` on `ios-decision` and
+       `macos-cpu-ref`, and declaratively opt-in for R3 desktop profiles in
+       `engine-build-config.yaml` without changing `unpolar-core` or
+       `unpolar-admission`), keeping `BasalFormat2` prompt rendering and
+       `OptionLogits::into_probs` calibration authoritatively in
+       `crates/unpolar-core` and file mapping behind an OS-scoped module.
    - **Rigorous no-dGPU laptop measurement and R3 optimization loop [user
      requirement, 2026-12-26 UTC]:** `<= 5 s` per-post (p95) on Windows and
      Linux is currently an **unmeasured `[assumption]`**, and the worst-case

@@ -209,14 +209,17 @@ measures it.
 7. **Up to 9 Mac / 3 iOS questions.** The template, system message and `State:`
    header are 37 tokens on every item
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
-   keeping their immutable prefix state between items is restricted to
-   `macos-decision` (`505 MiB` headroom, modeled in R2 as optional
-   `PrefixReuseStrategy::MacSystemPrefix3Slot` where a single language-bound
-   GDN `seq_sys` slot plus KV prefix `[0..37)` survive inter-item
-   `reset_or_cancel()` while post slots `seq0`/`seq1` and KV `[37..n_ctx)` are
-   cleared) and **hard-rejected on `ios-decision`**
-   (`PlanReject::ForbiddenThirdGdnSlotOnIos` in `verify_profile_policy`),
-   where a third Gated DeltaNet slot (`+19.27 MiB`) would breach the `115 MiB`
+   keeping their immutable prefix state between items is gated fail-closed by
+   per-profile `allow_system_prefix_slot: bool` (default `false`; `true` on
+   `macos-decision` with `505 MiB` headroom and opt-in for R3 desktop profiles,
+   modeled in R2 as optional `PrefixReuseStrategy::SystemPrefix3Slot` where a
+   single language-bound GDN `seq_sys` slot plus KV prefix `[0..37)` survive
+   inter-item `reset_or_cancel()` while post slots `seq0`/`seq1` and KV
+   `[37..n_ctx)` are cleared) and **hard-rejected wherever
+   `allow_system_prefix_slot != true`** — including `ios-decision` and
+   `macos-cpu-ref` (`PlanReject::SystemPrefixSlotNotAllowed` in
+   `verify_profile_policy`),
+   where a third Gated DeltaNet slot (`+19.27 MiB`) on iOS would breach the `115 MiB`
    real-load gate and conflict with iOS's 2-slot full-arena reset between items
    ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md),
    [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).

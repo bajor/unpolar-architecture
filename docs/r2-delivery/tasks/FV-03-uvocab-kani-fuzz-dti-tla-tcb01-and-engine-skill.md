@@ -82,14 +82,16 @@ hardware-TCB calibration before `ENG-05` replaces `llama.cpp`
    - `CleanAfterResetOrEvict` (`Reset` always restores `ArenaState = Clean`
      and clears active item bindings — clearing all KV/GDN under `DualSlotCopy`,
      or clearing post `seq0`/`seq1` + KV `[S..n_ctx)` while preserving
-     language-bound `seq_sys` + KV `[0..S)` under macOS-only
-     `MacSystemPrefix3Slot`; `Evict` always clears every slot including
-     `seq_sys`);
-   - `MacSystemPrefixSlotImmutable` (when optional macOS-only
-     `PrefixReuseStrategy::MacSystemPrefix3Slot` is enabled, both GDN `seq_sys`
+     language-bound `seq_sys` + KV `[0..S)` under optional
+     `SystemPrefix3Slot` (when permitted by `allow_system_prefix_slot: true`);
+     `Evict` always clears every slot including `seq_sys`);
+   - `SystemPrefixSlotImmutable` (when optional
+     `PrefixReuseStrategy::SystemPrefix3Slot` is enabled on a profile with
+     `allow_system_prefix_slot: true`, both GDN `seq_sys`
      and unified KV `[0..S)` hold only the immutable system prefix for active
      `sys_lang` and never contain post-item state; re-prefilled on EN↔PL
-     `LangSwitchReprefill`; absent and hard-rejected on `ios-decision`);
+     `LangSwitchReprefill`; absent and hard-rejected on `ios-decision` and any
+     profile with `allow_system_prefix_slot: false`);
    paired with a stateful `proptest` trace-refinement suite driving the real
    `unpolar-ffi` handle while poisoning KV+GDN arena bytes between sessions
    ([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md),
