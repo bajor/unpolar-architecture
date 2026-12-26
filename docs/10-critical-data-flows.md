@@ -9,21 +9,21 @@ state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 **[user requirement, 2026-12-21 UTC; amended 2026-12-24 and 2026-12-26 UTC]**
 R1 infers and presents local filtering. R2 ships the project's own Rust engine.
-R3 adds compliant custom dense model import (including non-basal models), Core
-ML ANE, and imported site documents. R4 adds full CUDA builds and the models
+R4 adds compliant custom dense model import (including non-basal models), Core
+ML ANE, and imported site documents. R5 adds full CUDA builds and the models
 the project tunes in the open on public datasets, which the user downloads as
-release files and imports. R5 adds explicit opt-in (`OFF` by default)
+release files and imports. R6 adds explicit opt-in (`OFF` by default)
 local-only user pair collection, user-only local self-export, strictly local
 off-app AI pair-to-question labeling (`ATTR-01`), and strictly local off-app
 personal fine-tuning guarded by local multi-domain generalization & teacher
 verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-R6 sketches an optional one-time paid (never subscription) automation of that
-exact same R5 export + personalized fine-tuning pipeline with explicit per-run
+R7 sketches an optional one-time paid (never subscription) automation of that
+exact same R6 export + personalized fine-tuning pipeline with explicit per-run
 consent and immediate zero-retention purge
 ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 No release has subscriptions, background developer collection/telemetry, iCloud
-sync, or in-app training, and R1–R5 make zero network requests for a model or
+sync, or in-app training, and R1–R6 make zero network requests for a model or
 user data ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
@@ -40,11 +40,11 @@ Legend: --> device-local flow; ..> a file the user moves (download, import)
 
 [sites, imported documents, filters] --> [device-local configuration]
 
-{project, R4}
+{project, R5}
 [public datasets] --> [scrub] --> [train, measure] --> [signed release]
                                                               :
 {device}                                                      v
-[external model, R3] ..> [import: verify, probe] <.. [release file, R4]
+[external model, R4] ..> [import: verify, probe] <.. [release file, R5]
                                    |
                          [stage --> activate / roll back]
 ```
@@ -98,17 +98,17 @@ degraded status, not a fabricated classification.
 
 ## Capture, synchronize and export
 
-Withdrawn for R1–R4 by
+Withdrawn for R1–R5 by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-in R1–R4 no release captures, syncs, or exports what the user browses or marks.
-In **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+in R1–R5 no release captures, syncs, or exports what the user browses or marks.
+In **R6** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 explicit per-device opt-in (`OFF` by default) captures bounded local pairs in
 App Group `Sensitive/` with user-only local self-export (`LCOL-01`) and zero
-developer upload. In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-gated by `R6-01`), an optional one-time paid run may upload the previewed R5
+developer upload. In **R7 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R7-01`), an optional one-time paid run may upload the previewed R6
 export bundle strictly after fresh per-run GDPR Art. 9 transfer consent to an
 isolated, **egress-restricted** (default-deny outbound) ephemeral worker executing the pinned public
-`unpolar-post-training` R5 pipeline (`PAID-01`) with strictly **local
+`unpolar-post-training` R6 pipeline (`PAID-01`) with strictly **local
 self-hosted open-weights teacher models** for data labeling (`ATTR-01`) and
 fine-tuned model verification (`MEAS-04`) — zero external third-party LLM API
 calls — delivering the qualified dense bundle back into `ModelArtifactSource`
@@ -118,7 +118,7 @@ every release (`CFG-01`).
 
 ## Train, validate, activate and roll back
 
-1. **(R4, the project.)** The public framework in
+1. **(R5, the project.)** The public framework in
    `github.com/bajor/unpolar-post-training` (canonically renamed from
    `unpolar-training` per
    [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
@@ -184,8 +184,8 @@ and the reverse; rollback invalidates caches. Activations are local to the devic
    question are stale. Activating another model invalidates older
    probabilities.
 2. Erasure is local reset or removal in Settings
-   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); in R1–R4
-   no collected row exists to remove, and in R5 single-pair delete, clear-all
+   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); in R1–R5
+   no collected row exists to remove, and in R6 single-pair delete, clear-all
    and local reset also erase `LocalPairStore` and reset
    `LocalCollectionChoice` to `off`
    ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).

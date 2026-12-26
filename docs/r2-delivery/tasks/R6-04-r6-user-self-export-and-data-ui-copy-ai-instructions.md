@@ -1,37 +1,37 @@
 ---
 type: Issue
-id: "R5-04"
-trail: R5-COL
-release: R5
+id: "R6-04"
+trail: R6-COL
+release: R6
 repository: github.com/bajor/unpolar
-depends_on: ["R5-03", "R5-07"]
+depends_on: ["R6-03", "R6-07"]
 status: Deferred
 ---
-# R5-04. R5 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)
+# R6-04. R6 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md), [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md), [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Adds user-only local self-export (with exact preview, digest, and explicit
 confirmation) and a local **"Copy AI instructions to fine-tune your own model
-from exported data"** button directly in the R5 **Data Collection** screen
-(`R5-03`), extending `platform/apple/shared/ai-instructions/urls.json` and gate
+from exported data"** button directly in the R6 **Data Collection** screen
+(`R6-03`), extending `platform/apple/shared/ai-instructions/urls.json` and gate
 `URL-01`.
 
 ## Read first
 
-- [Task R5-01](R5-01-r5-local-collection-attribution-and-generalization-design.md),
-  [Task R5-03](R5-03-r5-local-pair-store-data-ui-counter-and-readiness-indicator.md),
-  and [Task R5-07](R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
-  (tagged R5 guide and `unpolar-post-training` release tag pinned by `URL-01`)
-- [Task SITE-R3-01](SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md),
+- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md),
+  [Task R6-03](R6-03-r6-local-pair-store-data-ui-counter-and-readiness-indicator.md),
+  and [Task R6-07](R6-07-r6-end-to-end-user-finetuning-workflow-and-qualification.md)
+  (tagged R6 guide and `unpolar-post-training` release tag pinned by `URL-01`)
+- [Task SITE-R4-01](SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md),
   [Task BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md),
-  and [Task D-03](D-03-models-ui-r4-training-ai-instructions.md)
+  and [Task D-03](D-03-models-ui-r5-training-ai-instructions.md)
 - [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)
   and [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
 - [LCOL-01, URL-01, SEC-01 and REL-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. **User-only local self-export (`r5-local-export.schema.json`):**
+1. **User-only local self-export (`r6-local-export.schema.json`):**
    - Project only effective complete pairs (excluding undone/deleted pairs and
      filtering out any control post whose export-time text hash matches a
      disliked post, computing hashes at export time only and never persisting
@@ -48,7 +48,7 @@ from exported data"** button directly in the R5 **Data Collection** screen
 2. **Data Collection UI "Copy AI instructions" button (`en` and `pl`):**
    - Add an accessible **"Copy AI instructions to fine-tune your own model
      from exported data"** button (localized `en` and `pl` in
-     `Localizable.xcstrings`) beside the export control in the R5 Data
+     `Localizable.xcstrings`) beside the export control in the R6 Data
      Collection screen, with brief *"Copied"* / *"Skopiowano"* confirmation.
    - Copy the bundled static prompt locally (`UIPasteboard`/`NSPasteboard`)
      with zero network calls (`SEC-01`) and **zero user post text or user
@@ -56,47 +56,47 @@ from exported data"** button directly in the R5 **Data Collection** screen
    - The prompt includes a mandatory **non-inspection privacy guardrail**
      explicitly forbidding the AI assistant (including cloud coding assistants
      or chat tools) from opening, reading (`cat`), printing, summarizing, or
-     ingesting the user's locally exported file (`r5-local-export.schema.json`),
+     ingesting the user's locally exported file (`r6-local-export.schema.json`),
      attributed pair outputs, or quarantine report into its context/API (paired
      with `ATTR-01`/`MEAS-04` content-free CLI stdout/stderr so running
      commands never echoes user post/filter text back into an agentic
      assistant's context): the assistant must **only** emit parameterized local
      shell commands with a file-path placeholder (e.g., `<path-to-export.json>`), leaving quarantine
      review strictly to the user or a local on-machine model, and instructs the
-     user/assistant to run the strictly offline local off-app R5 pipeline in
+     user/assistant to run the strictly offline local off-app R6 pipeline in
      `github.com/bajor/unpolar-post-training`:
      1. one-time pre-staging (`local-training fetch-artifacts`, zero user data
         read) of pinned starting weights, teacher models, and `MEAS-04` suites,
-     2. strictly offline AI pair-to-question labeling (`R5-05`, `ATTR-01`,
+     2. strictly offline AI pair-to-question labeling (`R6-05`, `ATTR-01`,
         pinned local open-weights `labeling_teacher` model only — zero external
         LLM APIs and zero network access),
      3. local offline dense-only fine-tuning & iOS derivation (`ADR-0082`,
         `REQ-ONE-TRAINING`),
      4. mandatory offline fine-tuning evaluation: generalization,
-        anti-forgetting & pinned local `verification_teacher` guard (`R5-06`,
+        anti-forgetting & pinned local `verification_teacher` guard (`R6-06`,
         `MEAS-04` — zero external LLM APIs and zero network access),
      5. offline qualification via `decisions qualify` (`github.com/bajor/unpolar-inference`),
         and
      6. offline file import back into `unpolar` (`BYOM-04` / `077`).
-3. **Extend `urls.json` and `URL-01` (after `R5-07` tags the R5 guide):**
-   - Record the `R5-07` `unpolar-post-training` release tag in `unpolar`'s R5
-     release manifest and register every new R5 documentation and repository
+3. **Extend `urls.json` and `URL-01` (after `R6-07` tags the R6 guide):**
+   - Record the `R6-07` `unpolar-post-training` release tag in `unpolar`'s R6
+     release manifest and register every new R6 documentation and repository
      URL in `platform/apple/shared/ai-instructions/urls.json` obeying
      `ADR-0086`'s positive structural invariant (bare `repo_root` or
      `immutable_pin` matched against `architecture.lock.json`,
-     `Package.resolved`, and the R5 release manifest for
+     `Package.resolved`, and the R6 release manifest for
      `unpolar-post-training`), verified offline in `make check-fast` and
      `--live` in Nightly (`N`) and Release (`R`).
 
 ## Verification and acceptance
 
-- Inline behavioral tests (`@task-R5-04`, `@REQ-LOCAL-PAIR-COLLECTION`,
+- Inline behavioral tests (`@task-R6-04`, `@REQ-LOCAL-PAIR-COLLECTION`,
   `@REQ-NO-COLLECTION`, `@REQ-FREE`):
   - **B1.** Export preview matches the exact exported bytes and SHA-256 digest,
-    validates against `r5-local-export.schema.json`, excludes undone/deleted
+    validates against `r6-local-export.schema.json`, excludes undone/deleted
     pairs, and deduplicates overlapping control posts.
   - **B2.** Pressing the "Copy AI instructions" button in `en` and `pl` copies
-    the localized prompt containing every cataloged R5 URL, the mandatory
+    the localized prompt containing every cataloged R6 URL, the mandatory
     non-inspection clause forbidding the AI assistant from opening, reading, or
     ingesting export/attribution/quarantine files into its context, and zero
     user post or filter content; a seeded EN or PL prompt fixture omitting the
@@ -105,7 +105,7 @@ from exported data"** button directly in the R5 **Data Collection** screen
     and clipboard copy (`SEC-01`), and `REL-01` confirms zero training
     dependencies enter the app.
   - **B4.** `URL-01` offline tests, fake-HTTP negative fixtures, and `--live`
-    checks pass for all R5 URLs.
+    checks pass for all R6 URLs.
 
 ## Stop conditions
 

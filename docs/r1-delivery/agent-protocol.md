@@ -8,25 +8,25 @@ a `Deferred` card cannot run in R1. **R2** is engine-first before the June
 2027 talk, unblocked from `BYOM-01` (starting after R1's `065a` full-device
 baseline freeze,
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). From
-**R3**, compliant custom model import (`BYOM`) is free and open source
+**R4**, compliant custom model import (`BYOM`) is free and open source
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
-paired with Core ML `ANE-01` and imported site documents; no **R3**
-implementation card may start until the hard R3 pre-implementation design
+paired with Core ML `ANE-01` and imported site documents; no **R4**
+implementation card may start until the hard R4 pre-implementation design
 blocker [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-is completed and owner-approved. **R4** is the project's open model tuning
-(plus full `windows-cuda`/`linux-cuda` engine builds `ENG-R4-01`); its cards
-run only in R4 after R3. **R5** ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+is completed and owner-approved. **R5** is the project's open model tuning
+(plus full `windows-cuda`/`linux-cuda` engine builds `ENG-R5-01`); its cards
+run only in R5 after R4. **R6** ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
 adds opt-in (`OFF` by default) local-only user pair collection, local
 self-export, strictly local off-app AI pair-to-question labeling (`ATTR-01`),
 and strictly local off-app personal fine-tuning guarded by local generalization
 & teacher verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads;
-gated by `R5-01`). **R6 (sketch)** ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+gated by `R6-01`). **R7 (sketch)** ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
 adds an optional one-time paid (never subscription) automation of the exact
-same R5 personalized training workflow (gated by `R6-01`). No release has
+same R6 personalized training workflow (gated by `R7-01`). No release has
 subscriptions, background developer collection, CloudKit/iCloud sync, or
 in-app training, and legacy `COL-01`..`COL-03` / `P2-01` remain `Withdrawn`
 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-Older deferred steps never authorize R2–R6 capabilities inside R1.
+Older deferred steps never authorize R2–R7 capabilities inside R1.
 
 **Release parameterization (`--release R1|R2|OPT`):** This protocol governs R1
 (`docs/r1-delivery/{README,HANDOFF,tasks}`), R2 (`docs/r2-delivery/{README,HANDOFF,tasks}`
@@ -36,8 +36,8 @@ O13` under `docs/optimization-delivery/`). When executing an **R2** card, apply
 the R2 guardrails (`MOD-01`, `BUILD-01`, `TOK-02`, `FORM-01`, `FORM-02`,
 `TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`, `CFG-01`, mandatory
 `floor-mobile` + `floor-mac` in blocking `PERF-09`, and `docs/r2-handoff-*` /
-`docs/r2-stop-*` branches) while still keeping R3 BYOM, imported sites, R4
-training, R5 collection, and R6 paid automation strictly out of R2.
+`docs/r2-stop-*` branches) while still keeping R4 BYOM, imported sites, R5
+training, R6 collection, and R7 paid automation strictly out of R2.
 
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
@@ -59,8 +59,8 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   kept card that build or verify imported sites or model import. Keep
   `feedback-collection`, `device-sync`, `training-export`, training,
   distillation, and CloudKit out of the app and its dependency closure in
-  every release, keep `local-collection` out of R1–R4 and `StoreKit` / billing
-  / `paid-training` out of R1–R5, and add no other model asset or
+  every release, keep `local-collection` out of R1–R5 and `StoreKit` / billing
+  / `paid-training` out of R1–R6, and add no other model asset or
   `optional_host_permissions` in R1 (REL-01, SITE-01,
   [ADR-0064](../adr/0064-architecture-review-hardening.md),
   [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
@@ -93,7 +93,7 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    `github.com/bajor/unpolar-inference` already exist per `HANDOFF.md`); authorize
    repository creation only if a target repo is missing (`036a` for
    `github.com/bajor/unpolar-sites`, late-R1 `071c` for
-   `github.com/bajor/unpolar-post-training`, or R4 `066b` which extends it),
+   `github.com/bajor/unpolar-post-training`, or R5 `066b` which extends it),
    and authorize P01 import.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
@@ -254,9 +254,9 @@ local commit SHA:
    `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
 3. **Hard Release Guardrails and `AGENTS.md`:** Confirm zero future-release
-   scope leaks (in R1: no R2–R6 features, `optional_host_permissions`,
-   `local-collection`, `paid-training`, or billing/StoreKit; in R2: no R3
-   BYOM/imported-sites, no R4 training, no R5 collection, no R6 paid
+   scope leaks (in R1: no R2–R7 features, `optional_host_permissions`,
+   `local-collection`, `paid-training`, or billing/StoreKit; in R2: no R4
+   BYOM/imported-sites, no R5 training, no R6 collection, no R7 paid
    automation, and `MOD-01` crate DAG isolation intact) and zero scope no
    release has (subscriptions, background developer collection, CloudKit/iCloud
    sync, in-app training),

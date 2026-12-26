@@ -1,0 +1,69 @@
+---
+type: Issue
+id: "R3-02"
+trail: R3-PLAT
+release: R3
+repository: github.com/bajor/unpolar-inference
+depends_on: ["R3-01"]
+owner_gate: false
+status: Deferred
+---
+# R3-02. Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows, Linux, and hardware-restricted Android
+
+**[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
+Builds, qualifies, and locks per-configuration `PERF-13` baselines in
+`github.com/bajor/unpolar-inference` for the R3 profiles approved in
+[`R3-01`](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md):
+Windows x64, Linux x86_64, and hardware-restricted Android `arm64-v8a`, without
+modifying the `#![no_std]` `unpolar-core` or regressing any R2 Apple profile.
+
+## Read first
+
+- [Task R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
+  (approved R3 profiles, backend choices, and owned floor devices)
+- [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
+  [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md), and
+  [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
+- [Section 37](../../37-cross-platform-and-browser-limits.md)
+- [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml) and
+  [engine-perf-matrix.example.yaml](../../specs/engine-perf-matrix.example.yaml)
+
+## Deliver
+
+1. **Pluggable backend adapters over shared `crates/ggml-sys` (`MOD-01`, `BUILD-01`):**
+   - Add the `R3-01`-approved desktop and Android backend adapter crates (such
+     as `backend-ggml-vulkan` for cross-vendor Windows/Linux/Android GPUs and,
+     if selected in `R3-01`, `backend-ggml-opencl` for Android Adreno) over the
+     single shared `crates/ggml-sys` without violating `MOD-01` crate DAG
+     isolation or adding hand-written kernels (`ADR-0075`).
+   - Add declarative profiles in `engine-build-config.yaml` for:
+     - `windows-decision` (`x86_64-pc-windows-msvc`: `.dll`/`.lib`/CLI,
+       `dumpbin /dependents` `BUILD-01` audit),
+     - `linux-decision` (`x86_64-unknown-linux-gnu`: `.so`/`.a`/CLI, `ldd`
+       `BUILD-01` audit), and
+     - `android-decision` (`aarch64-linux-android`, ARMv8.2-A+ flags locked in
+       `R3-01`, `readelf -d` `BUILD-01` audit, `.so` for JNI/NDK).
+2. **CI cross-platform build matrix (`BUILD-01`, `MOD-01`, `TOK-02`):**
+   - Enable `windows-latest`, `ubuntu-latest`, and Android NDK (`aarch64-linux-android`)
+     build jobs in `unpolar-inference` CI driven by `cargo xtask build` and
+     `cargo xtask verify-artifact`, checking `forbidden_links`/`forbidden_symbols`
+     and `MODEL-05` parity (`<= 0.01` vs `macos-cpu-ref`) on every target.
+3. **Owned floor device `PERF-13` baselines (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-PLATFORM-FLOOR`):**
+   - Register `floor-windows`, `floor-linux`, and `floor-android` rows in
+     `engine-perf-matrix.yaml` for both `en` and `pl` (`storage_char_limit:
+     1200`, `item_latency_p95_max_ms: 5000`), record owner-approved initial
+     baselines, and verify zero regression on all existing R2 Apple rows.
+
+## Verification and acceptance
+
+- All R3 engine profiles build cleanly from one `crates/ggml-sys`, pass
+  `MOD-01`, `BUILD-01`, `TOK-02`, and `MODEL-05` parity checks, and meet the
+  `<= 5 s` p95 EN+PL latency budget and memory caps on `floor-windows`,
+  `floor-linux`, and `floor-android` (`PERF-13`).
+- Inline behavioral tests (`@task-R3-02`, `@REQ-CROSS-PLATFORM-LIMITS`,
+  `@REQ-PLATFORM-FLOOR`) verify ISA/memory admission and artifact contracts.
+
+## Stop conditions
+
+Do not start before `R3-01` is owner-approved. Do not add BYOM, MoE, or
+training features. Any unowned target must stay `build-only` ("not measured").

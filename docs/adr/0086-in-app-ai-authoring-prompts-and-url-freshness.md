@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amended_by: "0087 (adds R5 Data Collection UI local 'Copy AI instructions' button for user-exported pair fine-tuning in R5-04 under URL-01; R3 BYOM-07 and R4 D-03 stay unchanged)"
+amended_by: "0087 (adds R5 Data Collection UI local 'Copy AI instructions' button for user-exported pair fine-tuning in R5-04 under URL-01; R3 BYOM-07 and R4 D-03 stay unchanged), 0089 (shifts releases after R2 by +1 so SITE-R4-01 and BYOM-07 ship in R4, D-03 ships in R5, and Data Collection UI AI instructions R6-04 ship in R6)"
 ---
 # ADR-0086: Local AI-authoring prompts in Sites and Models UI and URL freshness gate (`URL-01`)
 
@@ -31,7 +31,7 @@ Two architectural constraints govern placement and link integrity:
 1. **Release and UI placement [user requirement, design choice].**
    - **R3 — Sites / Import Site UI (`081`):** add a local **"Copy AI
      instructions to create your own site"** button (`en`/`pl`, card
-     [SITE-R3-01](../r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md)).
+     [SITE-R3-01](../r2-delivery/tasks/SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md)).
    - **R3 — Models / Custom Model Import UI (`BYOM-04` / `077`):** add a local
      **"Copy AI instructions to create your own model"** button (`en`/`pl`,
      card [BYOM-07](../r2-delivery/tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md)).
@@ -42,7 +42,7 @@ Two architectural constraints govern placement and link integrity:
      extend the bundled prompt with the newly shipped
      `github.com/bajor/unpolar-post-training` open-training guide, commands,
      and public Hugging Face links from `D-01`/`D-02`
-     ([D-03](../r2-delivery/tasks/D-03-models-ui-r4-training-ai-instructions.md)).
+     ([D-03](../r2-delivery/tasks/D-03-models-ui-r5-training-ai-instructions.md)).
 2. **Compatibility with ADR-0081 (no collection, no personal training) [design choice].**
    - Copying a prompt is purely local (`UIPasteboard` / `NSPasteboard`): zero
      network requests (`SEC-01`), zero user filters or browsing data
@@ -54,12 +54,12 @@ Two architectural constraints govern placement and link integrity:
      ([ADR-0082](0082-dense-models-only-no-moe.md)), qualified via
      `decisions qualify`, and imported as an offline file (`REQ-USER-MODELS`).
 3. **Single producer for manifest and checker [design choice].**
-   - [SITE-R3-01](../r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md)
+   - [SITE-R3-01](../r2-delivery/tasks/SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md)
      is the sole producer of `platform/apple/shared/ai-instructions/urls.json`
      and `tools/repo check-ai-instruction-urls` (`URL-01`).
    - [BYOM-07](../r2-delivery/tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md)
      depends on `SITE-R3-01` (alongside `BYOM-04` and `BYOM-06`) and extends
-     the manifest; [D-03](../r2-delivery/tasks/D-03-models-ui-r4-training-ai-instructions.md)
+     the manifest; [D-03](../r2-delivery/tasks/D-03-models-ui-r5-training-ai-instructions.md)
      depends on `BYOM-07` and `D-02` and extends it for R4.
 4. **Immutable URL pinning and contract-derived caps (`URL-01`) [design choice].**
    - To prevent link rot inside already-shipped app binaries when files are

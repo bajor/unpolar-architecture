@@ -45,7 +45,7 @@ R2_ONLY_GATES = {
     "PERF-13",
     "FORM-02",
     "TCB-01",
-    "OPEN-01", "URL-01", "LCOL-01", "ATTR-01", "MEAS-04", "PAID-01", "EPH-01",
+    "OPEN-01", "URL-01", "LCOL-01", "ATTR-01", "MEAS-04", "PAID-01", "EPH-01", "PLAT-01",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
@@ -76,6 +76,7 @@ R2_ONLY_REQS = {
     "REQ-TRANSFER-CONSENT",
     "REQ-USER-MODELS", "REQ-LOCAL-PAIR-COLLECTION", "REQ-AI-PAIR-ATTRIBUTION", "REQ-GENERALIZATION-GUARD",
     "REQ-PAID-AUTO-TRAINING", "REQ-PAID-PARITY-OPEN-PIPELINE", "REQ-EPHEMERAL-TRAINING-TRANSFER",
+    "REQ-CROSS-PLATFORM-LIMITS", "REQ-PLATFORM-FLOOR", "REQ-MULTI-BROWSER-EXTENSION",
 }
 IGNORED_SYNTHETIC_REQS = {
     "REQ-MISSING",
@@ -562,9 +563,9 @@ def check_dag(root: Path) -> dict[str, Any]:
                 if cur in seen_deps:
                     continue
                 seen_deps.add(cur)
-                if cur == "BYOM-01":
+                if cur in {"BYOM-01", "R3-01"}:
                     errors.append(
-                        f"R2 card `{r2_id}` transitively depends on `BYOM-01` (violates ADR-0084)"
+                        f"R2 card `{r2_id}` transitively depends on `{cur}` (violates ADR-0084/ADR-0089)"
                     )
                     break
                 if cur in r2_tasks:

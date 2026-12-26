@@ -123,7 +123,7 @@ at compile time with zero runtime overhead
        (parameterized by `PrefixReuseStrategy::DualSlotCopy` default in R2,
        optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
        section 34.5 lead 7's 37-token system prefix — hard-rejected on
-       `ios-decision` in `verify_profile_policy` — and R3 slot
+       `ios-decision` in `verify_profile_policy` — and R4 slot
        `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
        stays completely **tokenizer-free**: EN↔PL `LangSwitchReprefill` is
        orchestrated by the caller detecting `active_lang != question.lang`,

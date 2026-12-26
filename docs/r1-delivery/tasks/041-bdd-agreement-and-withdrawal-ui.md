@@ -28,7 +28,7 @@ declined, outdated or withdrawn authorization, under the [inline test protocol](
 Every behavioral check carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
 `@REQ-SITE-CHOICE`, and B10 `@REQ-SENSITIVE-BY-DEFAULT`, `@REQ-NO-COLLECTION`
 and `@REQ-FREE`. (Earlier B11 to B13 collection-choice and collected-row
-deletion scenarios are withdrawn for R1–R4: R1–R4 store no browsed or marked
+deletion scenarios are withdrawn for R1–R5: R1–R5 store no browsed or marked
 content, [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md).) Journeys drive the app through the accessibility
 tree and read authorization from the extension's native handler.

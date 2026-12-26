@@ -19,10 +19,8 @@ and the post-cutover R2 optimization sequence (`O12` -> `O14` -> `O15`,
 [section 34](../../34-inference-optimization.md)) satisfy every mandatory R2
 exit gate, freezes the 3-device R2 baseline on `unpolar-performance`, records
 the owner's R2 distribution-channel decision, and unlocks R3 delivery
-([BMB-R3-01](BMB-R3-01-bombadil-safari-recheck-and-test-plan.md),
-[BYOM-02](BYOM-02-generalized-decision-contract-and-cli.md),
-[077](../../r1-delivery/tasks/077-model-import-and-rollback.md), and
-[080](../../r1-delivery/tasks/080-site-document-contract.md)).
+([R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md),
+[ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
 
 ## Read first
 
@@ -54,8 +52,9 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
    `unpolar-post-training` (if created; otherwise record the `065a(a)`
    contingency) for every mandatory R2 exit gate:
    - `REL-01` (live R2 closure: zero `LlamaRuntime` / `LlamaReference` /
-     `BasalRuntime`, zero R3 BYOM or imported-site paths, zero training,
-     billing, collection, or sync code);
+     `BasalRuntime`, zero R3 cross-platform/non-Safari build dependencies,
+     zero R4 BYOM or imported-site paths, zero training, billing, collection,
+     or sync code);
    - `REL-02` (immutable `DecisionKit` MAJOR/MINOR release tag from green
      `main` measured on every floor device);
    - `CFG-01` (zero sync or iCloud entitlements in any release closure);
@@ -104,11 +103,9 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 4. **Owner sign-off and R3 unlock:** record explicit owner sign-off, release
    tags (`unpolar`, `unpolar-inference`, `unpolar-sites`), distribution channel
    artifact / build ID, and the 3-device R2 baseline URLs in
-   [../HANDOFF.md](../HANDOFF.md), unlocking R3 cards
-   [BMB-R3-01](BMB-R3-01-bombadil-safari-recheck-and-test-plan.md),
-   [BYOM-02](BYOM-02-generalized-decision-contract-and-cli.md),
-   [077](../../r1-delivery/tasks/077-model-import-and-rollback.md), and
-   [080](../../r1-delivery/tasks/080-site-document-contract.md).
+   [../HANDOFF.md](../HANDOFF.md), unlocking R3 design & limits gate
+   [R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
+   ([ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
 
 ## Verification and acceptance
 

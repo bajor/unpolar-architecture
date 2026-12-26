@@ -1,21 +1,24 @@
 ---
 type: Issue
-id: "ENG-R4-01"
+id: "ENG-R5-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "ENG-05b", "BYOM-05", "ANE-01", "082a", "FV-04"]
 owner_gate: false
 status: Deferred
-release: R4
+release: R5
 ---
-# ENG-R4-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R4)
+# ENG-R5-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R5)
 
-**[user requirement, 2026-12-24 UTC; Deferred to R4 per ADR-0084]**
-Moves full `windows-cuda` and `linux-cuda` builds (CUDA Toolkit installation,
-`crates/backend-ggml-cuda`, `windows-latest` and `ubuntu-latest` CI build
+**[user requirement, 2026-12-24 UTC; Deferred to R5 per ADR-0084 and ADR-0089]**
+Holds dedicated `windows-cuda` and `linux-cuda` builds (CUDA Toolkit installation,
+`crates/backend-ggml-cuda`, `windows-latest` and `ubuntu-latest` CI CUDA
 runners, `dumpbin`/`ldd` `BUILD-01` audits, and optional RunPod CUDA
-`perf-matrix` runs) out of R2 into **R4**, because R2 ships Apple platforms
-only and the device pool holds no Windows machine or owned NVIDIA GPU
+`perf-matrix` runs) in **R5** alongside open model tuning (unless `R3-01`
+promotes CUDA into R3; R3 desktop builds otherwise use `ggml-cpu` and
+cross-vendor `ggml-vulkan` per
+[ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
+and [section 37](../../37-cross-platform-and-browser-limits.md)).
 ([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md),
 [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
@@ -62,6 +65,6 @@ toolchains before the June 2027 talk.
 
 ## Stop conditions
 
-Do not start before R2 (`ENG-04b`, `ENG-05b`) and R3 (`BYOM-05`, `ANE-01`,
-`082a`, `FV-04`) complete and R4 begins. Never start a RunPod pod without an
+Do not start before R2 (`ENG-04b`, `ENG-05b`) and R4 (`BYOM-05`, `ANE-01`,
+`082a`, `FV-04`) complete and R5 begins. Never start a RunPod pod without an
 owner-approved GPU-hour budget.

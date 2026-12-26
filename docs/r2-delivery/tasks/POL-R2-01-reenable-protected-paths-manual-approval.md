@@ -17,8 +17,8 @@ Environment `protected-paths` in `github.com/bajor/unpolar`,
 solo-owner R1 automation was not paused for manual GitHub Actions deployment
 clicks while `policy-gate`, `policy-approval`, `CODEOWNERS`, and
 `protected-paths.yaml` remained active in CI. At the beginning of R2 —
-immediately after R1 completes (`065a`) and before the R2 engine track, R3
-BYOM tracks, or R4 training tracks begin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — re-enable manual
+immediately after R1 completes (`065a`) and before the R2 engine track, R4
+BYOM tracks, or R5 training tracks begin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — re-enable manual
 maintainer approval (`required_reviewers = owner`) on GitHub Environment
 `protected-paths` across every active repository and extend
 `unpolar-inference`'s `protected-paths.yaml` with the R2 engine configuration
@@ -27,7 +27,7 @@ and formal-verification paths.
 ## Read first
 
 - [R2 delivery README](../README.md) and [R2 handoff](../HANDOFF.md)
-- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R3 `BYOM-01`)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R4 `BYOM-01`)
 - [Protected paths](../../20-enforcement.md#204-protected-paths) and
   [section 20.8](../../20-enforcement.md#208-the-inference-repository)
 - [GitHub Actions automation](../../24-github-actions-automation.md#244-protected-path-gate)

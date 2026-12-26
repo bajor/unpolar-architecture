@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R2 cross-spec, MOD-01 modularity, hardware-TCB, anti-drift, and R2–R6 DAG checks."""
+"""R2 cross-spec, MOD-01 modularity, hardware-TCB, anti-drift, and R2–R7 DAG checks."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5, "R6": 6}
+RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5, "R6": 6, "R7": 7}
 
 REQUIRED_MOD01_CRATES = {
     "unpolar-core",
@@ -337,7 +337,7 @@ def check_r2_dag_and_readme(
     r2_tasks: dict[str, dict[str, Any]],
     opt_tasks: dict[str, dict[str, Any]],
 ) -> list[str]:
-    """Validate R2/R3/R4/R5 DAG release boundaries, non-Withdrawn/non-Merged deps, and README parity."""
+    """Validate R2–R7 DAG release boundaries, non-Withdrawn/non-Merged deps, and README parity."""
     errors: list[str] = []
     all_cards = {**r1_tasks, **r2_tasks, **opt_tasks}
     r2_readme = root / "docs" / "r2-delivery" / "README.md"

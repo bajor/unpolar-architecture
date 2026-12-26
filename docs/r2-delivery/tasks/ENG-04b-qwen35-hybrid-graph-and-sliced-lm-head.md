@@ -68,7 +68,7 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
      section 34.5 lead 7's 37-token system prefix — hard-rejected on
      `ios-decision` in `verify_profile_policy`; and `SingleSlotKvTruncate` for
-     pure-attention R3 BYOM models). On Metal
+     pure-attention R4 BYOM models). On Metal
      (`macos-decision`), mandate **`ggml_backend_synchronize` BEFORE
      `ggml_backend_tensor_copy`** (or `ggml_backend_tensor_copy_async` on the
      same queue) for `seq0 -> seq1` copies so in-flight GPU prefill writes

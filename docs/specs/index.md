@@ -1,7 +1,7 @@
 # Machine-readable design examples
 
 **[design choice, 2026-12-06 UTC; amended 2026-12-21 UTC and 2026-12-24 UTC]**
-`modules.example.yaml` is the R3 registry shape, including compliant custom
+`modules.example.yaml` is the R4 registry shape, including compliant custom
 dense model import and imported site documents
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
@@ -11,9 +11,9 @@ No release has a collection, sync, export, billing or Premium module
 These files show the shape of product-repository configuration. They are not
 deployed. `null` values are filled by the bootstrap PRs in
 [section 25](../25-roadmap.md).
-The registry shows R3; `ci.example.yml`, `nightly.example.yml` and
+The registry shows R4; `ci.example.yml`, `nightly.example.yml` and
 `release.example.yml` declare `UNPOLAR_RELEASE: R1` (while `modules.example.yaml`
-shows the R3 module closure). REL-01 requires generated steps and imports
+shows the R4 module closure). REL-01 requires generated steps and imports
 to match `target_release` and `target_tier`, and rejects copying full-target
 examples unchanged into R1 or R2.
 
@@ -50,8 +50,8 @@ examples unchanged into R1 or R2.
 - [Inference repository R2 GitHub Actions workflow](inference-ci.example.yml): R2 `unpolar-inference` PR Stage B & Nightly CI pipeline (`plan`, `hygiene`, `policy-gate`/`policy-approval`, `ubuntu-latest` `MOD-01` modularity/clippy/test/trybuild/strict-alloc-audit + split `linux-kani`/`linux-miri`/`linux-fuzz-corpus`/`linux-tla` + target-scoped `ASan+UBSan` and `TSan -Z build-std`; `macos-26` XCFrameworks + CPU-only Swift sanitizers + `DEAD-01` Periphery; split `device-lab` `floor-mobile`/`floor-mac` + `aggregate` `PERF-13`/`TCB-01`; `tag-contract-version`); passes YAML and `actionlint` validation.
 - [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `github.com/bajor/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `github.com/bajor/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
-  import a site in R3+, [section 6](../06-plugin-architecture.md#the-site-document).
-  The app decodes it strictly, so a real document carries no other key. In R3+,
+  import a site in R4+, [section 6](../06-plugin-architecture.md#the-site-document).
+  The app decodes it strictly, so a real document carries no other key. In R4+,
   the machine-readable format, validator, engine, `documents/`, and conformance
   fixtures are added to `github.com/bajor/unpolar-sites`
   ([ADR-0038](../adr/0038-site-plugins-repository.md),

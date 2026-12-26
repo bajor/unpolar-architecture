@@ -1,4 +1,4 @@
-# R2, R3, R4, R5 and R6: own Rust engine, BYOM, open model tuning, local opt-in collection, and R6 paid automation
+# R2, R3, R4, R5, R6 and R7: own Rust engine, cross-platform/browsers, BYOM, open model tuning, local opt-in collection, and R7 paid automation
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
 2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)),
@@ -7,11 +7,13 @@
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)),
 and 2026-12-26 ([ADR-0086](../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md),
 [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
-[ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).**
-Post-R1 delivery is split into five clean releases
+[ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+[ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).**
+Post-R1 delivery is split into six clean releases
 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
-[ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)):
+[ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+[ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)):
 - **R2 (Engine-first, before the June 2027 talk):** R2 start gates
   (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
@@ -27,39 +29,50 @@ Post-R1 delivery is split into five clean releases
   (`B0-R1-065a`) on `unpolar-performance` (`065a`). Governed by
   [`r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml) and
   [`HANDOFF.md`](HANDOFF.md).
-- **R3 (BYOM, Core ML ANE, imported sites — after the June 2027 talk, or
-  immediately if R2 finishes ahead of schedule):** gated by the hard R3
+- **R3 (Cross-Platform & Multi-Browser Limits and Native Builds — after
+  `REL-R2-01`, scheduled after the June 2027 talk or earlier if R2 finishes
+  ahead of schedule):** gated by the hard owner design & limits gate
+  [R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
+  ([section 37](../37-cross-platform-and-browser-limits.md),
+  [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)),
+  focusing strictly on researching limits and building native versions for the
+  most popular viable non-(Apple+Safari) OS × browser combinations (`Windows
+  x64 × Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+  Chrome/Edge/Firefox`, and hardware-restricted `Android arm64-v8a ×
+  Firefox/Edge`; `R3-01`..`R3-06`, `PLAT-01`). Zero BYOM, imported sites,
+  training, collection, or paid code.
+- **R4 (BYOM, Core ML ANE, imported sites — after R3 `R3-06`):** gated by the hard R4
   pre-implementation design blocker
   [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)
   ([section 36](../36-custom-model-verification-and-import.md)), covering
   `BYOM-02`..`BYOM-07`, `077`, `FV-04`, `ANE-01`, `tok-unigram-spm` /
   `tok-wordpiece` when a BYOM model needs them, imported site documents
-  (`080`–`082a`, `SITE-R3-01`), and Bombadil Safari recheck (`BMB-R3-01`).
-- **R4 (Open model tuning & full CUDA builds):** full `windows-cuda` and
-  `linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
+  (`080`–`082a`, `SITE-R4-01`), and Bombadil Safari recheck (`BMB-R4-01`).
+- **R5 (Open model tuning & full CUDA builds):** full `windows-cuda` and
+  `linux-cuda` engine builds (`ENG-R5-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
   (`066b`, `066e`, `066f`, `066h`, `066j`, `078d`), loops `L0`, `L1`, `L2`,
   `L5`, and track D (`D-01`, `D-02`, `D-03`).
-- **R5 (Opt-in local pair collection, AI attribution & generalization guard —
-  after R4, gated by `R5-01`):** explicit opt-in (`OFF` by default) local-only
-  user pair collection (`R5-01`..`R5-04`: subtle dislike icon with undo, random
+- **R6 (Opt-in local pair collection, AI attribution & generalization guard —
+  after R5, gated by `R6-01`):** explicit opt-in (`OFF` by default) local-only
+  user pair collection (`R6-01`..`R6-04`: subtle dislike icon with undo, random
   previous OK post + active filter snapshot, cap `N` store, user-only Data
   Collection UI with readiness indicator at `>= M_min`, local self-export, and
   Data UI "Copy AI instructions" under `URL-01`), strictly local off-app AI
-  pair-to-question labeling on pinned local `labeling_teacher` (`R5-05`,
+  pair-to-question labeling on pinned local `labeling_teacher` (`R6-05`,
   `ATTR-01`), and strictly local off-app personal fine-tuning with multi-domain
-  generalization & local `verification_teacher` guard (`R5-06`, `R5-07`,
+  generalization & local `verification_teacher` guard (`R6-06`, `R6-07`,
   `MEAS-04`, zero external LLM APIs and zero pipeline uploads) in
   `github.com/bajor/unpolar-post-training`
   ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-- **R6 — sketch (Optional one-time paid automated personalized training —
-  after R5, gated by `R6-01`):** optional **one-time pay-per-run** (never a
-  subscription, zero paywalling of core or R1–R5 DIY capabilities) convenience
-  automation of the exact same public R5 export + personalized fine-tuning
-  pipeline (`R6-01` hard design/pricing/legal gate, `R6-02` pinned headless
-  runner parity in `unpolar-post-training`, `R6-03` ephemeral managed service
-  & zero-retention purge in `unpolar-premium`, `R6-04` isolated `paid-training`
+- **R7 — sketch (Optional one-time paid automated personalized training —
+  after R6, gated by `R7-01`):** optional **one-time pay-per-run** (never a
+  subscription, zero paywalling of core or R1–R6 DIY capabilities) convenience
+  automation of the exact same public R6 export + personalized fine-tuning
+  pipeline (`R7-01` hard design/pricing/legal gate, `R7-02` pinned headless
+  runner parity in `unpolar-post-training`, `R7-03` ephemeral managed service
+  & zero-retention purge in `unpolar-premium`, `R7-04` isolated `paid-training`
   checkout/preview/per-run GDPR Art. 9 consent/upload/delivery client in
-  `unpolar`, and `R6-05` E2E parity, purge audit & release sign-off;
+  `unpolar`, and `R7-05` E2E parity, purge audit & release sign-off;
   `PAID-01`, `EPH-01`,
   [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 Until R1's release no card here runs
@@ -71,12 +84,12 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
 and [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-**all R1–R5 releases and core app features are 100% free and open source
-(Apache-2.0)**, and R6 sketches only an optional one-time paid automation of
-the identical R5 DIY workflow (zero subscriptions):
+**all R1–R6 releases and core app features are 100% free and open source
+(Apache-2.0)**, and R7 sketches only an optional one-time paid automation of
+the identical R6 DIY workflow (zero subscriptions):
 - **R2 — Track ENG (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-04c`, `ENG-05b`):** the project's own engine, which replaces
   llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary + `unpolar_engine_diagnostics`/`unpolar_engine_warmup`, thin contract crate `crates/unpolar-ggml-spi` [`GgmlBackendProvider`], dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor` with `GraphProvider` and feature-gated `DebugTap`, dev-only `crates/unpolar-testkit` + `cargo xtask dev-check --module`, plus one shared `crates/ggml-sys` parameterized by Cargo features with `<= 5` `ggml.patches[]` + mandatory `verify_test`, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
-  adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, plus `backend-ggml-cuda` in R4 and `backend-coreml-ane` slot in R3 — existing kernels only, none of the project's own), independent
+  adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, plus `backend-ggml-cuda` in R5 and `backend-coreml-ane` slot in R4 — existing kernels only, none of the project's own), independent
   selectable tokenizer engines (`tok-bpe-bytelevel` in R2) with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler + pre-compiled `.uvocab` release provisioning, and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
   with post-build `forbidden_links` checks (`BUILD-01`, `UnpolarEngine.xcframework` via `cargo xtask assemble-xcframework` + SwiftPM `UnpolarEngine` `linkerSettings` + per-slice `PrivacyInfo.xcprivacy`, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)), gated by the physical
@@ -91,32 +104,32 @@ the identical R5 DIY workflow (zero subscriptions):
   (`formal/hardware-tcb.yaml` kept outside `contract/` under `POL-01`, blocking gate `TCB-01`), correctness-first Rust `Kani` + `Miri` +
   `cargo-fuzz` safety verification (`FORM-02`), `EngineSessionIsolation.tla` on `ubuntu-latest` (`FORM-01`), and anti-drift `verify-engine-formal` skill (per-module `module_tree_sha256`)
   ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
-- **R3 — Track BYOM (`BYOM-01`..`BYOM-06`, `077`, `FV-04`):** plugging any user-supplied model (not
+- **R4 — Track BYOM (`BYOM-01`..`BYOM-06`, `077`, `FV-04`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
   [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`);
   dense models only, no mixture of experts (`BYOM-06`,
   [ADR-0082](../adr/0082-dense-models-only-no-moe.md)), plus product TLA+ models (`FV-04`).
-- **R3 — Core ML / ANE (`MLState`) fallback (`ANE-01`):** an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), explicitly deferred to R3 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). Track `DTI` (`DTI-01`..`DTI-03`) is withdrawn ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)).
-- **R3 — Imported site documents** (`080`–`082a`).
+- **R4 — Core ML / ANE (`MLState`) fallback (`ANE-01`):** an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), explicitly deferred to R4 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). Track `DTI` (`DTI-01`..`DTI-03`) is withdrawn ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)).
+- **R4 — Imported site documents** (`080`–`082a`).
 
-**R4 is full CUDA builds and the project's open model tuning [user requirement, 2026-12-21; amended 2026-12-24]
+**R5 is full CUDA builds and the project's open model tuning [user requirement, 2026-12-21; amended 2026-12-24]
 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R5-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
 (its bootstrap cards `066b`, `066e`, `066f`, `066h`, `066j` and `078d` in the
-[R1 backlog](../r1-delivery/README.md#deferred-to-r3-or-r4)), loops `L0`,
+[R1 backlog](../r1-delivery/README.md#deferred-to-r4-or-r5)), loops `L0`,
 `L1`, `L2` and `L5` below, and track D (`D-01`, `D-02`), which publishes every
 bundled model and every project release with its run report, measurement
-record, datasheet and model card. The user downloads a release file and imports it; R1–R5 download no model.
+record, datasheet and model card. The user downloads a release file and imports it; R1–R6 download no model.
 No release has subscriptions, background developer telemetry/collection,
 iCloud sync, or in-app training: legacy track COL (`COL-01`..`COL-03`),
-card `P2-01` and loops L3 and L4 remain withdrawn; R5 ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+card `P2-01` and loops L3 and L4 remain withdrawn; R6 ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
 introduces the free, local-only opt-in pair collection, AI attribution, and
-generalization-guarded fine-tuning track (`R5-01`..`R5-07`), and R6 ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
-sketches an optional one-time paid automation of that exact R5 pipeline
-(`R6-01`..`R6-05`).
+generalization-guarded fine-tuning track (`R6-01`..`R6-07`), and R7 ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
+sketches an optional one-time paid automation of that exact R6 pipeline
+(`R7-01`..`R7-05`).
 
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
-for R2, R3 and R4 ([ADR-0049](../adr/0049-training-ships-in-r2.md), [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). It is not evidence
+for R2–R7 ([ADR-0049](../adr/0049-training-ships-in-r2.md), [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). It is not evidence
 of completed work, and it does not authorize creating a repository, changing
 an account, spending money, merging or publishing. It plans the framework the
 project uses to prepare data, train, evaluate, record and publish models.
@@ -203,8 +216,8 @@ A distilled iOS student is not planned. It needs the owner's decision first
 
 **[design choice, amended 2026-12-06, 2026-12-11, 2026-12-21, and 2026-12-24 UTC]**
 Per [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
-post-R1 delivery is split into **R2 (Engine-first)**, **R3 (BYOM, ANE, imported
-sites)**, and **R4 (open model tuning and full CUDA builds)**:
+post-R1 delivery is split into **R2 (Engine-first)**, **R4 (BYOM, ANE, imported
+sites)**, and **R5 (open model tuning and full CUDA builds)**:
 - **R2 tracks** start immediately after R1's authorized release (`065`)
   and mandatory full Mac + iPad + iPhone R1 performance baseline publication on
   `unpolar-performance` ([065a](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)),
@@ -217,22 +230,26 @@ sites)**, and **R4 (open model tuning and full CUDA builds)**:
   `ENG-04c` (layer-by-layer `DebugTap` switchover parity), `ENG-05`, `ENG-05b`
   (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`, optimization cards
   `O12`, `O14`, `O15`, and R2 release closure (`REL-R2-01`).
-- **R3 tracks** wait for owner approval of
+- **R3 tracks** wait for R2 release closure (`REL-R2-01`) and owner approval of
+  **[R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)**
+  (the hard pre-implementation design & limits gate for R3), running after the
+  June 2027 talk (or earlier if R2 finishes ahead of schedule):
+  `R3-02`..`R3-06` (`PLAT-01`).
+- **R4 tracks** wait for R3 closure (`R3-06`) and owner approval of
   **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)** (the
-  hard pre-implementation gate for R3) and R2 release closure (`REL-R2-01`), running after the June
-  2027 talk (or immediately if R2 finishes ahead of schedule):
+  hard pre-implementation gate for R4):
   `BYOM-02`..`BYOM-06` (with `077`), `FV-04`, `ANE-01`, optional
   `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model, imported
-  site documents (`080`–`082a`), and Bombadil recheck (`BMB-R3-01`).
-- **R4 tracks** run after R3: full `windows-cuda` and `linux-cuda` engine
-  builds (`ENG-R4-01`), the training
+  site documents (`080`–`082a`), and Bombadil recheck (`BMB-R4-01`).
+- **R5 tracks** run after R4: full `windows-cuda` and `linux-cuda` engine
+  builds (`ENG-R5-01`), the training
   repository's bootstrap (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`), then
   `L0-01` and the loops `L0`, `L1`, `L2`, `L5` in
   `github.com/bajor/unpolar-post-training`, and track D (`D-01`..`D-02`,
   waiting on `L0-08`'s publication helper). `L0-02` uses the training
   repository's own `scrub` configuration
   ([section 31.3](../31-privacy-consent-and-legal-notices.md#313-project-training-corpora)).
-  No loop runs beside R1, R2 or R3.
+  No loop runs beside R1, R2, R3 or R4.
 
 ## How to execute
 
@@ -245,13 +262,15 @@ differences:
    without waiting for `BYOM-01` ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
    Track progress in [`docs/r2-delivery/HANDOFF.md`](HANDOFF.md) under
    [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml).
-   No R3 card (`BYOM-02`..`BYOM-06`, `077`, `ANE-01`, `FV-04`, `080`..`082a`)
-   starts before `BYOM-01` is owner-approved
+   No R3 implementation card (`R3-02`..`R3-06`) starts before `REL-R2-01`
+   closes and `R3-01` is owner-approved ([ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
+   No R4 card (`BYOM-02`..`BYOM-07`, `077`, `ANE-01`, `FV-04`, `080`..`082a`)
+   starts before `R3-06` closes and `BYOM-01` is owner-approved
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-   No R4 card starts before R3 ships, no R5 card starts before R4 ships
-   and `R5-01` is owner-approved, and no R6 card starts before R5 ships and
-   `R6-01` is owner-approved. No release has subscriptions, background
-   developer telemetry/collection, iCloud sync, or in-app training, and R1–R5
+   No R5 card starts before R4 ships, no R6 card starts before R5 ships
+   and `R6-01` is owner-approved, and no R7 card starts before R6 ships and
+   `R7-01` is owner-approved. No release has subscriptions, background
+   developer telemetry/collection, iCloud sync, or in-app training, and R1–R6
    have zero paid/billing/upload code
    ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
@@ -289,20 +308,22 @@ product-side measurement records live under `performance/measurements/` (not
 | CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after R1 `065a` (`ADR-0084`) |
 | Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference`, `unpolar-sites` and `unpolar-post-training`); runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02` / `ENG-05` (`ENG-01` does not wait on it) |
 | Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02a` / `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
-| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
+| Bombadil (R2 and R4, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R4-01 (the same check again at the start of R4 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R4-01 at the beginning of R4 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04b and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`, `ADR-0085`) |
-| ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
-| FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
+| ENG (R2, own engine; R5 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R5: ENG-R5-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
+| FV (R2 engine; R4 product) | FV-01 to FV-03 (R2 engine); FV-04 (R4 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
-| BYOM (R3, blocker first) | BYOM-01 (hard R3 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
-| ANE & Imported Sites (R3) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R3-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R3-01) |
-| L0 (R4) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
-| L1 (R4) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
-| D (R4) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
-| R5-COL (R5) | R5-01 (hard R5 design gate, owner approval) to R5-04 | `github.com/bajor/unpolar-architecture` (R5-01), `github.com/bajor/unpolar` (R5-02..R5-04: opt-in toggle, subtle dislike icon + random previous OK post + active filter snapshot, bounded cap `N` store, user-only Data Collection UI with readiness indicator at `>= M_min`, local self-export + "Copy AI instructions" under `URL-01`) |
-| R5-FT (R5) | R5-05 to R5-07 | `github.com/bajor/unpolar-post-training` (R5-05 strictly local off-app AI pair-to-question labeling `ATTR-01`, R5-06 multi-domain generalization & local teacher verification guard `MEAS-04`, R5-07 E2E strictly local off-app personal fine-tuning workflow + `decisions qualify` + offline import — zero external LLM APIs and zero pipeline uploads) |
-| R6-SVC (R6, sketch) | R6-01 (hard R6 design/pricing/legal gate, owner approval) to R6-03 | `github.com/bajor/unpolar-architecture` (R6-01), `github.com/bajor/unpolar-post-training` (R6-02 pinned headless parity runner `PAID-01`), `github.com/bajor/unpolar-premium` (R6-03 ephemeral managed automation backend & zero-retention purge `PAID-01`/`EPH-01`; external service, never a build dependency of `unpolar`) |
-| R6-APP (R6, sketch) | R6-04 to R6-05 (owner release gate) | `github.com/bajor/unpolar` (R6-04 isolated `paid-training` one-time checkout, per-run GDPR Art. 9 transfer consent, TLS upload & `ModelArtifactSource` handoff; R6-05 E2E parity, purge audit & release qualification) |
+| R3-PLAT (R3, limits & engine) | R3-01 (hard R3 design & limits gate, owner approval), R3-02 (Windows/Linux/Android native engine builds & `PERF-13`), R3-06 (R3 release sign-off, stores & `unpolar-performance` limits publication, owner gate) | `github.com/bajor/unpolar-architecture` (R3-01), `github.com/bajor/unpolar-inference` (R3-02), `github.com/bajor/unpolar` (R3-06) |
+| R3-EXT (R3, browsers & OS builds) | R3-03 (shared Chromium/Firefox MV3 extensions, `unpolar-host` Native Messaging host & `PLAT-01`), R3-04 (Windows/Linux/macOS desktop packaging & E2E), R3-05 (hardware-restricted Android companion app & Firefox/Edge Android integration) | `github.com/bajor/unpolar` (reusing bundled `@unpolar/sites` from `github.com/bajor/unpolar-sites`) |
+| BYOM (R4, blocker first) | BYOM-01 (hard R4 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
+| ANE & Imported Sites (R4) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R4-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R4-01) |
+| L0 (R5) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
+| L1 (R5) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
+| D (R5) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
+| R6-COL (R6) | R6-01 (hard R6 design gate, owner approval) to R6-04 | `github.com/bajor/unpolar-architecture` (R6-01), `github.com/bajor/unpolar` (R6-02..R6-04: opt-in toggle, subtle dislike icon + random previous OK post + active filter snapshot, bounded cap `N` store, user-only Data Collection UI with readiness indicator at `>= M_min`, local self-export + "Copy AI instructions" under `URL-01`) |
+| R6-FT (R6) | R6-05 to R6-07 | `github.com/bajor/unpolar-post-training` (R6-05 strictly local off-app AI pair-to-question labeling `ATTR-01`, R6-06 multi-domain generalization & local teacher verification guard `MEAS-04`, R6-07 E2E strictly local off-app personal fine-tuning workflow + `decisions qualify` + offline import — zero external LLM APIs and zero pipeline uploads) |
+| R7-SVC (R7, sketch) | R7-01 (hard R7 design/pricing/legal gate, owner approval) to R7-03 | `github.com/bajor/unpolar-architecture` (R7-01), `github.com/bajor/unpolar-post-training` (R7-02 pinned headless parity runner `PAID-01`), `github.com/bajor/unpolar-premium` (R7-03 ephemeral managed automation backend & zero-retention purge `PAID-01`/`EPH-01`; external service, never a build dependency of `unpolar`) |
+| R7-APP (R7, sketch) | R7-04 to R7-05 (owner release gate) | `github.com/bajor/unpolar` (R7-04 isolated `paid-training` one-time checkout, per-run GDPR Art. 9 transfer consent, TLS upload & `ModelArtifactSource` handoff; R7-05 E2E parity, purge audit & release qualification) |
 
 ## Ordered tasks
 
@@ -340,56 +361,67 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                     [O12] + [ENG-05b] + [078c] -> [O14] -> [O15]
                     [ENG-05b] + [O15] -------------------> [REL-R2-01]
    |
-   +--> R3 (after DSS 2027, or earlier if R2 finishes ahead of schedule):
-        [BYOM-01] (HARD R3 DESIGN BLOCKER, owner approval) + [REL-R2-01]
+   +--> R3 (cross-platform & multi-browser limits + native builds, ADR-0089):
+        [REL-R2-01] -> [R3-01] (HARD R3 LIMITS & DESIGN GATE, owner approval)
+                          |
+                          +--> [R3-02] (Windows/Linux/Android native engine)
+                          +--> [R3-03] (Chromium/Firefox MV3 + unpolar-host)
+                                  |
+                  [R3-02]+[R3-03] +--> [R3-04] (Windows/Linux/macOS desktop)
+                                  +--> [R3-05] (HW-restricted Android + ext)
+                                          |
+                          [R3-04]+[R3-05] +--> [R3-06] (R3 closure, owner gate)
+   |
+   +--> R4 (BYOM, Core ML ANE, imported sites, after R3 ships):
+        [BYOM-01] (HARD R4 DESIGN BLOCKER, owner approval) + [R3-06]
            |
            +--> [BYOM-02] -> [BYOM-03] -> [BYOM-04] (<- [077]) -> [BYOM-05]
            +--> [BYOM-06] (waits BYOM-02; gates BYOM-05, BYOM-07)
            +--> [FV-04] (waits BYOM-04)
-           +--> [ANE-01], imported sites (080..082a; 081 -> [SITE-R3-01])
-           +--> [BYOM-04] + [BYOM-06] + [SITE-R3-01] -> [BYOM-07] (URL-01)
-        [BMB-R2-01] + [REL-R2-01] --> [BMB-R3-01] (Bombadil Safari check again)
+           +--> [ANE-01], imported sites (080..082a; 081 -> [SITE-R4-01])
+           +--> [BYOM-04] + [BYOM-06] + [SITE-R4-01] -> [BYOM-07] (URL-01)
+        [BMB-R2-01] + [R3-06] --> [BMB-R4-01] (Bombadil Safari check again)
 
-R4 (open model tuning and full CUDA builds, after R3 ships):
-[ENG-04b]+[ENG-05b]+[BYOM-05]+[ANE-01]+[082a]+[FV-04] -> [ENG-R4-01]
+R5 (open model tuning and full CUDA builds, after R4 ships):
+[ENG-04b]+[ENG-05b]+[BYOM-05]+[ANE-01]+[082a]+[FV-04] -> [ENG-R5-01]
 [066b..078d] (training repository) --> [L0-01]..[L0-09] --> [L1-01]..[L1-05]
                                             |
                                             v
                          [L0-08] + [065a] + [BYOM-01] --> [D-01] --> [D-02]
                          [BYOM-07] + [D-02] ------------> [D-03] (URL-01)
 
-R5 (opt-in local pair collection, AI attribution & gen guard, after R4):
-[D-03] + [ENG-R4-01] --> [R5-01] (HARD R5 DESIGN GATE, owner approval)
+R6 (opt-in local pair collection, AI attribution & gen guard, after R5):
+[D-03] + [ENG-R5-01] --> [R6-01] (HARD R6 DESIGN GATE, owner approval)
                              |
    +-------------------------+-------------------------+
    v                                                   v
-[R5-02] -> [R5-03]                                 [L1-05] + [R5-01]
+[R6-02] -> [R6-03]                                 [L1-05] + [R6-01]
               |                                         |
               |                                         v
-              |                                     [R5-05] (ATTR-01)
+              |                                     [R6-05] (ATTR-01)
               |                                         |
               |                                         v
-              |                                     [R5-06] (MEAS-04)
+              |                                     [R6-06] (MEAS-04)
               |                                         |
               |                                         v
-              |                                     [R5-07] (guide tag)
+              |                                     [R6-07] (guide tag)
               |                                         |
-              +---------------> [R5-04] <---------------+
+              +---------------> [R6-04] <---------------+
                                 (export + URL-01)
 
-R6 (sketch: optional one-time paid auto personalized training, after R5):
-[R5-04] + [R5-07] --> [R6-01] (HARD R6 DESIGN GATE, owner approval)
+R7 (sketch: optional one-time paid auto personalized training, after R6):
+[R6-04] + [R6-07] --> [R7-01] (HARD R7 DESIGN GATE, owner approval)
                          |
-                         +--> [R6-02] (public R5 pipeline parity, PAID-01)
+                         +--> [R7-02] (public R6 pipeline parity, PAID-01)
                          |       |
                          |       v
-                         +--> [R6-03] (ephemeral backend & purge, EPH-01)
+                         +--> [R7-03] (ephemeral backend & purge, EPH-01)
                          |       |  \
                          |       v   \
-                         +--> [R6-04] +--> [R6-05] (E2E parity & sign-off)
+                         +--> [R7-04] +--> [R7-05] (E2E parity & sign-off)
                               (app checkout/upload)
 
-Not drawn: R3 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
+Not drawn: R4 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for
 BF16 trim + Q4 quantization (ADR-0077). O11/O13 may run on the Rust engine
 post-cutoff. ENG-06 keeps any R2 release from holding llama.cpp.
@@ -447,12 +479,12 @@ dead code R1 left before `ENG-02` and `ENG-05` (`ENG-01` does not wait on it).
 
 - [ARCH-SYNC-R2-01 Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance`](tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md)
 
-### BMB. Bombadil Safari check and test plan (start of R2 and of R3)
+### BMB. Bombadil Safari check and test plan (start of R2 and of R4)
 
-**[user requirement, 2026-12-22 UTC; moved recheck to R3 2026-12-24 UTC]** At the start of R2, check whether
+**[user requirement, 2026-12-22 UTC; moved recheck to R4 2026-12-24 UTC]** At the start of R2, check whether
 [Bombadil](https://github.com/antithesishq/bombadil), a property-based
 testing tool for web UIs, drives Safari, and if it does, plan its tests where
-they find bugs the existing tests miss. Repeat the check at the start of R3
+they find bugs the existing tests miss. Repeat the check at the start of R4
 when imported site documents (`080`–`082a`) begin.
 On 2026-12-22 Bombadil `v0.9.0` drives Chromium and, experimentally, Firefox
 and Ladybird
@@ -461,9 +493,9 @@ and its full manual has no match for `Safari`, `WebKit` or `safaridriver`
 ([plain-text export](https://antithesishq.github.io/bombadil/browser/bombadil-manual.txt)) **[verified]**.
 
 - [BMB-R2-01 Check Bombadil's Safari support and plan its tests where they fit](tasks/BMB-R2-01-bombadil-safari-check-and-test-plan.md)
-- [BMB-R3-01 Check Bombadil's Safari support again and plan its R3 tests](tasks/BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) (R3)
+- [BMB-R4-01 Check Bombadil's Safari support again and plan its R4 tests](tasks/BMB-R4-01-bombadil-safari-recheck-and-test-plan.md) (R4)
 
-### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free; CUDA in R4)
+### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free; CUDA in R5)
 
 **[user requirement, 2026-12-18 UTC]** Evolves `github.com/bajor/unpolar-inference`
 in R2 into a shared Rust core with compile-time-selectable pluggable backend
@@ -489,9 +521,9 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 - [ENG-05 Replace llama.cpp with the project's own Rust engine on existing kernels](tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) **(owner gate)**
 - [ENG-05b Product cutover in `unpolar`: MAJOR `DecisionKit` bump, `BasalRuntime` removal, macOS XPC & `.uvocab` v1 provisioning](tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) **(owner gate)**
 - [ENG-06 An R2 release cannot hold llama.cpp (REL-01 fixture)](tasks/ENG-06-r2-release-holds-no-llama-cpp.md)
-- [ENG-R4-01 Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R4)](tasks/ENG-R4-01-windows-and-linux-cuda-full-builds.md) (R4)
+- [ENG-R5-01 Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R5)](tasks/ENG-R5-01-windows-and-linux-cuda-full-builds.md) (R5)
 
-### FV. Static Arena, calibrated TCB accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`; R2 engine, R3 product)
+### FV. Static Arena, calibrated TCB accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`; R2 engine, R4 product)
 
 **[user requirement, 2026-12-21 UTC]** Adds deterministic Static Arena
 execution (`verify_plan`, `BoundedArenaBackend`, stable TLS `TrackingSystemAlloc`
@@ -506,7 +538,7 @@ verification (`FORM-02`), 3-model TLA+ state-machine checking via `/statechart`
 - [FV-01 Pin formal verification skills, `formal/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md) (R2)
 - [FV-02 Static Arena `verify_plan`, `unpolar-arena`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md) (R2)
 - [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md) (R2)
-- [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md) (R3)
+- [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md) (R4)
 
 ### OPT-R2. Post-cutover R2 optimization and final R2 run (R2 Free)
 
@@ -528,18 +560,36 @@ exit gates (including `MOD-01`), frozen R2 device baseline, and unlocking R3.
 
 - [REL-R2-01 R2 release sign-off, distribution channel and cutover closure](tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md) **(owner gate)**
 
-### BYOM. Custom non-basal model verification and import (R3 Free — Blocker first)
+### R3. Cross-platform & multi-browser limits research and native builds (R3 Free — Limits gate first)
 
-**[user requirement, 2026-12-11 UTC; scoped to R3 by ADR-0084]** Turns `unpolar` into a tool where any
+**[user requirement, 2026-12-26 UTC; [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [section 37](../37-cross-platform-and-browser-limits.md)]**
+Focuses exclusively on measuring limits of other platforms and browsers and
+building native versions for the most popular viable OS × browser combinations
+(`Windows x64 × Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+Chrome/Edge/Firefox`, and hardware-restricted `Android arm64-v8a ×
+Firefox/Edge`; `Android × Chrome` excluded as infeasible). 100% Free & Open
+Source (Apache-2.0); zero BYOM, imported sites, training, collection, or paid
+features.
+
+- [R3-01 Cross-platform & multi-browser limits study, Android hardware floor, and R3 build matrix gate](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md) **(HARD R3 BLOCKER, owner gate)**
+- [R3-02 Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows, Linux, and hardware-restricted Android](tasks/R3-02-r3-windows-linux-android-native-engine-builds.md)
+- [R3-03 Shared Chromium/Firefox MV3 WebExtension core, Rust Native Messaging host (`unpolar-host`), and `PLAT-01` gate](tasks/R3-03-r3-shared-mv3-extensions-and-native-messaging-host.md)
+- [R3-04 Windows, Linux, and macOS non-Safari desktop builds, installers, and browser E2E qualification](tasks/R3-04-r3-windows-linux-macos-desktop-builds-and-e2e.md)
+- [R3-05 Hardware-restricted Android companion app, Firefox/Edge Android extension integration, and device qualification](tasks/R3-05-r3-hardware-restricted-android-app-and-browser-extension.md)
+- [R3-06 R3 multi-platform & multi-browser release sign-off, store submissions, limits publication, and R4 unlock](tasks/R3-06-r3-release-signoff-and-multi-platform-closure.md) **(owner gate)**
+
+### BYOM. Custom non-basal model verification and import (R4 Free — Blocker first)
+
+**[user requirement, 2026-12-11 UTC; scoped to R4 by ADR-0084]** Turns `unpolar` into a tool where any
 user can plug in any custom model (not only `basal`) on iOS/iPadOS and macOS,
 strictly provided it passes the device, memory, file-size, context, latency,
 safety and decision-contract criteria of
 [section 36](../36-custom-model-verification-and-import.md)
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-`BYOM-01` is a **hard pre-implementation blocker for R3** (R2 engine-first
+`BYOM-01` is a **hard pre-implementation blocker for R4** (R2 engine-first
 work does not wait for `BYOM-01`).
 
-- [BYOM-01 Complete and approve the custom-model verification and import architecture](tasks/BYOM-01-custom-model-verification-architecture.md) **(HARD R3 BLOCKER)**
+- [BYOM-01 Complete and approve the custom-model verification and import architecture](tasks/BYOM-01-custom-model-verification-architecture.md) **(HARD R4 BLOCKER)**
 - [BYOM-02 Generalized non-basal decision contract, static validator and `decisions qualify` CLI](tasks/BYOM-02-generalized-decision-contract-and-cli.md)
 - [BYOM-03 Isolated crash-safe on-device qualification probe](tasks/BYOM-03-on-device-qualification-probe.md)
 - [BYOM-04 Custom model import UX, provenance disclosure, filter fit check and atomic rollback](tasks/BYOM-04-custom-model-import-ui-and-rollback.md) (builds on [077](../r1-delivery/tasks/077-model-import-and-rollback.md))
@@ -553,29 +603,29 @@ work does not wait for `BYOM-01`).
 Cards `DTI-01`..`DTI-03` are withdrawn; this heading stays only so historical
 anchors resolve.
 
-### ANE. Core ML / ANE (`MLState`) fallback backend (R3 Free)
+### ANE. Core ML / ANE (`MLState`) fallback backend (R4 Free)
 
-**[design choice, Deferred to R3 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md))]** Pluggable Core ML / ANE
+**[design choice, Deferred to R4 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md))]** Pluggable Core ML / ANE
 (`MLState`) fallback engine behind `DecisionEngine` / `InferencePort`
 ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 Adds no R1 or R2 gate and keeps `InferencePort` unchanged.
 
 - [ANE-01 Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine`](tasks/ANE-01-coreml-ane-mlstate-backend.md)
 
-### Imported sites AI authoring prompt (R3 Free)
+### Imported sites AI authoring prompt (R4 Free)
 
 **[user requirement, 2026-12-26 UTC; [ADR-0086](../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 Adds a local **"Copy AI instructions to create your own site"** button on the
-R3 Import Site screen ([081](../r1-delivery/tasks/081-site-import-and-list.md))
+R4 Import Site screen ([081](../r1-delivery/tasks/081-site-import-and-list.md))
 and produces the shared `urls.json` manifest and `URL-01` freshness gate.
 
-- [SITE-R3-01 Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)](tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md) (builds on [081](../r1-delivery/tasks/081-site-import-and-list.md))
+- [SITE-R4-01 Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)](tasks/SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md) (builds on [081](../r1-delivery/tasks/081-site-import-and-list.md))
 
 ### Withdrawn tracks
 
 Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), and track DTI (`DTI-01`..`DTI-03`) is withdrawn ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)); their files keep the earlier design as a record.
 
-### L0. One run, end to end (R4)
+### L0. One run, end to end (R5)
 
 - [L0-01 Name RunPod and Hugging Face in the corpus processing record](tasks/L0-01-corpus-processing-record.md)
 - [L0-02 Scrub the Civil Comments corpus on the Mac](tasks/L0-02-scrub-civil-comments.md)
@@ -587,7 +637,7 @@ Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr
 - [L0-08 Run ledger and run publication](tasks/L0-08-ledger-and-run-publication.md)
 - [L0-09 Run the first loop end to end](tasks/L0-09-first-loop.md)
 
-### L1. Many runs, compared (R4)
+### L1. Many runs, compared (R5)
 
 - [L1-01 Sweep many runs within one budget](tasks/L1-01-sweeps-within-a-budget.md)
 - [L1-02 The full measurement function](tasks/L1-02-full-measurement-function.md)
@@ -595,42 +645,42 @@ Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr
 - [L1-04 Run the constants study](tasks/L1-04-constants-study.md)
 - [L1-05 Choose on a selection split, confirm on the test pool once](tasks/L1-05-selection-split.md)
 
-### D. Public models on Hugging Face (R4)
+### D. Public models on Hugging Face (R5)
 
 - [D-01 Publish every bundled model on Hugging Face](tasks/D-01-publish-bundled-models.md)
 - [D-02 Link the public models from the release and the website](tasks/D-02-link-public-models.md)
-- [D-03 Models UI (R4): extend AI instructions prompt with open model training framework URLs (`URL-01`)](tasks/D-03-models-ui-r4-training-ai-instructions.md)
+- [D-03 Models UI (R5): extend AI instructions prompt with open model training framework URLs (`URL-01`)](tasks/D-03-models-ui-r5-training-ai-instructions.md)
 
-### R5. Opt-in local pair collection, AI attribution and generalization guard (R5 Free)
+### R6. Opt-in local pair collection, AI attribution and generalization guard (R6 Free)
 
 **[user requirement, 2026-12-26 UTC; [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
-Opens Release **R5** strictly after R4 (100% free, Apache-2.0, zero paid
+Opens Release **R6** strictly after R5 (100% free, Apache-2.0, zero paid
 features, zero developer collection, zero iCloud sync, zero in-app training
-`REL-01`), gated by owner design card `R5-01`:
+`REL-01`), gated by owner design card `R6-01`:
 
-- [R5-01 R5 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract](tasks/R5-01-r5-local-collection-attribution-and-generalization-design.md) **(HARD R5 BLOCKER, owner gate)**
-- [R5-02 R5 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot](tasks/R5-02-r5-opt-in-dislike-icon-random-pair-and-filter-snapshot.md)
-- [R5-03 R5 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator](tasks/R5-03-r5-local-pair-store-data-ui-counter-and-readiness-indicator.md)
-- [R5-04 R5 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)](tasks/R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md)
-- [R5-05 R5 strictly local (off-app) AI pair-to-question labeling pipeline (`ATTR-01`)](tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)
-- [R5-06 R5 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)](tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md)
-- [R5-07 R5 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide](tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
+- [R6-01 R6 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract](tasks/R6-01-r6-local-collection-attribution-and-generalization-design.md) **(HARD R6 BLOCKER, owner gate)**
+- [R6-02 R6 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot](tasks/R6-02-r6-opt-in-dislike-icon-random-pair-and-filter-snapshot.md)
+- [R6-03 R6 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator](tasks/R6-03-r6-local-pair-store-data-ui-counter-and-readiness-indicator.md)
+- [R6-04 R6 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)](tasks/R6-04-r6-user-self-export-and-data-ui-copy-ai-instructions.md)
+- [R6-05 R6 strictly local (off-app) AI pair-to-question labeling pipeline (`ATTR-01`)](tasks/R6-05-r6-ai-pair-to-question-attribution-pipeline.md)
+- [R6-06 R6 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)](tasks/R6-06-r6-fine-tuning-generalization-and-anti-forgetting-guard.md)
+- [R6-07 R6 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide](tasks/R6-07-r6-end-to-end-user-finetuning-workflow-and-qualification.md)
 
-### R6. Optional one-time paid automated personalized training (R6 — sketch)
+### R7. Optional one-time paid automated personalized training (R7 — sketch)
 
-**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R6; [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
-Opens sketch Release **R6** strictly after R5, amending `ADR-0081`'s blanket
+**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R7; [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
+Opens sketch Release **R7** strictly after R6, amending `ADR-0081`'s blanket
 paid-feature ban exclusively to offer an optional **one-time pay-per-run**
-(never a subscription) convenience automation of the exact same public R5
+(never a subscription) convenience automation of the exact same public R6
 export + personalized fine-tuning workflow (`PAID-01`, `EPH-01`), gated by
-hard owner design card `R6-01` (all core and R1–R5 DIY capabilities remain
+hard owner design card `R7-01` (all core and R1–R6 DIY capabilities remain
 permanently free and open source):
 
-- [R6-01 R6 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance](tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md) **(HARD R6 BLOCKER, owner gate)**
-- [R6-02 R6 reproducible headless container & parity contract for the public R5 fine-tuning pipeline (`PAID-01`)](tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md)
-- [R6-03 R6 ephemeral managed training automation service, one-time payment verification, and zero-retention purge (`PAID-01`, `EPH-01`)](tasks/R6-03-r6-ephemeral-managed-training-orchestrator-and-purge.md)
-- [R6-04 R6 in-app one-time checkout, per-run consented upload, job status, and local model import (`PAID-01`, `EPH-01`, `FREE-01`)](tasks/R6-04-r6-app-one-time-checkout-consented-upload-and-delivery.md)
-- [R6-05 R6 end-to-end parity, zero-retention purge audit, legal sign-off, and release qualification (`PAID-01`, `EPH-01`, `LEGAL-01`, `APP-01`)](tasks/R6-05-r6-end-to-end-parity-privacy-and-release-qualification.md) **(owner gate)**
+- [R7-01 R7 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance](tasks/R7-01-r7-design-gate-payment-rail-privacy-and-ephemeral-service.md) **(HARD R7 BLOCKER, owner gate)**
+- [R7-02 R7 reproducible headless container & parity contract for the public R6 fine-tuning pipeline (`PAID-01`)](tasks/R7-02-r7-headless-containerized-r6-pipeline-parity.md)
+- [R7-03 R7 ephemeral managed training automation service, one-time payment verification, and zero-retention purge (`PAID-01`, `EPH-01`)](tasks/R7-03-r7-ephemeral-managed-training-orchestrator-and-purge.md)
+- [R7-04 R7 in-app one-time checkout, per-run consented upload, job status, and local model import (`PAID-01`, `EPH-01`, `FREE-01`)](tasks/R7-04-r7-app-one-time-checkout-consented-upload-and-delivery.md)
+- [R7-05 R7 end-to-end parity, zero-retention purge audit, legal sign-off, and release qualification (`PAID-01`, `EPH-01`, `LEGAL-01`, `APP-01`)](tasks/R7-05-r7-end-to-end-parity-privacy-and-release-qualification.md) **(owner gate)**
 
 ## Later loops
 
@@ -659,10 +709,10 @@ closes, using what that loop's runs measured.
 
 <a id="r2-r3-and-r4-completion"></a>
 
-## R2, R3, R4 and R5 completion
+## R2, R3, R4, R5, R6 and R7 completion
 
-Use the authoritative [R2, R3, R4 and R5 scope](../25-roadmap.md#254-releases-after-bootstrap)
+Use the authoritative [R2–R7 scope](../25-roadmap.md#254-releases-after-bootstrap)
 and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a
-second definition here. A closed loop is not a released R4 or R5. Missing
+second definition here. A closed loop is not a released R3–R7 build. Missing
 hardware, an unapproved budget, an open owner decision or an unavailable
 mandatory check leaves the affected card blocked.

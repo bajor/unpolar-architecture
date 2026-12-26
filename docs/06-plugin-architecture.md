@@ -5,11 +5,11 @@ status: Proposed
 # 6. Site plugins and site choice
 
 **[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087]**
-Across R1–R4 the plugin contract exposes item extraction and presentation only,
+Across R1–R5 the plugin contract exposes item extraction and presentation only,
 with no minus/undo control, OK-sample pool, or collection path
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); in
-R5+ only an explicit per-device opt-in (`OFF` by default) adds a subtle local
-dislike icon with undo (`R5-02`, `LCOL-01`,
+R6+ only an explicit per-device opt-in (`OFF` by default) adds a subtle local
+dislike icon with undo (`R6-02`, `LCOL-01`,
 [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 
 **[design choice]** unpolar acts on a website only through a site plugin for
@@ -181,8 +181,8 @@ unpolar on the site ([Choosing sites](#choosing-sites)).
 
 ## The site document
 
-**Deferred to R3, 2026-12-06; renumbered by ADR-0084 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).**
-Imported site documents and the site-document engine below wait for R3
+**Deferred to R4, 2026-12-06; renumbered by ADR-0084 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).**
+Imported site documents and the site-document engine below wait for R4
 (gated by `BYOM-01`, after R2 and the June 2027 talk, or earlier if R2
 finishes ahead of schedule), and are not shipped in R1 or R2.
 
@@ -251,7 +251,7 @@ the bundled plugin, and the document's own switch is disabled
 containing app imports; the extension never does. The app has no downloader: it
 shows a link to the published documents and the format guide in
 `github.com/bajor/unpolar-sites` plus a local **"Copy AI instructions to create
-your own site"** button ([SITE-R3-01](r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md),
+your own site"** button ([SITE-R4-01](r2-delivery/tasks/SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md),
 [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md), verified
 by `URL-01`), and the user pastes the text
 ([ADR-0035](adr/0035-imported-site-plugins.md),
@@ -481,7 +481,7 @@ Legend: --> checked next, only when the previous condition holds
 | `Paused(warmingUp)` | "Warming up on-device model..." |
 | `Off` | "Off. unpolar reads nothing here." |
 | `ModelUnavailable(reason)` | "Paused: on-device model unavailable (reason). Nothing is dimmed." |
-| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R3.) |
+| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R4.) |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
 | `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
 | `Paused(settingsPending)` | "Paused while unpolar updates this site's settings." |
@@ -690,16 +690,16 @@ is merged at `github.com/bajor/unpolar@9d8ed9bf77f31841e1d233692bcd99eb536b0e16`
   replies bounding queued control-message delay during `ItemBatch` to at most
   one decode (queued native toggles still wait for an active `Warmup`).
 
-*(Deferred to R3 — out of scope for R1/R2 and task `023`:*
+*(Deferred to R4 — out of scope for R1/R2 and task `023`:*
 `optional_host_permissions` with `permissions.request` for imported site
 documents [forbidden in R1 by ADR-0064 decision 12; imported sites deferred to
-R3 by ADR-0084], and persistence of `scripting.registerContentScripts`
+R4 by ADR-0084], and persistence of `scripting.registerContentScripts`
 registrations across Safari restarts for imported sites.*)*
 
 ## SitePlugin contract
 
 Both kinds of plugin implement this contract, the bundled ones directly and
-every imported document (R3) through the engine. It is a versioned TypeScript
+every imported document (R4) through the engine. It is a versioned TypeScript
 package (`@unpolar/sites-contract` + `VERSION`) in `github.com/bajor/unpolar-sites`
 ([ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned by

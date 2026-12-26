@@ -23,32 +23,41 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2, R3, R4, R5
-   and R6 intent recorded, and build R2 after R1 and before the talk, never in R1
+   filter, local inference, content always revealable. Keep the R2, R3, R4, R5, R6
+   and R7 intent recorded, and build R2 after R1 and before the talk, never in R1
    **[user requirement, 2026-12-21; amended 2026-12-24 and 2026-12-26]**
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
-   [ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)):
-   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
-   shipping the Rust engine, pragmatic type-level design, Static Arena/`TCB-01`,
-   and correctness-first `FORM-01`/`FORM-02`
+   [ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+   [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)):
+   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`
+   and `R3-01`, shipping the Rust engine, pragmatic type-level design, Static
+   Arena/`TCB-01`, and correctness-first `FORM-01`/`FORM-02`
    ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)).
-   **R3** adds custom model import of any compliant dense non-basal or basal
-   model after the hard R3 pre-implementation design blocker `BYOM-01` in
+   **R3** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+   [section 37](docs/37-cross-platform-and-browser-limits.md), gated by
+   `R3-01`) focuses solely on researching and measuring limits of other
+   platforms and browsers and building native versions for the most popular
+   viable OS × browser combinations (`Windows`, `Linux`, `macOS`, and
+   hardware-restricted `Android` × `Chrome`, `Edge`, `Firefox`, `Safari`,
+   excluding infeasible `Android × Chrome` where stock Chrome has no extension
+   support) — after the talk, or immediately if R2 finishes ahead of schedule.
+   **R4** adds custom model import of any compliant dense non-basal or basal
+   model after the hard R4 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
-   imported site documents — after the talk, or immediately if R2 finishes
-   ahead of schedule ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
-   withdraws deterministic inference). **R4** adds full
-   `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`,
-   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)) and
+   imported site documents — after R3 (`R3-06`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   withdraws deterministic inference). **R5** adds full
+   `windows-cuda`/`linux-cuda` engine builds (`ENG-R5-01`,
+   [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
+   [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)) and
    the project's open model tuning: it fine-tunes basal models on openly
    licensed public datasets with the public `github.com/bajor/unpolar-post-training`,
    measures every trained model against its original and releases it only when
    shown to be no worse, reports its comparison with the project's earlier
    releases without letting it decide, and publishes each release with what is
    needed to repeat it; the user imports a release file and chooses the model
-   on each device. **R5** ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+   on each device. **R6** ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
    adds explicit opt-in (`OFF` by default) **local-only** pair collection
    visible and exportable only by the user (`(disliked_post,
    random_previous_ok_post, active_filters_snapshot)` up to cap `N` with a
@@ -57,16 +66,16 @@ permanently live and is never archived; after each architecture update,
    local open-weights models (`ATTR-01`, zero external LLM APIs), and local
    off-app personal fine-tuning with a multi-domain generalization & local
    teacher verification guard (`MEAS-04`, zero pipeline uploads) in
-   `github.com/bajor/unpolar-post-training`. **R6 (sketch)**
+   `github.com/bajor/unpolar-post-training`. **R7 (sketch)**
    ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-   gated by `R6-01`) amends ADR-0081's blanket paid-feature ban strictly to
+   gated by `R7-01`) amends ADR-0081's blanket paid-feature ban strictly to
    offer an optional **one-time paid** (never a subscription) convenience
-   automation of the exact same public R5 export + personalized fine-tuning
+   automation of the exact same public R6 export + personalized fine-tuning
    pipeline (`PAID-01`) using strictly **local self-hosted open-weights teacher
    models** for data labeling and fine-tuned model verification (zero external
    third-party LLM API calls), with explicit per-run GDPR Art. 9 transfer
    consent and default-deny egress-restricted zero-retention ephemeral
-   execution (`EPH-01`). All core and R1–R5 DIY
+   execution (`EPH-01`). All core and R1–R6 DIY
    capabilities remain permanently free and open source; no release has
    subscriptions, background developer data collection/telemetry, iCloud sync,
    or in-app training.

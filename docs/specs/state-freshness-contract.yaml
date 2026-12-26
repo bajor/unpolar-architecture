@@ -270,8 +270,8 @@ safari_assumptions_for_023:
 
 deferred_r3_safari_assumptions:
   - id: r3-optional-host-permissions
-    assumption: "optional_host_permissions with permissions.request for imported site documents (forbidden in R1/R2 by ADR-0064 decision 12 and ADR-0084; deferred to R3)."
+    assumption: "optional_host_permissions with permissions.request for imported site documents (forbidden in R1/R2 by ADR-0064 decision 12 and ADR-0084; deferred to R4)."
     status: deferred_r3
   - id: r3-register-content-scripts-persistence
-    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (imported sites; deferred to R3 per ADR-0084)."
+    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (imported sites; deferred to R4 per ADR-0084)."
     status: deferred_r3

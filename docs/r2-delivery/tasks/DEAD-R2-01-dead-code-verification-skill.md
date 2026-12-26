@@ -76,7 +76,7 @@ service and its license is compatible with Apache-2.0.
    are removed. Record the commands and output in the R2 handoff.
 4. **Remove the dead code.** Run the skill on `main` of each repository and
    remove every confirmed finding in one small PR per repository, with the
-   repository's full local gate green. Code that ships in R2, R3 or R4 work
+   repository's full local gate green. Code that ships in R2, R4 or R5 work
    already planned stays only with an allowlist entry naming its card.
 5. **Split fast `pre-push` vs whole-repo CI (`ADR-0085`):** keep fast
    dead-code tools (`rustc -D dead_code -D unused`, `cargo-machete` rather than

@@ -64,12 +64,12 @@ supported_families:
         - "Single-token option-marker lookup (`A`/`B` or calibrated option IDs) matches `tokenizer.json` and `uvocab` v1 bit-for-bit"
         - "No MODEL-05 logit or runtime inference dependency inside TOK-02"
 
-  # R3+ future families (deferred; rejected by R2 build config and TOK-02):
+  # R4+ future families (deferred; rejected by R2 build config and TOK-02):
   - id: tok-unigram-spm
-    activation_release: R3
+    activation_release: R4
     pretokenizers: [metaspace]
     normalizers: [nfkc, nfc]
   - id: tok-wordpiece
-    activation_release: R3
+    activation_release: R4
     pretokenizers: [bert]
     normalizers: [nfc]

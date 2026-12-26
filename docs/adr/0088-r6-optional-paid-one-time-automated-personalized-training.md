@@ -2,6 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0081, 0084, 0087"
+amended_by: "0089 (shifts all releases after R2 by +1 to {R1, R2, R3, R4, R5, R6, R7}, moving this sketch release from R6 to R7 with cards R7-01..R7-05 while local opt-in collection/attribution moves to R6 with cards R6-01..R6-07; R1-R6 remain 100% free with zero billing/upload code)"
 ---
 # ADR-0088: Open Release R6 (sketch) for optional one-time paid automation of personalized model training
 
@@ -44,7 +45,7 @@ sketch sixth release, **R6**, strictly after R5:
   in R6.
 - **Sketch status:** R6 is intentionally recorded at sketch depth and blocked
   behind a hard pre-implementation owner design gate
-  ([R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md))
+  ([R6-01](../r2-delivery/tasks/R7-01-r7-design-gate-payment-rail-privacy-and-ephemeral-service.md))
   that finalizes pricing, payment rail (StoreKit 2 consumable IAP vs
   App-Review-compliant external web checkout), failure/refund policy, hosted
   service topology, and GDPR Art. 9 / Apple App Privacy compliance before any
@@ -90,7 +91,7 @@ sketch sixth release, **R6**, strictly after R5:
      mandatory persistent account), and transparent failure/withholding/refund
      rules (including when `MEAS-04` blocks a degraded candidate or `ATTR-01`
      quarantines too many pairs) are decided and owner-approved in
-     [R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md).
+     [R6-01](../r2-delivery/tasks/R7-01-r7-design-gate-payment-rail-privacy-and-ephemeral-service.md).
 3. **Exact parity with the public Apache-2.0 R5 pipeline (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`) [user requirement, design choice].**
    - Every paid R6 run invokes the **exact same published offline,
      zero-external-LLM-API Apache-2.0 `github.com/bajor/unpolar-post-training`
@@ -98,8 +99,8 @@ sketch sixth release, **R6**, strictly after R5:
      anywhere in the pipeline, using the same shared release-manifest teacher
      pins as on-machine R5 DIY and recording both `attribution_model_digest`
      and `verification_teacher_digest` in the run report;
-     [R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
-     [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
+     [R6-02](../r2-delivery/tasks/R7-02-r7-headless-containerized-r6-pipeline-parity.md),
+     [R5-07](../r2-delivery/tasks/R6-07-r6-end-to-end-user-finetuning-workflow-and-qualification.md)):
      1. input schema check (`r5-local-export.schema.json`) and **mandatory**
         `local-training scrub` (enforcing GDPR Art. 5(1)(c) data minimization
         on third-party post text before attribution or training, matching
