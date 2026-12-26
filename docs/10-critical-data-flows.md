@@ -105,7 +105,7 @@ App Group `Sensitive/` with user-only local self-export (`LCOL-01`) and zero
 developer upload. In **R6 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
 gated by `R6-01`), an optional one-time paid run may upload the previewed R5
 export bundle strictly after fresh per-run GDPR Art. 9 transfer consent to an
-isolated, **egress-blocked** ephemeral worker executing the pinned public
+isolated, **egress-restricted** (default-deny outbound) ephemeral worker executing the pinned public
 `unpolar-post-training` R5 pipeline (`PAID-01`) with strictly **local
 self-hosted open-weights teacher models** for data labeling (`ATTR-01`) and
 fine-tuned model verification (`MEAS-04`) — zero external third-party LLM API

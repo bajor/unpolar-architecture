@@ -40,16 +40,21 @@ CI.
      1. validates `r5-local-export.schema.json` and verifies attributed pair
         count meets `M_min` (refusing silently under-sized runs unless the user
         runs an explicit diagnostic dry-run that writes no package),
-     2. runs `local-training attribute` (`R5-05`, `ATTR-01`, local backend by
-        default, with optional `local-training scrub` beforehand),
+     2. runs `local-training attribute` (`R5-05`, `ATTR-01`, pinned local
+        open-weights teacher model by default, supporting `--local-only` to
+        forbid any cloud backend, with optional `local-training scrub`
+        beforehand),
      3. runs dense-only Mac fine-tuning + calibration + iOS derivation
         (`ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train and
         held-out user split),
-     4. runs `local-training measure-generalization` (`R5-06`, `MEAS-04`),
-        refusing packaging if generalization degrades, and
+     4. runs `local-training measure-generalization` (`R5-06`, `MEAS-04`,
+        combining metric-based generalization/calibration checks and local
+        teacher-model verification), refusing packaging on `degraded` or
+        `teacher_verification_failed`, and
      5. runs `decisions qualify` (pinned from `unpolar-inference`, `TOOL-01`)
-        and packages the qualified offline bundle + Generalization Report ready
-        for user file import into `unpolar` (`BYOM-04` / `077`).
+        and packages the qualified offline bundle + Generalization &
+        Local-Teacher Verification Report ready for user file import into
+        `unpolar` (`BYOM-04` / `077`).
 2. **Versioned R5 user guide & release tag (producer for `R5-04`'s `URL-01` pins):**
    - Publish and tag a clear, step-by-step R5 user & AI-assistant guide in
      `github.com/bajor/unpolar-post-training` documenting every command,
@@ -59,15 +64,18 @@ CI.
      can pin immutable URLs against an already-published tag under `URL-01`.
 3. **Synthetic end-to-end CI test (`TOOL-01`, `ATTR-01`, `MEAS-04`):**
    - Exercise the complete guide workflow in CI on a tiny synthetic fixture
-     model and synthetic EN+PL `r5-local-export.schema.json` bundle: normal run
-     produces a qualified dense bundle passing `MEAS-04` and `decisions qualify`,
-     while a seeded generalization-degrading run is blocked before packaging.
+     model and synthetic EN+PL `r5-local-export.schema.json` bundle: normal
+     `--local-only` run produces a qualified dense bundle passing `MEAS-04`
+     (metric + local teacher verification) and `decisions qualify`, while both
+     a seeded generalization-degrading run (`degraded`) and a seeded
+     local-teacher-rejected run (`teacher_verification_failed`) are blocked
+     before packaging.
 
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` executes the full
-  synthetic R5 workflow end to end and verifies both the passing path and the
-  seeded `MEAS-04` degradation block.
+  synthetic R5 workflow end to end and verifies the passing `--local-only` path
+  as well as seeded `degraded` and `teacher_verification_failed` blocks.
 - The tagged R5 guide is published on `github.com/bajor/unpolar-post-training`
   ready for `R5-04` to pin under `URL-01`.
 

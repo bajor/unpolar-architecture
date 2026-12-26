@@ -57,14 +57,25 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      dedicated macOS host topology with verified per-job ephemeral VM/snapshot
      wipe/reset between jobs under `EPH-01`.
    - **Local self-hosted open-weights teacher models (mandatory, zero data
-     leakage):** select, benchmark (EN + PL quality, VRAM/latency), and pin by
-     exact revision/digest the commercially licensed (`LIC-01`) local
-     open-weights teacher model(s) hosted strictly inside the isolated,
-     egress-blocked ephemeral compute worker for **both** (a) **data labeling /
-     pair-to-question attribution (`ATTR-01`)** and (b) **verification of the
-     fine-tuned candidate model** alongside deterministic `MEAS-04` checks.
-     Lock the hard rule that R6 permits **zero external third-party LLM API
-     calls** on user data.
+     leakage):** confirm and pin by exact revision/digest the `R5-01`
+     open-weights **labeling/verification teacher** model(s) (distinct from the
+     *distillation teacher* primary Mac model in
+     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model))
+     for `R6` `--local-only` execution (or approve a drop-in open-weights
+     model pinned in `LIC-01` whose digest is recorded in the run report so
+     DIY `--local-only` parity holds cleanly), verify `LIC-01` approval
+     including explicit license permission to use model outputs for training
+     and verifying other models, benchmark EN + PL quality and GPU VRAM/latency,
+     and lock the hard rule that R6 permits **zero external third-party LLM API
+     calls** on user data for both (a) **data labeling / pair-to-question
+     attribution (`ATTR-01`)** and (b) **verification of the fine-tuned
+     candidate model** alongside metric-based (seeded) `MEAS-04` checks.
+   - Lock the worker's **default-deny outbound network policy** under `EPH-01`,
+     allowlisting strictly the internal orchestrator callback channel (for
+     progress events and encrypted artifact return) and, if two-stage Linux GPU
+     + macOS topology is chosen, the authenticated per-job inter-stage channel
+     (zero public internet access and zero outbound connections outside that
+     allowlist).
    - Specify anonymous receipt-bound job tokens (no mandatory persistent user
      account), immediate post-job/post-cancellation deletion (GDPR Art. 7(3))
      of uploaded pairs, filter snapshots, attributed intermediates, and
@@ -74,9 +85,12 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
    - Publish `docs/specs/r6-training-job.schema.json` covering the encrypted
      upload envelope (reusing `r5-local-export.schema.json` + SHA-256 digest),
      job status transitions (including GDPR Art. 7(3) mid-run cancellation),
-     quarantine/Generalization Report payload, withholding/refund status, and
-     model download manifest compatible with `ModelArtifactSource` (`BYOM-04` /
-     `077`).
+     quarantine and **Generalization & Local-Teacher Verification Report**
+     payload (`metric_verdict`, `teacher_verdict`, `teacher_model_digest`, and
+     per-check reason codes), structured withholding/refund status codes
+     (`meas04_degraded`, `teacher_verification_failed`, `insufficient_pairs`),
+     and model download manifest compatible with `ModelArtifactSource`
+     (`BYOM-04` / `077`).
    - Decide R6 bundle authentication/provenance (keeping offline `MODEL-06`
      project release keys off any online R6 server: e.g., digest-verified
      user-personalized provenance badge vs dedicated short-lived transport MAC)
@@ -104,9 +118,12 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
 
 ## Verification and acceptance
 
-- Schemas validate under `verify_architecture.py all`, every open decision
-  above has an explicit owner sign-off, and `R6-02`..`R6-05` stay `Deferred`
-  until `R6-01` closes.
+- Schemas (including `teacher_verdict`, `teacher_model_digest`, and
+  `teacher_verification_failed` in `r6-training-job.schema.json`) validate
+  under `verify_architecture.py all`, teacher model weights and output-use
+  rights are `approved` under `LIC-01`, the default-deny egress allowlist is
+  documented, every open decision above has an explicit owner sign-off, and
+  `R6-02`..`R6-05` stay `Deferred` until `R6-01` closes.
 
 ## Stop conditions
 

@@ -63,8 +63,8 @@ permanently live and is never archived; after each architecture update,
    pipeline (`PAID-01`) using strictly **local self-hosted open-weights teacher
    models** for data labeling and fine-tuned model verification (zero external
    third-party LLM API calls), with explicit per-run GDPR Art. 9 transfer
-   consent and egress-blocked zero-retention ephemeral execution (`EPH-01`).
-   All core and R1–R5 DIY
+   consent and default-deny egress-restricted zero-retention ephemeral
+   execution (`EPH-01`). All core and R1–R5 DIY
    capabilities remain permanently free and open source; no release has
    subscriptions, background developer data collection/telemetry, iCloud sync,
    or in-app training.

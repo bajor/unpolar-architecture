@@ -47,26 +47,44 @@ calibration degrade beyond protected margins.
      - **Generalization & retention slices:** separation (AUROC), balanced
        decision accuracy, and calibration diagnostics (ECE and Brier score) per
        slice and language (EN, PL), computing one-sided paired bootstrap lower
-       bounds against the original starting model.
-   - Emits a machine-readable and human-readable **Generalization Report**
-     recording every slice delta, confidence bound, and an overall verdict
-     (`noWorse` vs `degraded` naming every failing slice and metric).
+       bounds against the original starting model (`metric_verdict`: `noWorse`
+       vs `degraded`).
+     - **Local teacher-model verification (`R5-01` contract):** evaluates the
+       fine-tuned candidate's decisions on held-out attributed user pairs and
+       the `R5-01` unseen-question sample using the pinned local open-weights
+       labeling/verification teacher model (`LIC-01`, strictly offline under
+       `--local-only` with zero external LLM API calls, following the
+       post-[ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
+       margin-tolerant repeatability protocol from `R5-01`), emitting
+       `teacher_verdict` (`pass` vs `failed` with reason codes and
+       `teacher_model_digest`).
+   - Emits a machine-readable and human-readable **Generalization &
+     Local-Teacher Verification Report** recording every slice delta,
+     confidence bound, `metric_verdict`, `teacher_verdict`, pinned
+     `teacher_model_digest`, and an overall verdict (`pass` only when
+     `metric_verdict == noWorse && teacher_verdict == pass`; otherwise
+     `degraded` or `teacher_verification_failed` naming every failing slice,
+     metric, or teacher check).
 3. **Fail-closed user-run packaging gate (`MEAS-04`):**
    - The R5 user-run `package` path (strictly separate from R4 project
      `OPEN-01`/`DATA-01`/`MEAS-01` publication under `ops/publish-run`) refuses
-     to emit a user model bundle when the generalization verdict is `degraded`,
-     missing, or computed against a different model/constants digest, with zero
-     silent override. Project releases remain strictly governed by `OPEN-01`
-     and `MEAS-01`.
+     to emit a user model bundle when `metric_verdict != noWorse`,
+     `teacher_verdict != pass`, or the report is missing or computed against a
+     different model/constants/teacher digest, with zero silent override.
+     Project releases remain strictly governed by `OPEN-01` and `MEAS-01`.
 
 ## Verification and acceptance
 
 - `MEAS-04` property and fixture tests in `github.com/bajor/unpolar-post-training`:
-  - A candidate identical to its original passes `noWorse` across every slice.
+  - A candidate identical to its original passes (`metric_verdict == noWorse`
+    and `teacher_verdict == pass`) across every slice.
   - A seeded overfitted/catastrophically-forgotten candidate (improving on
     synthetic user pairs while degrading on an unseen-question EN or PL slice
     or calibration) yields `degraded`, names the degraded slice/metric, and is
     refused by `package`.
+  - A seeded candidate rejected by the local teacher-model verifier yields
+    `teacher_verification_failed` (with reason codes and teacher digest) and is
+    refused by `package`, and `--local-only` rejects any external LLM API call.
   - Any overlap between training inputs and generalization-suite items fails
     before training starts.
 

@@ -39,18 +39,21 @@ enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
    - Accept TLS 1.3 encrypted `r5-local-export.schema.json` uploads with exact
      SHA-256 digest verification and strict payload bounds matching
      `r6-training-job.schema.json`.
-   - Dispatch an isolated single-user, **egress-blocked** ephemeral worker
-     following the `R6-01` host topology (network firewall/policy blocking all
-     outbound internet connections from the worker while processing user data,
-     plus verified VM/snapshot wipe/reset between jobs if macOS hosts are used
-     for `scrub`/`qualify`/`package`) executing **only** the pinned public
-     `R6-02` runner from `github.com/bajor/unpolar-post-training` with
+   - Dispatch an isolated single-user ephemeral worker enforcing a
+     **default-deny outbound network firewall/policy** following `R6-01`
+     (allowlisting strictly the internal orchestrator callback channel for
+     progress/artifact return and, if two-stage Linux GPU + macOS topology is
+     used, the authenticated per-job inter-stage channel — zero public internet
+     access and zero connections outside that allowlist, plus verified
+     VM/snapshot wipe/reset between jobs if macOS hosts are used for
+     `scrub`/`qualify`/`package`) executing **only** the pinned public `R6-02`
+     runner (`--local-only`) from `github.com/bajor/unpolar-post-training` with
      mandatory `local-training scrub` and pre-staged **local self-hosted
-     open-weights teacher models** (`LIC-01`, pinned by digest in `R6-01`) for
-     both data labeling (`ATTR-01`) and fine-tuned model verification
-     (`MEAS-04`) — **zero external third-party LLM API calls**, zero shared
-     volumes across jobs, zero access to R4 project corpora, and zero reuse of
-     customer pairs.
+     open-weights labeling/verification teacher models** (`LIC-01`, pinned by
+     digest in `R6-01`) for both data labeling (`ATTR-01`) and fine-tuned model
+     verification (`MEAS-04`) — **zero external third-party LLM API calls**,
+     zero shared volumes across jobs, zero access to R4 project corpora, and
+     zero reuse of customer pairs.
 3. **Verified delivery, GDPR Art. 7(3) mid-run cancellation & bounded-ephemeral purge (`EPH-01`):**
    - Expose status polling, mid-run cancellation/withdrawal (GDPR Art. 7(3),
      aborting the worker immediately and triggering immediate input/intermediate
@@ -68,20 +71,24 @@ enforces verified zero-retention purge (`REQ-PAID-AUTO-TRAINING`,
 
 - Automated service tests (`PAID-01`, `EPH-01`, `OSS-01`):
   - **B1.** Valid one-time receipt + synthetic export runs the exact pinned
-    `R6-02` runner inside an egress-blocked worker with mandatory
-    `local-training scrub` and local self-hosted teacher models (labeling +
-    fine-tuned model verification) and delivers a digest-verified dense bundle
-    + Generalization Report.
-  - **B2.** Seeded `MEAS-04` or local teacher verification failure withholds
-    the model, triggers the `R6-01` refund/credit path, and purges all
-    uploaded/intermediate data; mid-run GDPR Art. 7(3) cancellation aborts
-    execution and triggers the same purge.
-  - **B3.** Cross-job isolation and egress-block tests prove job B cannot
+    `R6-02` runner (`--local-only`) inside the default-deny egress-restricted
+    worker with mandatory `local-training scrub` and `LIC-01`-approved local
+    self-hosted teacher models (labeling + fine-tuned model verification) and
+    delivers a digest-verified dense bundle + Generalization & Local-Teacher
+    Verification Report.
+  - **B2.** Seeded `MEAS-04` (`degraded`) or local teacher verification
+    (`teacher_verification_failed`) failure withholds the model, triggers the
+    `R6-01` refund/credit path, and purges all uploaded/intermediate data;
+    mid-run GDPR Art. 7(3) cancellation aborts execution and triggers the same
+    purge.
+  - **B3.** Cross-job isolation and egress-allowlist tests prove job B cannot
     observe any byte from job A (including across macOS host reset if used),
-    prove the compute worker has zero outbound internet / third-party LLM API
-    egress during labeling, training, and model verification, and confirm
-    post-completion, post-cancel, and post-TTL storage scans find zero
-    surviving export pairs, filter snapshots, or intermediate weights (`EPH-01`).
+    prove the compute worker's default-deny firewall blocks every outbound
+    connection outside the internal orchestrator/inter-stage allowlist (zero
+    public internet or third-party LLM API egress during labeling, training,
+    and model verification), and confirm post-completion, post-cancel, and
+    post-TTL storage scans find zero surviving export pairs, filter snapshots,
+    or intermediate weights (`EPH-01`).
   - **B4.** Zero subscription APIs or persistent account requirements exist,
     this repository is Apache-2.0, and `github.com/bajor/unpolar` has zero
     compile/build dependency on it (`OSS-01`).

@@ -37,12 +37,15 @@ quarantining ambiguous or conflicting items.
      obvious contradictions where the control post matches the hiding criterion
      stronger than the disliked post).
    - Multi-question attribution (2–9 active questions): runs a structured,
-     auditable AI attribution prompt/verifier **defaulting to a local
-     on-machine model backend** (requiring an explicit opt-in flag plus an
-     explicit privacy warning — and suggesting `local-training scrub` first —
-     before sending any exported pair to a cloud backend) that outputs
-     per-question matches `(question_id, question, answers, hiding_answers,
-     positive_text, negative_text, attribution_confidence,
+     auditable AI attribution prompt/verifier **defaulting to the `R5-01`-pinned
+     local on-machine open-weights teacher model** (`LIC-01` approved with
+     output-use permission, recording `attribution_model` and
+     `attribution_model_digest` in the output report) and supports a strict
+     `--local-only` flag that fails closed if any cloud backend is requested
+     (a cloud backend is permitted only in DIY mode via an explicit opt-in flag
+     plus a privacy warning — and suggesting `local-training scrub` first) that
+     outputs per-question matches `(question_id, question, answers,
+     hiding_answers, positive_text, negative_text, attribution_confidence,
      attribution_rationale)`.
 2. **Explicit quarantine for ambiguous or conflicting pairs:**
    - Any pair whose attribution confidence falls below the `R5-01` threshold,
