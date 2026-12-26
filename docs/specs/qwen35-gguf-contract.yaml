@@ -2,6 +2,8 @@
 # Referenced by crates/unpolar-admission, crates/unpolar-core (Qwen35Hybrid),
 # crates/unpolar-ggml-runtime, and cards ENG-04, ENG-04b, ENG-05, FV-02, FV-03
 # (ADR-0074, ADR-0075, ADR-0080, ADR-0084, ADR-0085).
+# Verified against ggml-org/llama.cpp@b12110 (cd959bae99ff4bed22bef2604f45241c09bbb8c8)
+# and physical basal-omni-pico-Q8_0.gguf (811,843,104 B, 320 tensors).
 # Not used in R1 (ADR-0055).
 schema_version: 1
 release: R2
@@ -48,7 +50,8 @@ quant_formats:
 # File-level llama-quantize recipes (separate from per-tensor quant_formats).
 # A file recipe assigns specific per-tensor quant_formats across sensitive vs
 # bulk weight matrices (071d, ADR-0072, ADR-0077). unpolar-admission validates
-# each tensor's actual ggml_type against quant_formats and allowed_tensor_types.
+# each tensor's actual ggml_type against quant_formats and allowed_tensor_types
+# (and verifies Metal device has_bfloat when any tensor uses BF16 on macos-decision).
 file_quant_recipes:
   Q8_0:
     description: "Uniform 8-bit quantization; norms, biases, and SSM decay vectors remain F32."
@@ -67,6 +70,7 @@ file_quant_recipes:
     profiles: [ios-decision, macos-cpu-ref]
 
 # Required GGUF v3 header metadata keys validated by unpolar-admission before mmap.
+# Verified against real basal-omni-pico-Q8_0.gguf and llama.cpp@b12110 src/llama-arch.cpp.
 # Tokenizer keys (tokenizer.ggml.*) are inspected only by Tier 1/Tier 2 canonical
 # SHA-256 verification and offline/preparation .uvocab compilers; runtime inference
 # NEVER allocates llama_vocab or GGUF tokenizer arrays in RAM (Single Vocab Ownership, TOK-02).
@@ -79,17 +83,16 @@ required_metadata:
     type: uint32
     expected: 24
     required: true
-  qwen35.attention.layer_interval:
-    type: uint32
-    expected: 4
-    required: true
-    alias_keys: [qwen35.full_attention_interval]
-    note: "Full GQA attention appears every 4th layer (1-based layers 4,8,12,16,20,24 -> 0-based indices 3,7,11,15,19,23). Admission accepts either qwen35.attention.layer_interval or qwen35.full_attention_interval and rejects mismatches if both exist."
   qwen35.full_attention_interval:
     type: uint32
     expected: 4
+    required: true
+    alias_keys: [qwen35.attention.layer_interval]
+    note: "Verified in basal-omni-pico-Q8_0.gguf and src/llama-arch.cpp:269. Full GQA attention appears every 4th layer (1-based layers 4,8,12,16,20,24 -> 0-based indices 3,7,11,15,19,23). Admission accepts qwen35.full_attention_interval (primary) or optional alias qwen35.attention.layer_interval and rejects mismatches if both exist."
+  qwen35.attention.recurrent_layers:
+    type: array_bool
     required: false
-    alias_of: qwen35.attention.layer_interval
+    note: "Present in basal-omni-pico-Q8_0.gguf (len=24, src/llama-arch.cpp:342). When present, admission verifies it agrees 1:1 with qwen35.full_attention_interval."
   qwen35.embedding_length:
     type: uint32
     required: true
@@ -107,10 +110,18 @@ required_metadata:
   qwen35.attention.key_length:
     type: uint32
     required: true
+  qwen35.attention.value_length:
+    type: uint32
+    required: true
+    note: "Verified in basal-omni-pico-Q8_0.gguf (256) and qwen35.cpp:125 (GGML_ASSERT value_length == key_length)."
   qwen35.rope.dimension_count:
     type: uint32
     required: true
     note: "Partial RoPE rotary dimensions per attention head (<= attention.key_length)."
+  qwen35.rope.dimension_sections:
+    type: array_int32
+    required: false
+    note: "Present in basal-omni-pico-Q8_0.gguf ([11, 11, 10, 0], qwen35.cpp:7). For 1D text inference, IMROPE with 1D positions equals split-half GGML_ROPE_TYPE_NEOX (mode=2)."
   qwen35.rope.freq_base:
     type: float32
     required: true
@@ -138,7 +149,7 @@ required_metadata:
 
 # Layer topology and tensor naming contract across all 24 layers.
 # Layer classification rule (0-based index i in 0..23):
-#   GQA Attention when (i + 1) % attention.layer_interval == 0
+#   GQA Attention when (i + 1) % full_attention_interval == 0
 #   Gated DeltaNet (GDN) otherwise
 layer_topology:
   total_layers: 24
@@ -178,7 +189,7 @@ tensors:
       - "blk.{i}.ffn_gate.weight"
       - "blk.{i}.ffn_up.weight"
       - "blk.{i}.ffn_down.weight"
-    note: "[verified against ggml-org/llama.cpp@b12110 commit cd959bae99ff4bed22bef2604f45241c09bbb8c8: src/models/qwen35.cpp and src/llama-arch.cpp] Exact tensor names match llama.cpp b12110 qwen35 Gated DeltaNet mapping; [design choice] requiring attn_qkv.weight and attn_gate.weight unconditionally is intentionally stricter (fail-closed) than upstream TENSOR_NOT_REQUIRED, and ENG-04 still verifies every name against Remek/basal-omni-pico and pico-t GGUF headers."
+    note: "[verified against ggml-org/llama.cpp@b12110 commit cd959bae99ff4bed22bef2604f45241c09bbb8c8 and real basal-omni-pico-Q8_0.gguf (320/320 tensors matched)] Exact tensor names match llama.cpp b12110 qwen35 Gated DeltaNet mapping."
 
   gqa_layer_template:
     applies_to: [3, 7, 11, 15, 19, 23]
@@ -197,6 +208,8 @@ tensors:
     note: "blk.{i}.attn_q.weight packs Q and attention output-gate channels (2x Q width) per Qwen3.5 GQA layout; split into Q and gate before QK-norm and sigmoid output gating."
 
 # Exact operator sequences built in crates/unpolar-ggml-runtime using upstream ggml b12110 ops only.
+# Verified line-by-line against src/models/qwen35.cpp, src/models/delta-net-base.cpp,
+# src/models/models.h, and real basal-omni-pico-Q8_0.gguf weights.
 # Any missing op is a hard refusal, never a hand-written kernel from scratch (ADR-0075, ADR-0085).
 operator_sequences:
   gdn_layer:
@@ -210,27 +223,27 @@ operator_sequences:
       weights: [attn_qkv.weight, attn_gate.weight, ssm_alpha.weight, ssm_beta.weight]
     - step: 3
       op: rolling_causal_conv1d
-      ggml_ops: [ggml_concat, ggml_ssm_conv, ggml_cpy]
+      ggml_ops: [ggml_transpose, ggml_concat, ggml_ssm_conv, ggml_cpy]
       weights: [ssm_conv1d.weight]
-      detail: "Prepends (d_conv - 1) causal padding columns from the active HybridStateSlots conv buffer, runs ggml_ssm_conv, and writes back the trailing (d_conv - 1) tokens updated per n_ubatch."
+      detail: "Transposes qkv_mixed (delta-net-base.cpp:385), prepends (d_conv - 1) causal padding columns from the active HybridStateSlots conv buffer via ggml_concat, runs ggml_ssm_conv, and writes back the trailing (d_conv - 1) tokens updated per n_ubatch."
     - step: 4
       op: conv_activation
       ggml_ops: [ggml_silu]
       detail: "Applies SiLU to convolved QKV channels before splitting Q, K, V."
     - step: 5
       op: per_head_qk_l2_norm
-      ggml_ops: [ggml_l2_norm]
-      detail: "Applies per-head L2 normalization to Q and K."
+      ggml_ops: [ggml_rms_norm, ggml_scale]
+      detail: "Matches upstream llama.cpp@b12110 build_gdn_l2_norm (src/models/models.h:14-18): ggml_scale(ctx, ggml_rms_norm(ctx, x, eps / n), 1.0f / sqrtf(n)) computing 1 / sqrt(sum(x^2) + eps) via SIMD rather than scalar ggml_l2_norm."
     - step: 6
       op: fp32_decay_and_beta
-      ggml_ops: [ggml_add, ggml_softplus, ggml_exp, ggml_mul, ggml_neg, ggml_sigmoid]
+      ggml_ops: [ggml_add, ggml_softplus, ggml_mul, ggml_sigmoid]
       weights: [ssm_a, ssm_dt.bias]
-      detail: "Computes FP32 log-decay g = -exp(A_log) * softplus(alpha + dt_bias) and update gate beta = sigmoid(beta_proj)."
+      detail: "Verified in basal-omni-pico-Q8_0.gguf (blk.0.ssm_a is already negative -exp(A_log)) and src/models/qwen35.cpp:318-322: computes FP32 log-decay g = ggml_mul(ggml_softplus(alpha + dt_bias), ssm_a) with NO ggml_exp or ggml_neg, and update gate beta = sigmoid(beta_proj)."
     - step: 7
       op: gated_delta_net_recurrence
-      ggml_ops: [ggml_gated_delta_net]
+      ggml_ops: [ggml_gated_delta_net, ggml_view_4d, ggml_cpy]
       preferred_fused_op: fused_gdn_ch
-      detail: "Executes Gated DeltaNet recurrence in F32 over active HybridStateSlots s_state and updates s_state in-place."
+      detail: "Executes ggml_gated_delta_net(ctx, q, k, v, g, b, s, K=1) in F32 (internally scales q by 1/sqrt(S_v), ops.cpp:11205). The op returns concatenated [attn_scores | new_state] (NOT in-place, delta-net-base.cpp:336-354,454-458) and MUST extract new_state via ggml_view_4d + ggml_cpy back into the active HybridStateSlots s_state buffer (triggering GGML_METAL_FUSION_GDN_CACHE on Metal)."
     - step: 8
       op: gated_rms_norm
       ggml_ops: [ggml_rms_norm, ggml_mul, ggml_silu]
@@ -261,11 +274,13 @@ operator_sequences:
     - step: 4
       op: partial_rope
       ggml_ops: [ggml_rope_ext]
-      detail: "Applies partial RoPE over rope.dimension_count channels using rope.freq_base."
+      rope_mode: GGML_ROPE_TYPE_NEOX
+      rope_mode_id: 2
+      detail: "Applies split-half partial RoPE over rope.dimension_count channels using rope.freq_base with mode = GGML_ROPE_TYPE_NEOX (2), which matches 1D text LLAMA_ROPE_TYPE_IMROPE (ggml_rope_multi with rope.dimension_sections, ggml-cpu/ops.cpp:6417-6424); NEVER use mode = 0 (GGML_ROPE_TYPE_NORMAL)."
     - step: 5
       op: kv_cache_update_and_gqa_attention
       ggml_ops: [ggml_cpy, ggml_mul_mat, ggml_soft_max_ext]
-      detail: "Writes K/V into active HybridStateSlots KV slice at [pos..pos+n_tokens] and runs causal GQA attention (flash_attn_type: disabled by default in R2)."
+      detail: "Writes K/V into the single unified KV buffer at [pos..pos+n_tokens] (prefix [0..P) read-only; question writes [P..P+Q) and attends [0..P+Q)) and runs causal GQA attention (flash_attn_type: disabled by default in R2)."
     - step: 6
       op: sigmoid_output_gating
       ggml_ops: [ggml_sigmoid, ggml_mul]
@@ -289,21 +304,21 @@ state_dtypes:
   kv_cache_dtype:
     r2_default: F16
     configurable: [F32, F16, Q8_0]
-    rationale: "F16 matches measured 12.00 MiB KV cache at n_ctx=1024 (ios-decision) and 24.00 MiB at n_ctx=2048 (macos-decision); F32/Q8_0 selectable via ExecutionPlan for O11 carryover."
+    rationale: "F16 in 1 unified KV buffer matches measured 12.00 MiB KV cache at n_ctx=1024 (ios-decision) and 24.00 MiB at n_ctx=2048 (macos-decision); F32/Q8_0 selectable via ExecutionPlan for O11 carryover."
 
 # Static two-graph architecture and sliced lm_head numerical parity contract (ENG-04b, ENG-05, ADR-0085).
 graphs:
   prefill_graph:
     computes_lm_head: false
-    description: "Processes state prefix tokens in chunks of <= n_ubatch into seq0; skips output_norm and lm_head completely (0 logits allocated or computed)."
+    description: "Processes state prefix tokens in chunks of <= n_ubatch into seq0 GDN + unified KV [0..P); skips output_norm and lm_head completely (0 logits allocated or computed)."
   question_graph:
     computes_lm_head: true
     lm_head_mode: sliced_option_rows
     max_options: 5
     min_options: 2
-    slicing_op: "ggml_get_rows(lm_head_weight, option_code_ids[2..5])"
+    slicing_op: "ggml_get_rows(lm_head_weight, option_code_ids_i32[2..5])"
     dequantize_output_dtype: F32
-    detail: "Selects only the 2..5 option-code rows from output.weight (or tied token_embd.weight), dequantizing them to F32 before computing dot-products with the last-token output_norm hidden state. Optional diagnostic full-vocab mode exists strictly for ENG-05 top-16 parity verification."
+    detail: "Validates every option_id < vocab_size && option_id <= i32::MAX, selects only the 2..5 option-code rows from output.weight (or tied token_embd.weight) via ggml_get_rows (supporting all 7 QuantFormats on both CPU and Metal), dequantizing them to F32 before computing dot-products with the last-token output_norm hidden state. Optional diagnostic full-vocab mode exists strictly for ENG-05 top-16 parity verification."
     indexing_proof:
       comparison_target: "full lm_head dequantized to F32 multiplied by identical final hidden state"
       max_abs_diff: 1.0e-5
@@ -313,41 +328,45 @@ graphs:
       metric: "max_i |(z_i - mean(z))_rust - (z_i - mean(z))_ref|"
       max_centered_option_logit_abs_diff: 1.0e-2
       max_calibrated_prob_abs_diff: 1.0e-2
-      note: "Centered option logits cancel constant additive shifts across the option set that have zero effect on softmax probabilities, while catching saturation-masked logit drift before ENG-05 removes llama.cpp."
+      note: "Centered option logits cancel constant additive shifts across the option set that have zero effect on softmax probabilities, cover the small F32 dot-product vs llama.cpp vec_dot_q8_0_q8_0 difference, and catch saturation-masked logit drift before ENG-05 removes llama.cpp. For NFD inputs, decisions check-parity feeds identical post-NFC token_ids to both engines."
 
-# 2-slot hybrid state and backend synchronization contract (ENG-04b, FV-02, FV-03).
+# Hybrid state layout: 2 GDN slots (seq0, seq1) + 1 unified KV buffer (ENG-04b, FV-02, FV-03).
 hybrid_state_slots:
-  slot_count: 2
+  gdn_slot_count: 2
+  kv_unified_buffer: true
   slots:
     seq0:
-      role: "Immutable post-state prefix slot bound to active_lang."
+      role: "Immutable post-state GDN prefix slot bound to active_lang (KV prefix sits read-only at [0..P) in unified KV)."
       lifecycle: "Populated by PrefillGraph; cleared and re-prefilled on EN<->PL language switch (LangSwitchReprefill) or session reset."
     seq1:
-      role: "Mutable working question slot copied from seq0 before each QuestionGraph evaluation."
-      lifecycle: "Overwritten by seq0 -> seq1 copy before every question; zeroed on session reset/cancel/Drop."
+      role: "Mutable working GDN question slot copied from seq0 before each QuestionGraph evaluation (KV question slice overwrites [P..P+Q) in unified KV with zero KV copy)."
+      lifecycle: "Overwritten by GDN seq0 -> seq1 copy before every question; zeroed on session reset/cancel/Drop."
   ios_third_slot_forbidden: true
   state_copy_contract:
     cpu_profiles: [ios-decision, macos-cpu-ref]
-    cpu_mechanism: "Bounded slice copy between seq0 and seq1 tensors inside SteadyStateArena."
+    cpu_mechanism: "Bounded slice copy between seq0 and seq1 GDN tensors inside SteadyStateArena."
     metal_profiles: [macos-decision]
-    metal_mechanism: "ggml_backend_tensor_copy followed by Metal command-buffer barrier / ggml_backend_synchronize."
+    metal_mechanism: "ggml_backend_synchronize(metal) BEFORE ggml_backend_tensor_copy(seq0, seq1), OR GPU-queued ggml_backend_tensor_copy_async(metal, metal, seq0, seq1)."
     forbid_unsynchronized_host_memcpy_on_metal: true
-    rationale: "Host memcpy over GPU-touched Metal buffers risks reading in-flight command-buffer writes or stale cache lines; ggml_backend_tensor_copy + command-buffer barrier is mandatory on macos-decision."
+    rationale: "Verified in ggml@b12110 ggml-metal-device.m:2607-2615: on Apple Silicon unified memory (is_shared=true), ggml_backend_tensor_copy executes host memcpy directly without waiting on Metal command buffers; therefore synchronization MUST precede ggml_backend_tensor_copy (or use GPU-queued ggml_backend_tensor_copy_async)."
 
-# Dominant graph dry-run reservation and pre-allocated ggml_context metadata rules (FV-02, ADR-0085).
+# Dominant graph dry-run reservation, vbuffer invariance, and pre-allocated ggml_context metadata rules (FV-02, ADR-0085).
 compute_scratch_reservation:
   dominant_graph: QuestionGraph
   dominant_shape:
     n_tokens: n_ubatch
     n_kv: n_ctx
     max_options: 5
+  graph_size_cap: 1536  # sized tightly for 24-layer Qwen3.5 (~1,200-1,500 nodes) to bound ggml_backend_sched_new metadata RSS
   reservation_sequence:
-    - "1. Build dry-run dominant graph (QuestionGraph at n_tokens = n_ubatch, n_kv = n_ctx, max_options = 5; also check PrefillGraph at n_tokens = n_ubatch, n_kv = n_ctx and take the maximum)."
+    - "1. Build dry-run dominant graphs (QuestionGraph at n_tokens = n_ubatch, n_kv = n_ctx, max_options = 5, plus PrefillGraph at n_tokens = n_ubatch, n_kv = n_ctx) in ggml_context { no_alloc = true } and take the max."
     - "2. Query exact scratch bytes via ggml_backend_sched_reserve_size before calling verify_plan ([verified, ggml-org/llama.cpp@b12110 cd959bae99ff4bed22bef2604f45241c09bbb8c8: ggml/include/ggml-backend.h:357])."
     - "3. Pass measured compute_arena_bytes into unpolar_admission::verify_plan alongside integer steady_arena_bytes and CalibratedTcb."
-    - "4. After PlanAdmission succeeds, call ggml_backend_sched_reserve once and freeze the scheduler (zero reallocations permitted during eval_item)."
+    - "4. After PlanAdmission succeeds, call ggml_backend_sched_reserve once and verify vbuffer_realloc_count == 0 (constant ggml_backend_sched_get_buffer_size() during eval_item)."
+  vbuffer_replan_invariant:
+    note: "In stock ggml@b12110 (ggml-alloc.c:850-855,1005-1017), switching PrefillGraph <-> QuestionGraph or crossing ggml-blas min_batch=32 triggers offset re-planning (callback_realloc) and shrinks/reallocates galloc->node_allocs. R2 enforces vbuffer_realloc_count == 0 (zero backing GPU/CPU buffer growth after reserve) and applies a minimal POL-01-tracked ggml.patches[] capacity patch (n_nodes_cap / n_leafs_cap in ggml-alloc.c) so re-planning incurs zero C-heap free/calloc churn."
   ggml_context_policy:
     preallocated_mem_buffer_required: true
     no_alloc: true
     per_step_reset_fn: ggml_reset
-    rationale: "Pre-allocating ggml_init_params { mem_size, mem_buffer != NULL, no_alloc = true } and resetting via ggml_reset eliminates per-eval C heap allocations for ggml_tensor graph descriptors."
+    rationale: "Pre-allocating ggml_init_params { mem_size, mem_buffer != NULL, no_alloc = true } (counted inside arena metadata budget) and resetting via ggml_reset eliminates per-eval C heap allocations for ggml_tensor graph descriptors."

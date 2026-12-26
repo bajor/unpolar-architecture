@@ -26,6 +26,17 @@ in-app training, and legacy `COL-01`..`COL-03` / `P2-01` remain `Withdrawn`
 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 Older deferred steps never authorize R2–R6 capabilities inside R1.
 
+**Release parameterization (`--release R1|R2|OPT`):** This protocol governs R1
+(`docs/r1-delivery/{README,HANDOFF,tasks}`), R2 (`docs/r2-delivery/{README,HANDOFF,tasks}`
+plus `O12`/`O14`/`O15` under [`r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)),
+and standalone pre-cutover optimization experiments (`--release OPT`, `O01..O11,
+O13` under `docs/optimization-delivery/`). When executing an **R2** card, apply
+the R2 guardrails (`MOD-01`, `BUILD-01`, `TOK-02`, `FORM-01`, `FORM-02`,
+`TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`, `CFG-01`, mandatory
+`floor-mobile` + `floor-mac` in blocking `PERF-09`, and `docs/r2-handoff-*` /
+`docs/r2-stop-*` branches) while still keeping R3 BYOM, imported sites, R4
+training, R5 collection, and R6 paid automation strictly out of R2.
+
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
 to deliver the backlog; it does not define new product requirements or override
@@ -240,11 +251,13 @@ local commit SHA:
    `<ID>-bdd-*.md` (or inline in `<ID>.md` for newer cards without a separate
    `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
-3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2–R6 scope leaks
-   (imported sites, model import, `optional_host_permissions`, `local-collection`,
-   `paid-training`, billing/StoreKit) and zero scope no release has
-   (subscriptions, background developer collection, CloudKit sync, in-app
-   training),
+3. **Hard Release Guardrails and `AGENTS.md`:** Confirm zero future-release
+   scope leaks (in R1: no R2–R6 features, `optional_host_permissions`,
+   `local-collection`, `paid-training`, or billing/StoreKit; in R2: no R3
+   BYOM/imported-sites, no R4 training, no R5 collection, no R6 paid
+   automation, and `MOD-01` crate DAG isolation intact) and zero scope no
+   release has (subscriptions, background developer collection, CloudKit/iCloud
+   sync, in-app training),
    zero local `features/content-filtering/sites/` plugin code in
    `github.com/bajor/unpolar`, zero `LINT-01` inline suppressions, no unapproved
    protected-path changes, and
@@ -289,6 +302,7 @@ data, change permissions or expand scope. A block is a valid handoff outcome.
 When a ticket hits an unresolvable wall or serious failure that prevents clean
 completion, abort it immediately without finishing or merging partial work and
 record a hard `STOP` (`status: STOP` on the card, `**[STOP]**` in
-`docs/r1-delivery/README.md`, and `state: stopped` in
-`docs/r1-delivery/HANDOFF.md`). Any subsequent session seeing `STOP` must exit
+`docs/r1-delivery/README.md` for R1, `docs/r2-delivery/README.md` for R2, or
+`docs/optimization-delivery/README.md` for OPT, and `state: stopped` in the
+active release's `HANDOFF.md`). Any subsequent session seeing `STOP` must exit
 immediately without selecting or modifying any ticket until the owner clears it.

@@ -71,21 +71,21 @@ and [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-trai
 (Apache-2.0)**, and R6 sketches only an optional one-time paid automation of
 the identical R5 DIY workflow (zero subscriptions):
 - **R2 — Track ENG (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-05b`):** the project's own engine, which replaces
-  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + OOM boundary, dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor`, plus one shared `crates/ggml-sys` parameterized by Cargo features to prevent `ggml_*` symbol collisions), pluggable backend
+  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary, dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor`, plus one shared `crates/ggml-sys` parameterized by Cargo features, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
   adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, plus `backend-ggml-cuda` in R4 and `backend-coreml-ane` slot in R3 — existing kernels only, none of the project's own), independent
-  selectable tokenizer engines (`tok-bpe-bytelevel` in R2) with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler, and 3-tier
+  selectable tokenizer engines (`tok-bpe-bytelevel` in R2) with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler + pre-compiled `.uvocab` release provisioning, and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
-  with post-build `forbidden_links` checks (`BUILD-01`, `UnpolarEngine.xcframework` via `cargo xtask assemble-xcframework` + SwiftPM `linkerSettings`, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)), gated by the physical
+  with post-build `forbidden_links` checks (`BUILD-01`, `UnpolarEngine.xcframework` via `cargo xtask assemble-xcframework` + SwiftPM `UnpolarEngine` `linkerSettings` + per-slice `PrivacyInfo.xcprivacy`, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)), gated by the physical
   `floor-ipad` Rust memory spike (`ENG-01`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)).
   The engine is modular so it can later be built natively for other
   platforms (Windows, Android, Linux) and device classes, and no engine
   configuration of the device pool may regress (`PERF-R2-02`, gate
   `PERF-13`, [ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 - **R2 — Engine Formal Verification (`FV-01`..`FV-03`):** Static Arena execution (`verify_plan` +
-  `BoundedArenaBackend` + `TrackingSystemAlloc` `0 B` Rust heap alloc + C/C++ `libmalloc` guard during
+  `ArenaSlicer` + `BoundedArenaBackend` + `TrackingSystemAlloc` `0 B` Rust heap alloc + bounded-delta C/C++ `libmalloc` guard during
   `eval_item`), calibrated TCB memory residual contract
-  (`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), correctness-first Rust `Kani` + `Miri` +
-  `cargo-fuzz` safety verification (`FORM-02`), `EngineSessionIsolation.tla` (`FORM-01`), and anti-drift `verify-engine-formal` skill
+  (`formal/hardware-tcb.yaml` kept outside `contract/` under `POL-01`, blocking gate `TCB-01`), correctness-first Rust `Kani` + `Miri` +
+  `cargo-fuzz` safety verification (`FORM-02`), `EngineSessionIsolation.tla` on `ubuntu-latest` (`FORM-01`), and anti-drift `verify-engine-formal` skill (`covered_tree_sha256`)
   ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 - **R3 — Track BYOM (`BYOM-01`..`BYOM-06`, `077`, `FV-04`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
@@ -287,7 +287,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04b and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`, `ADR-0085`) |
 | ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph & sliced `lm_head`), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
-| FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan`, TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard, `contract/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
+| FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
 | BYOM (R3, blocker first) | BYOM-01 (hard R3 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
 | ANE & Imported Sites (R3) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R3-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R3-01) |
@@ -310,11 +310,11 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
    +--> [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] --> [ENG-01] --> [FV-01]
    +--> [DEAD-R2-01] (gates ENG-02, ENG-05)
    +--> [ARCH-SYNC-R2-01] (gates ENG-02a, ENG-05)
-   +--> [ENG-06] (REL-01 fixture; gates ENG-05b)
+   +--> [ENG-06] (REL-01 fixture; gates ENG-05 and ENG-05b)
    +--> [BMB-R2-01] (optional; no R2 card waits on it)
                                 |
                                 v
-   [ENG-01]+[FV-01]+[DEAD-R2-01] -> [ENG-02]
+   [ENG-01]+[FV-01]+[DEAD-R2-01] -> [ENG-02] (MOD-01 + BUILD-01)
                                        |
    [ENG-02]+[ARCH-SYNC-R2-01] ----> [ENG-02a] -> [FV-02]
                                        |            |
@@ -327,10 +327,11 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                             v
                     [PERF-R2-02] (owner gate) -> [FV-03]
                                                     |
-                    [DEAD/ARCH-SYNC/PERF-R2-02/FV-03] -> [ENG-05]
+            [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-06] -> [ENG-05]
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
-                    [ENG-05] -> [O12] + [ENG-05b] -> [O14] -> [O15]
+                    [ENG-05] -> [O12] (O09 optional)
+                    [O12] + [ENG-05b] + [078c] -> [O14] -> [O15]
                     [ENG-05b] + [O15] -------------------> [REL-R2-01]
    |
    +--> R3 (after DSS 2027, or earlier if R2 finishes ahead of schedule):
@@ -495,17 +496,28 @@ verification (`FORM-02`), 3-model TLA+ state-machine checking via `/statechart`
 ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
 [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
 
-- [FV-01 Pin formal verification skills, `contract/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md) (R2)
-- [FV-02 Static Arena `verify_plan`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md) (R2)
+- [FV-01 Pin formal verification skills, `formal/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md) (R2)
+- [FV-02 Static Arena `verify_plan`, `unpolar-arena`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md) (R2)
 - [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md) (R2)
 - [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md) (R3)
+
+### OPT-R2. Post-cutover R2 optimization and final R2 run (R2 Free)
+
+Post-cutover optimization and final R2 evidence cards tracked in
+[docs/optimization-delivery/README.md](../optimization-delivery/README.md) and
+scheduled into the R2 delivery sequence (`next_ticket.py --release R2` and
+`linear_plan.py`):
+
+- [O12 Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05]`, `O09`..`O11` optional)
+- [O14 User view: arrival rate, latency budget, energy, and the Mac](../optimization-delivery/tasks/O14-user-view.md) (`depends_on: [078c, ENG-05b, O12]`)
+- [O15 Final R2 `PERF-13` run against `B0-R1-065a` and DSS 2027 evidence](../optimization-delivery/tasks/O15-final-run.md) (`depends_on: [O14]`)
 
 ### REL-R2. R2 release sign-off and closure (R2 Free)
 
 Formal exit gate closing R2 (`ENG-05b` + `O15`) before the June 2027 DSS talk,
 confirming the distribution channel (TestFlight beta vs App Store per
 [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)), green
-exit gates, frozen 3-device R2 baseline, and unlocking R3.
+exit gates (including `MOD-01`), frozen R2 device baseline, and unlocking R3.
 
 - [REL-R2-01 R2 release sign-off, distribution channel and cutover closure](tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md) **(owner gate)**
 
@@ -638,10 +650,12 @@ closes, using what that loop's runs measured.
   model-artifact pipeline started by a project release, and budget alerts
   read from the ledger.
 
-## R2, R3 and R4 completion
+<a id="r2-r3-and-r4-completion"></a>
 
-Use the authoritative [R2, R3 and R4 scope](../25-roadmap.md#254-releases-after-bootstrap)
+## R2, R3, R4 and R5 completion
+
+Use the authoritative [R2, R3, R4 and R5 scope](../25-roadmap.md#254-releases-after-bootstrap)
 and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a
-second definition here. A closed loop is not a released R4. Missing hardware,
-an unapproved budget, an open owner decision or an unavailable mandatory
-check leaves the affected card blocked.
+second definition here. A closed loop is not a released R4 or R5. Missing
+hardware, an unapproved budget, an open owner decision or an unavailable
+mandatory check leaves the affected card blocked.

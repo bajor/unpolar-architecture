@@ -38,7 +38,7 @@ repository with language tools.
 | `github.com/bajor/unpolar` | Swift, TypeScript, Python tools |
 | `github.com/bajor/unpolar-inference` | Swift, Python tools |
 | `github.com/bajor/unpolar-sites` | TypeScript, Python tools |
-| `github.com/bajor/unpolar-post-training` | Python (`vulture`; created in late R1 `071c` per [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), `SG-10`) |
+| `github.com/bajor/unpolar-post-training` | Python (`vulture`; created in late R1 `071c` per [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), `SG-10`; **`065a(a)` contingency:** if `071c` was skipped and the repo does not exist yet at R2 start, record the contingency in [../HANDOFF.md](../HANDOFF.md) and install `verify-dead-code` in `066b` / `071c` on repo creation) |
 
 The card covers the languages each repository holds when it runs; list them
 again from the repository, not from this table. No Rust exists before
@@ -90,13 +90,15 @@ service and its license is compatible with Apache-2.0.
 
 ## Done when
 
-- Each repository of the scope (`unpolar`, `unpolar-inference`, `unpolar-sites`,
-  `unpolar-post-training`) has `verify-dead-code`, passing on `main` with
-  every allowlist entry carrying a reason.
+- Each active repository in scope (`unpolar-sites`, `unpolar-inference`,
+  `unpolar`, plus `unpolar-post-training` when created or recorded `065a(a)`
+  contingency) has `verify-dead-code`, passing on `main` with every allowlist
+  entry carrying a reason (one PR per repo; `.agents/skills/` and `.githooks/`
+  edits trigger `POL-01` `policy-approval` as expected).
 - The seeded-break proof of step 3 is recorded in [../HANDOFF.md](../HANDOFF.md).
 - Fast scanners run in each repository's `pre-push` hook and whole-repo Swift
   `Periphery` runs in PR Stage `B` and Nightly `N`, matching gate `DEAD-01`
-  (`Stage: P B N I S`).
+  (`Stage: P B N I S T`).
 
 ## Stop conditions
 

@@ -44,22 +44,23 @@ the source of truth, failing before push if drift exists.
 
 ## Deliver
 
-1. **Create and qualify `.agents/skills/verify-engine-arch-sync/`** in
-   `github.com/bajor/unpolar-inference` using `create-verification-skill` from
-   the draft skill, together with a deterministic verification script
-   (`scripts/verify_engine_arch_sync.py`) that checks:
+1. **Extend existing `.agents/skills/verify-performance-sync/` and add
+   `.agents/skills/verify-engine-arch-sync/`** in `github.com/bajor/unpolar-inference`
+   (reusing `verify_performance_sync.py` + `../unpolar-performance/scripts/sync_manifest.py`
+   rather than duplicating a second divergent pre-push script) so the unified
+   check verifies:
    - whether any engine architecture source path (`docs/r2-engine-architecture.md`,
      `docs/r2-model-requirements.md`, `docs/diagrams/**`, `Cargo.toml`,
-     `crates/*/Cargo.toml`, `engine-build-config.yaml`, `contract/hardware-tcb.yaml`)
+     `crates/*/Cargo.toml`, `engine-build-config.yaml`, `formal/hardware-tcb.yaml`)
      changed since the `source_commits.unpolar-inference` SHA pinned in
      `../unpolar-performance/data/meta.json`;
    - that every page and conceptual SVG diagram mapped to changed sources in
      `../unpolar-performance/data/sync-manifest.json` (including
      `src/silnik-r2.html`, `src/bezpieczenstwo-r2.html`, and `src/diagrams/*.svg`)
-     matches the current crate topology, R1-vs-R2 comparison rows, Static Arena
-     / TCB thresholds, Rust type-level design invariants, and verification stack
-     recorded in `unpolar-inference` (synced via `sync-engine-architecture` ->
-     `bro-visual-review` with `bro-model`);
+     matches the current crate topology (`MOD-01`), R1-vs-R2 comparison rows,
+     Static Arena / TCB thresholds, Rust type-level design invariants, and
+     verification stack recorded in `unpolar-inference` (synced via
+     `sync-engine-architecture` -> `bro-visual-review` with `bro-model`);
    - that `make -C ../unpolar-performance check` passes (including `build.py --check`
      and `check_site.py`);
    - resolves the sibling `unpolar-performance` checkout via
@@ -79,12 +80,17 @@ the source of truth, failing before push if drift exists.
      unpolar-performance checkout in CI (local-only pre-push gate per
      section 20.2)"` diagnostic rather than failing Stage-`B` CI builds or
      requiring cross-repo checkout tokens;
-   - supports `--branch-safe` on unmerged feature branches (avoiding pinning
-     unmerged feature-branch SHAs into `unpolar-performance/data/meta.json`)
-     and defines the non-deadlocking two-repo `main` push order: merge locally
-     to `unpolar-inference` `main` -> update & push `unpolar-performance` `main`
-     with the merged `unpolar-inference` SHA -> push `unpolar-inference` `main`
-     with strict pin check (`ADR-0085`).
+   - **Non-deadlocking GitHub Branch Ruleset merge order (`ADR-0085`):**
+     never push locally to protected `main` and never pin an unmerged
+     feature-branch SHA into `unpolar-performance/data/meta.json`. The exact
+     workflow is: (a) on the `unpolar-inference` feature branch, run
+     `--branch-safe` and push/open the PR; (b) once green, merge via
+     `entire trail merge` / `gh pr merge --rebase` so `origin/main` gets the
+     final commit SHA; (c) update `unpolar-performance` (`sync-engine-architecture`
+     -> `bro-visual-review` -> `data/meta.json` `source_commits.unpolar-inference`
+     = merged `origin/main` SHA -> `make build && make check`) and push
+     `unpolar-performance` `main`; (d) run strict `verify-engine-arch-sync`
+     on updated `unpolar-inference` `main` to confirm green parity.
 2. **Wire into `pre-push`** alongside `verify-inference-contract`,
    `verify-performance-sync`, and `verify-dead-code` (`DEAD-R2-01`).
 3. **Prove the skill (seeded-break test):** make a scratch edit changing a crate

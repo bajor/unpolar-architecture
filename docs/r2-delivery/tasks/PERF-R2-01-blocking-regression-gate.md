@@ -55,17 +55,23 @@ define the owner-gated `engine-cutover` protocol for `ENG-05b`.
    breaking an absolute `max` budget) return a non-zero exit code and prevent
    merging on perf-gated runs (`main`, `nightly`, `release`, `perf/*`,
    `bump/*`).
-3. **Define the explicit `engine-cutover` protocol for [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) (`PO-01`, `POL-01` owner-gated):**
-   - **Hard limits block unconditionally** during cutover: `<= 124 MiB` iOS
-     `.appex` cap, `< 115 MiB` `078p` real-load Safari gate with `0` Jetsam
-     kills, `<= 730 MiB` macOS XPC service cap, and `item_latency_p95_ms <=
-     5,000 ms`;
-   - **Delta vs R1 `065a` `llama.cpp` baseline** during the `ENG-05b` cutover
-     (before `O12` / `O14` land) uses an explicit `POL-01` owner-approved
-     `engine-cutover` mode: either an explicit temporary cutover envelope
-     (`<= +15%` latency vs `065a` prior to `O12`/`O14`) or a controlled
-     cutover re-baseline that preserves the frozen `065a` `llama.cpp` reference
-     comparison column in every PR report and in `unpolar-performance`.
+3. **Define the explicit latency-only `engine-cutover` protocol for [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) (`PO-01`, `POL-01` owner-gated):**
+   - **Hard limits and memory ceilings block unconditionally (ZERO RAM loosening)**
+     during cutover: `<= 124 MiB` iOS `.appex` cap, `< 115 MiB` `078p` real-load
+     Safari gate with `0` Jetsam kills, `<= 730 MiB` macOS IPC service cap,
+     `item_latency_p95_ms <= 5,000 ms`, AND `engine_peak_mib` delta vs `065a`
+     stays strictly subject to normal blocking `max_regression_pct` (never
+     loosened by `engine-cutover`);
+   - **Latency-only delta vs R1 `065a` `llama.cpp` baseline** during the
+     `ENG-05b` cutover (before `O12` / `O14` land) uses an explicit `POL-01`
+     owner-approved `engine-cutover` mode: a temporary cutover envelope
+     (`<= +15%` latency only vs `065a` prior to `O12`/`O14`) that preserves the
+     frozen `065a` `llama.cpp` reference comparison column in every PR report
+     and in `unpolar-performance`;
+   - **Mandatory sunset before [REL-R2-01](REL-R2-01-r2-release-signoff-and-cutover-closure.md):**
+     `engine-cutover` mode MUST be disabled (removing the `+15%` latency
+     allowance and restoring strict normal blocking tolerances against the
+     R2 baseline) before `REL-R2-01` can close.
 4. Update `.agents/skills/perf-check/SKILL.md` and its `features/` maps so
    past-threshold slowdowns are blocking failures (requiring either a fix and
    recovery measurement, or explicit owner-approved budget / `engine-cutover`
@@ -73,16 +79,20 @@ define the owner-gated `engine-cutover` protocol for `ENG-05b`.
    append-only history.
 5. Restore `floor-mac` (`Mac16,12`) alongside `floor-mobile` (`iPad Air M3`) as
    a mandatory physical `PERF-09` device for R2 engine work (aligning `PERF-09`
-   with `PERF-R2-02` / `PERF-13` which already requires `floor-mac`).
+   with `PERF-R2-02` / `PERF-13` which already requires `floor-mac`), explicitly
+   decoupling non-GUI `floor-mac` engine benchmarking in `tools/repo/perf_runner.py`
+   and `perf/budgets.yaml` from GUI `UnpolarMacOSUITests` so headless/Aqua
+   engine latency and memory checks run reliably without UI-test flakiness.
 6. Add native behavioral tests (`@task-PERF-R2-01`) verifying that:
    - a seeded slowdown past `max_regression_pct` fails `make check-r1-performance`
      even when `cause` is populated, and passes only after the slowdown is
      removed and re-measured while the failing record stays in
      `performance/measurements/`;
    - `engine-cutover` mode still fails unconditionally when any hard limit
-     (`124 MiB`, `115 MiB`, `730 MiB`, `5,000 ms`) is breached, while accepting
-     an owner-approved cutover delta within `<= +15%` and preserving the
-     `065a` reference delta.
+     (`124 MiB`, `115 MiB`, `730 MiB`, `5,000 ms`) OR any `engine_peak_mib`
+     memory regression past normal `max_regression_pct` is breached, while
+     accepting an owner-approved latency-only cutover delta within `<= +15%`
+     and preserving the `065a` reference delta.
 7. **Modular R2 configuration regression tracking:** moved to
    [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)
    (gate PERF-13,

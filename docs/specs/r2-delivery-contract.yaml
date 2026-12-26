@@ -10,7 +10,7 @@ entry_prerequisites:
 
 activation_checklist_after_065a:
   - "Confirm 065 (R1 TestFlight beta) and 065a (frozen B0-R1-065a baseline on unpolar-performance) are status: Done."
-  - "Flip all 20 R2 cards in docs/r2-delivery/tasks/ listed in active_r2_cards below from status: Deferred to status: Planned (O12, O14, O15 already carry status: Planned in docs/optimization-delivery/tasks/ and unblock automatically once O09/ENG-05/ENG-05b/078c finish)."
+  - "Flip all 20 R2 cards in docs/r2-delivery/tasks/ listed in active_r2_cards below from status: Deferred to status: Planned (O12, O14, O15 already carry status: Planned in docs/optimization-delivery/tasks/; O12 unblocks directly from ENG-05 with O09..O11 as optional inputs, while O01..O11/O13 remain runnable independently via `--release OPT`)."
   - "Update docs/r2-delivery/HANDOFF.md state from idle (awaiting 065a) to active R2 delivery."
   - "Run python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check and python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all."
 
@@ -64,10 +64,11 @@ owner_gates:
 
 r2_gates:
   introduced_or_promoted:
-    - PERF-09  # promoted to merge-blocking with engine-cutover protocol (PERF-R2-01)
+    - PERF-09  # promoted to merge-blocking with latency-only engine-cutover protocol (PERF-R2-01)
     - BUILD-01
+    - MOD-01  # strict crate DAG isolation & independent crate compilability (cargo xtask check-modularity)
     - TOK-02
-    - FORM-01  # EngineSessionIsolation.tla on PR Stage B in unpolar-inference
+    - FORM-01  # EngineSessionIsolation.tla on PR Stage B in unpolar-inference (ubuntu-latest)
     - FORM-02  # Kani/Miri/cargo-fuzz/split ASan+UBSan+TSan/trybuild
     - TCB-01
     - PERF-13
@@ -76,7 +77,7 @@ r2_gates:
     - CFG-01  # verified in ENG-05b/ENG-06/REL-R2-01
   retired_in_r2:
     - PERF-07  # superseded by PERF-13 engine matrix + blocking PERF-09 device-lab gate
-  excluded_until_r3_or_r4:
+  excluded_until_r3_or_later:
     - MODEL-06
     - MODEL-07
     - MODEL-09
@@ -101,7 +102,7 @@ exit_criteria:
   closure_card: REL-R2-01
   unlocks_release: R3
   required_evidence:
-    - "UnpolarEngine.xcframework and UnpolarReference.xcframework ship with zero llama.cpp/BasalRuntime linkage (BUILD-01, ENG-06, REL-01)."
-    - "All FORM-01, FORM-02, TOK-02, TCB-01, PERF-09, PERF-13, DEAD-01, ARCH-SYNC-01, CFG-01, and 078p real-load gates pass on the release candidate."
-    - "Frozen 3-device R2 baseline and combined R1->R2 trend chart published on github.com/bajor/unpolar-performance."
+    - "UnpolarEngine.xcframework and UnpolarReference.xcframework ship with zero llama.cpp/BasalRuntime linkage and passing MOD-01 crate DAG isolation (BUILD-01, MOD-01, ENG-06, REL-01)."
+    - "All MOD-01, FORM-01, FORM-02, TOK-02, TCB-01, PERF-09, PERF-13, DEAD-01, ARCH-SYNC-01, CFG-01, and 078p real-load gates pass on the release candidate with engine-cutover sunset disabled."
+    - "Frozen R2 device baseline (3 devices or 2-device POL-01 waiver if floor-iphone is unpaired) and combined R1->R2 trend chart published on github.com/bajor/unpolar-performance."
     - "Owner signs off REL-R2-01 distribution channel (TestFlight beta or public App Store per ADR-0069)."

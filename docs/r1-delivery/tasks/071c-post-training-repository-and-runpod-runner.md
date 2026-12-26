@@ -27,8 +27,10 @@ Mac-side Hugging Face publication), while keeping fine-tuning (`scrub`,
 
 1. With explicit owner authorization, create public Apache-2.0 repository
    `github.com/bajor/unpolar-post-training` (`rebase`-only, linear history,
-   GitHub Actions CI `ci-gate`, Entire mirror + Trails on `gh/bajor`, matching
-   [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)). Seed
+   GitHub Actions CI `ci-gate`, GitHub Environment `protected-paths` with
+   `tools/protected-paths.yaml`, `.github/CODEOWNERS`, and `policy-gate` /
+   `policy-approval` jobs matching `POL-01`, Entire mirror + Trails on
+   `gh/bajor`, matching [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)). Seed
    `LICENSE` (Apache-2.0), `NOTICE`, `AGENTS.md` (from
    `agents/unpolar-post-training/AGENTS.md`), `CLAUDE.md`, `Makefile`,
    `pyproject.toml` + `uv.lock` (`ruff`, `pyright` strict, `pytest`),

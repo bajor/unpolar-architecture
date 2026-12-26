@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/perf-matrix-record.schema.json",
   "title": "Unpolar R2 Engine Performance Matrix Record (PERF-13 / HIST-01)",
-  "description": "Normative JSON Schema for per-(configuration x language) measurement records emitted by `cargo xtask perf-matrix run` and evaluated by `cargo xtask perf-matrix compare` under gates PERF-13, HIST-01, and TCB-01 (ADR-0076, ADR-0080, ADR-0084, ADR-0085).",
+  "description": "Normative JSON Schema for per-(configuration x language) measurement records emitted by `cargo xtask perf-matrix run` (`record_stage: \"raw\"`) and evaluated by `cargo xtask perf-matrix compare` (`record_stage: \"scored\"`) under gates PERF-13, HIST-01, MOD-01, and TCB-01 (ADR-0076, ADR-0080, ADR-0084, ADR-0085).",
   "type": "object",
   "additionalProperties": false,
   "$defs": {
     "phaseTimingsUs": {
       "type": "object",
       "additionalProperties": false,
-      "description": "All 7 zero-cost TelemetrySink sub-phase timings in microseconds (PhaseTimingsUs, ADR-0085).",
+      "description": "All 7 zero-cost TelemetrySink sub-phase timings in microseconds (PhaseTimingsUs, ADR-0085), aggregated as per-item medians across the 3 fresh processes. Inside `UnpolarSession::eval_item`, `tokenize_us` is 0; the benchmark harness populates `tokenize_us` from the external `Tokenizer::encode` call.",
       "required": [
         "tokenize_us",
         "graph_bind_us",
@@ -141,19 +141,23 @@
           "description": "Wired memory delta in binary MiB for macOS Metal residency-set audit; null on iOS or CPU-only profiles."
         },
         "certified_arena_mib": {
-          "type": "number",
+          "type": ["number", "null"],
           "minimum": 0,
-          "description": "steady_arena_mib + compute_arena_mib certified by verify_plan."
+          "description": "steady_arena_mib + compute_arena_mib certified by verify_plan; required non-null on ios-decision and macos-decision, null allowed on non-TCB profiles (macos-cpu-ref, linux-cuda, windows-cuda)."
         },
         "measured_residual_mib": {
-          "type": "number",
-          "description": "engine_peak_mib - certified_arena_mib measured on empty-cache bench/ run."
+          "type": ["number", "null"],
+          "description": "engine_peak_mib - certified_arena_mib measured on empty-cache bench/ run; required non-null on ios-decision and macos-decision, null allowed on non-TCB profiles."
         },
         "tcb_headroom_mib": {
-          "type": "number",
-          "description": "total_tcb_mib - measured_residual_mib; negative values fail blocking gate TCB-01."
+          "type": ["number", "null"],
+          "description": "total_tcb_mib - measured_residual_mib; required non-null on ios-decision and macos-decision where negative values fail blocking gate TCB-01; null allowed on non-TCB profiles."
         },
-        "ru_majflt": { "type": "integer", "minimum": 0 },
+        "ru_majflt": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Post-warmup 20-iteration major page-fault delta (`ru_majflt_end - ru_majflt_after_warmup`), aggregated as max across 3 fresh processes."
+        },
         "post_tokens_at_storage_char_limit": { "type": "integer", "minimum": 0 },
         "prompt_fit_headroom_tokens": { "type": "integer" },
         "post_token_allowance_headroom_tokens": { "type": "integer" },
@@ -165,11 +169,14 @@
     "nativeAllocStability": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Bounded-delta leak check over 200 iterations of one fixed worst-case prompt, verifying malloc_zones (`malloc_statistics_t.size_in_use`) and kernel `ledger_phys_footprint` separately after `ggml_backend_synchronize` + `@autoreleasepool` drain.",
       "required": [
         "adapter",
         "iter_window",
-        "delta_10_to_200_kib",
-        "delta_100_to_200_kib",
+        "malloc_zones_delta_10_to_200_kib",
+        "malloc_zones_delta_100_to_200_kib",
+        "phys_footprint_delta_10_to_200_kib",
+        "phys_footprint_delta_100_to_200_kib",
         "jitter_kib",
         "hot_path_rust_alloc_violations",
         "autoreleasepool_verified",
@@ -183,8 +190,10 @@
           "maxItems": 3,
           "items": { "type": "integer", "minimum": 1 }
         },
-        "delta_10_to_200_kib": { "type": "number" },
-        "delta_100_to_200_kib": { "type": "number" },
+        "malloc_zones_delta_10_to_200_kib": { "type": "number" },
+        "malloc_zones_delta_100_to_200_kib": { "type": "number" },
+        "phys_footprint_delta_10_to_200_kib": { "type": "number" },
+        "phys_footprint_delta_100_to_200_kib": { "type": "number" },
         "jitter_kib": { "type": "number", "minimum": 0 },
         "hot_path_rust_alloc_violations": { "type": "integer", "minimum": 0 },
         "autoreleasepool_verified": { "type": ["boolean", "null"] },
@@ -235,6 +244,7 @@
   },
   "required": [
     "schema_version",
+    "record_stage",
     "commit_sha",
     "recorded_at_utc",
     "configuration_id",
@@ -244,6 +254,7 @@
     "tokenizer",
     "language",
     "device_id",
+    "device_model",
     "os_build",
     "model_id",
     "quant_recipe",
@@ -257,6 +268,11 @@
   ],
   "properties": {
     "schema_version": { "const": 1 },
+    "record_stage": {
+      "type": "string",
+      "enum": ["raw", "scored"],
+      "description": "`raw` is emitted by `cargo xtask perf-matrix run` on a device runner before baseline comparison; `scored` is emitted by `cargo xtask perf-matrix compare` and stored in `docs/measurements/history/`."
+    },
     "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
     "recorded_at_utc": { "type": "string", "format": "date-time" },
     "configuration_id": { "type": "string", "minLength": 1 },
@@ -288,22 +304,81 @@
     "benchmark_protocol": { "$ref": "#/$defs/benchmarkProtocol" },
     "metrics": { "$ref": "#/$defs/metrics" },
     "native_alloc_stability": { "$ref": "#/$defs/nativeAllocStability" },
-    "dual_baseline_verdict": { "$ref": "#/$defs/dualBaselineVerdict" },
+    "dual_baseline_verdict": {
+      "oneOf": [
+        { "$ref": "#/$defs/dualBaselineVerdict" },
+        { "type": "null" }
+      ]
+    },
     "reference_delta_vs_r1_b0": { "$ref": "#/$defs/referenceDeltaVsR1B0" },
     "verdict": {
-      "type": "string",
+      "type": ["string", "null"],
       "enum": [
         "pass",
         "regressed",
         "cumulative-drift",
         "over-budget",
         "tcb-exceeded",
+        "tail-cap-exceeded",
+        "parity-failed",
         "missing",
+        "missing-anchor",
         "no-baseline",
         "no-tolerance",
         "reported",
-        "not measured"
+        "not measured",
+        null
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": { "enum": ["ios-decision", "macos-decision"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "metrics": {
+            "properties": {
+              "certified_arena_mib": { "type": "number" },
+              "measured_residual_mib": { "type": "number" },
+              "tcb_headroom_mib": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "record_stage": { "const": "scored" }
+        }
+      },
+      "then": {
+        "properties": {
+          "dual_baseline_verdict": { "$ref": "#/$defs/dualBaselineVerdict" },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "regressed",
+              "cumulative-drift",
+              "over-budget",
+              "tcb-exceeded",
+              "tail-cap-exceeded",
+              "parity-failed",
+              "missing",
+              "missing-anchor",
+              "no-baseline",
+              "no-tolerance",
+              "reported",
+              "not measured"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

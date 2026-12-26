@@ -52,7 +52,7 @@ generates the local anti-drift `verify-product-formal` skill
    Swift transitions (`ActivationTransition`, `ProbeRecovery`).
 4. Generate `.agents/skills/verify-product-formal/SKILL.md` with
    `create-formal-verification-skill` (recording covered Swift files and
-   `sync_commit`) and verify the upkeep loop with
+   rebase-invariant `covered_tree_sha256`) and verify the upkeep loop with
    `maintain-formal-verification-skill`.
 
 ## Verification and acceptance
@@ -66,4 +66,4 @@ generates the local anti-drift `verify-product-formal` skill
     remains allowed, while automatic resume on launch is never allowed);
   - removing the `PromptFitPort` guard breaks `ModelActivationRollback`;
 - `verify-product-formal` detects a scratch edit to a covered Swift file past
-  `sync_commit`.
+  `covered_tree_sha256`.

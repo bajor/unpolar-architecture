@@ -64,7 +64,7 @@ exists.
 
 ```text
 Legend: --> must have its record before. [O09] records gate G1 of 34.6,
-        decided by ADR-0075; O12 works on the Rust engine after ENG-05.
+        decided by ADR-0075; O12 unblocks directly from ENG-05 (O09 optional).
 
 [078a] --> [O01 B0] --+--> [O02 profile] --+--> [O03 bounds] --> [O06 ARM]
                           |                    |                        |
@@ -73,21 +73,23 @@ Legend: --> must have its record before. [O09] records gate G1 of 34.6,
                           +--> [O04 memory] ----------------------------^
                           +--> [O13 fresh vs warm]
 
-[O05] [O07] [O08] --> [O09 G1] --> [O12 engine] --+--> [O14 user view]
-[ENG-05] (R2) --> [O12 engine]                    |
-[ENG-05b] (R2 unpolar cutover) + [078c] ----------+
+[O07] (+ optional [O05]/[O08] pre-2027-03-01) --> [O09 G1] (optional for O12)
+[ENG-05] (R2) --> [O12 engine] ------------------+--> [O14 user view]
+[ENG-05b] (R2 unpolar cutover) + [078c] ---------+
 [O14] --> [O15 final run] --> [REL-R2-01]
-Optional pre-cutoff (<= 2027-03-01) or Rust-engine post-ENG-04b/ENG-05:
-[O10] [O11] [O13] feed O12/O14 when run.
+Optional inputs to O12/O14 when run: [O09], [O10], [O11], [O13].
 ```
 
 **[owner schedule guard, 2026-12-24 UTC, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)]**
 Calendar cutoff `2027-03-01` (`O09`): if R2 `ENG-04` has not started by
-`2027-03-01`, pause `llama.cpp`-only R1 experiments (`O10`, `O11`, `O13`) and
-focus `O05`–`O08` strictly on transferable `ggml`/hardware findings (`O06`,
-`O07`) so R2 lands cleanly before the June 2027 DSS talk. After `2027-03-01`,
-`O10`, `O11`, and `O13` are eligible only as Rust-engine variants on top of
-`ENG-04b`/`ENG-05` (never as new `llama.cpp`-only work).
+`2027-03-01`, pause `llama.cpp`-only R1 experiments (`O05`, `O08`, `O10`,
+`O11`, `O13`) and focus strictly on transferable `ggml`/hardware findings
+(`O06`, `O07`) so R2 lands cleanly before the June 2027 DSS talk. `O01`..`O11`
+and `O13` are runnable independently via `next_ticket.py --release OPT` and
+never deadlock R2 (`O12` depends strictly on `ENG-05`, consuming `O09`/`O10`/
+`O11` as optional inputs when recorded). After `2027-03-01`, `O10`, `O11`, and
+`O13` are eligible only as Rust-engine variants on top of `ENG-04b`/`ENG-05`
+(never as new `llama.cpp`-only work).
 
 ## Cards
 

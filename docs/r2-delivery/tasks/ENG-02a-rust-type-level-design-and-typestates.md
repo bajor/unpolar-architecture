@@ -48,8 +48,9 @@ at compile time with zero runtime overhead
      - `slab_align` (`Alignment::Page16K = 16_384` on Apple Silicon /
        `Alignment::Page4K = 4_096` on x86_64/Android) for contiguous arena slabs
        and Metal `newBufferWithBytesNoCopy:` page-rounding requirements;
-     - `tensor_align` (`Alignment::Cpu64 = 64` for CPU buffers /
-       `ggml_backend_buft_get_alignment()` for Metal buffers) and
+     - `tensor_align = max(64, ggml_backend_buft_get_alignment())` (so
+       `Alignment::Cpu64 = 64` strictly covers both CPU `64 B` SIMD and Metal
+       `32 B` `buft` alignment cleanly) and
        `AlignedOffset { offset: Bytes, align: Alignment }` enforcing
        `offset <= isize::MAX as u64` and `offset % align == 0` (avoiding
        `const ALIGN` monomorphization bloat across mixed CPU+Metal profiles).
@@ -123,18 +124,23 @@ at compile time with zero runtime overhead
        (EngineSession<'a, E, Dirty>, EngineErr)>` available on both `Prefilled`
        and `Dirty`, clearing KV/GDN buffers and returning `Idle` only when
        backend reset succeeds (otherwise keeping `Dirty` with the typed error).
-   - **Clean `Drop` without `Option` or `unreachable!()`:** implement `Drop` on
-     the inner field `SessionInner<'a, E>` rather than on `EngineSession<'a, E,
-     S>` itself. Because `EngineSession` has no direct `Drop` impl, consuming
-     transitions move `self.inner` into the next typestate directly with zero
-     `Option`, zero `E0509`, zero `unreachable!()`, and zero `unsafe` under
-     `#![forbid(unsafe_code)]` and `deny(clippy::panic)`. When `SessionInner`
-     is dropped abnormally (e.g. `?` early return while non-`Idle`), its
-     `Drop::drop` unconditionally calls `self.executor.reset()` to zero KV/GDN
-     state and mark `ArenaState::Clean` (or `Dirty` if reset fails).
-   - Across `extern "C"`, `unpolar-ffi` mirrors this FSM using an `AtomicBool`
-     single-session lease on `UnpolarEngine` (rejecting concurrent session
-     acquisition with `UNPOLAR_STATUS_BUSY` per
+   - **Clean `Drop` without `Option` or `unreachable!()` and zero wasted `Idle`
+     reset:** implement `Drop` on the inner field `SessionInner<'a, E>` (which
+     carries `needs_reset: bool`, initialized `false` in `Idle`, set `true` on
+     entering `Prefilled` or `Dirty`, and cleared on clean `reset_or_cancel()`)
+     rather than on `EngineSession<'a, E, S>` itself. Because `EngineSession`
+     has no direct `Drop` impl, consuming transitions move `self.inner` into
+     the next typestate directly with zero `Option`, zero `E0509`, zero
+     `unreachable!()`, and zero `unsafe` under `#![forbid(unsafe_code)]` and
+     `deny(clippy::panic)`. When `SessionInner` is dropped cleanly from `Idle`
+     (`needs_reset == false`), `Drop::drop` is a zero-cost no-op (avoiding a
+     wasted ~50 MiB KV/GDN zero-fill); when dropped abnormally while non-`Idle`
+     (`needs_reset == true`), `Drop::drop` calls `self.executor.reset()` to
+     zero KV/GDN state and mark `ArenaState::Clean` (or `Dirty` if reset fails).
+   - Across `extern "C"`, `unpolar-ffi` mirrors this FSM using a 3-state
+     `AtomicU8` single-session lease (`FREE=0, LEASED=1, DESTROYING=2`) on
+     `UnpolarEngine` (rejecting concurrent session acquisition or destroy-while-
+     leased with `UNPOLAR_STATUS_BUSY` per
      [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md)).
 4. **Sum types (ADTs), Cargo-feature isolation, and Swift 6 FFI safety
    (no cross-crate sealed-trait trap):**
