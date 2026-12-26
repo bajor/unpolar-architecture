@@ -107,8 +107,10 @@ a TOCTOU use-after-free between `session_create` and `engine_destroy`:
 - `unpolar_session_create` performs `compare_exchange(FREE, LEASED, AcqRel,
   Acquire)`. If the state is `LEASED` or `DESTROYING`, it returns
   `UNPOLAR_STATUS_BUSY` without mutating state.
-- `unpolar_session_destroy` resets/clears `seq0`+`seq1` if dirty and releases
-  the lease (`store(FREE, Release)`).
+- `unpolar_session_destroy` resets/clears post slots (`seq0`+`seq1`+KV under
+  `DualSlotCopy`; or `seq0`+`seq1`+KV `[S..n_ctx)` while preserving valid
+  `seq_sys`+KV `[0..S)` on the engine under macOS `MacSystemPrefix3Slot`) if
+  dirty and releases the lease (`store(FREE, Release)`).
 - `unpolar_engine_destroy` performs `compare_exchange(FREE, DESTROYING,
   AcqRel, Acquire)`. Only the caller that transitions `FREE -> DESTROYING`
   frees the engine; if the state is `LEASED` or already `DESTROYING`, it
@@ -119,8 +121,13 @@ a TOCTOU use-after-free between `session_create` and `engine_destroy`:
   Acquire)` on entry (returning `UNPOLAR_STATUS_BUSY` if `LEASED` or
   `DESTROYING`) and unconditionally restores `store(FREE, Release)` via a
   scope guard on exit (never merely reading `FREE`, which would reintroduce
-  TOCTOU use-after-free). Any warm-up decode (`O13`) MUST reset
-  `SteadyStateArena` back to `ArenaState::Clean` before releasing the lease.
+  TOCTOU use-after-free). Any warm-up decode (`O13`) clears all arena slots
+  (including any cached `seq_sys`) to `ArenaState::Clean` before releasing the
+  lease; if the backend reset fails during warmup, the engine records
+  `engine_arena_state = Dirty`, releases `FREE`, and returns
+  `UNPOLAR_STATUS_BACKEND`, so any subsequent `unpolar_session_create` starts
+  in `Dirty` (requiring `unpolar_session_reset_or_cancel` before `prefill`, or
+  `unpolar_engine_destroy`).
 - Read-only inspection functions (`unpolar_engine_runtime_info`,
   `unpolar_engine_diagnostics`) require a live `const UnpolarEngine*` handle
   and MUST NOT be called concurrently with `unpolar_engine_destroy` (caller
@@ -261,9 +268,9 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 | `unpolar_engine_warmup` | `(UnpolarEngine* eng, uint32_t flags, char* err, size_t err_len) -> UnpolarStatus` | Acquires atomic `CAS(FREE -> LEASED)` and releases `FREE` on exit (`BUSY` if leased/destroying); `bit0=metal_shaders` (`INVALID_ARG` on Metal-free profiles), `bit1=bounded_prefetch` (no whole-file `MADV_WILLNEED` on iOS); unknown `flags` bits return `INVALID_ARG`; leaves arena `Clean` |
 | `unpolar_session_create` | `(UnpolarEngine* eng, UnpolarSession** out, char* err, size_t err_len) -> UnpolarStatus` | `CAS(FREE -> LEASED)` (`BUSY` if leased/destroying) |
 | `unpolar_session_destroy` | `(UnpolarSession* sess) -> void` | Resets arena if dirty, releases lease (`FREE`); safe on `NULL` |
-| `unpolar_session_prefill` | `(UnpolarSession* sess, const uint32_t* token_ids, size_t token_len, uint32_t lang_id, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Populates `seq0`; `timings_out` is `NULL` in prod (`tokenize_us = 0`) |
+| `unpolar_session_prefill` | `(UnpolarSession* sess, const uint32_t* token_ids, size_t token_len, uint32_t lang_id, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Under `DualSlotCopy`, populates `seq0` + KV `[0..P)`. Under macOS `MacSystemPrefix3Slot`, verifies `lang_id == sys_lang` AND exact equality `token_ids[0..S] == cached_sys_prefix_tokens` (dynamic `S` from template): if matched, copies `seq_sys -> seq0` and prefills `[S..P)`; if uninitialized or mismatched, clears and rebuilds `seq_sys` + KV `[0..S)` first. `timings_out` is `NULL` in prod (`tokenize_us = 0`) |
 | `unpolar_session_eval_question` | `(UnpolarSession* sess, const uint32_t* q_ids, size_t q_len, const uint32_t* option_ids, size_t option_len, float* out_logits, const uint8_t* cancel_flag, UnpolarPhaseTimingsUs* timings_out, char* err, size_t err_len) -> UnpolarStatus` | Validates every `option_id < vocab_size && option_id <= i32::MAX` (for `ggml_get_rows` `I32`), copies GDN `seq0 -> seq1`, writes `2..5` `F32` logits |
-| `unpolar_session_reset_or_cancel` | `(UnpolarSession* sess, char* err, size_t err_len) -> UnpolarStatus` | Clears `seq0`+`seq1`, increments `generation_id`, transitions `Idle`/`Prefilled`/`Dirty` -> `Idle` |
+| `unpolar_session_reset_or_cancel` | `(UnpolarSession* sess, char* err, size_t err_len) -> UnpolarStatus` | Clears `seq0`+`seq1`+KV under `DualSlotCopy` (or clears `seq0`+`seq1`+KV `[S..n_ctx)` preserving valid `seq_sys`+KV `[0..S)` under `MacSystemPrefix3Slot`), increments `generation_id`, transitions `Idle`/`Prefilled`/`Dirty` -> `Idle` |
 
 ### Strict 4-phase `unpolar_engine_create` initialization pipeline
 
@@ -337,10 +344,14 @@ align_up(n, a) = checked_mul(checked_add(n, a - 1) / a, a) // a power of 2
 
 gqa_layer_count = block_count / full_attention_interval  // 6 on pico/pico-t
 gdn_layer_count = block_count - gqa_layer_count          // 18 on pico/pico-t
-// Derived from UnpolarEngineConfig.prefix_reuse_strategy:
+// Validated via TryFrom<u32> on UnpolarEngineConfig.prefix_reuse_strategy:
 //   0 (DualSlotCopy)         -> 2 (default R2; all profiles)
 //   1 (MacSystemPrefix3Slot) -> 3 (macos-decision only; rejected on iOS)
-gdn_slot_count  = (prefix_reuse_strategy == 1) ? 3 : 2
+//   any other value          -> UNPOLAR_STATUS_INVALID_ARG
+gdn_slot_count  = match PrefixReuseStrategy::try_from(prefix_reuse_strategy)? {
+    DualSlotCopy => 2,
+    MacSystemPrefix3Slot => 3,
+}
 
 conv_channels = d_inner + 2 * group_count * d_state  // convolved QKV width
 gdn_slot_bytes = gdn_layer_count * (

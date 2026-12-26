@@ -138,8 +138,11 @@ at compile time with zero runtime overhead
        KV buffers; under optional macOS-only `MacSystemPrefix3Slot`, inter-item
        reset clears post buffers (`seq0`/`seq1` and KV `[S..n_ctx)`) while
        preserving the immutable language-bound system prefix (`seq_sys` + KV
-       `[0..S)`, `S = 37`), which is cleared and re-prefilled only on EN↔PL
-       `LangSwitchReprefill` or `Evict`/`Reload`.
+       `[0..S)`, where `S` is derived dynamically from the active template —
+       37 tokens on the R2 default). On `prefill()`, `seq_sys` is reused ONLY
+       when `lang == sys_lang` AND `token_ids[0..S]` match the cached prefix
+       tokens bit-for-bit; otherwise `seq_sys` + KV `[0..S)` are cleared and
+       rebuilt (and also cleared on `Evict`/`Reload` or `warmup`).
    - **Clean `Drop` without `Option` or `unreachable!()` and zero wasted `Idle`
      reset:** implement `Drop` on the inner field `SessionInner<'a, E>` (which
      carries `needs_reset: bool`, initialized `false` in `Idle`, set `true` on
