@@ -165,10 +165,16 @@ change is pushed (PERF-13, `TCB-01`, card
 draft at
 [`agents/unpolar-inference/.agents/skills/engine-perf-matrix/`](../agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md))
 and a `verify-engine-formal` skill that runs `FORM-02` (`Kani` + `Miri` +
-`cargo-fuzz` corpus), `FORM-01` (`EngineSessionIsolation.tla`), `sync_commit`
-drift checks, and `TCB-01` parity before engine changes are pushed (card
+split `ASan`+`UBSan` and `TSan` over the `ggml`/FFI/Swift boundary +
+`cargo-fuzz` / BPE differential corpus), `FORM-01`
+(`EngineSessionIsolation.tla`), `sync_commit` drift checks, and `TCB-01`
+parity (including backend-aware `libmalloc` `malloc_get_all_zones` and
+`ledger_phys_footprint` slope `<= 0` guard); `FORM-02` runs in PR Stage `B`
+and via manual `verify-engine-formal` skill invocation whenever covered files
+change (never as a heavy local `pre-push` hook, card
 [FV-03](r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md),
-[ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md);
+[ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
+[ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md);
 draft at
 [`agents/unpolar-inference/.agents/skills/verify-engine-formal/`](../agents/unpolar-inference/.agents/skills/verify-engine-formal/SKILL.md)); the
 sites repository has no `metrics-history` or `perf-report` (`P01a`), because it

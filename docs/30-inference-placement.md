@@ -4,13 +4,7 @@ status: Proposed
 ---
 # 30. Inference profiles: which model runs where
 
-**[user requirement, 2026-11-20; design choice, partly measured]** Inference
-runs inside the Safari native extension handler on every platform, through
-one shared interface and one runtime of basal's prompt format 2, with two
-platform profiles of the same basal model family: stock `basal-omni-pico`
-on Mac (30.4) and a model derived from it with the same architecture on
-iPhone and iPad (30.3). The app asks the model the user's own filters at run
-time ([ADR-0033](adr/0033-user-filters-with-gates.md)): no question is baked
+**[user requirement, 2026-11-20; design choice, partly measured]** Inference runs inside the Safari native extension handler on iOS/iPadOS and inside a persistent macOS XPC service (`app.unpolar.macos.inference-xpc`, [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)) on macOS, through one shared interface and one runtime of basal's prompt format 2, with two platform profiles of the same basal model family: stock `basal-omni-pico` on Mac (30.4) and a model derived from it with the same architecture on iPhone and iPad (30.3). The app asks the model the user's own filters at run time ([ADR-0033](adr/0033-user-filters-with-gates.md)): no question is baked
 into a model, and the item text is not shortened for speed
 (REQ-RUNTIME-PROMPTS, REQ-BASAL-MODELS, [ADR-0032](adr/0032-basal-runtime-prompts.md)).
 Only the Mac model is trained; the iPhone and iPad model is derived from it
@@ -294,8 +288,7 @@ Safari; rule 3 does not depend on it.
    token, the deadline, the window and the governor's level, in that order, and returns `deferred`
    what a further decode would make late (29.9.1). None of them decodes or
    writes an in-flight marker (30.6).
-3. The item running when `Supersede` arrives finishes, because a decode is not
-   interrupted, and its probabilities enter the cache. The cache key holds the
+3. In R1, the item running when `Supersede` arrives finishes (`llama_decode` is not interrupted mid-call) and enters the cache; in R2+, cooperative `cancel_flag` triggers `ggml_abort_callback` -> `Dirty` -> `UNPOLAR_STATUS_CANCELLED` ([ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)). The cache key holds the
    canonical `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
    and no tab or activation token, so a later request for the same item on the
    same site is a hit.
@@ -536,10 +529,7 @@ qualifying checks below still run inside the real Safari extension handler to
 confirm handler peak, cold shader load (`4,665 ms` first run after build,
 `155–168 ms` warm), and wired pages (30.10, BUDGET-03).
 
-The Mac build qualifies through these checks. The inference repository's
-`bench/` runs them through the production `BasalRuntime` in a real Safari
-extension handler process on the floor Mac, a MacBook Air M4, under the
-protocol of [section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail):
+The Mac build qualifies through these checks. The inference repository's `bench/` runs them through the production `BasalRuntime` in the persistent macOS XPC service (`app.unpolar.macos.inference-xpc`, [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)) on the floor Mac, a MacBook Air M4, under the protocol of [section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail):
 a fresh process per case, the kernel `ledger_phys_footprint_peak`, three
 consecutive completions, on AC power with the power state recorded. Every
 case runs twice, once on the pinned Metal build and once, in its own fresh

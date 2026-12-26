@@ -80,7 +80,7 @@ Mac-side Hugging Face publication), while keeping fine-tuning (`scrub`,
 Do not create the GitHub repository without explicit owner authorization
 (`owner_gate: true`). Never commit model weights (`HYG-01`), never allow write
 credentials into pod environments, and never add fine-tuning commands in R1
-(R4 tunes in `unpolar-training`, ADR-0081).
+(R4 extends `unpolar-post-training` with fine-tuning, ADR-0081 / ADR-0084).
 
 ## Acceptance
 

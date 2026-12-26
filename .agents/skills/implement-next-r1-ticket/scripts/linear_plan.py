@@ -46,6 +46,7 @@ R2_MILESTONES = {
     "R2": "OPS · R2 start gates and perf matrix",
     "ENG": "ENG · Own Rust engine",
     "FV": "FV · Formal verification, Static Arena and TCB",
+    "R2-REL": "REL · R2 release sign-off",
 }
 R3_MILESTONES = {
     "BYOM": "BYOM · Custom model import",
@@ -172,12 +173,17 @@ def facts_of(card: dict[str, Any], deps: list[str], bdd: dict[str, Any] | None) 
 
 
 def description_of(root: Path, card: dict[str, Any], deps: list[str], bdd: dict[str, Any] | None) -> str:
+    rel = card.get("release") or "R1"
+    updater = (
+        "The `implement-next-r1-ticket` skill updates this issue."
+        if rel == "R1"
+        else f"The delivery skill (`next_ticket.py --release {rel}`) updates this issue."
+    )
     return "\n\n".join(
         [
             summary_of(root, card),
             "\n".join(facts_of(card, deps, bdd)),
-            "The card in `unpolar-architecture` is the source of truth. "
-            "The `implement-next-r1-ticket` skill updates this issue.",
+            f"The card in `unpolar-architecture` is the source of truth. {updater}",
         ]
     )
 

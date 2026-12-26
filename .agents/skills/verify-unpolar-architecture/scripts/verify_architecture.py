@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from r2_checks import check_r2_dag_and_readme, check_r2_specs
+
 
 IGNORED_DIRS = {".git", "node_modules", ".build", ".swiftpm"}
 R2_ONLY_GATES = {
@@ -39,6 +41,7 @@ R2_ONLY_GATES = {
     "MEAS-01",
     "MEAS-02",
     "MEAS-03",
+    "PERF-07",
     "PERF-13",
     "FORM-02",
     "TCB-01",
@@ -328,6 +331,9 @@ def check_specs(root: Path) -> dict[str, Any]:
             except ValueError as exc:
                 errors.append(f"{p.relative_to(root)}: invalid YAML ({exc})")
 
+    # 2b. Validate R2 cross-spec invariants (engine-perf-matrix vs engine-build-config, hardware-tcb, r2-delivery-contract)
+    errors.extend(check_r2_specs(root=root, load_yaml=ruby_load_yaml))
+
     # 3. Line limit <= 1000, zero Mermaid, text blocks <= 80 cols, REQ-* check across docs/
     md_files = iter_markdown_files(root)
     for md in md_files:
@@ -560,6 +566,8 @@ def check_dag(root: Path) -> dict[str, Any]:
                     break
                 if cur in r2_tasks:
                     frontier.extend(r2_tasks[cur]["deps"])
+
+        errors.extend(check_r2_dag_and_readme(root=root, r1_tasks=tasks, r2_tasks=r2_tasks, opt_tasks=opt_tasks))
 
     if opt_tasks:
         opt_state: dict[str, str] = {}
@@ -879,7 +887,9 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         root / "docs" / "r1-delivery" / "HANDOFF.md",
         root / "docs" / "r1-delivery" / "README.md",
         root / "docs" / "r1-delivery" / "agent-protocol.md",
-    ] + sorted((root / "docs" / "r1-delivery" / "tasks").glob("*.md")) + sorted((root / "agents").rglob("*.md"))
+        root / "docs" / "r2-delivery" / "HANDOFF.md",
+        root / "docs" / "r2-delivery" / "README.md",
+    ] + sorted((root / "docs" / "r1-delivery" / "tasks").glob("*.md")) + sorted((root / "docs" / "r2-delivery" / "tasks").glob("*.md")) + sorted((root / "agents").rglob("*.md"))
     for p in machine_scan_roots:
         if not p.exists():
             continue

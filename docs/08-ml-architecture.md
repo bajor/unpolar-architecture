@@ -845,8 +845,8 @@ derivation with the same framework and checks the project uses, including
 the measurement against the original (REQ-OPEN-TRAINING,
 REQ-MEASURED-RELEASE, REQ-USER-MODELS). The framework is `local-training`, a
 Python package under Apache-2.0 in its own public repository,
-`github.com/bajor/unpolar-training`
-([ADR-0036](adr/0036-separate-training-repository.md)), which calls the basal
+`github.com/bajor/unpolar-post-training`
+([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)), which calls the basal
 engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
 tag. The project builds its releases with it, so there is one pipeline and it
 is public. The framework starts in R4

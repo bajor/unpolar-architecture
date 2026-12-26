@@ -49,8 +49,8 @@ verifies the pinned JRE/TLC toolchain against a minimal canary specification on
 
 | Model (R2+) | Owner / card | Invariants |
 |---|---|---|
-| `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `ENG-04` | Interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`, `evict`, and `handler_restart` never leak KV/GDN state across items (`A, B, A` state isolation) and never let a canceled generation write results |
-| `ByomJetsamProbe.tla` (`unpolar`) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and permanently rejects a killed candidate on next launch (zero crash loop) |
+| `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `ENG-04b` | Interleavings of the 9 `ADR-0085` actions (`PrefillChunk`, `EvalChunk`, `seq_copy`, `LangSwitchReprefill`, `AbortToDirty`, `SupersedeTimeout`, `Reset`, `Evict`, `Reload`) enforce the 4 invariants `NoEvalOnDirtyArena`, `Seq0MatchesActiveItemAndLang`, `MonotonicGenerationNoStaleWrite`, and `CleanAfterResetOrEvict` (zero cross-item KV/GDN state leak and no stale generation writing results) |
+| `ByomJetsamProbe.tla` (`unpolar`) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and enforces `NoAutoResumeCrashLoop` (refuses automatic resume on next launch so zero crash loop can occur, while allowing an explicit user-initiated retry after warning) |
 | `ModelActivationRollback.tla` (`model-management`) | `FV-04` / `077`, `BYOM-04` | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
@@ -73,11 +73,11 @@ property test checks the code.
    code, plus `ASan`/`UBSan`/`TSan` over the compiled `ggml` C/C++ boundary.
    Optimizing strictly for correctness ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)),
-   `cargo xtask check-formal` runs parametric small-`N` Kani harnesses (`N <= 16`
-   buffers / `N <= 8` hash slots, `30 min` hard wall-clock timeout to catch
-   hung CBMC solvers), Miri, `trybuild`, sanitizers, and the committed
-   `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without artificial
-   `<= 3 min` / `<= 20 min` CI time throttling.
+   `cargo xtask check-formal` runs parametric small-`N` Kani harnesses (`N <= 8`
+   tensor intervals / `capacity <= 8` hash slots, `30 min` hard wall-clock
+   timeout to catch hung CBMC solvers), Miri, `trybuild`, sanitizers, and the
+   committed `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without
+   artificial `<= 3 min` / `<= 20 min` CI time throttling.
    Every `kani::assume(...)` must cite an explicit contract invariant (`LINT-01`,
    `POL-01`).
 

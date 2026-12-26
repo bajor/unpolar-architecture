@@ -77,26 +77,37 @@ A difference inside the threshold is "no effect", whichever way it points.
 
 ## 34.3 The baseline B0 and today's numbers
 
-**B0 [design choice]** is card 078's qualifying run: the production
-`BasalRuntime` on the stock llama.cpp `b12110` build of 30.2, in a real Safari
-extension handler, on the required floor devices (`floor-mobile` — iPad or
-iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
-three fresh processes per shape. Every experiment is compared with B0, or with
-the last adopted state when that is named, and M3 against the stock
-engine (or PyTorch/CPU FP32 reference for `O07` non-BLAS checks).
+**B0 (`B0-078` vs `B0-R1-065a`) [design choice].** The optimization trajectory
+has two distinct named baselines:
+- **`B0-078`** (start of the R1 trajectory): card `078`'s qualifying run of
+  production `BasalRuntime` on stock `llama.cpp` `b12110` (30.2) in a real
+  Safari extension handler on `floor-mobile` ([ADR-0065](adr/0065-single-mobile-floor-device.md))
+  and persistent XPC service on `floor-mac`, three fresh processes per shape.
+  R1 optimization steps (`O01`–`O11`, `O13`) compare against `B0-078` (or the
+  last adopted state), and M3 against the stock engine (or PyTorch/CPU FP32
+  reference for `O07` non-BLAS checks).
+- **`B0-R1-065a`** (frozen 3-device R1 baseline for R2 `PERF-13` and `O15`):
+  the complete physical-device baseline of the shipped R1 release (`065`)
+  captured across all three floor devices (`floor-mac`, `floor-ipad`,
+  `floor-iphone`) in card
+  [065a](r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)
+  and published in `unpolar-performance` before R2 starts. Every R2 Rust engine
+  milestone (`ENG-05`, `PERF-13`, `O12`, `O14`, `O15`) compares against
+  `B0-R1-065a`.
 
 Until card 078 runs, the references are the active required `floor-ipad` (`iPad Air M3`) handler and `floor-mac` (`Mac16,12`) Metal runs from [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md) alongside the earlier optional `floor-iphone` app-process rows ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) **[measured]**:
 - Active `floor-ipad` (`33.4` real Safari handler, `pico-t` `n_ubatch=64`, `s256`): `107.89 MiB` peak (`cap_headroom_mib = 16.11 MiB`, `jetsam_headroom_mib = 72.11 MiB`), `967.1 ms` prefill, `192.5 ms` median per question, `~1,545 ms` for 3 questions.
 - Active `floor-mac` (`Mac16,12` M4 Metal `n_gpu_layers=-1`, `u128`, `s256`): `224.9 MiB` peak (`cap_headroom_mib = 505.1 MiB` under `730 MiB` XPC service cap), `337.1 ms` for 3 questions (`~47 ms` marginal per question, `~620–720 ms` for 9 questions).
-- Optional `floor-iphone` app-process rows (qualify nothing):
+- Optional `floor-iphone` app-process rows (qualify nothing; binary `MiB` with
+  `[historical decimal MB pre-ADR-0072]` in parentheses):
 
-| Shape on the floor iPhone (`pico-t`, `n_ctx` 1,024) | Item time | Peak |
+| Shape on the floor iPhone (`pico-t`, `n_ctx` 1,024) | Item time | Peak (`MiB` / historical `MB`) |
 |---|---:|---:|
-| State of 256 tokens, 1 question, `n_ubatch` 64 | 1,339 ms | 118.69 MB |
-| Same, `n_ubatch` 128 | 1,267 ms | 127.31 MB |
-| State of 256 tokens, 10 questions, `n_ubatch` 64 | 3,656 ms | 118.98 MB |
-| Same, `n_ubatch` 128 | 3,173 ms | 127.67 MB |
-| 10 questions, three fresh processes, `n_ubatch` 64 | 4,170 to 4,400 ms | 118.88 to 118.93 MB |
+| State of 256 tokens, 1 question, `n_ubatch` 64 | 1,339 ms | `113.19 MiB` (`118.69 MB`) |
+| Same, `n_ubatch` 128 | 1,267 ms | `121.41 MiB` (`127.31 MB`) |
+| State of 256 tokens, 10 questions, `n_ubatch` 64 | 3,656 ms | `113.47 MiB` (`118.98 MB`) |
+| Same, `n_ubatch` 128 | 3,173 ms | `121.76 MiB` (`127.67 MB`) |
+| 10 questions, three fresh processes, `n_ubatch` 64 | 4,170 to 4,400 ms | `113.37–113.42 MiB` (`118.88–118.93 MB`) |
 
 Read with the cost model `item_ms = state_prefill(S) + N × c`
 **[computed from those rows]**:
@@ -110,9 +121,9 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
 - The state prefill of 256 tokens is therefore about 1,070 to 1,115 ms, about
   230 to 240 tokens per second, and it is most of one item.
 - `n_ubatch` 128 saves 5.4% of one item with one question (1,339 to
-  1,267 ms) for 8.6 MB of peak. The 13% quoted elsewhere is the ten-question
-  shape, which iPhone and iPad no longer run since ADR-0045 (up to 3 questions
-  since ADR-0066).
+  1,267 ms) for `8.2 MiB` (`8.6 MB` `[historical decimal MB pre-ADR-0072]`) of
+  peak. The 13% quoted elsewhere is the ten-question shape, which iPhone and
+  iPad no longer run since ADR-0045 (up to 3 questions since ADR-0066).
 - A fresh process is about 14% slower than a warm one, and a sustained
   session settles at 1.30 to 1.37 times the fresh-process time
   ([M-2026-11-27 energy](measurements/2026-11-27-33-8-energy/index.md)).

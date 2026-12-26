@@ -186,14 +186,16 @@ Facts verified in this repository:
 4. **Safe `TrackingSystemAlloc`, backend-aware `libmalloc` guard, parametric
    Kani, FFI sanitizers, tokenizer hardening, and raw-logit `ENG-05` parity
    (`ENG-01`, `ENG-03`, `ENG-04`, `FV-01`..`FV-03`, `ENG-05`).**
-   - Scope `TrackingSystemAlloc` strictly per-thread via a thread-local hot-path
-     depth counter (`#[thread_local]` / `pthread_getspecific` TLS, zero
-     contention and safe under concurrent host threads; gated behind Cargo
-     feature `global-tracking-alloc` so future Rust hosts do not hit duplicate
-     `#[global_allocator]`). Enforce hard failure **only** in tests/`bench/`/
-     `TCB-01` (`strict-alloc-audit`); production release builds allow the
-     allocation (true fail-open, zero `SIGABRT`) and increment an atomic
-     diagnostic counter (`HOT_PATH_VIOLATIONS`).
+   - Scope `TrackingSystemAlloc` strictly per-thread via a stable Rust
+     thread-local hot-path depth counter
+     (`thread_local! { static HOT_PATH_DEPTH: Cell<u32> = const { Cell::new(0) }; }`,
+     zero contention, zero nightly `#[thread_local]` dependency, and safe under
+     concurrent host threads; gated behind Cargo feature `global-tracking-alloc`
+     so future Rust hosts do not hit duplicate `#[global_allocator]`). Enforce
+     hard failure **only** in tests/`bench/`/`TCB-01` (`strict-alloc-audit`);
+     production release builds allow the allocation (true fail-open, zero
+     `SIGABRT`) and increment an atomic diagnostic counter
+     (`HOT_PATH_VIOLATIONS`).
    - Mandate `@autoreleasepool` inside the Metal `eval_item` boundary
      (`ENG-04`/`ENG-04b`), inspect all zones via `malloc_get_all_zones` behind
      an OS-scoped `MemoryTelemetry` adapter, calibrate `ios-decision` CPU
@@ -205,22 +207,34 @@ Facts verified in this repository:
    - Replace unbounded "full Kani unwind bounds" with explicit parametric
      small-`N` symbolic bounds (`N <= 8` tensor intervals, `capacity <= 8` hash
      table with inductive proof, pure slice cores for Miri, 30 min CI hang
-     timeout), pair with 250k-scale `proptest` + `cargo-fuzz`, and add **`ASan`
-     + `UBSan` + `TSan`** over `ggml-sys` + C++ shims + `unpolar-ffi` +
-     `DecisionKit` to `FORM-02`.
+     timeout), pair with 250k-scale `proptest` + `cargo-fuzz`, and add a
+     platform-split **`ASan` + `UBSan` + `TSan`** matrix over `ggml-sys` + C++
+     shims + `unpolar-ffi` + `DecisionKit` to `FORM-02` (mutually exclusive
+     jobs — never combining `ASan` and `TSan` in one binary):
+     - **Linux `x86_64` CI:** `ASan + UBSan` job and separate `TSan` job over
+       `ggml-sys` (CPU) + `unpolar-ggml-runtime` + `unpolar-ffi`.
+     - **macOS `arm64` CI/local:** `ASan + UBSan` job over `ggml-sys`
+       (Accelerate/CPU + Metal FFI boundary) + `unpolar-ffi` + `DecisionKit`
+       Swift harness, plus a separate CPU-only `TSan` job (excluding Apple
+       Metal driver internals, which are not TSan-instrumented).
    - Upgrade `.uvocab` v1 header to a fixed **256-byte** little-endian,
-     8-byte-aligned layout:
+     8-byte-aligned layout (normative binary specification in
+     [`docs/specs/uvocab-v1-format.md`](../specs/uvocab-v1-format.md),
+     including sorted `merges`, `header_crc32`, and unified
+     `canonical_vocab_sha256` matching `TOK-02` Tier 2):
      - `0..8` (`8 B`): `magic = b"UVOCAB01"`
-     - `8..48` (`10 × u32 = 40 B`): `version`, `header_size (= 256)`, `flags`
-       (`byte_fallback`, `add_bos`, `add_eos`, `add_dummy_prefix`),
-       `algorithm_id`, `normalizer_id`, `pretokenizer_id`, `bos_id`, `eos_id`,
-       `unk_id`, `vocab_size`
-     - `48..80` (`32 B`): `canonical_sha256` (binding header fields + payload)
-     - `80..88` (`8 B`): `total_file_bytes: u64`
-     - `88..184` (`6 × (offset: u64, len: u64) = 96 B`): section directory
-       (`pieces`, `merges`, `piece_hash_table`, `special_tokens`,
-       `option_codes`, `reserved_section`)
-     - `184..256` (`72 B`): zero-filled `reserved` bytes (validated `== 0`).
+     - `8..56` (`12 × u32 = 48 B`): `format_version`, `algorithm_id`,
+       `pretokenizer_id`, `normalizer_id`, `flags` (`byte_fallback`,
+       `add_bos`, `add_eos`, `add_dummy_prefix`, `nfc_normalize`),
+       `vocab_size`, `merge_count`, `special_count`, `bos_id`, `eos_id`,
+       `unk_id`, `header_size (= 256)`
+     - `56..64` (`8 B`): `total_file_bytes: u64`
+     - `64..96` (`32 B`): `canonical_vocab_sha256` (binding header fields + payload)
+     - `96..192` (`6 × (offset: u64, length: u64) = 96 B`): `section_table`
+       (`token_offsets`, `token_bytes_blob`, sorted `merges`,
+       `piece_hash_table`, `special_tokens`, `reserved_section`)
+     - `192..196` (`4 B`): `header_crc32` (IEEE CRC-32 over `[0..192]` + `[196..256]`)
+     - `196..256` (`60 B`): zero-filled `reserved` bytes (validated `== 0`).
      Split `TokenizerEngine` into `encode_ordinary` (`SpecialTokenMode::Forbid`
      against untrusted post special-token injection) and
      `encode_template_with_specials`, specify a zero-alloc hand-written `qwen2`

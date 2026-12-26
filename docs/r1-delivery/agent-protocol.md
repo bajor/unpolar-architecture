@@ -1,18 +1,23 @@
 # Agent execution protocol
 
-**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071 and
-2026-12-21 UTC by ADR-0081]**
+**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
+2026-12-21 UTC by ADR-0081, and 2026-12-24 UTC by ADR-0084 / ADR-0085]**
 R1 is inference-only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)):
-a `Deferred` card cannot run in R1. From R2, compliant custom model import
-(`BYOM`) is free and open source
-([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md));
-no R2 implementation card may start until the hard pre-implementation design
+a `Deferred` card cannot run in R1. **R2** is engine-first before the June
+2027 talk, unblocked from `BYOM-01` (starting after R1's `065a` full-device
+baseline freeze,
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). From
+**R3**, compliant custom model import (`BYOM`) is free and open source
+([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
+paired with Core ML `ANE-01` and imported site documents; no **R3**
+implementation card may start until the hard R3 pre-implementation design
 blocker [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-is completed and owner-approved. R4 is the project's open model tuning; its
-cards run only in an eligible release after R2. No release has Premium, data
-collection, iCloud sync, export or personal training, and their cards are
-`Withdrawn` ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Older deferred steps never authorize R2/R3/R4
-capabilities inside R1.
+is completed and owner-approved. **R4** is the project's open model tuning
+(plus full `windows-cuda`/`linux-cuda` engine builds `ENG-R4-01`); its cards
+run only in R4 after R3. No release has Premium, data collection, iCloud sync,
+export or personal training, and their cards are `Withdrawn`
+([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+Older deferred steps never authorize R2/R3/R4 capabilities inside R1.
 
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
@@ -64,7 +69,9 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    Verify existing repository/remotes first (`github.com/bajor/unpolar` and
    `github.com/bajor/unpolar-inference` already exist per `HANDOFF.md`); authorize
    repository creation only if a target repo is missing (`036a` for
-   `github.com/bajor/unpolar-sites` or R2 `066b`), and authorize P01 import.
+   `github.com/bajor/unpolar-sites`, late-R1 `071c` for
+   `github.com/bajor/unpolar-post-training`, or R4 `066b` which extends it),
+   and authorize P01 import.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.

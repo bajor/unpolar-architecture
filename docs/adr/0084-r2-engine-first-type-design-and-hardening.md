@@ -73,7 +73,7 @@ Facts:
    Engine-first, `R3` BYOM/ANE/imported sites, `R4` open model tuning and full
    CUDA builds), unblocking `ENG-01` from `BYOM-01`.**
    - **R2 (Engine-first, before DSS June 2027):** starts immediately after R1
-     release (`065-bdd`) with R2 start gates (`PERF-R2-01`, `POL-R2-01`,
+     release (`065`) and frozen 3-device baseline (`065a`) with R2 start gates (`PERF-R2-01`, `POL-R2-01`,
      `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`), then
      track `ENG` (`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `ENG-04`, `ENG-05`,
      `ENG-06`), engine formal verification (`FV-01`..`FV-03`), `PERF-R2-02`,
@@ -180,7 +180,10 @@ Facts:
      last release / `ENG-05` anchor (hard alarm above `+5%` cumulative drift),
      and reports reference delta vs frozen R1 `B0` in every PR report and in
      `unpolar-performance`.
-   - **4-phase latency breakdown in every `HIST-01` / `perf-matrix` entry:**
+   - **4-phase latency breakdown in every `HIST-01` / `perf-matrix` entry**
+     *[amended by [ADR-0085](0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md):
+     superseded by 7-phase `PhaseTimingsUs` in `TelemetrySink` and
+     [`docs/specs/perf-matrix-record.schema.json`](../specs/perf-matrix-record.schema.json)]*:
      `tokenize_ms`, `rust_graph_and_bind_ms`, `ggml_compute_ms`, and
      `state_copy_and_readout_ms`.
    - **Page-fault and warm-up metrics:** add `ru_majflt` (major page faults)
