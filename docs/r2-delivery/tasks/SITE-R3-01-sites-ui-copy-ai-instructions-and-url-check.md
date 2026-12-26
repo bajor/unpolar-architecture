@@ -9,17 +9,17 @@ status: Deferred
 ---
 # SITE-R3-01. Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R3]** On the containing app's
-**Sites / Import Site** screen ([081](../../r1-delivery/tasks/081-site-import-and-list.md)),
-give users a one-tap **"Copy AI instructions to create your own site"** button
-that copies a self-contained prompt to the clipboard so an AI coding assistant
-can generate a valid declarative `format: 1` site document referencing
-unpolar's repositories, and verify with automated tests and a live URL check
-(`URL-01`) that every repository URL inside the copied instructions stays
-current.
+**[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
+On the containing app's **Sites / Import Site** screen
+([081](../../r1-delivery/tasks/081-site-import-and-list.md)), give users a
+one-tap **"Copy AI instructions to create your own site"** button that copies a
+self-contained prompt to the clipboard so an AI coding assistant can generate a
+valid declarative `format: 1` site document referencing unpolar's repositories,
+and introduce the single URL manifest and `URL-01` freshness checker.
 
 ## Read first
 
+- [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)
 - [Task 080](../../r1-delivery/tasks/080-site-document-contract.md) and
   [Task 081](../../r1-delivery/tasks/081-site-import-and-list.md)
 - [The site document](../../06-plugin-architecture.md#the-site-document) and
@@ -40,41 +40,44 @@ current.
      (`SEC-01`), zero user filters or browsing data (`REQ-NO-COLLECTION`,
      `REQ-SENSITIVE-BY-DEFAULT`), and no document index, downloader, or
      auto-updater (`REQ-IMPORTED-SITES`).
-2. **Bundled site-authoring AI prompt and single URL catalog:**
-   - Store all external URLs referenced by in-app AI instruction prompts in
-     one machine-readable manifest
-     `platform/apple/shared/ai-instructions/urls.json` (created here or shared
-     with [BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md)
-     if `BYOM-07` lands first), so UI copy and verification share one source of
-     truth.
+2. **Bundled site-authoring AI prompt and single URL catalog (sole producer):**
+   - Create the single machine-readable URL manifest
+     `platform/apple/shared/ai-instructions/urls.json` shared by all in-app AI
+     instruction prompts (extended later by
+     [BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md) and
+     [D-03](D-03-models-ui-r4-training-ai-instructions.md)), so UI copy and
+     verification have one source of truth.
+   - Classify each URL entry with `ref_kind`: either `repo_root` (stable
+     repository landing URL) or `immutable_pin` (file or `#anchor` permalink
+     pinned to an immutable release tag or commit SHA matching the app's
+     lockfiles — `architecture.lock.json` and the pinned `@unpolar/sites`
+     tag — never an unpinned `blob/main/` file path, so shipped app binaries
+     never break after a later file rename; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
    - Author the static EN and PL site-authoring prompt templates reading their
-     links from that catalog. The prompt instructs an AI assistant to:
-     - Read the canonical `github.com/bajor/unpolar-sites` format guide,
-       site-document schema, example fixture, and validator rules, plus
-       `github.com/bajor/unpolar-architecture`
+     links from `urls.json`. The prompt instructs an AI assistant to:
+     - Read the pinned `github.com/bajor/unpolar-sites` format guide,
+       site-document schema, example fixture, and validator rules, plus the
+       pinned `github.com/bajor/unpolar-architecture` site-document spec
        (`docs/06-plugin-architecture.md#the-site-document` and
        `docs/specs/site-document.example.json`).
      - Inspect the target website's DOM and emit a single valid `format: 1`
        JSON document (`name`, `matches`, `items[].container`, `items[].text`)
-       obeying every field limit and selector-grammar rule (max 8,192 UTF-8
-       bytes, 1–4 literal-host `https://` match patterns, 1–8 item rules, 1–4
-       text selectors per rule, no `*`/pseudo-classes/combinators outside
-       ` ` and ` > `, no executable code, and no filter questions, answers or
-       thresholds).
+       obeying every field limit and selector-grammar rule in the pinned spec
+       (no executable code and no filter questions, answers or thresholds).
      - Guide the user to paste the JSON into unpolar's Import Site box, inspect
        the preview (name, patterns, selectors, digest), confirm, and press
        Allow in the Safari popup.
-3. **URL freshness check and tests (`URL-01`):**
-   - Implement `tools/repo check-ai-instruction-urls` (creating it here or
-     extending it if `BYOM-07` lands first) with two modes:
+3. **URL freshness check and tests (`URL-01`, sole producer):**
+   - Implement `tools/repo check-ai-instruction-urls` with two modes:
      - **Offline mode (`make check-fast`, Stages `C`, `P`, `B`):** parses every
        URL from rendered EN and PL prompts, fails on any URL absent from
-       `urls.json`, any non-`https://` or legacy `entire.com` URL, or any
-       pinned local path/anchor mismatch against `docs/architecture/` and the
-       pinned `unpolar-sites` package; also runs deterministic fake-HTTP
-       fixture tests verifying that `404`, unexpected redirects, missing
-       Markdown `#anchor` fragments, and transport errors each fail the
-       checker.
+       `urls.json`, any non-`https://` or legacy `entire.com` URL, any unpinned
+       `blob/main/` file path, any `immutable_pin` ref that disagrees with the
+       app's current lockfiles, or any pinned local path/anchor mismatch
+       against `docs/architecture/` and the pinned `unpolar-sites` package;
+       also runs deterministic fake-HTTP fixture tests verifying that `404`,
+       unexpected redirects, missing Markdown `#anchor` fragments, and
+       transport errors each fail the checker.
      - **Live mode (`tools/repo check-ai-instruction-urls --live`, Stages `N`
        nightly and `R` release):** fetches every URL in `urls.json` over HTTPS
        with bounded timeouts/retries, verifies `HTTP 200`, and for GitHub
@@ -93,8 +96,8 @@ current.
     rendering the screen or pressing the copy button.
   - **B3.** `URL-01` offline tests pass on the shipped manifest and fail on
     seeded regressions: an uncataloged URL in prompt text, a legacy
-    `entire.com` URL, a broken pinned anchor, a fake-HTTP `404`, and a
-    fake-HTTP missing `#anchor`.
+    `entire.com` URL, an unpinned `blob/main/` file path, a stale lock ref, a
+    broken pinned anchor, a fake-HTTP `404`, and a fake-HTTP missing `#anchor`.
   - **B4.** `tools/repo check-ai-instruction-urls --live` passes against the
     live GitHub repositories before release closure and is wired into nightly
     and release workflows.
