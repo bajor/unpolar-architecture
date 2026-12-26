@@ -345,9 +345,10 @@ debug_tap:
   tap_point_mapping:
     - { canonical: "token_embd", llama_cpp_b12110: "inp_embd", rust_runtime: "token_embd" }
     - { canonical: "blk.{i}.attn_norm", llama_cpp_b12110: "attn_norm-{i}", rust_runtime: "blk.{i}.attn_norm" }
-    - { canonical: "blk.{i}.gdn_out", llama_cpp_b12110: "ssm_out-{i}", rust_runtime: "blk.{i}.gdn_out" }
-    - { canonical: "blk.{i}.gqa_out", llama_cpp_b12110: "l_out-{i}", rust_runtime: "blk.{i}.gqa_out" }
+    - { canonical: "blk.{i}.gdn_out", llama_cpp_b12110: "linear_attn_out-{i}", rust_runtime: "blk.{i}.gdn_out" }
+    - { canonical: "blk.{i}.gqa_out", llama_cpp_b12110: "attn_output-{i}", rust_runtime: "blk.{i}.gqa_out" }
     - { canonical: "blk.{i}.ffn_out", llama_cpp_b12110: "ffn_out-{i}", rust_runtime: "blk.{i}.ffn_out" }
+    - { canonical: "blk.{i}.l_out", llama_cpp_b12110: "l_out-{i}", rust_runtime: "blk.{i}.l_out" }
     - { canonical: "output_norm", llama_cpp_b12110: "result_norm", rust_runtime: "output_norm" }
     - { canonical: "lm_head_full", llama_cpp_b12110: "result_output", rust_runtime: "lm_head_full" }
     - { canonical: "lm_head_sliced", llama_cpp_b12110: "result_output[option_ids]", rust_runtime: "lm_head_sliced" }
@@ -371,8 +372,8 @@ hybrid_state_slots:
   kv_unified_buffer: true
   slots:
     seq_sys:
-      role: "Optional macOS-only single immutable 37-token system-prefix GDN slot bound to active sys_lang (paired with unified KV prefix [0..S), S=37; absent under DualSlotCopy and hard-rejected on ios-decision)."
-      lifecycle: "Populated once for active sys_lang from fixed system template (never contains post text); survives inter-item reset_or_cancel() while post slots seq0/seq1 and KV [S..n_ctx) are zeroed; re-prefilled on EN<->PL LangSwitchReprefill and cleared on Evict/Reload."
+      role: "Optional macOS-only single immutable system-prefix GDN slot bound to active (sys_lang, cached_sys_prefix_tokens[0..S]) paired with unified KV prefix [0..S) (dynamic S derived from template, 37 tokens on R2 default; absent under DualSlotCopy and hard-rejected on ios-decision)."
+      lifecycle: "Populated lazily on first prefill for active sys_lang (never contains post text); reused only when lang_id == sys_lang AND token_ids[0..S] match cached_sys_prefix_tokens bit-for-bit; survives inter-item reset_or_cancel() and clean session_destroy() while post slots seq0/seq1 and KV [S..n_ctx) are zeroed; rebuilt on lang/prefix mismatch and cleared on warmup or Evict/Reload."
     seq0:
       role: "Immutable post-state GDN prefix slot bound to active_lang (KV prefix sits read-only at [0..P) in unified KV)."
       lifecycle: "Populated by PrefillGraph (starting from seq_sys copy when MacSystemPrefix3Slot is active); cleared and re-prefilled on EN<->PL language switch (LangSwitchReprefill) or session reset."

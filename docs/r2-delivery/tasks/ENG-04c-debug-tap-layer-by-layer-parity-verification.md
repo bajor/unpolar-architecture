@@ -41,9 +41,10 @@ against the pinned `llama.cpp b12110` reference across every hybrid layer (all
      exact same tap points aligned via the canonical `tap_point_mapping` table
      in [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
      (`inp_embd` <-> `token_embd`, `attn_norm-{i}` <-> `blk.{i}.attn_norm`,
-     `ssm_out-{i}` <-> `blk.{i}.gdn_out`, `l_out-{i}` <-> `blk.{i}.gqa_out`,
-     `ffn_out-{i}` <-> `blk.{i}.ffn_out`, `result_norm` <-> `output_norm`,
-     `result_output` <-> `lm_head_full` / `lm_head_sliced`).
+     `linear_attn_out-{i}` <-> `blk.{i}.gdn_out`, `attn_output-{i}` <->
+     `blk.{i}.gqa_out`, `ffn_out-{i}` <-> `blk.{i}.ffn_out`, `l_out-{i}` <->
+     `blk.{i}.l_out`, `result_norm` <-> `output_norm`, `result_output` <->
+     `lm_head_full` / `lm_head_sliced`).
 2. Execute `decisions debug-tap-compare` on both R2 default models (`pico-t`
    under `macos-cpu-ref` / `ios-decision` CPU path and `basal-omni-pico` under
    `macos-cpu-ref` and `macos-decision` Metal) across representative `DEC-01`
