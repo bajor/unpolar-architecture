@@ -160,8 +160,11 @@ and the reverse; rollback invalidates caches. Activations are local to the devic
    question are stale. Activating another model invalidates older
    probabilities.
 2. Erasure is local reset or removal in Settings
-   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); no
-   collected row exists to remove.
+   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); in R1–R4
+   no collected row exists to remove, and in R5 single-pair delete, clear-all
+   and local reset also erase `LocalPairStore` and reset
+   `LocalCollectionChoice` to `off`
+   ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 3. In R1 a new bundled site is added in `github.com/bajor/unpolar-sites`, published
    as an immutable release to `github.com/bajor/unpolar-sites`, and
    pinned in `github.com/bajor/unpolar` (`ADR-0038`,

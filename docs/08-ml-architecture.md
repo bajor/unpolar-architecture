@@ -914,13 +914,21 @@ Rules:
    (section 14). Someone who repeats or changes a run outside the project
    gets every input's declared license recorded in the release manifest by
    `check`, and is responsible for what they train on.
-6. **In the app [user requirement, 2026-11-14; amended by ADR-0081].** The
-   app provides no export, training guide or job launcher (`FREE-01`,
-   `REL-01`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-   The training repository's public `README.md` and guide (item 7) are the
-   only home for training instructions (`scrub`, `train`, `derive`,
-   `measure`, `check`, `package`), stating that a trained model is released
-   only when measurement shows it is no worse than the original.
+6. **In the app [user requirement, 2026-11-14; amended by ADR-0081, ADR-0086 and ADR-0087].**
+   The app never bundles a training runtime or job launcher (`FREE-01`,
+   `REL-01`). In R1–R4 the app provides no data export; from R3 (`BYOM-07`,
+   `D-03`, [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md))
+   it may copy a static local AI prompt pointing to the public repository
+   guides (`URL-01`), and in R5 (`R5-04`,
+   [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+   the user-only Data Collection UI adds local self-export of opted-in pairs
+   plus a local AI prompt pointing to the R5 `unpolar-post-training` guide.
+   The training repository's public `README.md` and guides (item 7 and `R5-07`)
+   remain the authoritative home for training instructions (`scrub`, `train`,
+   `derive`, `measure`, `check`, `package`, and R5 `attribute` /
+   `measure-generalization` / `finetune-user`), stating that a trained model is
+   released or packaged only when measurement shows it is no worse than the
+   original.
 7. **Guide.** The training repository's `README.md` walks through one example
    end to end: scrub a small public example set, fine-tune and calibrate
    stock pico on it with a fixture question, measure, check, package and

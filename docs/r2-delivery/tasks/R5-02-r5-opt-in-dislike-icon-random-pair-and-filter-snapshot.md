@@ -42,19 +42,23 @@ plus a full snapshot of all active filters at that moment.
      small, accessible, non-intrusive icon on each extracted post allowing the
      user to mark a post they dislike (with immediate undo reversing the
      capture).
-   - Keep a bounded in-memory ring buffer of earlier **visible, non-dimmed,
-     unmarked** posts already seen on the current page (explicitly excluding
-     dimmed posts hidden by an active filter and previously marked posts;
-     bounded strictly in count and by `item_text_byte_cap` /
+   - Keep a bounded in-memory ring buffer of earlier posts on the current page
+     (bounded strictly in count and by `item_text_byte_cap` /
      `storage_char_limit`, cleared on navigation/disablement, never persisted
-     on its own).
+     on its own) and track each post's current decision/reveal state so
+     eligibility is evaluated **at draw time**: only earlier posts that already
+     hold a **final `show` (non-dimmed) decision** and were never dimmed,
+     manually revealed, or marked are eligible (`pending`, `dimmed`, and
+     manually revealed posts are excluded).
 3. **Random previous OK-post pairing + full active filter snapshot:**
-   - When the user clicks the icon on a disliked post, randomly select **one
-     earlier visible, non-dimmed, unmarked post** from the current page's
-     bounded ring buffer as the paired control (`random_previous_ok_post`).
+   - When the user clicks the icon on a disliked post, filter the ring buffer
+     at draw time to earlier posts with a final `show` decision (never
+     `pending`, `dimmed`, manually revealed, or previously marked) and randomly
+     select **one** as the paired control (`random_previous_ok_post`).
      If no eligible earlier post exists yet on the page (for example, on the
-     very first visible post), refuse to store an incomplete or self-paired
-     record and show a brief non-blocking notice explaining why.
+     very first visible post or while earlier posts are still `pending`/dimmed),
+     refuse to store an incomplete or self-paired record and show a brief
+     non-blocking notice explaining why.
    - In the native handler, atomically attach the current authoritative
      **snapshot of all active filters** on that device/domain (every question,
      2–5 answer choices, hiding answers, and threshold) from `FilterRevision`
@@ -68,12 +72,13 @@ plus a full snapshot of all active filters at that moment.
     icons, keep `0` candidate entries, and reject seeded native capture writes.
   - **B2.** With `LocalCollectionChoice == on`, marking a disliked post
     captures `(disliked_post, random_previous_ok_post, active_filters_snapshot)`
-    bounded by `storage_char_limit`/`item_text_byte_cap`, where the control
-    post is strictly an earlier distinct visible, non-dimmed, unmarked post
-    from the same page (never a dimmed post) and the snapshot matches every
-    active filter question/answer/threshold; clicking the icon before any
-    eligible earlier post exists stores nothing and displays a non-blocking
-    notice.
+    bounded by `storage_char_limit`/`item_text_byte_cap`, where eligibility is
+    checked at draw time so the control post is strictly an earlier distinct
+    post with a final `show` decision (a seeded `pending`-then-`dimmed` race
+    fixture and a manually revealed post are both excluded) and the snapshot
+    matches every active filter question/answer/threshold; clicking the icon
+    before any eligible earlier post exists stores nothing and displays a
+    non-blocking notice.
   - **B3.** Pressing undo atomically reverses the pair capture so it never
     appears in the active pair count or export.
   - **B4.** Zero network requests (`SEC-01`) and zero CloudKit activity

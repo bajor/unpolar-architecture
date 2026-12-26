@@ -169,26 +169,36 @@ only HTTP code, and finds no transfer of user data and no model download.
 
 ## Erasure, retention and undo
 
-There is no undo, collected row or retention policy, in any release
+In R1–R4 there is no undo, collected row or retention policy
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md));
-erasure is local reset and removal in Settings.
+erasure is local reset and removal in Settings. In **R5**
+([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+opted-in local pair capture supports atomic undo (`R5-02`), single-pair
+deletion, and "Delete all collected pairs" (`R5-03`).
 
 Local reset (task `041a`) atomically overwrites each `Sensitive/` entity file
-(`FilterRevision`, `DecisionSettings`, `UserPreferences`, `DeviceSiteState`) with
-a clean empty default state whose persisted revision counter is
+(`FilterRevision`, `DecisionSettings`, `UserPreferences`, `DeviceSiteState`,
+and from R5 `LocalCollectionChoice` reset to `off` and `LocalPairStore`
+emptied) with a clean empty default state whose persisted revision counter is
 `previousRevision + 1` (removing prior sensitive data via atomic rename while
 preserving monotonic revision watermarks across app and extension restarts).
-Deleting filters and site configuration in Settings removes the device-local
-records.
+Deleting filters, site configuration, or (R5) local pairs in Settings removes
+the device-local records.
 
 ### Retention policy
 
-Withdrawn by
+Withdrawn for R1–R4 by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-the app keeps no collected rows, so nothing is retained or expires.
+in R1–R4 the app keeps no collected rows, so nothing is retained or expires.
+In **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+`LocalPairStore` is bounded by hard cap `N` pairs (exact full-store policy
+finalized in `R5-01`), with user-initiated single/bulk deletion and local
+reset.
 
-**Acceptance:** SEC-01 finds no persistence beyond the stores above and the
-decision cache, no egress of user data and no diagnostic content; PRIV-03
-checks the protection class and backup flag of every sensitive store; local
-reset leaves every `Sensitive/` entity at its empty default with a higher
-revision, and no successful save is returned before the atomic rename.
+**Acceptance:** SEC-01 finds no persistence beyond the stores above (including
+R5 `LCOL-01` stores when opted in) and the decision cache, no developer egress
+of user data and no diagnostic content; PRIV-03 checks the protection class and
+backup flag of every sensitive store (including R5 `LocalCollectionChoice` and
+`LocalPairStore`); local reset leaves every `Sensitive/` entity at its empty
+default with a higher revision, and no successful save is returned before the
+atomic rename.
