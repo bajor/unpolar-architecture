@@ -13,7 +13,7 @@ release: R2
 **[user requirement, 2026-12-18 UTC]** In R2 the project's own Rust engine
 replaces llama.cpp, and the project writes no kernel
 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). This
-card freezes llama.cpp's readouts, qualifies the Rust core of ENG-04 on both
+card freezes llama.cpp's readouts, qualifies the Rust core of `ENG-04b` on both
 floor devices, then removes llama.cpp's model layer and `BasalRuntime` in
 one change. R2 is not released before this card merges.
 
@@ -29,7 +29,8 @@ one change. R2 is not released before this card merges.
   `github.com/bajor/unpolar` onto this MAJOR `DecisionKit` release
 - [ENG-06](ENG-06-r2-release-holds-no-llama-cpp.md), whose REL-01 fixture
   keeps R2 from shipping before this card
-- [Section 34.6](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine),
+- [Perf matrix record schema](../../specs/perf-matrix-record.schema.json) and
+  [Section 34.6](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine),
   Gate G1, decided for this engine
 - [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md),
   which measures every engine configuration of the device pool (PERF-13)
@@ -37,68 +38,100 @@ one change. R2 is not released before this card merges.
   [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
   which deliver Static Arena `verify_plan`, `FORM-01`, `FORM-02`, and blocking
   `TCB-01`
-- MODEL-05, PERF-08, TOK-01, REL-01, BUILD-01, PERF-13, FORM-01, FORM-02, and
-  TCB-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
+- MODEL-05, PERF-08, TOK-01, REL-01, REL-02, BUILD-01, PERF-13, FORM-01,
+  FORM-02, and TCB-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
 1. Freeze the reference before anything is removed ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
-   commit under `contract/` in `github.com/bajor/unpolar-inference` BOTH
-   calibrated probabilities AND **raw pre-temperature option logits** (plus
-   last-position top-16 logits / cosine similarity) of `llama.cpp b12110` on
-   `floor-mobile` and `floor-mac` (with build digests) across: `DEC-01` golden
-   vectors, `n_ubatch`/`n_batch` chunk boundaries (`63/64/65/511/512/513`
-   tokens), multi-question (`1/3/9`) + EN↔PL language-switch `seq_copy` vs
+   commit `contract/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` in
+   `github.com/bajor/unpolar-inference` containing BOTH calibrated
+   probabilities AND **pre-temperature option logits** (plus last-position
+   top-16 logits / cosine similarity) of `llama.cpp b12110` on `floor-mobile`
+   and `floor-mac` (with build digests) across: `DEC-01` golden vectors,
+   `n_ubatch`/`n_batch` chunk boundaries (`63/64/65/511/512/513` tokens),
+   multi-question (`1/3/9`) + EN↔PL `LangSwitchReprefill` `seq_copy` vs
    full-decode, and the committed `071b` 200–300 post PL+EN corpus
    (`bench/fixtures/picot-golden-pl-en.jsonl`), preventing softmax saturation
    from hiding logit bugs.
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
-   `floor-mac` with `ENG-04b`'s graphs: binding raw option-logit
-   `max_abs_diff <= 1e-2` (with top-16 last-position logit cosine similarity
-   reported), `MODEL-05` calibrated prob diff `<= 0.01`, `071b` corpus
-   Flip Rate `<= 0.5%` (target `0%`) and `Delta ECE <= 0.005`, `PERF-01`,
-   `PERF-08` (including `MTL0` GPU-execution proof and `wired_memory_delta_mib`
-   on Mac), `PERF-11`, `TOK-02`, `BUILD-01`, `FORM-01`, `FORM-02` (including
-   `ASan`/`UBSan`/`TSan`), blocking `TCB-01` (`measured_residual_mib <=
-   total_tcb_mib`, `0 B` Rust heap alloc in `strict-alloc-audit`,
-   backend-aware `malloc_get_all_zones` + monotonic slope `<= 0` check),
-   **mandatory re-run of `078p` real-load Safari tab pressure (`12–15` tabs,
-   `< 115 MiB`, `0` Jetsam kills, bounded `ru_majflt`)**, tightening
-   `allocator_slack_mib` in `contract/hardware-tcb.yaml` to the real measured
-   value + at most `2.00 MiB` margin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
-   with M1 to M3 recorded against B0, and `PERF-13` over every active R2
-   configuration of the matrix, whose passing run becomes each configuration's
-   first baseline and milestone `cumulative_anchor` on the Rust engine. This
-   card builds the Rust core's `PERF-08` settings check that section 20.3
-   states from `ENG-05`
-   ([section 34.2](../../34-inference-optimization.md#342-metrics)).
+   `floor-mac` with `ENG-04b`'s graphs via two-process `decisions check-parity`
+   against `contract/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`:
+   - binding **centered option-logit parity**
+     `|(z_i - mean(z))_rust - (z_i - mean(z))_ref| <= 1e-2` (reporting
+     same-device/same-kernel and cross-backend parity separately, plus top-16
+     last-position logit cosine similarity), `MODEL-05` calibrated prob diff
+     `<= 0.01`, `071b` corpus Flip Rate `<= 0.5%` (target `0%`) and `Delta ECE
+     <= 0.005`;
+   - `PERF-01`, `PERF-08` (including `MTL0` GPU-execution proof and
+     `wired_memory_delta_mib` on Mac), `PERF-11`, `TOK-02`, `BUILD-01`,
+     `FORM-01`, `FORM-02` (including `ASan`/`UBSan`/`TSan`), blocking `TCB-01`
+     (`measured_residual_mib <= total_tcb_mib`, `0 B` Rust heap alloc in
+     `strict-alloc-audit`, backend-aware `malloc_get_all_zones` + monotonic
+     slope `<= 0` check);
+   - **mandatory re-run of `078p` real-load Safari tab pressure (`12–15` tabs,
+     `< 115 MiB`, `0` Jetsam kills, bounded `ru_majflt`)**, verifying
+     `allocator_slack_mib` in `contract/hardware-tcb.yaml` is tightened to the
+     real measured value + at most `2.00 MiB` margin on both `ios-decision` and
+     `macos-decision` ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md));
+   - **`PERF-13` milestone anchor (`perf-matrix-record.schema.json`):**
+     `PERF-R2-02` already recorded initial pre-cutover Rust baselines and
+     calibrated `macos-decision.allocator_slack_mib`; `ENG-05` runs `PERF-13`
+     over every active R2 configuration after `llama.cpp` removal (recording M1
+     to M3 against B0) and sets the post-removal milestone
+     `dual_baseline.cumulative_anchor` on the Rust engine
+     ([`perf-matrix-record.schema.json`](../../specs/perf-matrix-record.schema.json)).
+     This card builds the Rust core's `PERF-08` settings check that section
+     20.3 states from `ENG-05`
+     ([section 34.2](../../34-inference-optimization.md#342-metrics)).
 3. After the owner approves the qualification record, one change removes
    llama.cpp's model layer, `BasalRuntime`, their XCFrameworks
-   (`LlamaRuntime`, `LlamaReference`) and any choice of engine, bumps
-   `contract/VERSION` MAJOR (`MODEL-08`, `REL-02`) because removing
-   `BasalRuntime` is a breaking module change consumed by
-   [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) in
-   `github.com/bajor/unpolar`, and turns on the `MODEL-05`, `PERF-08`, and
-   `TOK-01` mechanisms that section 20.3 states from `ENG-05`. `ENG-06`'s
-   seeded `REL-01` fixture passes for this `DecisionKit` release; the live R2
-   closure passes `REL-01` once `ENG-05b` pins it in `unpolar`. `DecisionKit`
-   is then the Swift 6 facade (`~Copyable` + `actor`) over the Rust core alone.
-4. `BUILD-01` enforces `forbidden_links` (`LlamaRuntime`, `libllama`) and
-   `forbidden_symbols` (`_llama_model_`, `_llama_init_`, `_llama_decode`,
-   `_llama_vocab_` — never colliding with Rust `LlamaBpe`).
+   (`LlamaRuntime`, `LlamaReference`) and any choice of engine:
+   - Ship **both** `UnpolarEngine.xcframework` **and** Metal-free
+     `UnpolarReference.xcframework` (`macos-cpu-ref` for `decisions-reference`)
+     under the `REL-02` artifact tag scheme
+     `unpolar-engine-<sha>-<flags-hash>[-rN]`.
+   - Preserve `PrivacyInfo.xcprivacy` (declaring `C617.1` file timestamps and
+     `35F9.1` system boot time) in the `DecisionKit` / XCFramework package
+     resources when removing `LlamaRuntime`.
+   - Bump `contract/VERSION` MAJOR (`MODEL-08`, `REL-02`) because removing
+     `BasalRuntime` is a breaking module change consumed by
+     [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) in
+     `github.com/bajor/unpolar`, and turn on the `MODEL-05`, `PERF-08`, and
+     `TOK-01` mechanisms that section 20.3 states from `ENG-05`. `ENG-06`'s
+     seeded `REL-01` fixture passes for this `DecisionKit` release; the live R2
+     closure passes `REL-01` once `ENG-05b` pins it in `unpolar`. `DecisionKit`
+     is then the Swift 6 facade (`~Copyable` + `actor` + non-actor `CancelFlag`)
+     over the Rust core alone.
+4. `BUILD-01` enforces `forbidden_links: [LlamaRuntime, libllama]` and
+   `forbidden_symbols: [llama_model_, llama_init_, llama_decode, llama_vocab_]`
+   (canonical unprefixed C names normalized across Mach-O leading `_`, never
+   colliding with Rust `LlamaBpe`) on both `UnpolarEngine.xcframework` and
+   `UnpolarReference.xcframework`.
+5. Update `github.com/bajor/unpolar-performance` (`src/postep.html`) with the
+   combined R1->R2 performance trend chart and the `ENG-05` engine-switch
+   marker once the post-removal `PERF-13` record lands.
 
 ## Verification and acceptance
 
-- Both profiles pass binding raw option-logit parity (`max_abs_diff <= 1e-2`,
-  with top-16 logit cosine similarity reported), `MODEL-05` (`<= 0.01`
-  calibrated probabilities against the frozen fixtures), `071b` corpus
+- Both profiles pass `decisions check-parity` against frozen
+  `contract/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` (centered
+  option-logit `|(z_i - mean(z))_rust - (z_i - mean(z))_ref| <= 1e-2`
+  same-device/same-kernel with cross-backend delta and top-16 cosine similarity
+  reported), `MODEL-05` (`<= 0.01` calibrated probabilities), `071b` corpus
   `Flip Rate <= 0.5%` and `Delta ECE <= 0.005`, `PERF-01`, `PERF-08`, `PERF-11`,
   `078p` real-load Safari tab pressure, and `TCB-01` before the removal, and
-  every measured configuration of the matrix has a `PERF-13` record.
-- After the removal, `BUILD-01` finds no `LlamaRuntime`/`libllama` link and no
-  `_llama_model_`/`_llama_decode`/`_llama_vocab_` symbol in any R2 artifact,
-  `ENG-06`'s seeded `REL-01` fixture passes for this `DecisionKit` release, and
-  no source file names `BasalRuntime`.
+  every measured configuration of the matrix has its post-removal `PERF-13`
+  record establishing `dual_baseline.cumulative_anchor`.
+- After the removal, `UnpolarEngine.xcframework` and
+  `UnpolarReference.xcframework` publish under
+  `unpolar-engine-<sha>-<flags-hash>[-rN]` with `PrivacyInfo.xcprivacy`
+  (`C617.1`, `35F9.1`) intact, `BUILD-01` finds no `LlamaRuntime`/`libllama`
+  link and no `llama_model_`/`llama_init_`/`llama_decode`/`llama_vocab_` symbol
+  in any R2 artifact, `ENG-06`'s seeded `REL-01` fixture passes for this
+  `DecisionKit` release, `unpolar-performance/src/postep.html` displays the
+  R1->R2 trend with the `ENG-05` switch marker, and no source file names
+  `BasalRuntime`.
 - A seeded build that links llama.cpp's model layer fails BUILD-01, and a
   seeded R2 closure holding `LlamaRuntime` fails REL-01.
 - If either profile fails qualification, nothing is removed and the card

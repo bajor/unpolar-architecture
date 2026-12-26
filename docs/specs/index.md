@@ -22,6 +22,11 @@ examples unchanged into R1 or R2.
   obligations, bootstrap gate introduction prerequisites, selection policy, and
   R1 UI defaults (companion prose in
   [r1-delivery-contract.md](../r1-delivery/r1-delivery-contract.md)).
+- [Executable R2 delivery contract](r2-delivery-contract.yaml): machine-readable
+  R2 engine-first release boundary, `065a`->R2 activation checklist, ordered R2
+  tracks (`PERF-R2-01`..`REL-R2-01` + `O12`/`O14`/`O15`), gate activation matrix,
+  and handoff state contract (companion handoff in
+  [docs/r2-delivery/HANDOFF.md](../r2-delivery/HANDOFF.md)).
 - [Authoritative consent and site-state freshness contract](state-freshness-contract.yaml):
   task `003` machine-readable reconciliation of authorization/revision ownership,
   lifecycle refresh mechanisms, disablement/withdrawal interleavings, separated
@@ -42,6 +47,7 @@ examples unchanged into R1 or R2.
   and [model-artifact workflow](model-artifact.example.yml): section 24.1;
   each passes YAML and `actionlint` validation.
 - [Sites repository GitHub Actions workflow](sites-ci.example.yml): section 20.9 and section 24; passes YAML and `actionlint` validation.
+- [Inference repository R2 GitHub Actions workflow](inference-ci.example.yml): R2 `unpolar-inference` PR Stage B & Nightly CI pipeline (`ubuntu-latest` clippy/test/Linux check + Kani/Miri/fuzz + split `ASan+UBSan` and `TSan -Z build-std`; `macos-26` XCFrameworks + Swift sanitizers + `FORM-01` TLC + `DEAD-01` Periphery; `device-lab` `PERF-13`/`TCB-01`); passes YAML and `actionlint` validation.
 - [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `github.com/bajor/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `github.com/bajor/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
   import a site in R3+, [section 6](../06-plugin-architecture.md#the-site-document).
@@ -75,6 +81,14 @@ examples unchanged into R1 or R2.
   from calibrated OS, driver, and upstream `ggml` kernel residuals enforced
   by blocking gate `TCB-01` ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md);
   R2 only, not used in R1).
+- [R2 Qwen3.5 GGUF and hybrid-graph contract](qwen35-gguf-contract.yaml):
+  normative per-tensor `QuantFormat` (`Q6_K`, `BF16`, `Q8_0`, `Q5_K`, `Q4_K`, `F16`, `F32`) vs `FileQuantRecipe`, GGUF metadata & 24-layer tensor catalog (18 GDN + 6 GQA), tied `token_embd.weight` fallback, operator sequence, `GDN dtype = F32` lock, centered-logit parity rule, and Metal `seq0 -> seq1` barrier (`ENG-04`, `ENG-04b`).
+- [R2 `.uvocab` v1 binary format specification](uvocab-v1-format.md):
+  normative 256-byte header with `header_crc32`, sorted `(left_id, right_id, rank, merged_id)` merge table, static FNV-1a `piece_hash_table`, unified `canonical_vocab_sha256` framing, static NFC tables, fixed-capacity `&mut TokenizerScratch`, and Pass 0/1/2 streaming compiler (`ENG-03`, `ENG-05b`).
+- [R2 `unpolar-ffi` C-ABI specification](unpolar-ffi-abi.md):
+  canonical `UNPOLAR_STATUS_*` enum, `UnpolarByteSource` ownership, single-session `AtomicBool` lease, non-actor `CancelFlag`, runtime introspection for `PERF-08`, `SteadyStateArena` sizing formula, and `UnpolarReference.xcframework` packaging (`ENG-02`, `ENG-02a`, `ENG-04`, `ENG-04b`, `ENG-05`).
+- [R2 `PERF-13` engine matrix record JSON Schema](perf-matrix-record.schema.json):
+  normative schema for `PERF-13` / `HIST-01` measurement records including `worst_case_3x313_pl_p99_ms`, `model_load_warm_ms`/`cold_ms`, 7-phase `PhaseTimingsUs`, and `mtl_current_allocated_mib` (`PERF-R2-02`).
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the product's
   entries plus the pinned engine's, at most each profile's cap in MiB ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 - [`pico-t` quantization and Polish vocabulary benchmark schema](picot-benchmark-golden.schema.json):
