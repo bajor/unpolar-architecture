@@ -13,8 +13,8 @@ zero Apple/Safari/XPC/App-Group concepts and zero direct `ggml-sys` calls.
 ## 1. ABI handshake, status codes, and layout safety
 
 - **ABI version:** `#define UNPOLAR_FFI_ABI_VERSION 1u` returned by
-  `uint32_t unpolar_ffi_abi_version(void)`. Callers verify
-  `unpolar_ffi_abi_version() == UNPOLAR_FFI_ABI_VERSION` before creating any
+  `uint32_t unpolar_abi_version(void)`. Callers verify
+  `unpolar_abi_version() == UNPOLAR_FFI_ABI_VERSION` before creating any
   handle.
 - **`struct_size` extensibility:** Every config and output struct begins with
   `uint32_t struct_size;` initialized by the caller to `sizeof(Struct)`. Rust
@@ -115,7 +115,7 @@ guarded by an `AtomicBool` lease flag:
 
 | Function | Signature summary | Notes |
 | --- | --- | --- |
-| `unpolar_ffi_abi_version` | `() -> uint32_t` | Returns `UNPOLAR_FFI_ABI_VERSION` (`1`) |
+| `unpolar_abi_version` | `() -> uint32_t` | Returns `UNPOLAR_FFI_ABI_VERSION` (`1`) |
 | `unpolar_capabilities` | `(UnpolarCapabilities* out) -> UnpolarStatus` | Reports compiled backends, tokenizers, ISA dispatch |
 | `unpolar_tokenizer_create` | `(const UnpolarByteSource* src, const UnpolarTokenizerConfig* cfg, UnpolarTokenizer** out, char* err, size_t err_len) -> UnpolarStatus` | Maps `.uvocab` v1 read-only; zero heap DOM |
 | `unpolar_tokenizer_destroy` | `(UnpolarTokenizer* tok) -> void` | Idempotent on `NULL`; invokes `release_cb` if `MappedSlice` |
