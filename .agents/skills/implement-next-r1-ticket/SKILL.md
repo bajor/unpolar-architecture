@@ -12,9 +12,16 @@ description: >-
   docs/r1-delivery/HANDOFF.md for the next session, and finally syncs the card's
   Linear issue (workspace unpolar, team UNP). If a ticket hits an unresolvable wall
   or serious failure, aborts the ticket (never finishing or merging it) and marks STOP.
+  Communicates all session output in English.
 ---
 
 # Implement Next R1 Ticket
+
+**Session output language (mandatory):** Communicate all progress updates,
+status summaries, blockers, questions, walkthroughs, and handoff reports in
+**English** while executing this skill (overriding any user-global non-English
+chat language rule for this session so automated supervision and English
+repository workflows remain consistent).
 
 Execute **one** unfinished R1 ticket end-to-end per fresh session from the root of
 `unpolar-architecture` (which remains **permanently active** as the project-wide
