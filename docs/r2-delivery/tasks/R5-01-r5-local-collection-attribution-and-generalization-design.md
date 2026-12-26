@@ -56,19 +56,41 @@ starts.
        Group `Sensitive/` memory and disk cost bounded), and
      - the fine-tuning readiness threshold `M_min` (minimum complete pairs
        required before the UI readiness indicator lights up).
-3. **AI pair-to-question attribution contract (`ATTR-01`):**
+3. **Local teacher-model selection & AI pair-to-question attribution contract (`ATTR-01`, `LIC-01`):**
+   - Select and pin by exact revision and SHA-256 digest the default local
+     open-weights **labeling/verification teacher** model(s) (distinct from the
+     *distillation teacher* primary Mac model in
+     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model))
+     for `unpolar-post-training`, and register their weights as `approved` in
+     the [commercial-use register](../../14-licensing-strategy.md#commercial-use-register)
+     (`LIC-01`), explicitly verifying both commercial-use permission and that
+     the weights license permits using model outputs to label training data and
+     verify other models (zero output-training restriction).
    - Specify the auditable input/output contract, quarantine/drop rules for
      ambiguous or conflicting multi-question pairs, provenance fields
-     (`attribution_confidence`, `attribution_rationale`, `attribution_model`),
-     and golden EN+PL multi-question benchmark thresholds required in `R5-05`.
-4. **Generalization & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
+     (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
+     `attribution_model_digest`), strict `--local-only` flag semantics
+     (refusing any cloud backend), and golden EN+PL multi-question benchmark
+     thresholds required in `R5-05`.
+4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
      datasets (supplementing HateCheck EN+PL), register every selected dataset
      as `approved` in the
      [commercial-use register](../../14-licensing-strategy.md#commercial-use-register)
      (`LIC-01`), and define gated metrics (separation AUROC, balanced decision
      accuracy, ECE/Brier calibration), paired bootstrap confidence level, and
-     protected non-degradation margins required in `R5-06`.
+     protected non-degradation margins (`metric_verdict`: `noWorse` vs
+     `degraded`) required in `R5-06`.
+   - Define the formal **local teacher-model verification contract** inside
+     `MEAS-04`: exact evaluation inputs (held-out attributed user pairs +
+     sampled unseen-question EN+PL items), prompt rubric, temperature-0 /
+     statistical-margin repeatability protocol compatible with
+     [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md) (no
+     bit-identical inference assumption), pass/fail agreement and regression
+     thresholds, structured verdict (`teacher_verdict`: `pass` vs `failed` ->
+     `teacher_verification_failed` with reason codes and `teacher_model_digest`),
+     and the combined packaging rule (`metric_verdict == noWorse &&
+     teacher_verdict == pass`).
    - Specify the formal separation between R4 project releases (`ops/publish-run`,
      `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 external
      user-run mode (`local-training attribute` / `finetune-user` /

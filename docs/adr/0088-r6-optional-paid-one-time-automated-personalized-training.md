@@ -25,13 +25,18 @@ sketch sixth release, **R6**, strictly after R5:
   exclusive filters, or paywalled app capabilities.
 - **Local self-hosted teacher models for labeling and verification (zero data leakage):**
   to guarantee sensitive user posts and filter snapshots never leak to any
-  third-party LLM API, every R6 paid run must execute **local, self-hosted,
-  open-weights teacher models** (commercially licensed under `LIC-01`) inside
-  the same isolated, egress-blocked ephemeral compute worker for **both**
-  (1) **data labeling / pair-to-question attribution (`ATTR-01`)** and
-  (2) **verification of the fine-tuned candidate model** alongside
-  deterministic `MEAS-04` checks. Zero external third-party AI/LLM API calls
-  are permitted on user data in R6.
+  third-party LLM API, every R6 paid run executes the exact R5
+  `unpolar-post-training` pipeline in `--local-only` mode using **local,
+  self-hosted, open-weights labeling/verification teacher models** (distinct
+  from the *distillation teacher* primary Mac model in
+  [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model),
+  and approved under `LIC-01` including permission to use model outputs for
+  training and verifying other models) inside an isolated, default-deny
+  egress-restricted ephemeral compute worker for **both** (1) **data labeling /
+  pair-to-question attribution (`ATTR-01`)** and (2) **verification of the
+  fine-tuned candidate model** alongside metric-based (seeded) `MEAS-04`
+  checks. Zero external third-party AI/LLM API calls are permitted on user data
+  in R6.
 - **Sketch status:** R6 is intentionally recorded at sketch depth and blocked
   behind a hard pre-implementation owner design gate
   ([R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md))
@@ -82,27 +87,32 @@ sketch sixth release, **R6**, strictly after R5:
      [R6-01](../r2-delivery/tasks/R6-01-r6-design-gate-payment-rail-privacy-and-ephemeral-service.md).
 3. **Exact parity with the public Apache-2.0 R5 pipeline (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`) [user requirement, design choice].**
    - Every paid R6 run invokes the **exact same published Apache-2.0
-     `github.com/bajor/unpolar-post-training` R5 pipeline**
-     ([R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
+     `github.com/bajor/unpolar-post-training` R5 pipeline** in `--local-only`
+     mode (cloud backend flags disabled, pinned teacher model digest recorded
+     in the run report;
+     [R6-02](../r2-delivery/tasks/R6-02-r6-headless-containerized-r5-pipeline-parity.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)):
      1. input schema check (`r5-local-export.schema.json`) and **mandatory**
         `local-training scrub` (enforcing GDPR Art. 5(1)(c) data minimization
         on third-party post text before attribution or training, matching
         `REQ-PII-REDACTION`),
      2. **local self-hosted teacher-model data labeling / attribution
-        (`ATTR-01`, `R5-05`)**: runs strictly on pinned, locally hosted
-        open-weights teacher models (`LIC-01`) inside the isolated,
-        egress-blocked ephemeral worker — **zero external third-party LLM API
-        calls** are ever permitted on user posts or filter snapshots in R6,
+        (`ATTR-01`, `R5-05`)**: runs the R5 `--local-only` backend on pinned
+        open-weights labeling/verification teacher models (`LIC-01`, including
+        output-use approval for training) inside the isolated ephemeral worker
+        — **zero external third-party LLM API calls** are ever permitted on
+        user posts or filter snapshots in R6,
      3. dense-only Mac fine-tuning + calibration + iOS derivation
         ([ADR-0082](0082-dense-models-only-no-moe.md), `REQ-ONE-TRAINING`),
-     4. **mandatory local self-hosted teacher-model verification + multi-domain
-        generalization & anti-forgetting guard (`MEAS-04`, `R5-06`)**: verifies
-        the fine-tuned candidate against its original starting model using
-        deterministic held-out / multi-domain metrics **and** pinned local
-        self-hosted teacher models inside the same egress-blocked worker (zero
-        external LLM API calls) — refusing to deliver a degraded or unverified
-        model, and
+     4. **mandatory multi-domain generalization & local self-hosted
+        teacher-model verification (`MEAS-04`, `R5-06`)**: runs the exact R5
+        `local-training measure-generalization --local-only` gate combining
+        metric-based (seeded paired-bootstrap) held-out / multi-domain checks
+        (`metric_verdict`: `noWorse` vs `degraded`) **and** local self-hosted
+        labeling/verification teacher-model checks (`teacher_verdict`: `pass`
+        vs `failed` -> `teacher_verification_failed`, following the
+        post-[ADR-0083](0083-withdraw-deterministic-inference.md) protocol in
+        `R5-01`) — refusing to deliver unless **both** pass, and
      5. offline qualification via `decisions qualify` (`TOOL-01`).
    - Delivered personalized models pass the exact same on-device admission,
      Generalization Report display, atomic activation, and rollback path
@@ -134,10 +144,13 @@ sketch sixth release, **R6**, strictly after R5:
      imported, a personalized model stays in `Sensitive/` under `PRIV-03` and
      is removable via Settings model management.
    - Bundles travel over TLS 1.3 with SHA-256 digest verification, execute in
-     an isolated single-user, **egress-blocked** ephemeral compute job using
-     only **local self-hosted open-weights teacher models** for data labeling
-     and fine-tuned model verification (zero external third-party LLM API calls
-     so user data cannot leak), are **never** mixed with
+     an isolated single-user ephemeral compute job enforcing a **default-deny
+     outbound network policy** (allowlisting strictly the internal orchestrator
+     callback channel for progress/artifact return and, if `R6-01` selects a
+     two-stage Linux GPU + macOS topology, the authenticated per-job
+     inter-stage channel — zero public internet access and zero external
+     third-party LLM API calls) using only **local self-hosted open-weights
+     labeling/verification teacher models**, are **never** mixed with
      other users' data or R4 project training corpora, and follow strict
      bounded-ephemeral deletion (`EPH-01`): uploaded pairs, active filter
      snapshots, attributed intermediates, and temporary weights have **zero

@@ -85,16 +85,21 @@ data collection visible and exportable **only by the user**:
 4. **External AI pair-to-question attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
    - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
      ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)),
-     defaulting to a **local on-machine model backend** (with an explicit
-     privacy warning if the user opts into a cloud backend, and optional local
-     `local-training scrub` beforehand).
+     defaulting to a pinned **local on-machine open-weights teacher model**
+     (a *labeling/verification teacher* approved in `LIC-01` including output
+     use for training/verification — distinct from the *distillation teacher*
+     primary Mac model in [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)),
+     with a strict `--local-only` mode that disables any cloud backend and
+     records the teacher model digest in the report (DIY users may opt into a
+     cloud backend only via an explicit opt-in flag after a privacy warning,
+     with optional local `local-training scrub` beforehand).
    - Takes the user's exported `(disliked_post, random_previous_ok_post,
      active_filters_snapshot)` pairs, runs an auditable AI attribution step
      assigning each pair to the matching question(s) in its snapshot, outputs
      structured per-question pairs with attribution rationale/confidence, and
      explicitly quarantines or drops ambiguous/conflicting pairs instead of
      guessing silently.
-5. **Fine-tuning generalization & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) and R5 user-run scope [user requirement, design choice].**
+5. **Fine-tuning generalization, local teacher verification & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) and R5 user-run scope [user requirement, design choice].**
    - Lives in `github.com/bajor/unpolar-post-training`
      ([R5-06](../r2-delivery/tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)).
@@ -108,16 +113,26 @@ data collection visible and exportable **only by the user**:
    - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md)) fine-tuned
      externally on attributed user pairs is evaluated against its starting
      model across:
-     1. held-out attributed user pairs (strict zero-leakage group split), and
+     1. held-out attributed user pairs (strict zero-leakage group split),
      2. a multi-domain, unseen-question EN+PL generalization & retention suite
         approved in the [commercial-use register](../14-licensing-strategy.md#commercial-use-register)
         (beyond HateCheck alone), checking separation (AUROC), balanced
         decision accuracy, and calibration (ECE/Brier) via paired bootstrap
-        lower bounds.
-   - Emits a Generalization Report (`noWorse` vs `degraded` with per-slice
-     deltas) and refuses to package a model whose generalization degrades
-     beyond protected margins. A passing dense model is qualified by
-     `decisions qualify` and imported offline into the app via `BYOM-04`/`077`.
+        lower bounds (`metric_verdict`: `noWorse` vs `degraded`), and
+     3. **local open-weights teacher-model verification** (`teacher_verdict`:
+        `pass` vs `failed` with reason codes and post-[ADR-0083](0083-withdraw-deterministic-inference.md)
+        margin-tolerant protocol locked in `R5-01`), running locally on the
+        pinned `LIC-01`-approved labeling/verification teacher model to verify
+        candidate decision consistency and catch regressions on held-out user
+        pairs and sampled unseen-question items without sending user data to
+        any external LLM API.
+   - Emits a Generalization & Local-Teacher Verification Report recording the
+     pinned teacher model digest, per-slice metric deltas, `metric_verdict`,
+     and `teacher_verdict`, and refuses to package a model unless **both**
+     `metric_verdict == noWorse` and `teacher_verdict == pass` (emitting
+     `degraded` or `teacher_verification_failed`). A passing dense model is
+     qualified by `decisions qualify` and imported offline into the app via
+     `BYOM-04`/`077`.
 
 ## Consequences
 
