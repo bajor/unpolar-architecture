@@ -11,13 +11,13 @@ unpolar repository.
 
 Imported site documents, the site-document schema/validator/conformance
 fixtures (`SITE-02`, `REQ-IMPORTED-SITES`), the site-document engine,
-`documents/` and `plugins/youtube` are **deferred to R2+ (`ADR-0055`,
-`ADR-0062`, `ADR-0068`)** and must never be added in R1. No release has
+`documents/` and `plugins/youtube` are **deferred to R3 (`ADR-0055`,
+`ADR-0062`, `ADR-0068`, `ADR-0084`)** and must never be added in R1 or R2. No release has
 minus or collection controls (`ADR-0081`).
 
 ## Hard R1 Guardrails (NEVER VIOLATE)
 
-- **Zero R2+ scope in R1:** never add `SiteDocument` schemas, validators,
+- **Zero R3+ scope in R1/R2:** never add `SiteDocument` schemas, validators,
   engines, `documents/` or `plugins/youtube` in R1, and never add
   collection or minus controls in any release (`ADR-0081`).
 - **DOM knowledge only & zero consumer coupling:** a plugin exposes page
@@ -96,7 +96,7 @@ minus or collection controls (`ADR-0081`).
   - `.agents/skills/verify-sites-contract/SKILL.md` (`verify_sites_contract.py
     all`, task `036e`): **mandatory before every push** — checks contract
     `VERSION` parity, `SITE-01` `plugin.json` schema, `PURE-01` purity, R1 scope
-    (no R2 leaks / `LINT-01` suppressions), and zero consumer coupling.
+    (no R3+ leaks / `LINT-01` suppressions), and zero consumer coupling.
   - `.agents/skills/verify-performance-sync/SKILL.md`
     (`verify_performance_sync.py all --branch-safe` on feature branches; strict
     `verify_performance_sync.py all` on `main`, task `036d`): **mandatory before

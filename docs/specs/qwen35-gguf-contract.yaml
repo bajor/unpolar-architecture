@@ -7,6 +7,7 @@ schema_version: 1
 release: R2
 architecture: qwen35
 ggml_upstream_tag_pinned_through_eng05: b12110
+ggml_upstream_commit_verified: cd959bae99ff4bed22bef2604f45241c09bbb8c8  # [verified, ggml-org/llama.cpp tag b12110]
 
 # Per-tensor ggml_type block geometry matching upstream ggml.h at tag b12110 [verified].
 # Used by QuantFormat::checked_tensor_bytes(dims):
@@ -177,7 +178,7 @@ tensors:
       - "blk.{i}.ffn_gate.weight"
       - "blk.{i}.ffn_up.weight"
       - "blk.{i}.ffn_down.weight"
-    note: "Exact tensor names match llama.cpp b12110 convert_hf_to_gguf.py qwen35 Gated DeltaNet mapping; ENG-04 verifies every name against Remek/basal-omni-pico and pico-t GGUF headers and fails closed on missing or extra required weights."
+    note: "[verified against ggml-org/llama.cpp@b12110 commit cd959bae99ff4bed22bef2604f45241c09bbb8c8: src/models/qwen35.cpp and src/llama-arch.cpp] Exact tensor names match llama.cpp b12110 qwen35 Gated DeltaNet mapping; ENG-04 still verifies every name against Remek/basal-omni-pico and pico-t GGUF headers and fails closed on missing or extra required weights."
 
   gqa_layer_template:
     applies_to: [3, 7, 11, 15, 19, 23]
@@ -342,7 +343,7 @@ compute_scratch_reservation:
     max_options: 5
   reservation_sequence:
     - "1. Build dry-run dominant graph (QuestionGraph at n_tokens = n_ubatch, n_kv = n_ctx, max_options = 5; also check PrefillGraph at n_tokens = n_ubatch, n_kv = n_ctx and take the maximum)."
-    - "2. Query exact scratch bytes via ggml_backend_sched_reserve_size before calling verify_plan."
+    - "2. Query exact scratch bytes via ggml_backend_sched_reserve_size before calling verify_plan ([verified, ggml-org/llama.cpp@b12110 cd959bae99ff4bed22bef2604f45241c09bbb8c8: ggml/include/ggml-backend.h:357])."
     - "3. Pass measured compute_arena_bytes into unpolar_admission::verify_plan alongside integer steady_arena_bytes and CalibratedTcb."
     - "4. After PlanAdmission succeeds, call ggml_backend_sched_reserve once and freeze the scheduler (zero reallocations permitted during eval_item)."
   ggml_context_policy:

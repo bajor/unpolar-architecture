@@ -85,7 +85,7 @@ On battery over wireless debugging:
 
 - `build/perf/**` JSONL per attempt: device, OS build, artifact digest,
   settings, PID and start time, kernel peak, latencies, outputs-finite flag.
-- A Buildkite annotation table.
+- A GitHub Actions job summary table (`GITHUB_STEP_SUMMARY`, `ADR-0070`).
 - When a value will be used in `perf/budgets.yaml` or the ledger: a measurement
   record under `performance/measurements/` (outside read-only `docs/architecture/`),
   then a protected change.

@@ -9,12 +9,19 @@
 - **Plan card path validation:** checks every card path in
   `unpolar-performance/data/plan.json` against `unpolar-architecture`.
 - **YAML-to-HTML parity assertions:** parses
-  `docs/specs/budgets.example.yaml` with Ruby YAML and cross-checks
-  `storage_char_limit` (`1200`), `item_text_byte_cap` (`2400`),
+  `docs/specs/budgets.example.yaml`, `docs/specs/hardware-tcb.example.yaml`, and
+  `docs/specs/engine-perf-matrix.example.yaml` with Ruby YAML and cross-checks
+  R1 `storage_char_limit` (`1200`), `item_text_byte_cap` (`2400`),
   `questions_max_ios` (`3`), `questions_max_macos` (`9`), peak memory caps
-  (`130`, `730`), model file caps (`600`, `900`), and `item_latency_p95_max_ms`
-  (`5000`) against `src/*.html` and `data/charts.json`, rejecting known stale
-  wording (`item_text_byte_cap: 1400`, `wartość finalna pozostaje null`).
+  (`124`, `730`), model file caps (`572`, `858`), and `item_latency_p95_max_ms`
+  (`5000`), plus R2 `ios-decision` `real_load_gate_mib` (`115`),
+  `profile_cap_mib` (`124`), `jetsam_limit_mib` (`180`), `total_tcb_mib` (`44`),
+  `product_reserve_mib` (`2`), measured TCB sum (`41.61`), `macos-decision`
+  `total_tcb_mib` (`153.5`), `measured_iterations` (`N >= 20`), and
+  `PhaseTimingsUs` against `src/*.html` (`silnik-r2.html`,
+  `bezpieczenstwo-r2.html`) and `data/charts.json` (`arena-tcb-split`),
+  rejecting known stale wording (`item_text_byte_cap: 1400`,
+  `wartość finalna pozostaje null`, `unpolar_ffi_abi_version`).
 
 ## How to get to it (user POV)
 

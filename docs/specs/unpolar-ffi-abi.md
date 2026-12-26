@@ -198,11 +198,18 @@ steady_arena_bytes = align_up(
 )
 ```
 
-- **GGUF/ggml verification (`ENG-04`):** `conv_channels` (`d_inner + 2 *
-  group_count * d_state`) matches the convolved `attn_qkv` channel width in
-  [qwen35-gguf-contract.yaml](qwen35-gguf-contract.yaml) and must be
-  cross-checked in `ENG-04` against `llama.cpp b12110`'s `r` recurrent-state
-  tensor dimensions on `basal-omni-pico-Q8_0.gguf` and `pico-t`.
+- **GGUF/ggml verification (`[verified]` against `ggml-org/llama.cpp@b12110` commit
+  `cd959bae99ff4bed22bef2604f45241c09bbb8c8`):** `conv_channels` (`d_inner + 2 *
+  group_count * d_state`) matches `llama_hparams::n_embd_r()`
+  (`src/llama-hparams.cpp:229`: `(ssm_d_conv - 1) * (ssm_d_inner + 2 * ssm_n_group * ssm_d_state)`),
+  recurrent state size matches `llama_hparams::n_embd_s()`
+  (`src/llama-hparams.cpp:261`: `ssm_d_state * ssm_d_inner`), and all scheduler /
+  external-buffer symbols (`ggml_backend_sched_reserve_size`,
+  `ggml_backend_sched_reserve`, `ggml_backend_sched_get_buffer_size`,
+  `ggml_backend_sched_alloc_graph`, `ggml_backend_sched_reset`,
+  `ggml_backend_cpu_buffer_from_ptr`) are verified in
+  `ggml/include/ggml-backend.h`. `ENG-04` still checks concrete tensor shapes
+  against `basal-omni-pico-Q8_0.gguf` and `pico-t`.
 
 - **`slab_align` vs `tensor_align`:** `slab_align` aligns the contiguous slab
   backing allocation (`16,384 B` / `16 KiB` on Apple Silicon `aarch64`;

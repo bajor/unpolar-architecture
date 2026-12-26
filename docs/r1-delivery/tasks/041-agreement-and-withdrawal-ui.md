@@ -43,9 +43,9 @@ status: Planned
    subscription, in this and every later release (REQ-NO-COLLECTION,
    REQ-CONFIG-SYNC, REQ-FREE, [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Describe
    no marks, OK samples, redaction, personal models, exports or Premium as
-   features, now or later, and leave out the R2 features imported sites and
+   features, now or later, and leave out the R3 features imported sites and
    model import/rollback ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
-   decision 15). R1's agreement and AI notice truthfully describe local
+   decision 15, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)). R1's agreement and AI notice truthfully describe local
    inference on bundled defaults only; task 062 audits the completed texts.
 
 ## Verification and evidence
@@ -67,5 +67,5 @@ rendering blocks acceptance. Never auto-check, bundle extra agreements or fake c
 
 The app exposes the one required R1 local-inference agreement and withdrawal
 flow, whose texts state that unpolar collects nothing and has no paid
-features in any release and describe no R2 feature, and nothing reads or filters under
+features in any release and describe no R2/R3/R4 feature, and nothing reads or filters under
 missing, declined, outdated or withdrawn authorization.

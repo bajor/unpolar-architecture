@@ -7,10 +7,10 @@ status: Proposed
 **[user requirement, 2026-12-21 UTC]** No release exports, uploads or
 downloads anything: the app makes no network request for a dataset or a
 model, and a release file reaches it only when the user imports it
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). R1 has no import path; import ships in R2, which ships after R1
-and before the talk **[user requirement, 2026-12-17]**
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). R1 has no import path; R2 is engine-first before the June 2027 talk, and custom model import ships in R3 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
 [release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 **[design choice]** This is the authoritative release-file authentication
@@ -20,7 +20,10 @@ refines the [contracts](07-module-catalog-contracts.md), not the
 From R3 (after `BYOM-01`), the public host (`github.com/bajor/unpolar`,
 Apache-2.0) owns model import (`model-management`, including non-basal dense
 models per [section 36](36-custom-model-verification-and-import.md));
-from R4, `local-training` in `github.com/bajor/unpolar-training` trains,
+from R4, `local-training` in `github.com/bajor/unpolar-post-training`
+(canonically renamed from `unpolar-training`,
+[ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
+trains,
 signs and publishes the project's releases
 ([ADR-0036](adr/0036-separate-training-repository.md)); `unpolar-inference`
 publishes the versioned import/qualification contract and DecisionKit

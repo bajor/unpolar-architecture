@@ -94,7 +94,11 @@ no release captures, syncs or exports what the user browses or marks.
 
 ## Train, validate, activate and roll back
 
-1. **(R4, the project.)** The public framework `unpolar-training` reads only
+1. **(R4, the project.)** The public framework in
+   `github.com/bajor/unpolar-post-training` (canonically renamed from
+   `unpolar-training` per
+   [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
+   reads only
    approved, openly licensed public datasets at recorded revisions, scrubs
    them with `local-training scrub`
    ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora))
