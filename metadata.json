@@ -1,0 +1,62 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MARHPT1Y240YD8GQ13084NJ8",
+  "strategy": "manual-commit",
+  "branch": "docs/r2-parity-cleanup-and-b12110-proof",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "agents/unpolar-sites/AGENTS.md",
+    "agents/unpolar/.agents/skills/device-perf/SKILL.md",
+    "agents/unpolar/.agents/skills/model-artifact-check/SKILL.md",
+    "agents/unpolar/.agents/skills/perf-check/SKILL.md",
+    "agents/unpolar/AGENTS.md",
+    "docs/10-critical-data-flows.md",
+    "docs/32-secure-training-model-delivery.md",
+    "docs/34-inference-optimization.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/036g-sites-release-pipeline.md",
+    "docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md",
+    "docs/r1-delivery/tasks/066b-bdd-training-repository-and-pin.md",
+    "docs/r1-delivery/tasks/066b-training-repository-and-pin.md",
+    "docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md",
+    "docs/r1-delivery/tasks/066f-training-metrics-history.md",
+    "docs/r1-delivery/tasks/066h-bdd-training-performance-report-skill.md",
+    "docs/r1-delivery/tasks/066h-training-performance-report-skill.md",
+    "docs/r1-delivery/tasks/066j-training-performance-sync-skill.md",
+    "docs/r1-delivery/tasks/071-ios-default-derivation.md",
+    "docs/r1-delivery/tasks/078d-training-takes-each-engine-release.md",
+    "docs/specs/qwen35-gguf-contract.yaml",
+    "docs/specs/unpolar-ffi-abi.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 66863,
+    "cache_read_tokens": 433568,
+    "output_tokens": 2491,
+    "api_call_count": 7
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
