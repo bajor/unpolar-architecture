@@ -1,0 +1,193 @@
+# Reference GitHub Actions CI & Nightly workflow for github.com/bajor/unpolar-inference (R2).
+# Enforces PR Stage B + Nightly correctness-first verification (BUILD-01, FORM-01,
+# FORM-02, DEAD-01, PERF-13, TCB-01; ADR-0074, ADR-0076, ADR-0080, ADR-0084, ADR-0085).
+# CI-01: Every third-party action MUST be pinned to a full 40-character commit SHA.
+# Hosted macOS concurrency stays <= 2 concurrent macos-26 jobs (under the 5-job cap).
+name: Inference CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "perf/**"
+      - "bump/**"
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  UNPOLAR_RELEASE: R2
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-check-and-unit:
+    name: "Linux check, clippy, unit tests, and portability (BUILD-01 PURE-01 TYPE-01 TEST-01)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Declarative build config and FFI header diff check
+        run: |
+          cargo xtask check-config
+          cargo xtask check-ffi-header
+      - name: Strict workspace clippy, unit tests, and Linux target check
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo check --target x86_64-unknown-linux-gnu
+
+  linux-formal-kani-miri:
+    name: "Linux formal verification: parametric Kani, Miri, and 250k cargo-fuzz (FORM-02)"
+    needs: [linux-check-and-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Parametric small-N Kani proofs (30-min hang guard per invocation)
+        run: |
+          timeout 30m cargo kani -p unpolar-core -p unpolar-admission
+          timeout 30m cargo kani -p unpolar-ffi --no-default-features
+          timeout 30m cargo kani -p unpolar-tokenizer --features kani-layout
+      - name: Miri UB check on pure Rust slices and aligned buffers
+        run: cargo +nightly miri test -p unpolar-core -p unpolar-admission -p unpolar-tokenizer
+      - name: Committed 250k cargo-fuzz corpus and BPE differential fuzzing
+        run: cargo xtask check-fuzz --runs 250000
+
+  linux-asan-ubsan:
+    name: "Linux ASan + UBSan over ggml-sys (CPU) and C unpolar-ffi harness (FORM-02)"
+    needs: [linux-check-and-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CC: clang
+      CXX: clang++
+      CFLAGS: "-fsanitize=address,undefined -fno-omit-frame-pointer"
+      CXXFLAGS: "-fsanitize=address,undefined -fno-omit-frame-pointer"
+      RUSTFLAGS: "-Z sanitizer=address"
+      ASAN_OPTIONS: "detect_leaks=1:strict_string_checks=1:abort_on_error=1"
+      UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build and run ggml-sys (CPU) + C unpolar-ffi harness without global-tracking-alloc
+        run: |
+          # Deliberately omit `global-tracking-alloc` so ASan intercepts every allocation cleanly.
+          cargo +nightly test --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
+          cargo xtask run-c-ffi-harness --sanitizer asan-ubsan
+
+  linux-tsan:
+    name: "Linux TSan over ggml-sys (CPU) and C unpolar-ffi harness (FORM-02)"
+    needs: [linux-check-and-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CC: clang
+      CXX: clang++
+      CFLAGS: "-fsanitize=thread -fno-omit-frame-pointer"
+      CXXFLAGS: "-fsanitize=thread -fno-omit-frame-pointer"
+      RUSTFLAGS: "-Z sanitizer=thread"
+      TSAN_OPTIONS: "halt_on_error=1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build and run ggml-sys (CPU) + C unpolar-ffi harness under TSan (-Z build-std + rust-src)
+        run: |
+          rustup component add rust-src --toolchain nightly
+          cargo +nightly test -Z build-std --target x86_64-unknown-linux-gnu -p unpolar-ffi --no-default-features --features cpu-backend
+          cargo xtask run-c-ffi-harness --sanitizer tsan
+
+  macos-build-and-swift-sanitizers:
+    name: "macOS XCFrameworks, BUILD-01, Swift ASan/TSan, FORM-01 TLC, DEAD-01 Periphery"
+    needs: [linux-check-and-unit]
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build UnpolarEngine.xcframework and UnpolarReference.xcframework (BUILD-01)
+        run: |
+          cargo xtask build --config ios-decision
+          cargo xtask build --config macos-decision
+          cargo xtask build --config macos-cpu-ref
+          cargo xtask assemble-xcframework --all
+          cargo xtask verify-artifact --all
+      - name: DecisionKit Swift ASan and TSan suites (FORM-02)
+        run: |
+          swift test --package-path DecisionKit --sanitize=address
+          swift test --package-path DecisionKit --sanitize=thread
+      - name: FORM-01 TLC model check (EngineSessionIsolation.tla)
+        run: cargo xtask check-tla --spec formal/tla/EngineSessionIsolation.tla
+      - name: DEAD-01 whole-repo Periphery Swift dead-code scan
+        run: cargo xtask check-dead-code --periphery
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: macos-build-artifacts-${{ github.sha }}
+          path: |
+            build/xcframework/build-envelope.json
+            build/formal/**/*
+
+  device-lab-perf-tcb:
+    name: "Device-lab physical PERF-13 matrix and blocking TCB-01"
+    needs: [linux-check-and-unit, macos-build-and-swift-sanitizers]
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' ||
+      startsWith(github.ref, 'refs/heads/perf/') ||
+      startsWith(github.ref, 'refs/heads/bump/')
+    runs-on: [self-hosted, macOS, ARM64, device-lab]
+    concurrency:
+      group: device-lab-inference-matrix
+      cancel-in-progress: false
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run PERF-13 matrix and blocking TCB-01 on floor-mobile and floor-mac
+        run: |
+          tools/device-lock acquire --device floor-mobile --device floor-mac -- sh -c '
+            cargo xtask perf-matrix run --release R2 &&
+            cargo xtask perf-matrix compare --enforce-tcb01
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: device-lab-perf-matrix-${{ github.sha }}
+          path: build/perf-matrix/**/*
+
+  ci-gate:
+    name: "ci-gate"
+    if: always()
+    needs:
+      - linux-check-and-unit
+      - linux-formal-kani-miri
+      - linux-asan-ubsan
+      - linux-tsan
+      - macos-build-and-swift-sanitizers
+      - device-lab-perf-tcb
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all required and selected jobs succeeded
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          bad = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
+          if bad:
+              print(f"ci-gate failed: {bad}", file=sys.stderr)
+              sys.exit(1)
+          if needs["linux-check-and-unit"]["result"] != "success":
+              print("ci-gate failed: linux-check-and-unit did not succeed", file=sys.stderr)
+              sys.exit(1)
+          print("ci-gate passed.")
+          PY

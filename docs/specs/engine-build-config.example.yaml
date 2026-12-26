@@ -16,8 +16,10 @@ release: R2
 # from scratch remain forbidden.
 # Linkage audit split (ADR-0085):
 # - `required_symbols` / `forbidden_symbols` (`nm`) inspect pre-strip static `.a`
-#   archives and unstripped test-linked images (exact C-API prefixes such as
-#   `_llama_model_`, never bare `llama` so Rust `LlamaBpe` does not false-positive).
+#   archives and unstripped test-linked images. All entries use unprefixed C API
+#   names (`llama_model_`, `ggml_backend_blas_init`); `cargo xtask verify-artifact`
+#   strips a leading `_` on Mach-O before matching (never bare `llama`, so Rust
+#   `LlamaBpe` does not false-positive).
 # - `required_links` / `forbidden_links` (`otool -L`, `dumpbin`, `ldd`) inspect
 #   linked Mach-O/PE/ELF images (CLI binaries, test-linked images, and final
 #   `.appex`/`.app`/XPC binaries; `LlamaRuntime` forbidden from >= ENG-05).
@@ -25,9 +27,19 @@ ggml:
   sys_crate: crates/ggml-sys
   upstream_repo: "https://github.com/ggml-org/llama.cpp"
   upstream_subdir: "ggml"
-  upstream_tag: "<pinned llama.cpp tag, e.g. b12110+>"
+  upstream_tag: "b12110"  # pinned strictly to b12110 through ENG-05 parity sign-off; later bumps require POL-01
   source_sha256: "<SHA-256 of the ggml/ source subtree>"
   patches: []  # POL-01 protected list of {path, sha256, upstream_pr} (ADR-0084); empty by default
+
+toolchain:
+  msrv: "1.82.0"
+  rust_edition: "2021"
+  cargo_resolver: "2"
+  release_panic: abort
+  test_panic: unwind  # keeps proptest panic catching and #[should_panic] working in dev/test
+  ios_deployment_target: "26.0"
+  macos_deployment_target: "26.0"
+  global_tracking_alloc_rule: "enabled only by the top-level FFI staticlib/cdylib or bench binary (never library crates, avoiding E0152)"
 
 # PURE-01 enforcement for the Rust core (extended in verify_inference_contract.py
 # and tools/lib/source_checks.py in ENG-02) and flat C-ABI FFI safety contract.
@@ -47,37 +59,44 @@ rust_pure_core_policy:
     - std::thread
 
 ffi_contract:
+  spec: docs/specs/unpolar-ffi-abi.md
   abi: extern-c
   abi_version_fn: unpolar_abi_version
   capabilities_fn: unpolar_capabilities
+  runtime_info_fn: unpolar_engine_runtime_info  # PERF-08 runtime introspection
   struct_size_versioning: true  # caller sets sizeof(Struct); reject < BASE_SIZE with UNPOLAR_STATUS_ABI_MISMATCH
   opaque_handles: [UnpolarTokenizer, UnpolarEngine, UnpolarSession]
-  status_codes: [OK, INVALID_ARG, OOM, BACKEND, CANCELLED, DIRTY_SESSION, ABI_MISMATCH, UNKNOWN]
+  status_prefix: UNPOLAR_STATUS_  # UNPOLAR_ERR_* is forbidden
+  status_codes: [OK, INVALID_ARG, OOM, BACKEND, CANCELLED, DIRTY_SESSION, ABI_MISMATCH, PROMPT_TOO_LONG, ADMISSION_REJECTED, VOCAB_MISMATCH, BUSY, UNKNOWN]
   header_diff_gate: "cargo xtask check-ffi-header"
   compile_time_layout_asserts: true
   byte_source_variants: [PathUtf8, PosixFd, Win32Handle, MappedSlice]
   caller_error_buffer_required: true  # shared static error buffers forbidden (ADR-0085)
-  cancel_flag_supported: true  # const uint8_t* read via AtomicU8::load(Acquire)
+  cancel_flag_supported: true  # const uint8_t* read via AtomicU8::load(Acquire); held outside Swift actor
   cpp_try_catch_required: true
-  rust_panic_strategy: abort
+  rust_panic_strategy: abort  # [profile.release] only; [profile.dev]/[profile.test] keep unwind
   fallible_alloc_required: true
   single_package_feature_isolation: true  # `cargo build -p <pkg> --no-default-features`
 
 uvocab_contract:
+  spec: docs/specs/uvocab-v1-format.md
   format_version: 1
   header_bytes: 256
+  header_crc32_in_reserved: true
   header_includes_normalizer_and_flags: true
+  merges_layout: sorted-u32-tuples  # (left_id, right_id, rank, merged_id) for 0-alloc O(log M) binary search
   load_mode: mmap-binary
   forbid_json_dom_parse: true
-  streaming_compiler_algorithm: two-pass-mmap
+  streaming_compiler_algorithm: pass0-id-scan-two-pass-mmap
   streaming_compiler_max_ram_mib: 16
   compile_locations:
+    - tools-repo-fetch-artifact  # `decisions compile-uvocab` for bundled defaults (ENG-05b)
     - decisions-qualify-cli
     - containing-app-model-preparation
 
 # Cross-platform embedded Rust profile (reusable for iOS and future Android mobile; ADR-0085).
 embedded_profile:
-  global_allocator: TrackingSystemAlloc  # feature-gated `global-tracking-alloc`; TLS per-thread; hard-fail in tests/TCB-01, true fail-open + diagnostic counter in prod (ADR-0085)
+  global_allocator: TrackingSystemAlloc  # feature-gated `global-tracking-alloc`; stable zero-alloc `thread_local! { static HOT_PATH_DEPTH: Cell<u32> = const { Cell::new(0) }; }` (never nightly `#[thread_local]`); hard-fail at HotPathGuard::drop in tests/TCB-01, true fail-open + diagnostic counter in prod (ADR-0085)
   opt_level: s
   lto: true
   codegen_units: 1
@@ -104,12 +123,13 @@ embedded_profile:
 static_arena_and_formal_policy:
   static_arena_required: true
   static_arena_domains: [steady_state_arena, frozen_compute_scratch]
+  compute_scratch_dry_run_before_verify: true  # dry-run ggml_backend_sched_reserve_size on dominant QuestionGraph before verify_plan
   plan_validator_fn: unpolar_core::plan_validator::verify_arena_layout
   profile_policy_fn: unpolar_admission::verify_profile_policy
   type_level_design_required: true  # ENG-02a: AdmittedModel -> VerifiedPlan -> owning BoundArena, EngineSession<E, Idle|Prefilled|Dirty>, validated newtypes/ADTs (ADR-0084, ADR-0085)
   zero_alloc_hot_path: true
-  native_alloc_stability_check: true  # OS-scoped MemoryTelemetry adapter; Darwin: malloc_get_all_zones + linear slope iter 10..100..200 (ADR-0085)
-  correctness_first_ci: true  # parametric small-N Kani (30 min hang guard) + Miri + 250k cargo-fuzz + ASan/UBSan/TSan + TLA+ on PR Stage B (ADR-0084, ADR-0085)
+  native_alloc_stability_check: true  # OS-scoped MemoryTelemetry adapter; Darwin: malloc_get_all_zones + bounded iter 10->100->200 delta check (ADR-0085)
+  correctness_first_ci: true  # parametric small-N Kani (formal/kani/**, 30 min hang guard) + Miri + 250k cargo-fuzz + split ASan+UBSan / TSan (-Z build-std) on ubuntu-latest + Swift sanitizers on macos-26 + TLA+ on PR Stage B (docs/specs/inference-ci.example.yml)
   hardware_tcb_manifest: contract/hardware-tcb.yaml  # sole home of profile_cap_mib (124.00) and real_load_gate_mib (115.00)
   formal_gates:
     - FORM-01  # TLA+ / TLC via /statechart (EngineSessionIsolation.tla)
@@ -126,10 +146,10 @@ profiles:
     abi: c-abi
     swift_wrapper: DecisionKit
     packaging:
-      archive_merge_tool: "libtool -static"
+      archive_merge_tool: "libtool -static (with cargo static:-bundle for libggml*.a, preventing duplicate ggml_* symbols)"
       xcframework_assembler: "cargo xtask assemble-xcframework"
       swiftpm_linker_settings: ["c++", "Accelerate", "Foundation"]
-      symbol_hiding_during_coexistence: "ld -r -exported_symbol _unpolar_*"
+      coexistence_isolation: disjoint-macho-targets-only  # never link LlamaRuntime and UnpolarEngine in one Mach-O (ld -r cannot hide ObjC classes)
     cpu_isa:
       baseline: "armv8.2-a+dotprod"
       ggml_native: false
@@ -137,7 +157,7 @@ profiles:
     backends:
       enabled:
         - name: backend-ggml-cpu
-          options: { blas: apple-accelerate }
+          options: { blas: apple-accelerate }  # required_links Accelerate + required_symbols ggml_backend_blas_init apply iff options.blas == apple-accelerate (O07-safe)
       optional_adapters:
         - name: backend-coreml-ane
           activation_release: R3
@@ -154,11 +174,11 @@ profiles:
         - cuda
         - cublas
       forbidden_symbols:
-        - _llama_model_
-        - _llama_init_
-        - _llama_decode
-        - _llama_vocab_
-        - _ggml_backend_metal_
+        - llama_model_
+        - llama_init_
+        - llama_decode
+        - llama_vocab_
+        - ggml_backend_metal_
     tokenizers:
       engines:
         - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R3/R4 (ADR-0084)
@@ -198,13 +218,15 @@ profiles:
     abi: c-abi
     swift_wrapper: DecisionKit
     packaging:
-      archive_merge_tool: "libtool -static"
+      archive_merge_tool: "libtool -static (with cargo static:-bundle for libggml*.a)"
       xcframework_assembler: "cargo xtask assemble-xcframework"
       swiftpm_linker_settings: ["c++", "Accelerate", "Foundation", "Metal", "MetalKit"]
       ggml_metal_embed_library: true
+      plan_b_precompiled_metal_bytecode: configurable  # 069p fallback: newLibraryWithData: C byte array, 0 .metallib
+      gpu_time_fallback: mtl_command_buffer_timestamps  # 069p fallback when TASK_POWER_INFO_V2 == 0
       ggml_metal_shader_debug: false
       autoreleasepool_eval_boundary: true
-      symbol_hiding_during_coexistence: "ld -r -exported_symbol _unpolar_*"
+      coexistence_isolation: disjoint-macho-targets-only  # never link LlamaRuntime and UnpolarEngine in one Mach-O
     cpu_isa:
       baseline: "armv8.2-a+dotprod"
       ggml_native: false
@@ -230,10 +252,10 @@ profiles:
         - cuda
         - cublas
       forbidden_symbols:
-        - _llama_model_
-        - _llama_init_
-        - _llama_decode
-        - _llama_vocab_
+        - llama_model_
+        - llama_init_
+        - llama_decode
+        - llama_vocab_
     tokenizers:
       engines:
         - tok-bpe-bytelevel
@@ -264,10 +286,12 @@ profiles:
     target_triples:
       - aarch64-apple-darwin
     ci_runner: macos-26
-    artifact_kind: staticlib-and-cli
+    artifact_kind: xcframework-and-cli  # UnpolarReference.xcframework (separate C module, GGML_METAL=OFF) for headless macos-26 CI decisions-reference + bench/
     abi: c-abi
     packaging:
-      archive_merge_tool: "libtool -static"
+      archive_merge_tool: "libtool -static (with cargo static:-bundle for libggml*.a)"
+      xcframework_assembler: "cargo xtask assemble-xcframework --profile macos-cpu-ref"
+      xcframework_name: UnpolarReference.xcframework
       swiftpm_linker_settings: ["c++", "Accelerate", "Foundation"]
     cpu_isa:
       baseline: "armv8.2-a+dotprod"
@@ -288,11 +312,11 @@ profiles:
         - MetalKit
         - cuda
       forbidden_symbols:
-        - _llama_model_
-        - _llama_init_
-        - _llama_decode
-        - _llama_vocab_
-        - _ggml_backend_metal_
+        - llama_model_
+        - llama_init_
+        - llama_decode
+        - llama_vocab_
+        - ggml_backend_metal_
     tokenizers:
       engines:
         - tok-bpe-bytelevel
@@ -341,12 +365,15 @@ profiles:
       required_symbols:
         - ggml_backend_cuda_init
       forbidden_links:
-        - libllama
+        - llama.dll
+        - llama.lib
         - Metal
         - MetalKit
       forbidden_symbols:
-        - _llama_model_
-        - _llama_decode
+        - llama_model_
+        - llama_init_
+        - llama_decode
+        - llama_vocab_
     tokenizers:
       engines:
         - tok-bpe-bytelevel
@@ -396,8 +423,10 @@ profiles:
         - Metal
         - MetalKit
       forbidden_symbols:
-        - _llama_model_
-        - _llama_decode
+        - llama_model_
+        - llama_init_
+        - llama_decode
+        - llama_vocab_
     tokenizers:
       engines:
         - tok-bpe-bytelevel

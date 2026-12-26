@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-R4-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04", "ENG-05", "BYOM-05"]
+depends_on: ["ENG-04b", "ENG-05b", "BYOM-05", "ANE-01", "082a", "FV-04"]
 owner_gate: false
 status: Deferred
 release: R4
@@ -28,7 +28,9 @@ toolchains before the June 2027 talk.
 
 - [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)
 - [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
-- [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
+- [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md),
+  [ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md), and
+  [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md)
 - [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml)
 - [engine-perf-matrix.example.yaml](../../specs/engine-perf-matrix.example.yaml)
 
@@ -60,5 +62,6 @@ toolchains before the June 2027 talk.
 
 ## Stop conditions
 
-Do not start before R2 completes (`ENG-04`, `ENG-05`) and R4 begins. Never
-start a RunPod pod without an owner-approved GPU-hour budget.
+Do not start before R2 (`ENG-04b`, `ENG-05b`) and R3 (`BYOM-05`, `ANE-01`,
+`082a`, `FV-04`) complete and R4 begins. Never start a RunPod pod without an
+owner-approved GPU-hour budget.
