@@ -59,9 +59,9 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
    - **Shared local self-hosted open-weights teacher pins (mandatory, zero data
      leakage):** adopt the **exact same single shared release-manifest pins**
      defined in `R5-01` for `labeling_teacher` (data labeling / `ATTR-01`) and
-     distinct-family `verification_teacher` (always-local candidate
-     verification alongside metric-based seeded `MEAS-04` checks — both
-     distinct from the *distillation teacher* primary Mac model in
+     `verification_teacher` (distinct-family per `R5-01`, always-local
+     candidate verification alongside metric-based seeded `MEAS-04` checks —
+     both distinct from the *distillation teacher* primary Mac model in
      [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
      any teacher upgrade approved in `R6-01` updates that single shared
      `unpolar-post-training` release-manifest pin so free DIY R5 `--local-only`

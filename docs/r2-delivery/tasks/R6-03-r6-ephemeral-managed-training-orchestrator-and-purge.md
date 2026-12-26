@@ -51,7 +51,7 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      runner (`--local-only`) from `github.com/bajor/unpolar-post-training` with
      mandatory `local-training scrub` and the complete `R6-01` digest-verified
      pre-staged artifact set (starting dense base weights, shared-pin `LIC-01`
-     `labeling_teacher` and distinct-family `verification_teacher` weights,
+     `labeling_teacher` and `verification_teacher` weights (per `R5-01`),
      `MEAS-04` evaluation suites, `decisions qualify` binary, and pinned
      `scrub` redaction config + pre-installed OS NaturalLanguage assets with
      zero `NLTagger.requestAssets` calls at job time — sealed in the worker
@@ -81,11 +81,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
     self-hosted teacher models (labeling + fine-tuned model verification) and
     delivers a digest-verified dense bundle + Generalization & Local-Teacher
     Verification Report.
-  - **B2.** Seeded `meas04_degraded`, `teacher_verification_failed`, or
-    `meas04_and_teacher_failed` failure withholds the model, triggers the
-    `R6-01` refund/credit path, and purges all uploaded/intermediate data;
-    mid-run GDPR Art. 7(3) cancellation aborts execution and triggers the same
-    purge.
+  - **B2.** Seeded `meas04_degraded`, `teacher_verification_failed`,
+    `meas04_and_teacher_failed`, or `fixture: true` report/bundle is refused
+    for delivery, triggers the `R6-01` refund/credit path, and purges all
+    uploaded/intermediate data; mid-run GDPR Art. 7(3) cancellation aborts
+    execution and triggers the same purge.
   - **B3.** Cross-job isolation and egress-allowlist tests prove job B cannot
     observe any byte from job A (including across macOS host reset if used),
     prove the compute worker's default-deny firewall blocks every outbound
@@ -95,8 +95,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
     post-TTL storage scans find zero surviving export pairs, filter snapshots,
     or intermediate weights (`EPH-01`).
   - **B4.** Zero subscription APIs or persistent account requirements exist,
-    this repository is Apache-2.0, and `github.com/bajor/unpolar` has zero
-    compile/build dependency on it (`OSS-01`).
+    this repository is Apache-2.0, `github.com/bajor/unpolar` has zero
+    compile/build dependency on it (`OSS-01`), and `LIC-01` verifies the pinned
+    runner image's teacher digests against `unpolar-post-training`'s single
+    `licenses.yaml` register and release-manifest pins (rejecting any
+    mismatched or unapproved teacher digest).
 
 ## Stop conditions
 
