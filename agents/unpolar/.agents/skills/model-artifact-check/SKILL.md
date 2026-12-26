@@ -10,7 +10,7 @@ section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
 `29-device-performance.md` sections 29.3 and 29.4. The R1 `make` targets
 (`check-models`, `check-conformance`, `check-artifact`, `model-size-built`) are
 delivered in R1 cards `071a` and `072a` (`make artifact-load-delta` and the
-`unpolar-model-artifact` GitHub Actions workflow activate in R2/R3, ADR-0070). The checks are the inference
+`unpolar-model-artifact` GitHub Actions workflow activate in R2+, ADR-0070). The checks are the inference
 repository's (ADR-0037): `check-models`, `check-conformance` and
 `check-artifact` run `decisions check` from the tag `Package.resolved` pins and
 never reimplement it.
@@ -25,19 +25,22 @@ never reimplement it.
    (REQ-BASAL-MODELS).
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
-3. `ios-decision`, `pico-t`: in R1, produced by weight-preserving post-training
-   in `github.com/bajor/unpolar-post-training` (`071c`/`071d`, ADR-0077;
-   verified by `decisions check` from `github.com/bajor/unpolar-inference`,
-   ADR-0055, task `071e`), against the pinned import contract (from R4,
-   `local-training derive` in `github.com/bajor/unpolar-post-training` derives
-   iOS variants from trained Mac primaries, ADR-0081, ADR-0084). It applies the
-   deterministic, corpus-free, BPE-merge-closed Polish + English balanced trim
-   (section 8.10): keeps all byte tokens, every format-2 code as a single token,
-   the chat template's control tokens, and a balanced Polish + English
-   Latin-script vocabulary up to the 40,000-token (`<= 572 MiB`, ADR-0072)
-   budget with every token and merge on each kept token's merge chain, drops the
-   other embedding rows and merges, and quantizes single-step BF16 -> `Q4_K_M`
-   (or `Q5_K_M`/`Q8_0` comparison variants).
+3. `ios-decision`, `pico-t`: in R1, initially produced as `Q8_0` (same quant as
+   its parent) by `decisions derive` in `github.com/bajor/unpolar-inference`
+   (`071`/`071b`, ADR-0055, ADR-0072), then upgraded in late R1
+   (`071c`/`071d`/`071g`, ADR-0077) to weight-preserving single-step BF16 ->
+   `Q4_K_M` (or `Q5_K_M`/`Q8_0` comparison variants) produced in
+   `github.com/bajor/unpolar-post-training` and verified by `decisions check`
+   from `github.com/bajor/unpolar-inference` (`071e`), against the pinned import
+   contract (from R4, `local-training derive` in
+   `github.com/bajor/unpolar-post-training` derives iOS variants from trained
+   Mac primaries, ADR-0081, ADR-0084). It applies the deterministic,
+   corpus-free, BPE-merge-closed Polish + English balanced trim (section 8.10):
+   keeps all byte tokens, every format-2 code as a single token, the chat
+   template's control tokens, and a balanced Polish + English Latin-script
+   vocabulary up to the 40,000-token (`<= 572 MiB`, ADR-0072) budget with every
+   token and merge on each kept token's merge chain, and drops the other
+   embedding rows and merges.
 4. `ios-decision`, student: pico's architecture with fewer layers and the
    trimmed tokenizer, distilled only on answers of the shipped primary tuple.
 5. No file or manifest carries a category head, a question list or prompt text

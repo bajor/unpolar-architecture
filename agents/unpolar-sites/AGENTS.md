@@ -18,7 +18,7 @@ minus or collection controls (`ADR-0081`).
 ## Hard R1 Guardrails (NEVER VIOLATE)
 
 - **Zero R3+ scope in R1/R2:** never add `SiteDocument` schemas, validators,
-  engines, `documents/` or `plugins/youtube` in R1, and never add
+  engines, `documents/` or `plugins/youtube` in R1 or R2, and never add
   collection or minus controls in any release (`ADR-0081`).
 - **DOM knowledge only & zero consumer coupling:** a plugin exposes page
   matching, item discovery, bounded text-source extraction, identity/revision,

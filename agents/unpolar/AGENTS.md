@@ -45,11 +45,13 @@ REL-01; never import later-release modules to implement an earlier milestone.
   run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
 - Only the Mac model is trained, and not before R4 (in `github.com/bajor/unpolar-post-training`,
   never in this repository, ADR-0036, ADR-0077, ADR-0081, ADR-0084). In R1, the
-  weight-preserving stock iOS vocabulary trim and quantization (`pico-t`) are
-  produced by `github.com/bajor/unpolar-post-training` (`071c`/`071d`) and
-  verified by `github.com/bajor/unpolar-inference` (ADR-0055, ADR-0077); from R4,
-  `local-training derive` derives iOS models from trained Mac primaries.
-  Never add a separate iOS training path.
+  initial stock iOS vocabulary trim (`pico-t` `Q8_0`) is produced by `decisions
+  derive` in `github.com/bajor/unpolar-inference` (`071`/`071b`, ADR-0055,
+  ADR-0072), and in late R1 (`071c`/`071d`/`071g`, ADR-0077) the weight-preserving
+  single-step BF16 -> `Q4_K_M` `pico-t` is produced by
+  `github.com/bajor/unpolar-post-training` and verified by
+  `github.com/bajor/unpolar-inference`; from R4, `local-training derive` derives
+  iOS models from trained Mac primaries. Never add a separate iOS training path.
 - A release may carry a measurement record for a model the training pipeline
   trained (architecture section 8.9, ADR-0047). Show it, and show a model
   without one as not measured. A record may hold a comparison with earlier

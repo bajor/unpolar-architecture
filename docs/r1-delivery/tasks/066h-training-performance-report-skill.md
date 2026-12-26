@@ -51,7 +51,9 @@ this one.
 2. Its doctor checks this repository's origin, the `unpolar-performance` checkout and its push access, and prints the next range for
    `unpolar-post-training`.
 3. Training metrics: its records are the ones P01a's check maps to
-   `unpolar-post-training`. Record every value of every entry the range added to
+   `unpolar-post-training` (once step 1 registers that canonical slug in
+   `unpolar-performance/scripts/report_schema.py`). Record every value of every
+   entry the range added to
    `docs/measurements/history/` ([task
    066f](066f-training-metrics-history.md)): the wall time and peak memory
    of `derive` and `check`, the sizes of what `package` writes, the MODEL-05
