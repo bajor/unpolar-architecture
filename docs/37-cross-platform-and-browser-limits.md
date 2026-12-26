@@ -23,31 +23,38 @@ is blocked behind the hard owner design & limits gate
 
 ## 37.1 Most popular OS × browser combinations (late-2026 evidence)
 
-**[verified 2026-12-26]** Market share evidence from StatCounter Global Stats
-(worldwide, Europe, and Poland — matching unpolar's EN+PL baseline) and Steam
-Hardware Survey late-2026 data establishes the priority order for R3:
+**[assumption — indicative late-2026 ranges to be pinned with exact monthly
+snapshot exports in `R3-01` under `docs/measurements/`]** Market share
+directions from [StatCounter Global Stats](https://gs.statcounter.com/)
+(worldwide, Europe, and Poland — matching unpolar's EN+PL baseline; accessed
+2026-12-26) and the [Steam Hardware & Software Survey](https://store.steampowered.com/hwsurvey/)
+(accessed 2026-12-26) establish the initial priority order for R3:
 
-- **Desktop OS share (StatCounter WW late 2026):** Windows **~76%**, macOS
-  **~15–16%**, Linux **~4–6%**, ChromeOS ~1.5–2%. Within Windows desktop (Steam
-  Hardware Survey late 2026), Windows 11 64-bit leads (~73% of Steam OS share),
-  16 GB RAM (~41%) and 32 GB RAM (~37%) dominate, and GPU vendors split roughly
-  NVIDIA ~72–73%, AMD ~19%, Intel ~8%.
-- **Desktop browser share (StatCounter late 2026):**
-  - Worldwide: Chrome **~65–70%**, Safari **~8–16%**, Edge **~5–14%**, Firefox
-    **~2.5–6%**.
-  - Europe: Chrome **~58.0%**, Edge **~15.4%**, Firefox **~8.8%**, Safari
-    **~8.2%**.
-  - Poland: Chrome **~58.2%**, Opera ~16.5% (Chromium-based), Edge **~10.0%**,
-    Firefox **~9.8%**, Safari ~2.6%.
-- **Mobile OS & browser share (StatCounter late 2026):**
+- **Desktop OS share ([StatCounter Desktop OS WW](https://gs.statcounter.com/os-market-share/desktop/worldwide), late-2026 indicative ranges `[assumption]`):**
+  Windows **~76%**, macOS **~15–16%**, Linux **~4–6%**, ChromeOS ~1.5–2%.
+  Within Windows desktop ([Steam Hardware Survey](https://store.steampowered.com/hwsurvey/),
+  late-2026 indicative ranges `[assumption]`), Windows 11 64-bit leads (~73% of
+  Steam OS share), 16 GB RAM (~41%) and 32 GB RAM (~37%) dominate, and GPU
+  vendors split roughly NVIDIA ~72–73%, AMD ~19%, Intel ~8%.
+- **Desktop browser share ([StatCounter Desktop Browser](https://gs.statcounter.com/browser-market-share/desktop/worldwide), late-2026 indicative ranges `[assumption]`):**
+  - Worldwide ([WW](https://gs.statcounter.com/browser-market-share/desktop/worldwide)):
+    Chrome **~65–70%**, Safari **~8–16%**, Edge **~5–14%**, Firefox **~2.5–6%**.
+  - Europe ([EU](https://gs.statcounter.com/browser-market-share/desktop/europe)):
+    Chrome **~58.0%**, Edge **~15.4%**, Firefox **~8.8%**, Safari **~8.2%**.
+  - Poland ([PL](https://gs.statcounter.com/browser-market-share/desktop/poland)):
+    Chrome **~58.2%**, Opera ~16.5% (Chromium-based), Edge **~10.0%**, Firefox
+    **~9.8%**, Safari ~2.6%.
+- **Mobile OS & browser share ([StatCounter Mobile OS](https://gs.statcounter.com/os-market-share/mobile/worldwide) & [Mobile Browser](https://gs.statcounter.com/browser-market-share/mobile/worldwide), late-2026 indicative ranges `[assumption]`):**
   - Mobile OS WW: Android **~72%** (~45% of all devices), iOS **~28%**.
   - Mobile browser WW: Chrome **~71%** (Poland ~67–68%), Safari ~21–25%,
     Samsung Internet ~3.0–3.8%, Firefox ~0.6–0.8%, Edge < 1%.
   - **Hard technical exclusion:** stock **Google Chrome for Android smartphones
-    does not support browser extensions** (**[verified]**; Chrome Web Store
-    offers "Add to Desktop" only). Extension-capable mainstream Android
-    browsers are **Firefox for Android** (Gecko / Mozilla AMO) and **Microsoft
-    Edge for Android** (Chromium curated mobile extensions).
+    does not support browser extensions** (**[verified]** via
+    [Chrome Web Store Help](https://support.google.com/chrome_webstore/answer/2664769),
+    accessed 2026-12-26; Chrome Web Store offers "Add to Desktop" only on
+    smartphones). Extension-capable mainstream Android browsers are **Firefox
+    for Android** (Gecko / [Mozilla AMO](https://addons.mozilla.org/android/))
+    and **Microsoft Edge for Android** (Chromium curated mobile extensions).
 
 | Priority | OS × Browser combination | Status / Release | Extension family | Local-inference bridge | Notes |
 |---|---|---|---|---|---|
@@ -94,15 +101,24 @@ Every R3 platform and browser target must pass an explicit, evidence-backed
 limits investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
 
 1. **Browser extension & Native Messaging limits (`Chrome`, `Edge`, `Firefox`):**
-   - **Message size caps ([verified]):** Chrome, Edge, and Firefox enforce a
-     strict **1 MiB** maximum message size from native host to extension (and
-     4 GiB extension-to-host). Single post decision payloads are a few KiB, but
-     batch/diagnostics framing must enforce `<= 1 MiB` chunking (`PLAT-01`).
-   - **MV3 Service Worker lifecycle ([verified]):** Chromium extension service
-     workers terminate after ~30 s idle (with a 5-minute max task ceiling).
-     `R3-01` verifies persistent `runtime.connectNative()` reconnection,
-     in-flight request cancellation, and `REQ-REVEAL-PRECEDENCE` when a worker
-     restarts mid-scroll while the local `unpolar-host` daemon stays warm.
+   - **Message size caps ([verified]** via
+     [Chrome Native Messaging docs](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
+     and [MDN Native Messaging docs](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging),
+     accessed 2026-12-26**):** Chrome, Edge, and Firefox enforce a strict
+     **1 MiB** maximum message size from native host to extension (Chrome caps
+     extension-to-host messages at **64 MiB**; Firefox allows larger
+     extension-to-host payloads bounded by memory). Single post decision
+     payloads are a few KiB, but batch/diagnostics framing must enforce
+     `<= 1 MiB` host-to-extension chunking (`PLAT-01`).
+   - **MV3 Service Worker lifecycle ([verified]** via
+     [Chrome Service Worker Lifecycle docs](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle),
+     accessed 2026-12-26**):** Since Chrome 105, an open
+     `runtime.connectNative()` port keeps a Chromium MV3 service worker alive;
+     idle termination (~30 s) occurs after the port closes, and individual
+     events/requests remain subject to timeout ceilings. `R3-01` verifies
+     host-crash/disconnect recovery, port-close -> 30 s idle worker teardown ->
+     clean reconnection, in-flight request cancellation, and
+     `REQ-REVEAL-PRECEDENCE` across host/worker restarts.
    - **Host permissions & store policies:** Chrome Web Store, Microsoft Edge
      Add-ons (desktop + curated mobile), and Mozilla AMO (including AMO's
      source-code review requirement for bundled TypeScript) review requirements
@@ -114,32 +130,43 @@ limits investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
      keys (`HKCU\Software\Google\Chrome\NativeMessagingHosts`,
      `Microsoft\Edge`, `Mozilla`), Authenticode signing / SmartScreen
      friction, `ggml-cpu` (AVX2/AVX-512) vs cross-vendor `ggml-vulkan`
-     (NVIDIA/AMD/Intel) latency & VRAM/RAM footprints, idle daemon memory, and
-     Windows Defender cold-load scan latency. (Dedicated `windows-cuda` /
-     `linux-cuda` CI builds remain in R5 `ENG-R5-01` unless `R3-01` explicitly
-     promotes them via owner approval.)
+     (NVIDIA/AMD/Intel) latency & VRAM/RAM footprints, idle daemon memory,
+     Windows Defender cold-load scan latency, and an explicit user hardware
+     floor (minimum RAM, CPU ISA e.g. AVX2 vs baseline x86_64, GPU/CPU fallback,
+     and installer/startup refusal behavior locked in `R3-01`). If `R3-01`
+     elects to ship CUDA on R3 desktop, that CUDA backend scope is added
+     directly to `R3-02` while `ENG-R5-01` retains RunPod CUDA benchmarking or
+     is withdrawn by ADR (never shifting `ENG-R5-01` across release order).
    - **Linux x86_64:** Per-user Native Messaging manifest directories
      (`~/.config/google-chrome/NativeMessagingHosts/`,
      `~/.config/microsoft-edge/`, `~/.mozilla/native-messaging-hosts/`),
      **Flatpak and Snap sandbox limits** (sandboxed browsers block arbitrary
      host binaries by default — `R3-01` documents native distro `.deb`/`.rpm`
-     /AppImage support vs Flatpak/Snap status), and `ggml-cpu` (AVX2) vs
-     `ggml-vulkan` latency/memory across Mesa/NVIDIA drivers.
+     /AppImage support vs Flatpak/Snap status), `ggml-cpu` (AVX2) vs
+     `ggml-vulkan` latency/memory across Mesa/NVIDIA drivers, and an explicit
+     Linux user hardware floor & refusal mechanism locked in `R3-01`.
    - **macOS Apple Silicon (Chrome, Edge, Firefox):** macOS App Sandbox wall —
      an App Store sandboxed macOS app cannot register or be spawned as an
      arbitrary Chrome/Edge/Firefox Native Messaging host. `R3-01` locks the
      non-sandboxed Developer ID signed `unpolar-host` helper / DMG installer
      path reusing the R2 Metal Rust engine without compromising App Store
-     compliance for the Safari app.
+     compliance for the Safari app. Because DMG distribution has no App Store
+     device-restriction manifest (`REQ-DEVICE-FLOOR`), `unpolar-host` is built
+     strictly as a single-slice `arm64` (Apple silicon, macOS 26.0+) binary so
+     the build itself enforces the Apple silicon floor.
 3. **Android browser, IPC, and hardware-floor limits:**
-   - **No `runtime.connectNative` on Android ([verified]):** `R3-01` benchmarks
-     and compares:
+   - **No `runtime.connectNative` on Android ([verified]** via
+     [MDN Native Messaging compatibility](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging#browser_compatibility),
+     accessed 2026-12-26**):** `R3-01` benchmarks and compares:
      - *Option A (Companion APK + authenticated `127.0.0.1` loopback):* native
        Rust `unpolar-inference` library inside an Android companion APK running
        a local loopback endpoint bound strictly to `127.0.0.1` with a
-       per-install high-entropy bearer token, strict `Origin`/CORS refusal of
-       arbitrary web pages, Foreground Service lifecycle, and Android Doze /
-       mixed-content verification; vs
+       per-install high-entropy bearer token (defending against unauthorized
+       **local Android apps**, since any local app can spoof an `Origin`
+       header), strict `Origin`/CORS refusal of arbitrary web pages, Foreground
+       Service lifecycle, Doze/mixed-content verification, and an explicit
+       `R3-01`-locked **token pairing flow** (evaluating one-time user-entered
+       pairing code / QR / custom scheme vs clipboard leakage risks); vs
      - *Option B (In-extension WASM/WebGPU):* zero companion APK, bounded by
        mobile browser tab/worker memory and kernel speed.
    - **Mandatory Android hardware floor (`REQ-PLATFORM-FLOOR`) [user requirement]:**
@@ -147,27 +174,33 @@ limits investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
      the 5 s p95 / 1,200-char EN+PL budget without OOM kills or thermal
      runaway:
      - **Architecture & ISA:** 64-bit **`arm64-v8a` only** (zero 32-bit
-       `armeabi-v7a`) requiring **ARMv8.2-A+ (`dotprod`, `fp16`, `i8mm`
-       evaluated in `R3-01`)**.
-     - **RAM floor:** empirical cutoff (`>= 8 GB` vs `>= 12 GB` RAM — late-2026
-       Android AI baseline sits at 8–12 GB **[verified]**), enforced via
-       **three layers**: (1) `AndroidManifest.xml` `arm64-v8a` +
-       `<uses-feature>` declarations, (2) Google Play Console Device Catalog
-       exclusions, and (3) a **hard startup runtime gate** querying
-       `ActivityManager.MemoryInfo` + `/proc/cpuinfo` ISA flags that cleanly
-       refuses unsupported devices with a clear EN/PL notice instead of
+       `armeabi-v7a`) with CPU ISA flags locked empirically in `R3-01`
+       (evaluating ARMv8.2-A `dotprod`/`fp16` and optional ARMv8.6 `i8mm`).
+     - **RAM floor:** empirical cutoff (`>= 8 GB` vs `>= 12 GB` RAM
+       **[assumption]** to be locked from physical `floor-android` measurements
+       in `R3-01`), enforced via **three layers**: (1) `AndroidManifest.xml`
+       `arm64-v8a` + `<uses-feature>` declarations, (2) Google Play Console
+       Device Catalog exclusions, and (3) a **hard startup runtime gate**
+       querying `ActivityManager.MemoryInfo` + `/proc/cpuinfo` ISA flags that
+       cleanly refuses unsupported devices with a clear EN/PL notice instead of
        crashing. (Unlike Apple's store-only `REQ-DEVICE-FLOOR` in `ADR-0026`,
-       Play Console lacks a universal RAM dropdown.)
+       Play Console lacks a universal global RAM dropdown **[verified]** via
+       [Google Play Device Catalog docs](https://support.google.com/googleplay/android-developer/answer/7353455),
+       accessed 2026-12-26.)
      - **Mobile model & question cap:** runs `pico-t` (up to 3 questions per
        domain, matching iOS) unless `R3-01` measures headroom for more; `R3-01`
-       benchmarks `ggml-cpu` (NEON/`dotprod`/`i8mm`) vs `ggml-vulkan` vs
-       `ggml-opencl` (Adreno, where Vulkan compute drivers historically exhibit
-       pipeline bugs **[verified]**) on an owned Android floor device.
+       benchmarks `ggml-cpu` (NEON + candidate ISA flags) vs `ggml-vulkan` vs
+       `ggml-opencl` (Adreno, where Vulkan compute driver quirks have been
+       reported in upstream `llama.cpp` **[assumption]** to be measured
+       directly on `floor-android`).
 4. **Owned floor device pool rule ([ADR-0050](adr/0050-runpod-training-and-device-tests.md), [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)):**
    `R3-01` names and registers owned floor hardware in `device_pool`
-   (`floor-windows`, `floor-linux`, `floor-android`) before any R3 platform
-   enters blocking `PERF-13` release qualification. Unowned configurations remain
-   `build-only` ("not measured") and cannot claim R3 release readiness.
+   (`floor-windows`, `floor-linux`, `floor-android`) for every platform
+   admitted into R3 closure before any R3 platform enters blocking `PERF-13`
+   release qualification. Any target without owned floor hardware (or failing
+   feasibility in `R3-01`) receives an explicit owner-approved exclusion or
+   deferral in `R3-01` and remains `build-only` ("not measured"), so missing
+   hardware for one target never deadlocks `R3-06` or R4.
 
 ## 37.3 Invariants preserved across every R3 platform and browser
 

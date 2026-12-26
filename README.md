@@ -34,8 +34,10 @@ zero background developer collection, zero iCloud sync, and zero in-app
 training in any release: R2 ships the project's own Rust engine before the June
 2027 talk ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
 R3 researches limits of other platforms and browsers and builds native versions
-for the most popular viable OS × browser combinations (`Windows`, `Linux`,
-`macOS`, hardware-restricted `Android` × `Chrome`, `Edge`, `Firefox`, `Safari`;
+for the most popular viable OS × browser combinations (`Windows x64 ×
+Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+Chrome/Edge/Firefox`, hardware-restricted `Android arm64-v8a × Firefox/Edge`,
+alongside R1/R2 Apple+Safari;
 [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [section 37](docs/37-cross-platform-and-browser-limits.md)),
 R4 adds BYOM dense model import, Core ML ANE, and imported sites, R5 is full

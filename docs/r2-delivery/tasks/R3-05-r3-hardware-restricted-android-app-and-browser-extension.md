@@ -34,7 +34,7 @@ pairing it with **Firefox for Android** (primary) and, if approved in `R3-01`,
      Device Catalog exclusion rules.
    - Implement a hard startup runtime check querying `ActivityManager.MemoryInfo`
      (enforcing the `R3-01`-locked `>= 8 GB` / `>= 12 GB` RAM floor) and CPU
-     ISA flags (`ARMv8.2-A+` `dotprod`/`fp16`/`i8mm`); devices below the floor
+     ISA flags locked in `R3-01`; devices below the floor
      are refused cleanly with an EN/PL explanation and never attempt model load
      or OOM-crash.
 2. **Android companion app & authenticated local-inference bridge (`REQ-LOCAL-INFERENCE`, `PLAT-01`):**
@@ -42,10 +42,13 @@ pairing it with **Firefox for Android** (primary) and, if approved in `R3-01`,
      bundled defaults, filter/site settings, mandatory consent agreement,
      encrypted backup-excluded local storage matching `PRIV-03`, zero cloud
      sync `CFG-01`, zero telemetry `REQ-NO-COLLECTION`).
-   - Implement the `R3-01`-locked Android IPC transport (e.g., authenticated
-     `127.0.0.1` loopback endpoint with per-install secret token, strict
-     `Origin`/CORS refusal of arbitrary web pages, and Foreground Service
-     lifecycle — rejecting unauthenticated local port probes in `PLAT-01`).
+   - Implement the `R3-01`-locked Android IPC transport and token pairing flow
+     (e.g., authenticated `127.0.0.1` loopback endpoint with per-install secret
+     bearer token defending against other local Android apps that can spoof
+     `Origin`, strict `Origin`/CORS refusal of arbitrary web pages, and
+     Foreground Service lifecycle — rejecting both unauthenticated web-page
+     probes and unauthorized local-app probes with spoofed `Origin` in
+     `PLAT-01`).
 3. **Firefox for Android (and conditional Edge for Android) qualification:**
    - Wire the Firefox for Android WebExtension (and Edge for Android if
      approved in `R3-01`) to the local Android inference bridge, preserving
@@ -57,9 +60,10 @@ pairing it with **Firefox for Android** (primary) and, if approved in `R3-01`,
 
 ## Verification and acceptance
 
-- `PLAT-01` security tests prove unauthenticated web-page probes to the local
-  Android bridge are rejected and below-floor Android hardware triggers clean
-  refusal without loading weights.
+- `PLAT-01` security tests prove unauthenticated web-page probes and
+  unauthorized local-app probes with a spoofed `Origin` header are rejected,
+  and below-floor Android hardware triggers clean refusal without loading
+  weights.
 - Physical `floor-android` runs meet `<= 5 s` p95 latency, memory bounds, and
   sustained-scroll stability for `x` and `instagram` fixtures in Firefox for
   Android (and Edge for Android if enabled in `R3-01`).

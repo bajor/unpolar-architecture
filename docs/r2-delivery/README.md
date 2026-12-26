@@ -264,8 +264,10 @@ differences:
    [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml).
    No R3 implementation card (`R3-02`..`R3-06`) starts before `REL-R2-01`
    closes and `R3-01` is owner-approved ([ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
-   No R4 card (`BYOM-02`..`BYOM-07`, `077`, `ANE-01`, `FV-04`, `080`..`082a`)
-   starts before `R3-06` closes and `BYOM-01` is owner-approved
+   Design-only card `BYOM-01` (`unpolar-architecture`, `depends_on: ["065a"]`)
+   may be drafted and owner-approved early, while no R4 implementation card
+   (`BYOM-02`..`BYOM-07`, `077`, `ANE-01`, `FV-04`, `080`..`082a`, `BMB-R4-01`)
+   starts before both `R3-06` and `BYOM-01` close
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
    No R5 card starts before R4 ships, no R6 card starts before R5 ships
    and `R6-01` is owner-approved, and no R7 card starts before R6 ships and

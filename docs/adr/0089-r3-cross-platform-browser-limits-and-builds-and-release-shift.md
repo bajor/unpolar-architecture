@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0076 (opens dedicated R3 cross-platform and multi-browser limits study and native builds beyond Apple+Safari, while shifting full dedicated CUDA CI/RunPod runs from R4 to R5 ENG-R5-01 unless promoted by R3-01), 0081, 0084, 0086, 0087, 0088 (shifts every release after R2 by +1: former R3->R4 BYOM/ANE/imported sites, former R4->R5 open model tuning & CUDA, former R5->R6 opt-in local pair collection/attribution/generalization guard, former R6->R7 sketch optional one-time paid automation; opens new Release R3 for cross-platform & multi-browser limits research and native builds so release identifiers become {R1, R2, R3, R4, R5, R6, R7})"
+amends: "0076 (opens dedicated R3 cross-platform and multi-browser limits study and native builds beyond Apple+Safari, while shifting full dedicated CUDA CI/RunPod runs from R4 to R5 ENG-R5-01; if R3-01 selects CUDA for R3 desktop, that scope is added to R3-02 while ENG-R5-01 keeps RunPod CUDA or is withdrawn by ADR), 0081, 0084, 0086, 0087, 0088 (shifts every release after R2 by +1: former R3->R4 BYOM/ANE/imported sites, former R4->R5 open model tuning & CUDA, former R5->R6 opt-in local pair collection/attribution/generalization guard, former R6->R7 sketch optional one-time paid automation; opens new Release R3 for cross-platform & multi-browser limits research and native builds so release identifiers become {R1, R2, R3, R4, R5, R6, R7})"
 ---
 # ADR-0089: Shift all releases after R2 by +1 (`R3..R6 -> R4..R7`) and open new Release R3 for cross-platform & multi-browser limits research and native builds
 
@@ -40,18 +40,19 @@ product owner decided to:
      zero BYOM, zero imported site documents, zero training, zero collection,
      zero paid features (`REL-01`).
 
-Verified late-2026 market share and technical facts driving the R3 target
-matrix (**[verified via StatCounter Global Stats, Steam Hardware Survey,
-Mozilla/Chromium WebExtensions docs, and Google Play docs, 2026-12-26]**; full
-tables and citations live in
+Platform documentation facts and initial market-share prioritization driving
+the R3 target matrix (full breakdown and source links live in
 [section 37](../37-cross-platform-and-browser-limits.md)):
 
 1. **Desktop OS × Browser combinations:**
-   - Desktop OS share worldwide (StatCounter late 2026): **Windows ~76%**,
-     **macOS ~15–16%**, **Linux ~4–6%**.
-   - Desktop browser share: **Chrome ~65–70% WW (~58% EU/PL)**, **Edge
-     ~5–14% WW (~15.4% EU, ~10.0% PL)**, **Safari ~8–16% WW (~8.2% EU)**,
-     **Firefox ~2.5–6% WW (~8.8% EU, ~9.8% PL)**.
+   - **[assumption — indicative late-2026 StatCounter ranges to be pinned with
+     exact snapshot dates in `R3-01` under `docs/measurements/`]:** desktop OS
+     share worldwide is led by Windows (~76%), macOS (~15–16%), and Linux
+     (~4–6%); desktop browsers are led by Chrome (~65–70% WW, ~58% EU/PL), Edge
+     (~5–14% WW, ~15.4% EU, ~10.0% PL), Safari (~8–16% WW, ~8.2% EU), and
+     Firefox (~2.5–6% WW, ~8.8% EU, ~9.8% PL)
+     ([StatCounter Global Stats](https://gs.statcounter.com/), accessed
+     2026-12-26).
    - Therefore, the highest-volume new desktop combinations are:
      1. **`Windows (11/10 x64) × Chrome`** (single largest desktop pair),
      2. **`Windows (11/10 x64) × Edge`** (shares the identical Chromium MV3
@@ -67,36 +68,53 @@ tables and citations live in
      support Manifest V3 WebExtensions + **Native Messaging**
      (`runtime.connectNative` over `stdin`/`stdout` to a local `unpolar-host`
      Rust companion binary), with a standardized **1 MiB host-to-extension
-     message cap** and Chromium MV3 **30 s idle service-worker termination**.
+     message cap** (**[verified]** via
+     [Chrome Native Messaging docs](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
+     and [MDN Native Messaging docs](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging),
+     accessed 2026-12-26; Chrome caps extension-to-host messages at 64 MiB).
+     Since Chrome 105, an open `runtime.connectNative()` port keeps a Chromium
+     MV3 service worker alive (**[verified]** via
+     [Chrome Service Worker Lifecycle docs](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle),
+     accessed 2026-12-26), so the real lifecycle failure modes are host
+     crash/disconnect, 30 s idle worker teardown after port closure, and
+     long-running request timeouts.
 2. **Mobile Android OS × Browser and hardware floor:**
-   - Android holds **~72% of mobile OS share** worldwide (~45% of all devices),
-     and Chrome for Android holds ~67–71% of mobile browsing — **but stock
-     Google Chrome for Android smartphones does not support browser
-     extensions** (**[verified]**; Chrome Web Store displays "Add to Desktop"
-     only). `Android × Chrome` is therefore **infeasible as a browser
-     extension** and explicitly excluded from R3 builds.
+   - **[assumption — indicative late-2026 StatCounter mobile share to be pinned
+     in `R3-01`]:** Android holds ~72% of mobile OS share (~45% of all
+     devices), and Chrome for Android holds ~67–71% of mobile browsing — **but
+     stock Google Chrome for Android smartphones does not support browser
+     extensions** (**[verified]** via
+     [Chrome Web Store / Android extension behavior](https://support.google.com/chrome_webstore/answer/2664769),
+     accessed 2026-12-26). `Android × Chrome` is therefore **infeasible as a
+     browser extension** and explicitly excluded from R3 builds.
    - The most popular extension-capable Android browsers are **`Firefox for
      Android`** (Gecko, full Mozilla Add-ons catalog — primary Android target)
      and **`Microsoft Edge for Android`** (Chromium curated mobile extensions —
      secondary Android target gated by curation and IPC verification in
      `R3-01`).
    - **Android IPC constraint:** Neither Firefox for Android nor Edge for
-     Android supports desktop `runtime.connectNative`. `R3-01` must therefore
-     empirically test and lock the Android local-inference transport:
-     authenticated `127.0.0.1` loopback HTTP/WebSocket to an Android companion
-     app running `unpolar-inference` (with per-install secret token, strict
-     Origin/CORS checks, and Foreground Service lifecycle) vs in-extension
+     Android supports desktop `runtime.connectNative` (**[verified]** via
+     [MDN Native Messaging compatibility](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging#browser_compatibility),
+     accessed 2026-12-26). `R3-01` must therefore empirically test and lock the
+     Android local-inference transport (including pairing flow and local-app
+     threat model): authenticated `127.0.0.1` loopback HTTP/WebSocket to an
+     Android companion app running `unpolar-inference` (per-install secret
+     bearer token defending against other local apps, plus Origin/CORS checks
+     against web pages and Foreground Service lifecycle) vs in-extension
      WASM/WebGPU.
    - **Android hardware-floor constraint:** Google Play Console does not expose
-     a single global "8 GB+ RAM" store dropdown (**[verified]**), and low-RAM /
-     32-bit Android devices cannot sustain local `pico-t` inference within the
-     5 s p95 budget without OOM kills. Android therefore requires layered
-     hardware gating: 64-bit **`arm64-v8a` only** + **ARMv8.2-A+
-     (`dotprod`/`fp16`/`i8mm`)**, manifest `<uses-feature>` + Play Console
-     Device Catalog exclusions, a **hard startup runtime gate** checking total
-     RAM (`>= 8 GB` vs `>= 12 GB` locked empirically in `R3-01`) and CPU ISA
-     (refusing unsupported devices cleanly with a plain-language notice), and
-     mobile model tiering (`pico-t`, max 3 questions/domain like iOS).
+     a single global "8 GB+ RAM" store dropdown (**[verified]** via
+     [Google Play Device Catalog docs](https://support.google.com/googleplay/android-developer/answer/7353455),
+     accessed 2026-12-26), and low-RAM / 32-bit Android devices cannot sustain
+     local `pico-t` inference within the 5 s p95 budget without OOM kills
+     **[assumption]**. Android therefore requires layered hardware gating:
+     64-bit **`arm64-v8a` only** with **CPU ISA flags locked empirically by
+     `R3-01`** (evaluating ARMv8.2-A `dotprod`/`fp16` and optional ARMv8.6
+     `i8mm`), manifest `<uses-feature>` + Play Console Device Catalog
+     exclusions, a **hard startup runtime gate** checking total RAM (`>= 8 GB`
+     vs `>= 12 GB` locked empirically in `R3-01`) and CPU ISA (refusing
+     unsupported devices cleanly with a plain-language notice), and mobile
+     model tiering (`pico-t`, max 3 questions/domain like iOS).
 3. **Owned floor hardware invariant ([ADR-0050](0050-runpod-training-and-device-tests.md), [ADR-0076](0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)):**
    A platform cannot ship as a blocking product target without an owned floor
    device in `device_pool`; `R3-01` selects and registers owned Windows, Linux,
@@ -123,9 +141,12 @@ tables and citations live in
      imported site documents (`080`–`082a`, `SITE-R4-01`), and Bombadil Safari
      recheck (`BMB-R4-01`).
    - **R5 (former R4, after R4 ships):** full dedicated `windows-cuda` /
-     `linux-cuda` engine builds and RunPod CUDA matrix runs (`ENG-R5-01`,
-     unless promoted into R3 by `R3-01`), plus the project's open model tuning
-     on public datasets in `github.com/bajor/unpolar-post-training`
+     `linux-cuda` engine builds and RunPod CUDA matrix runs (`ENG-R5-01`; if
+     `R3-01` elects to ship CUDA on R3 desktop, that CUDA backend work is added
+     to `R3-02` while `ENG-R5-01` retains RunPod CUDA benchmarking or is
+     withdrawn by ADR — `ENG-R5-01` itself never shifts across release order),
+     plus the project's open model tuning on public datasets in
+     `github.com/bajor/unpolar-post-training`
      (`066b`..`078d`, `L0`/`L1`/`L2`/`L5`) and public Hugging Face publication
      (`D-01`..`D-03`).
    - **R6 (former R5, after R5 ships, gated by `R6-01`):** opt-in (`OFF` by
@@ -160,15 +181,17 @@ tables and citations live in
    - **Desktop GPU strategy in R3:** `R3-01` empirically evaluates `ggml-cpu`
      (AVX2/AVX-512) and cross-vendor `ggml-vulkan` (covering NVIDIA, AMD, and
      Intel GPUs via one adapter crate without CUDA Toolkit redistribution) on
-     Windows and Linux, and decides whether dedicated CUDA stays in R5
-     (`ENG-R5-01`) or is promoted into R3.
+     Windows and Linux, locks the Windows/Linux user hardware floor and refusal
+     mechanism, and decides whether dedicated CUDA stays in R5 (`ENG-R5-01`) or
+     adds new CUDA build scope directly to `R3-02` (with `ENG-R5-01` keeping
+     RunPod CUDA or being withdrawn by ADR).
    - **Android hardware-floor & backend strategy in R3:** `R3-01` measures
-     `pico-t` (up to 3 questions/domain) across `ggml-cpu` (`arm64-v8a`
-     NEON+`dotprod`/`fp16`/`i8mm`), `ggml-vulkan`, and `ggml-opencl` (Adreno)
-     on an owned Android floor device, locks the minimum RAM floor (`>= 8 GB`
-     or `>= 12 GB`) and SoC/ISA requirements, and enforces layered gating
-     (manifest + Play Console catalog + startup runtime check cleanly refusing
-     unsupported hardware).
+     `pico-t` (up to 3 questions/domain) across `ggml-cpu` (`arm64-v8a` NEON +
+     candidate ISA flags `dotprod`/`fp16`/`i8mm`), `ggml-vulkan`, and
+     `ggml-opencl` (Adreno) on an owned Android floor device, locks the minimum
+     RAM floor (`>= 8 GB` or `>= 12 GB`), CPU ISA flags, transport & token
+     pairing flow, and enforces layered gating (manifest + Play Console catalog
+     + startup runtime check cleanly refusing unsupported hardware).
 3. **Define R3 requirements, gate `PLAT-01`, and backlog cards `R3-01`..`R3-06`.**
    - Define `REQ-CROSS-PLATFORM-LIMITS`, `REQ-PLATFORM-FLOOR`, and
      `REQ-MULTI-BROWSER-EXTENSION` in
@@ -215,8 +238,12 @@ tables and citations live in
   [section 25.4](../25-roadmap.md#254-releases-after-bootstrap) records how to
   read historical release numbers.
 - No R3 implementation card (`R3-02`..`R3-06`) may start before `R3-01` is
-  owner-approved with real limit measurements and owned floor hardware; no R4
-  card starts before `R3-06` and `BYOM-01` close.
+  owner-approved with real limit measurements and owned floor hardware (or an
+  owner-approved exclusion/deferral of unowned targets); design-only `BYOM-01`
+  (`unpolar-architecture`, `depends_on: ["065a"]`) may be drafted/approved early,
+  while **no R4 implementation card** (`BYOM-02`..`BYOM-07`, `077`, `ANE-01`,
+  `FV-04`, `080`..`082a`, `BMB-R4-01`) starts before both `R3-06` and `BYOM-01`
+  close.
 
 Acceptance: R1 and R2 remain untouched; `{R1, R2, R3, R4, R5, R6, R7}` is
 consistent across all living docs, specs, cards, validators, and Linear plans;

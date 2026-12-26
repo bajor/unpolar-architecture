@@ -14,8 +14,9 @@ project's own modular Rust engine before the June 2027 talk
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); R3 focuses
 solely on researching limits of other platforms and browsers and building
 native versions for the most popular viable OS × browser combinations
-(`Windows`, `Linux`, `macOS`, and hardware-restricted `Android` × `Chrome`,
-`Edge`, `Firefox`, `Safari`, gated by `R3-01`,
+(`Windows x64 × Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`,
+`macOS × Chrome/Edge/Firefox`, and hardware-restricted `Android arm64-v8a ×
+Firefox/Edge`, alongside R1/R2 Apple+Safari, gated by `R3-01`,
 [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [section 37](37-cross-platform-and-browser-limits.md)); R4 adds
 custom dense non-basal/basal model import gated by hard design blocker
@@ -45,9 +46,10 @@ limits and steered by measurement
 inference only ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)); R2
 ships the project's own Rust engine after R1 and before the talk
 ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md));
-cross-platform & multi-browser limits research and native builds (`Windows`,
-`Linux`, `macOS`, hardware-restricted `Android` × `Chrome`, `Edge`, `Firefox`,
-`Safari`, gated by `R3-01`) ship in R3
+cross-platform & multi-browser limits research and native builds (`Windows x64 ×
+Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+Chrome/Edge/Firefox`, hardware-restricted `Android arm64-v8a × Firefox/Edge`,
+gated by `R3-01`) ship in R3
 ([ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md));
 imported sites, Core ML ANE, and custom dense model import (gated by `BYOM-01`)
 wait for R4; full CUDA builds and open model tuning in

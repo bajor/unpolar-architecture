@@ -30,8 +30,10 @@ completing authorized store/distribution submissions, and unlocking Release R4
 1. **Mandatory green R3 exit-gate audit across all platforms:**
    - Verify green `PLAT-01`, `BUILD-01`, `MOD-01`, `TOK-02`, `PERF-09`,
      `PERF-13`, `SITE-01`, `SEC-01`, `CFG-01`, `LEGAL-01`, `FREE-01`,
-     `OSS-01`, and `REL-01` across all R3 targets (`Windows`, `Linux`,
-     `macOS`, `Android` × `Chrome`, `Edge`, `Firefox`, `Safari`), confirming
+     `OSS-01`, and `REL-01` across all `R3-01`-admitted targets (`Windows x64 ×
+     Chrome/Edge/Firefox`, `Linux x86_64 × Firefox/Chrome`, `macOS ×
+     Chrome/Edge/Firefox`, and hardware-restricted `Android arm64-v8a ×
+     Firefox/Edge`, plus R1/R2 Apple+Safari regression guard), confirming
      zero R4 BYOM/imported-site code, zero training code, zero collection, and
      zero paid/billing code entered R3.
 2. **Cross-platform limits & baseline publication (`unpolar-performance`):**
@@ -54,9 +56,11 @@ completing authorized store/distribution submissions, and unlocking Release R4
 
 ## Verification and acceptance
 
-- All owned floor devices (`floor-mobile`, `floor-mac`, `floor-windows`,
-  `floor-linux`, `floor-android`) have green archived R3 evidence with zero
-  regressions on Apple R1/R2 targets.
+- All owned floor devices for `R3-01`-admitted targets (plus Apple baseline
+  `floor-mobile` and `floor-mac`, with any `R3-01`-excluded or owner-deferred
+  target explicitly recorded as `build-only` / out of R3 closure so missing
+  unadmitted hardware never deadlocks R4) have green archived R3 evidence with
+  zero regressions on Apple R1/R2 targets.
 - `unpolar-performance` passes `make check` and `verify_performance_sync.py all`.
 - Owner sign-off is recorded before any R4 implementation card starts.
 

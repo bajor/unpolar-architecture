@@ -37,10 +37,11 @@ the product owner.
      - `floor-android` (owned `arm64-v8a` Android floor smartphone/tablet with
        ARMv8.2-A+ `dotprod`/`fp16`/`i8mm` and `>= 8 GB` / `>= 12 GB` RAM).
 2. **Browser extension & IPC limits measurements (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-MULTI-BROWSER-EXTENSION`):**
-   - Measure and document Chromium MV3 (`Chrome`, `Edge`) 30 s idle service
-     worker termination, persistent `runtime.connectNative()` reconnection,
-     in-flight request cancellation, and `<= 1 MiB` host-to-extension message
-     framing (`PLAT-01`).
+   - Measure and document Chromium MV3 (`Chrome`, `Edge`) Native Messaging
+     lifecycle (open `runtime.connectNative()` port keepalive since Chrome 105,
+     host crash/disconnect recovery, port-close -> 30 s idle service-worker
+     teardown -> clean reconnect, in-flight cancellation) and `<= 1 MiB`
+     host-to-extension (64 MiB ext-to-host in Chrome) message framing (`PLAT-01`).
    - Measure and document Firefox MV3 (desktop Event Page + Native Messaging)
      and Firefox for Android extension limits, plus Mozilla AMO source-code
      submission requirements.
@@ -54,32 +55,45 @@ the product owner.
      (NVIDIA/AMD/Intel) latency, memory, and cold-load overhead (including
      Windows Defender scan cost) on `floor-windows` and `floor-linux` at the
      EN+PL `1,200`-char worst-case workload (`<= 5 s` p95, `ADR-0057`).
-   - Decide whether dedicated CUDA builds remain in R5 (`ENG-R5-01`) or are
-     promoted into R3.
+   - Decide whether dedicated CUDA builds remain in R5 (`ENG-R5-01`) or whether
+     new CUDA build scope is added directly to `R3-02` (leaving `ENG-R5-01` for
+     RunPod CUDA or withdrawing it via ADR — never shifting `ENG-R5-01` across
+     release order).
+   - Lock the **Windows and Linux user hardware floors and refusal mechanism**
+     (`REQ-PLATFORM-FLOOR`: minimum RAM, required CPU ISA such as AVX2 vs
+     baseline x86_64, GPU/Vulkan fallback, and installer/startup clean refusal
+     on below-floor machines).
    - Lock the **Linux Flatpak/Snap policy** (documenting native distro `.deb`
      / `.rpm` / AppImage support where Native Messaging works vs Flatpak/Snap
      sandbox restrictions).
    - Lock the **macOS non-Safari (`Chrome`, `Edge`, `Firefox`) Native
      Messaging distribution path** (non-sandboxed Developer ID signed
-     `unpolar-host` helper / DMG reusing R2's Metal Rust engine without
-     breaking App Store compliance for the Safari app).
-4. **Android IPC & hardware-floor lock (`REQ-PLATFORM-FLOOR`):**
+     `arm64`-only `unpolar-host` helper / DMG reusing R2's Metal Rust engine
+     without breaking App Store compliance for the Safari app).
+4. **Android IPC, pairing threat model & hardware-floor lock (`REQ-PLATFORM-FLOOR`):**
    - Benchmark and select the Android local-inference transport:
      - *Option A:* Companion Android APK running `unpolar-inference` with an
        authenticated `127.0.0.1` loopback HTTP/WebSocket bridge (per-install
-       bearer token, strict `Origin`/CORS checks, Foreground Service, Doze and
-       mixed-content verification), vs
+       bearer token defending against other local apps that can spoof `Origin`,
+       strict `Origin`/CORS refusal of web pages, Foreground Service, Doze and
+       mixed-content verification) — explicitly locking the **token pairing
+       flow** (evaluating user-confirmed pairing code / QR / custom scheme vs
+       clipboard leakage risks) and threat model; vs
      - *Option B:* In-extension WASM/WebGPU (if memory and latency pass).
    - Measure `pico-t` (up to 3 questions/domain) across `ggml-cpu`
-     (`arm64-v8a` NEON/`dotprod`/`fp16`/`i8mm`), `ggml-vulkan`, and
-     `ggml-opencl` (Adreno) on `floor-android` (p95 latency, peak RSS, thermal
-     throttling over sustained scroll).
-   - Lock the exact Android hardware floor (`arm64-v8a` + ARMv8.2-A+ ISA
-     flags, `>= 8 GB` vs `>= 12 GB` RAM cutoff, Play Console Device Catalog
-     exclusions, and startup runtime refusal contract).
-5. **Architecture & spec updates:**
-   - Record all measured limits under `docs/measurements/` (never inventing
-     numbers), update [section 37](../../37-cross-platform-and-browser-limits.md),
+     (`arm64-v8a` NEON + candidate ISA flags `dotprod`/`fp16`/`i8mm`),
+     `ggml-vulkan`, and `ggml-opencl` (Adreno) on `floor-android` (p95 latency,
+     peak RSS, thermal throttling over sustained scroll).
+   - Lock the exact Android hardware floor (`arm64-v8a`, empirically chosen
+     CPU ISA flags, `>= 8 GB` vs `>= 12 GB` RAM cutoff, Play Console Device
+     Catalog exclusions, and startup runtime refusal contract).
+5. **Architecture & spec updates (with explicit exclusion/deferral record):**
+   - Record all measured limits and pinned market-share snapshots under
+     `docs/measurements/` (never inventing numbers), record explicit
+     owner-approved exclusions or deferrals for any platform lacking owned
+     floor hardware or failing feasibility (so `R3-04`/`R3-06` inherit the
+     approved target subset), and update
+     [section 37](../../37-cross-platform-and-browser-limits.md),
      `docs/specs/engine-build-config.example.yaml`, and
      `docs/specs/engine-perf-matrix.example.yaml` with the owner-approved R3
      profiles and device-pool entries.
