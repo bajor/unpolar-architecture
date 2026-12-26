@@ -200,10 +200,11 @@ steady_arena_bytes = align_up(
 
 - **GGUF/ggml verification (`[verified]` against `ggml-org/llama.cpp@b12110` commit
   `cd959bae99ff4bed22bef2604f45241c09bbb8c8`):** `conv_channels` (`d_inner + 2 *
-  group_count * d_state`) matches `llama_hparams::n_embd_r()`
-  (`src/llama-hparams.cpp:229`: `(ssm_d_conv - 1) * (ssm_d_inner + 2 * ssm_n_group * ssm_d_state)`),
+  group_count * d_state`) matches the second factor of
+  `llama_hparams::n_embd_r()` (`src/llama-hparams.cpp`:
+  `(ssm_d_conv - 1) * (ssm_d_inner + 2 * ssm_n_group * ssm_d_state)`),
   recurrent state size matches `llama_hparams::n_embd_s()`
-  (`src/llama-hparams.cpp:261`: `ssm_d_state * ssm_d_inner`), and all scheduler /
+  (`src/llama-hparams.cpp`: `ssm_d_state * ssm_d_inner`), and all scheduler /
   external-buffer symbols (`ggml_backend_sched_reserve_size`,
   `ggml_backend_sched_reserve`, `ggml_backend_sched_get_buffer_size`,
   `ggml_backend_sched_alloc_graph`, `ggml_backend_sched_reset`,

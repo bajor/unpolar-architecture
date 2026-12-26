@@ -527,7 +527,8 @@ def check_parity(
 
 def _has_mib_value(text: str, val: float) -> bool:
     for v in format_float_variants(val):
-        if f"{v} MiB" in text or f"{v}&#8239;MiB" in text or f"/{v}&#8239;MiB" in text:
+        pat = rf"(?<![\d.,]){re.escape(v)}(?:\s|&#8239;)MiB\b"
+        if re.search(pat, text):
             return True
     return False
 
@@ -558,7 +559,9 @@ def _check_r2_parity(
             )
 
     tcb_path = arch_root / "docs" / "specs" / "hardware-tcb.example.yaml"
-    if tcb_path.exists():
+    if not tcb_path.exists():
+        errors.append(f"missing `{tcb_path}`")
+    else:
         tcb = ruby_load_yaml(tcb_path)
         ios = (tcb.get("profiles") or {}).get("ios-decision") or {}
         mac = (tcb.get("profiles") or {}).get("macos-decision") or {}
@@ -570,20 +573,35 @@ def _check_r2_parity(
         ios_reserve = ios.get("product_reserve_mib")
         mac_tcb = mac.get("total_tcb_mib")
 
+        for key_label, val in (
+            ("ios-decision.profile_cap_mib", ios_cap),
+            ("ios-decision.real_load_gate_mib", ios_gate),
+            ("ios-decision.jetsam_limit_mib", ios_jetsam),
+            ("ios-decision.total_tcb_mib", ios_tcb),
+            ("ios-decision.product_reserve_mib", ios_reserve),
+            ("macos-decision.total_tcb_mib", mac_tcb),
+        ):
+            if not isinstance(val, (int, float)) or isinstance(val, bool):
+                errors.append(f"docs/specs/hardware-tcb.example.yaml: missing numeric `{key_label}`")
+
         axioms = ios.get("tcb_axioms_mib") or {}
         ios_measured_vals = [
             float(v["measured_mib"])
             for v in axioms.values()
-            if isinstance(v, dict) and isinstance(v.get("measured_mib"), (int, float))
+            if isinstance(v, dict)
+            and isinstance(v.get("measured_mib"), (int, float))
+            and not isinstance(v.get("measured_mib"), bool)
         ]
         ios_measured_sum = round(sum(ios_measured_vals), 2) if ios_measured_vals else None
+        if ios_measured_sum is None:
+            errors.append("docs/specs/hardware-tcb.example.yaml: missing numeric `ios-decision.tcb_axioms_mib.*.measured_mib`")
 
         for label, val, txt in (
             ("ios-decision real_load_gate_mib", ios_gate, bezp),
             ("ios-decision total_tcb_mib", ios_tcb, bezp),
             ("macos-decision total_tcb_mib", mac_tcb, bezp),
         ):
-            if isinstance(val, (int, float)) and not _has_mib_value(txt, float(val)):
+            if isinstance(val, (int, float)) and not isinstance(val, bool) and not _has_mib_value(txt, float(val)):
                 errors.append(
                     f"{perf_root.name}/src/bezpieczenstwo-r2.html: missing R2 {label} `{val} MiB`"
                 )
@@ -602,13 +620,18 @@ def _check_r2_parity(
                 ("profile_cap_mib", ios_cap),
                 ("jetsam_limit_mib", ios_jetsam),
             ):
-                if isinstance(expected, (int, float)) and float(expected) not in mark_vals:
+                if isinstance(expected, (int, float)) and not isinstance(expected, bool) and float(expected) not in mark_vals:
                     errors.append(
                         f"{perf_root.name}/data/charts.json (arena-tcb-split.marks): "
                         f"missing ios-decision {label} `{expected}` (got {sorted(mark_vals)})"
                     )
             rows = arena_chart.get("rows") or []
-            if len(rows) >= 2:
+            if len(rows) < 2:
+                errors.append(
+                    f"{perf_root.name}/data/charts.json (arena-tcb-split.rows): "
+                    f"expected at least 2 rows (budget + measured), got {len(rows)}"
+                )
+            else:
                 budget_parts = [
                     float(p["value"])
                     for p in (rows[0].get("parts") or [])
@@ -640,14 +663,19 @@ def _check_r2_parity(
                     )
 
     matrix_path = arch_root / "docs" / "specs" / "engine-perf-matrix.example.yaml"
-    if matrix_path.exists():
+    if not matrix_path.exists():
+        errors.append(f"missing `{matrix_path}`")
+    else:
         matrix = ruby_load_yaml(matrix_path)
         n_iter = (matrix.get("benchmark_protocol") or {}).get("measured_iterations")
-        if isinstance(n_iter, int):
-            if f"N &ge; {n_iter}" not in r2_corpus and f"N >= {n_iter}" not in r2_corpus:
-                errors.append(
-                    f"{perf_root.name}/src/*-r2.html: missing R2 benchmark_protocol measured_iterations `N >= {n_iter}`"
-                )
+        if not isinstance(n_iter, int) or isinstance(n_iter, bool):
+            errors.append(
+                "docs/specs/engine-perf-matrix.example.yaml: missing integer `benchmark_protocol.measured_iterations`"
+            )
+        elif f"N &ge; {n_iter}" not in r2_corpus and f"N >= {n_iter}" not in r2_corpus:
+            errors.append(
+                f"{perf_root.name}/src/*-r2.html: missing R2 benchmark_protocol measured_iterations `N >= {n_iter}`"
+            )
         if any(str(m).startswith("phase_timings_us.") for m in (matrix.get("metrics") or [])):
             if "PhaseTimingsUs" not in r2_corpus:
                 errors.append(f"{perf_root.name}/src/*-r2.html: missing R2 `PhaseTimingsUs` telemetry reference")

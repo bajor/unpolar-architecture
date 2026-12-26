@@ -174,8 +174,9 @@ class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
                 "<code>unpolar_ffi_abi_version()</code> PhaseTimingsUs N &ge; 20",
                 encoding="utf-8",
             )
+            # "144 MiB" must not falsely satisfy "44 MiB" (digit boundary guard).
             (perf / "src" / "bezpieczenstwo-r2.html").write_text(
-                "limit 115 MiB oraz 99,00 MiB i 153,50 MiB",
+                "limit 115 MiB oraz 144 MiB i 153,50 MiB",
                 encoding="utf-8",
             )
             charts = {
@@ -190,6 +191,52 @@ class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
             errs = vps._check_r2_parity(arch_root=ARCH_ROOT, perf_root=perf, charts_data=charts)
             self.assertTrue(any("unpolar_ffi_abi_version" in e for e in errs), msg=errs)
             self.assertTrue(any("ios-decision total_tcb_mib" in e for e in errs), msg=errs)
+
+    def test_given_matching_r2_fixture_when_r2_parity_runs_then_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            arch = Path(tmpdir) / "arch"
+            (arch / "docs" / "specs").mkdir(parents=True)
+            (arch / "docs" / "specs" / "hardware-tcb.example.yaml").write_text(
+                "profiles:\n"
+                "  ios-decision:\n"
+                "    profile_cap_mib: 124.0\n"
+                "    real_load_gate_mib: 115.0\n"
+                "    jetsam_limit_mib: 180.0\n"
+                "    product_reserve_mib: 2.0\n"
+                "    total_tcb_mib: 44.0\n"
+                "    tcb_axioms_mib:\n"
+                "      a: { max_mib: 44.0, measured_mib: 41.61 }\n"
+                "  macos-decision:\n"
+                "    total_tcb_mib: 153.5\n",
+                encoding="utf-8",
+            )
+            (arch / "docs" / "specs" / "engine-perf-matrix.example.yaml").write_text(
+                "benchmark_protocol:\n"
+                "  measured_iterations: 20\n"
+                "metrics:\n"
+                "  - phase_timings_us.tokenize_us\n",
+                encoding="utf-8",
+            )
+            perf = Path(tmpdir) / "perf"
+            (perf / "src").mkdir(parents=True)
+            (perf / "src" / "silnik-r2.html").write_text(
+                "<code>unpolar_abi_version()</code> PhaseTimingsUs N &ge; 20",
+                encoding="utf-8",
+            )
+            (perf / "src" / "bezpieczenstwo-r2.html").write_text(
+                "124/115&#8239;MiB, 44,00&#8239;MiB, 153,50&#8239;MiB",
+                encoding="utf-8",
+            )
+            charts = {
+                "arena-tcb-split": {
+                    "marks": [{"value": 115}, {"value": 124}, {"value": 180}],
+                    "rows": [
+                        {"parts": [{"value": 60.25}, {"value": 44.0}, {"value": 2.0}]},
+                        {"parts": [{"value": 60.25}, {"value": 41.61}, {"value": 2.0}]},
+                    ],
+                }
+            }
+            self.assertEqual(vps._check_r2_parity(arch_root=arch, perf_root=perf, charts_data=charts), [])
 
 
 if __name__ == "__main__":

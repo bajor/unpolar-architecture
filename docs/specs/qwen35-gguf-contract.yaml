@@ -178,7 +178,7 @@ tensors:
       - "blk.{i}.ffn_gate.weight"
       - "blk.{i}.ffn_up.weight"
       - "blk.{i}.ffn_down.weight"
-    note: "[verified against ggml-org/llama.cpp@b12110 commit cd959bae99ff4bed22bef2604f45241c09bbb8c8: src/models/qwen35.cpp and src/llama-arch.cpp] Exact tensor names match llama.cpp b12110 qwen35 Gated DeltaNet mapping; ENG-04 still verifies every name against Remek/basal-omni-pico and pico-t GGUF headers and fails closed on missing or extra required weights."
+    note: "[verified against ggml-org/llama.cpp@b12110 commit cd959bae99ff4bed22bef2604f45241c09bbb8c8: src/models/qwen35.cpp and src/llama-arch.cpp] Exact tensor names match llama.cpp b12110 qwen35 Gated DeltaNet mapping; [design choice] requiring attn_qkv.weight and attn_gate.weight unconditionally is intentionally stricter (fail-closed) than upstream TENSOR_NOT_REQUIRED, and ENG-04 still verifies every name against Remek/basal-omni-pico and pico-t GGUF headers."
 
   gqa_layer_template:
     applies_to: [3, 7, 11, 15, 19, 23]
