@@ -21,7 +21,7 @@ R4 adds full CUDA builds and the project's open model tuning on public datasets
 self-export, strictly local off-app AI pair-to-question labeling on pinned
 local open-weights models (`ATTR-01`), and strictly local off-app personal
 fine-tuning guarded by local multi-domain generalization & teacher verification
-(`MEAS-04`, zero external LLM APIs or data uploads)
+(`MEAS-04`, zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 and R6 sketches an optional one-time paid (never subscription) automation of
 that exact same public R5 personalized training pipeline

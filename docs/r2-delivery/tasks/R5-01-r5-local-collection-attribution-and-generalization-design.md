@@ -120,7 +120,7 @@ starts.
    - Specify the formal separation between R4 project releases (`ops/publish-run`,
      `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R5 strictly
      local off-app user-run mode (`local-training attribute` / `finetune-user` /
-     `measure-generalization`, zero external LLM APIs and zero data uploads,
+     `measure-generalization`, zero external LLM APIs and zero pipeline uploads,
      gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`, never entering `ops/`
      project publication).
 5. **R5 privacy, release assessment & consent boundary:**

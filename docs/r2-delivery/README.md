@@ -48,7 +48,7 @@ Post-R1 delivery is split into five clean releases
   pair-to-question labeling on pinned local `labeling_teacher` (`R5-05`,
   `ATTR-01`), and strictly local off-app personal fine-tuning with multi-domain
   generalization & local `verification_teacher` guard (`R5-06`, `R5-07`,
-  `MEAS-04`, zero external LLM APIs or data uploads) in
+  `MEAS-04`, zero external LLM APIs and zero pipeline uploads) in
   `github.com/bajor/unpolar-post-training`
   ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 - **R6 — sketch (Optional one-time paid automated personalized training —
@@ -300,7 +300,7 @@ product-side measurement records live under `performance/measurements/` (not
 | L1 (R4) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | D (R4) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
 | R5-COL (R5) | R5-01 (hard R5 design gate, owner approval) to R5-04 | `github.com/bajor/unpolar-architecture` (R5-01), `github.com/bajor/unpolar` (R5-02..R5-04: opt-in toggle, subtle dislike icon + random previous OK post + active filter snapshot, bounded cap `N` store, user-only Data Collection UI with readiness indicator at `>= M_min`, local self-export + "Copy AI instructions" under `URL-01`) |
-| R5-FT (R5) | R5-05 to R5-07 | `github.com/bajor/unpolar-post-training` (R5-05 strictly local off-app AI pair-to-question labeling `ATTR-01`, R5-06 multi-domain generalization & local teacher verification guard `MEAS-04`, R5-07 E2E strictly local off-app personal fine-tuning workflow + `decisions qualify` + offline import — zero external LLM APIs or data uploads) |
+| R5-FT (R5) | R5-05 to R5-07 | `github.com/bajor/unpolar-post-training` (R5-05 strictly local off-app AI pair-to-question labeling `ATTR-01`, R5-06 multi-domain generalization & local teacher verification guard `MEAS-04`, R5-07 E2E strictly local off-app personal fine-tuning workflow + `decisions qualify` + offline import — zero external LLM APIs and zero pipeline uploads) |
 | R6-SVC (R6, sketch) | R6-01 (hard R6 design/pricing/legal gate, owner approval) to R6-03 | `github.com/bajor/unpolar-architecture` (R6-01), `github.com/bajor/unpolar-post-training` (R6-02 pinned headless parity runner `PAID-01`), `github.com/bajor/unpolar-premium` (R6-03 ephemeral managed automation backend & zero-retention purge `PAID-01`/`EPH-01`; external service, never a build dependency of `unpolar`) |
 | R6-APP (R6, sketch) | R6-04 to R6-05 (owner release gate) | `github.com/bajor/unpolar` (R6-04 isolated `paid-training` one-time checkout, per-run GDPR Art. 9 transfer consent, TLS upload & `ModelArtifactSource` handoff; R6-05 E2E parity, purge audit & release qualification) |
 

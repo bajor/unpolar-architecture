@@ -12,7 +12,7 @@ site documents; R4 adds full CUDA builds and the project's open model tuning in
 `github.com/bajor/unpolar-post-training`; R5 adds opt-in (`OFF` by default)
 local-only user pair collection (`local-collection`) and strictly local off-app
 AI pair-to-question labeling / personal fine-tuning with local generalization &
-teacher verification guard (zero external LLM APIs or data uploads)
+teacher verification guard (zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md));
 and R6 sketches an optional one-time paid (`paid-training`, never a
 subscription) automation of that exact same public R5 personalized training

@@ -11,8 +11,8 @@ status: Deferred
 
 **[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Connects the full R5 user-owned, strictly local fine-tuning pipeline end to end
-in `github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs,
-zero uploading personal data anywhere) — from an `r5-local-export.schema.json`
+in `github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs
+and zero pipeline uploads) — from an `r5-local-export.schema.json`
 export bundle (`R5-01`) through local `labeling_teacher` pair-to-question
 labeling (`R5-05`), local dense-only fine-tuning and iOS derivation, local
 generalization/anti-forgetting & `verification_teacher` evaluation (`R5-06`),
@@ -81,7 +81,7 @@ verifies the complete workflow on synthetic fixtures in CI.
      floor, expected inputs/outputs, strictly local user/local-model
      quarantine review (forbidding cloud AI assistants from reading export,
      attribution, or quarantine files), offline execution & privacy guidance
-     (zero external LLM APIs and zero data uploads), Generalization &
+     (zero external LLM APIs and zero pipeline uploads), Generalization &
      Local-Teacher Verification Report interpretation, and offline import
      steps, so
      [R5-04](R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md)

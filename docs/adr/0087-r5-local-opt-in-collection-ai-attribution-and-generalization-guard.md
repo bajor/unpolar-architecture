@@ -175,7 +175,7 @@ data collection visible and exportable **only by the user**:
   release; opt-in local-only user pair collection, user self-export, and
   strictly local (off-app) personal fine-tuning with local-model pair labeling
   and local fine-tuning evaluation/generalization guard (zero external APIs,
-  zero data upload) are restored strictly in **R5** with the new multi-question
+  zero pipeline uploads) are restored strictly in **R5** with the new multi-question
   attribution and generalization design.
 - `ADR-0086` is amended so that R5's Data Collection UI (`R5-04`) adds the
   user-export fine-tuning AI instructions prompt under the same `URL-01`

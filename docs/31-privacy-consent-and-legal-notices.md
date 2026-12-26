@@ -134,7 +134,7 @@ device. Classification reads item text only in memory. In **R5**
 opted-in local pairs stay strictly on the device in App Group `Sensitive/`
 (never sent to the developer), and R5 personal pair labeling, fine-tuning, and
 evaluation run strictly locally on the user's own machine with pinned local
-open-weights models (zero external LLM APIs and zero data uploads; users may
+open-weights models (zero external LLM APIs and zero pipeline uploads; users may
 still optionally run `local-training scrub` locally for defense-in-depth). The
 project's corpora are redacted as
 [section 31.3](#313-project-training-corpora) describes, which holds the
