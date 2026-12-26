@@ -66,11 +66,15 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
      total_tcb_bytes + product_reserve_bytes + product_overhead_bytes` against
      `formal/hardware-tcb.yaml` (hard reject `PlanReject::OverProfileCap` above
      `profile_cap_bytes` for all models; on `ios-decision`,
-     `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` for project defaults and
+     `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` for project defaults,
+     `PlanReject::ForbiddenThirdGdnSlotOnIos` if
+     `PrefixReuseStrategy::MacSystemPrefix3Slot` is requested on iOS, and
      `PlanWarning::NearRealLoadGate` for imported BYOM models),
-     `artifact_bytes <= artifact_cap_bytes`, backend/ISA admissibility (`MMAP`
-     only, `repack = false`, `mlock = false`, `sequences_per_decode = 1`), and
-     `PromptFit` / `vocab_size <= embed_rows`.
+     dynamic `block_count` / `full_attention_interval` layer counts (zero
+     hardcoded `24 / 18 / 6`), explicit `K * graph_context` metadata budgeting
+     (`graph_context_slots = K`), `artifact_bytes <= artifact_cap_bytes`,
+     backend/ISA admissibility (`MMAP` only, `repack = false`, `mlock = false`,
+     `sequences_per_decode = 1`), and `PromptFit` / `vocab_size <= embed_rows`.
 2. Implement pure `ArenaSlicer` in **`crates/unpolar-arena`** (zero `ggml-sys`
    or OS dependency under `MOD-01`, so `Kani` and `Miri` prove non-overlapping
    slicing directly without C/C++ FFI) and the **two-domain Static Arena
@@ -95,10 +99,13 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
      query worst-case scratch size via dry-run
      `ggml_backend_sched_reserve_size` **before** calling `verify_plan`
      (`RC-02`, `RC-16`), admit the resulting `compute_arena_bytes` (plus
-     `ggml_context` metadata for `graph_size_cap: 1536`) through `verify_plan`,
-     reserve the scratch **once** at model load, and reuse a pre-allocated
-     `ggml_context` (`no_alloc = true`, reset via `ggml_reset` per step) with
-     zero `sched_reserve` or `vbuffer_realloc_count == 0` during `eval_item`.
+     `K * ggml_context` metadata for `graph_context_slots = K` and
+     `graph_size_cap: 1536`, preparing `GraphProvider` for `O12` `GraphCache`)
+     through `verify_plan`, reserve the scratch **once** at model load, and
+     reuse pre-allocated `ggml_context` buffers (`no_alloc = true`, reset via
+     `ggml_reset` per step) with zero `sched_reserve` or
+     `vbuffer_realloc_count == 0` during `eval_item` (readable via
+     `unpolar_engine_diagnostics`).
 3. Verify the **per-thread fail-open `TrackingSystemAlloc`** (non-default
    Cargo feature `global-tracking-alloc`) and **OS-scoped `MemoryTelemetry`**
    (`RC-03`, `FV-A03`, `FV-A04`):

@@ -35,15 +35,22 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
    already ships `PrefillGraph` skipping `lm_head`, `QuestionGraph` sliced
    `lm_head`, persistent `ggml_threadpool_t`, and zero-alloc 2-slot
    `HybridStateSlots` copy) and preserving `MOD-01` crate DAG isolation:
-   - graph caching and shape-bucketed reuse across items (eliminating repeated
-     graph construction/binding in `phase_timings_us.graph_bind_us`),
+   - graph caching and shape-bucketed reuse across items via
+     `BucketedGraphCacheProvider` implementing `ENG-04b`'s `GraphProvider`
+     trait with `K = graph_context_slots` budgeted in `verify_plan`
+     (eliminating repeated graph construction/binding in
+     `phase_timings_us.graph_bind_us` without rewriting `ENG-04b`),
    - carryover tuning of `O05`–`O11` parameters on the Rust `ExecutionPlan`
-     (thread counts, `n_ubatch`/`n_ctx` envelope, KV/GDN dtype),
+     (thread counts, `n_ubatch`/`n_ctx` envelope, KV/GDN dtype, plus optional
+     macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for the 37-token
+     system prefix of section 34.5 lead 7),
    - bounded `madvise` / read-ahead prefetch tuning on mapped weights and
-     `.uvocab` v1 pages (`O13` carryover),
+     `.uvocab` v1 pages (`O13` carryover via `unpolar_engine_warmup`),
    - `POL-01`-protected `ggml.patches[]` entries (`path`, `sha256`,
-     `upstream_pr`) with owner approval where a proven upstream `ggml` patch
-     (`O07`, `O11`) improves M1 or M2 without adding a hand-written kernel
+     `upstream_pr`, `verify_test`; capped at `max_active_patches: 5` unless an
+     owner ADR raises the cap) with owner approval where a proven upstream
+     `ggml` patch (`O07`, `O11`) improves M1 or M2 without adding a
+     hand-written kernel
      ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
      [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
      [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).

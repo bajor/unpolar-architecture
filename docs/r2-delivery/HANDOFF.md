@@ -29,11 +29,11 @@ frozen `B0-R1-065a` baseline on `unpolar-performance`). R2 is unblocked from
 ## Activation procedure after `065a` closes
 
 1. Verify `065` and `065a` are `status: Done` in `docs/r1-delivery/tasks/`.
-2. Flip the 20 R2 cards in `docs/r2-delivery/tasks/` (`PERF-R2-01`, `POL-R2-01`,
+2. Flip the 21 R2 cards in `docs/r2-delivery/tasks/` (`PERF-R2-01`, `POL-R2-01`,
    `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `BMB-R2-01`, `ENG-01`, `FV-01`,
-   `ENG-02`, `ENG-02a`, `FV-02`, `ENG-03`, `ENG-04`, `ENG-04b`, `PERF-R2-02`,
-   `FV-03`, `ENG-06`, `ENG-05`, `ENG-05b`, `REL-R2-01`) from `status: Deferred`
-   to `status: Planned`.
+   `ENG-02`, `ENG-02a`, `FV-02`, `ENG-03`, `ENG-04`, `ENG-04b`, `ENG-04c`,
+   `PERF-R2-02`, `FV-03`, `ENG-06`, `ENG-05`, `ENG-05b`, `REL-R2-01`) from
+   `status: Deferred` to `status: Planned`.
 3. Run `next_ticket.py --release R2 --check` and `verify_architecture.py all`.
 4. Start with the R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`,
    `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`, plus `ENG-06` in

@@ -65,10 +65,26 @@ compile-time backend isolation and automated pre- and post-build verification
      `ggml-sys` or OS/Metal dependency, hosting pure `ArenaSlicer` and
      alignment math in `FV-02` so `Kani` and `Miri` prove non-overlapping
      arena slicing directly without C/C++ FFI; enforced by `MOD-01`)
+   - `crates/unpolar-ggml-spi` (thin contract crate depending solely on
+     `[unpolar-core, ggml-sys]`, defining the `GgmlBackendProvider` trait so
+     `backend-ggml-cpu`/`backend-ggml-metal` and `unpolar-ggml-runtime` plug
+     together cleanly under `MOD-01` without raw pointers or cross-backend
+     coupling; **[user requirement, 2026-12-26 UTC]** in R2 we add only
+     `unpolar-ggml-spi`, deferring any further split of `unpolar-ggml-runtime`
+     into `unpolar-gguf` and `unpolar-graph-qwen35` to **R3** for BYOM)
    - `crates/unpolar-ggml-runtime` (crate scaffold isolating `ggml-sys` from
      `unpolar-core`, `unpolar-arena`, `unpolar-tokenizer`, and `unpolar-ffi`;
      houses `BoundedArenaBackend` in `FV-02`, GGUF v3 `mmap` loader in `ENG-04`,
-     and Qwen3.5 hybrid forward graphs in `ENG-04b`; [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
+     and Qwen3.5 hybrid forward graphs, `GraphProvider`, and feature-gated
+     `#[cfg(feature = "debug-tap")]` `DebugTap` in `ENG-04b`;
+     [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
+   - `crates/unpolar-testkit` (dev-only `[dev-dependencies]` crate forbidden in
+     production dependency graphs by `MOD-01`, hosting shared trait contract
+     suites `assert_tokenizer_contract<T: TokenizerEngine>()`,
+     `assert_executor_contract<E: ModelExecutor>()` [state isolation `A->B->A`,
+     cancel, `Dirty`, EN↔PL switch on `MockExecutor` and real backends], and
+     `assert_backend_provider_contract<B: GgmlBackendProvider>()`, plus
+     per-module micro-benchmarks)
    - `crates/ggml-sys` (**single shared** CMake/FFI build crate pinned
      **exactly** to the `ggml/` subtree of `ggml-org/llama.cpp` tag `b12110`
      through `ENG-05`, parameterized by Cargo features `cpu`, `accelerate`,
@@ -86,6 +102,10 @@ compile-time backend isolation and automated pre- and post-build verification
      `unpolar_ffi.h` checked by `cargo xtask check-ffi-header`,
      `unpolar_abi_version() -> u32`, `struct_size` including in
      `UnpolarByteSource`, `unpolar_capabilities()` with caller `err_buf`,
+     `unpolar_engine_diagnostics()` (`UnpolarEngineDiagnostics` reading atomic
+     `HOT_PATH_VIOLATIONS` total/thread, `vbuffer_realloc_count`, and
+     `warmup_runs_completed`), `unpolar_engine_warmup()` (Metal shader warm-up
+     and `O13` bounded prefetch requiring a `FREE` lease),
      `UnpolarByteSource` [`PathUtf8` | `PosixFd` | `Win32Handle` |
      `MappedSlice`], separate opaque structs `UnpolarTokenizer*` /
      `UnpolarTokenizerScratch*` / `UnpolarEngine*` / `UnpolarSession*`, raw
@@ -105,9 +125,12 @@ compile-time backend isolation and automated pre- and post-build verification
      `UNPOLAR_STATUS_OOM`, mandatory C++ `try/catch` + ObjC++ `.mm`
      `@try/@catch (NSException *)` shims, and documented `GGML_ABORT` TCB
      boundary; zero Apple/Safari/XPC/App-Group concepts and zero direct
-     `ggml-sys` dependency under `MOD-01`)
+     `ggml-sys` or `unpolar-ggml-spi` dependency under `MOD-01`)
    - `xtask/` (declarative build configurator CLI: `cargo xtask check-config`,
      `cargo xtask check-modularity` (**blocking gate `MOD-01`**),
+     `cargo xtask dev-check --module <crate>` (fast `< 30 s` local loop running
+     unit tests, `unpolar-testkit` contract suites, `Miri` on pure crates,
+     module micro-benchmark, and `MOD-01` for a single changed module),
      `cargo xtask check-ffi-header`, `cargo xtask check-formal` [CLI
      scaffolding + subcommand dispatch wired here so `FV-02` and `FV-03` plug
      in `Kani`/`Miri`/`TLA+`/`cargo-fuzz`/sanitizer runners without recreating
@@ -120,17 +143,24 @@ compile-time backend isolation and automated pre- and post-build verification
      `engine-build-config.yaml`, parses `cargo metadata --format-version 1` and
      `cargo tree` per crate, verifies every allowed/forbidden edge (`unpolar-core`
      & `unpolar-admission` pure `#![no_std]`; `unpolar-arena` zero `ggml-sys`;
-     `unpolar-tokenizer` zero `ggml-sys`/`unpolar-ggml-runtime`/backends;
-     `unpolar-ggml-runtime` zero `unpolar-tokenizer`/`unpolar-ffi`; backends
-     mutually independent; `unpolar-ffi` zero direct `ggml-sys`), runs
-     independent `cargo check -p <crate> --no-default-features` for every
-     pure/independent crate, and audits `Package.swift` targets for disjoint
-     `LlamaRuntime` vs `UnpolarEngine` linkage.
+     `unpolar-arena` zero `ggml-sys`/`unpolar-ggml-spi`; `unpolar-tokenizer`
+     zero `ggml-sys`/`unpolar-ggml-spi`/`unpolar-ggml-runtime`/backends;
+     `unpolar-ggml-spi` only `[unpolar-core, ggml-sys]`; `unpolar-ggml-runtime`
+     zero `unpolar-tokenizer`/`unpolar-ffi`/`backend-ggml-*`; backends mutually
+     independent and depending on `unpolar-ggml-spi`; `unpolar-ffi` zero direct
+     `ggml-sys` or `unpolar-ggml-spi`; `unpolar-testkit` strictly
+     `[dev-dependencies]` only), runs independent `cargo check -p <crate>
+     --no-default-features` for every pure/independent crate, and audits
+     `Package.swift` targets for disjoint `LlamaRuntime` vs `UnpolarEngine`
+     linkage.
    - **Pre-compile fail-fast checks (`BUILD-01` + `LIC-01`):** reject illegal
      platform/backend combos (e.g., `ios-decision` + `backend-ggml-metal` or
-     `backend-ggml-cuda`), enforce `runtime_dispatch: []` on Apple Silicon R2,
-     enforce single `crates/ggml-sys` compilation per profile, enforce
-     `#![no_std]` + `alloc` (`PURE-01`) on `crates/unpolar-core` and
+     `backend-ggml-cuda`), forbid `debug-tap` in release profiles
+     (`forbidden_release_features: [debug-tap]`), enforce `ggml.patches[]` cap
+     (`max_active_patches: 5`, requiring an owner ADR to exceed 5) and
+     mandatory `verify_test` per patch entry, enforce `runtime_dispatch: []` on
+     Apple Silicon R2, enforce single `crates/ggml-sys` compilation per profile,
+     enforce `#![no_std]` + `alloc` (`PURE-01`) on `crates/unpolar-core` and
      `crates/unpolar-admission`, enforce `embedded_profile` forbidden-crate
      checks scoped strictly to `cargo tree -p unpolar-ffi --no-default-features
      --features <profile>`, enforce `single_vocab_ownership: true`, run
@@ -186,10 +216,14 @@ compile-time backend isolation and automated pre- and post-build verification
      digest-bound `build-envelope.json` recording profile, features, target
      triple, compiler version, artifact SHA-256, the ggml upstream tag
      (`b12110`) and source-tree SHA-256, and any `POL-01`-protected
-     `ggml.patches[]` entries (`path`, `sha256`, `upstream_pr` per
-     [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md));
-     `verify-artifact` fails any unlisted ggml diff or patch SHA-256 mismatch
-     (still forbidding hand-written kernels from scratch per
+     `ggml.patches[]` entries (`path`, `sha256`, `upstream_pr`, `verify_test`,
+     enforcing `len <= max_active_patches (5)` per
+     [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) and
+     [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md));
+     `verify-artifact` runs each patch's `verify_test` regression check and
+     fails any unlisted ggml diff, missing `verify_test`, `> 5` active patches,
+     or patch SHA-256 mismatch (still forbidding hand-written kernels from
+     scratch per
      [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
      In `ENG-02`, scope XCFramework assembly and `BUILD-01` checks to the
      `unpolar-ffi` ABI stub + `BUILD-01` smoke harness (full `ggml_backend_blas_init`
@@ -244,10 +278,13 @@ compile-time backend isolation and automated pre- and post-build verification
 ## Verification and acceptance
 
 - Seeded modularity breaches (`unpolar-tokenizer -> ggml-sys`,
-  `unpolar-arena -> ggml-sys`, `backend-ggml-cpu -> backend-ggml-metal`, or
-  `unpolar-ffi -> ggml-sys`) fail `cargo xtask check-modularity` (`MOD-01`),
-  and every pure/independent crate passes independent `cargo check -p <crate>
-  --no-default-features`.
+  `unpolar-arena -> ggml-sys`, `backend-ggml-cpu -> backend-ggml-metal`,
+  `unpolar-ffi -> ggml-sys`, `unpolar-ffi -> unpolar-ggml-spi`, or a production
+  crate depending on `unpolar-testkit`) fail `cargo xtask check-modularity`
+  (`MOD-01`), every pure/independent crate passes independent `cargo check -p
+  <crate> --no-default-features`, and `cargo xtask dev-check --module
+  unpolar-core` completes in `< 30 s` running unit tests, `unpolar-testkit`
+  contract suites, `Miri`, micro-benchmark, and `MOD-01`.
 - `cargo deny check licenses advisories bans` and `THIRD_PARTY_NOTICES.txt`
   pass (`LIC-01`).
 - A seeded unused function in a crate and a seeded unused Cargo dependency
@@ -275,9 +312,12 @@ compile-time backend isolation and automated pre- and post-build verification
   regenerating `unpolar_ffi.h`) fails `cargo xtask check-ffi-header`, and a
   Rust helper named `LlamaBpe` (`llama_bpe`) does **not** falsely trip
   `forbidden_symbols` while a seeded `llama_decode` C symbol fails `BUILD-01`.
-- A seeded unlisted ggml diff or `ggml.patches[]` SHA-256 mismatch fails
-  `cargo xtask verify-artifact` (`BUILD-01`), while a listed `POL-01`-approved
-  patch entry with matching SHA-256 and `upstream_pr` passes (`ADR-0084`).
+- A seeded unlisted ggml diff, `ggml.patches[]` SHA-256 mismatch, patch entry
+  missing `verify_test`, 6th active patch exceeding `max_active_patches: 5`, or
+  release profile enabling `debug-tap` fails `cargo xtask check-config` /
+  `verify-artifact` (`BUILD-01`), while a listed `POL-01`-approved patch entry
+  with matching SHA-256, `upstream_pr`, and passing `verify_test` passes
+  (`ADR-0084`, `ADR-0085`).
 - The `unpolar-ffi` ABI stub builds cleanly for `ios-decision`,
   `macos-decision`, and `macos-cpu-ref` from declarative configs (linking
   `crates/ggml-sys` pinned to `b12110` once with zero duplicate `ggml_*`

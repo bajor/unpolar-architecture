@@ -13,9 +13,11 @@ release: R2
 # CUDA + CPU). Controlled patches to upstream ggml (e.g. Apple QoS
 # `pthread_set_qos_class_self_np`, `ggml-alloc.c` capacity retention, or proven
 # O07/O11 optimizations) are allowed ONLY through the POL-01-protected
-# `ggml.patches[]` list below, where every patch pins `path`, `sha256`, and
-# `upstream_pr`; unlisted diffs against `upstream_tag` fail BUILD-01, and
-# hand-written kernels from scratch remain forbidden.
+# `ggml.patches[]` list below, where every patch pins `path`, `sha256`,
+# `upstream_pr`, and a mandatory `verify_test` regression test (enforced by
+# `BUILD-01` with `max_active_patches: 5` — exceeding 5 requires an owner ADR so
+# we never silently fork `llama.cpp`); unlisted diffs against `upstream_tag`
+# fail BUILD-01, and hand-written kernels from scratch remain forbidden.
 # Linkage audit split (ADR-0085):
 # - `required_symbols` / `forbidden_symbols` (`nm`) inspect pre-strip static `.a`
 #   archives and unstripped test-linked images (defined + undefined symbols). All
@@ -31,7 +33,9 @@ ggml:
   upstream_subdir: "ggml"
   upstream_tag: "b12110"  # pinned strictly to b12110 through ENG-05 parity sign-off; later bumps require POL-01
   source_sha256: "<SHA-256 of the ggml/ source subtree>"
-  patches: []  # POL-01 protected list of {path, sha256, upstream_pr}; ENG-04 adds Apple QoS + ggml-alloc capacity patches here
+  max_active_patches: 5  # ADR-0085: exceeding 5 active patches requires an explicit owner ADR (prevents silent llama.cpp fork)
+  required_patch_fields: [path, sha256, upstream_pr, verify_test]  # verify_test runs on BUILD-01 and after every ggml tag bump
+  patches: []  # POL-01 protected list of {path, sha256, upstream_pr, verify_test}; ENG-04 adds Apple QoS + ggml-alloc capacity patches here
 
 toolchain:
   msrv: "1.82.0"
@@ -65,30 +69,45 @@ rust_pure_core_policy:
 modularity_policy:
   gate: MOD-01
   checker_command: "cargo xtask check-modularity"
+  dev_check_command: "cargo xtask dev-check --module <crate>"  # < 30 s per-module unit + unpolar-testkit contract + Miri + micro-bench + MOD-01
   enforce_independent_crate_compilation: true
+  r3_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R3 for BYOM
+  dev_only_crates: [unpolar-testkit]  # shared contract suites (assert_tokenizer_contract, assert_executor_contract, assert_backend_provider_contract); forbidden in prod deps
+  forbidden_release_features: [debug-tap]  # DebugTap eval_callback instrumentation allowed only in test/bench/ENG-04c, never in shipped XCFrameworks
   allowed_crate_dependencies:
     unpolar-core: []  # pure traits, newtypes, typestates, plan_validator
     unpolar-admission: [unpolar-core]  # pure static GGUF/profile/TCB admission
     unpolar-tokenizer: [unpolar-core]  # zero ggml-sys / backend / ffi coupling
     unpolar-arena: [unpolar-core]  # pure ArenaSlicer (no ggml-sys/CMake; Kani/Miri ready)
     ggml-sys: []  # sole shared upstream ggml CMake build crate
-    backend-ggml-cpu: [unpolar-core, ggml-sys]  # zero cross-backend coupling
-    backend-ggml-metal: [unpolar-core, ggml-sys]  # zero cross-backend coupling
-    unpolar-ggml-runtime: [unpolar-core, unpolar-admission, unpolar-arena, ggml-sys]  # tokenizer-free!
+    unpolar-ggml-spi: [unpolar-core, ggml-sys]  # thin contract crate owning GgmlBackendProvider trait between backend-ggml-* and unpolar-ggml-runtime
+    backend-ggml-cpu: [unpolar-core, unpolar-ggml-spi, ggml-sys]  # zero cross-backend coupling
+    backend-ggml-metal: [unpolar-core, unpolar-ggml-spi, ggml-sys]  # zero cross-backend coupling
+    unpolar-ggml-runtime: [unpolar-core, unpolar-admission, unpolar-arena, unpolar-ggml-spi, ggml-sys]  # tokenizer-free! owns GraphProvider + optional #[cfg(feature = "debug-tap")] DebugTap
     unpolar-ffi: [unpolar-core, unpolar-admission, unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu, backend-ggml-metal]
   forbidden_cross_crate_edges:
     - [unpolar-core, ggml-sys]
+    - [unpolar-core, unpolar-ggml-spi]
     - [unpolar-core, unpolar-ggml-runtime]
     - [unpolar-core, unpolar-tokenizer]
     - [unpolar-admission, ggml-sys]
+    - [unpolar-admission, unpolar-ggml-spi]
     - [unpolar-tokenizer, ggml-sys]
+    - [unpolar-tokenizer, unpolar-ggml-spi]
     - [unpolar-tokenizer, unpolar-ggml-runtime]
     - [unpolar-arena, ggml-sys]
+    - [unpolar-arena, unpolar-ggml-spi]
+    - [unpolar-ggml-spi, unpolar-ggml-runtime]
+    - [unpolar-ggml-spi, backend-ggml-cpu]
+    - [unpolar-ggml-spi, backend-ggml-metal]
     - [unpolar-ggml-runtime, unpolar-tokenizer]
     - [unpolar-ggml-runtime, unpolar-ffi]
+    - [unpolar-ggml-runtime, backend-ggml-cpu]
+    - [unpolar-ggml-runtime, backend-ggml-metal]
     - [backend-ggml-cpu, backend-ggml-metal]
     - [backend-ggml-metal, backend-ggml-cpu]
     - [unpolar-ffi, ggml-sys]
+    - [unpolar-ffi, unpolar-ggml-spi]
   forbid_apple_product_concepts_in_rust: true  # zero Safari, XPC, AppGroup, PreparationStamp in crates/**
 
 ffi_contract:
@@ -97,6 +116,8 @@ ffi_contract:
   abi_version_fn: unpolar_abi_version
   capabilities_fn: unpolar_capabilities
   runtime_info_fn: unpolar_engine_runtime_info  # PERF-08 runtime introspection
+  diagnostics_fn: unpolar_engine_diagnostics  # reads atomic HOT_PATH_VIOLATIONS, vbuffer_realloc_count, warmup_runs_completed
+  warmup_fn: unpolar_engine_warmup  # Metal shader warm-up + O13 bounded prefetch (requires FREE lease)
   struct_size_versioning: true  # caller sets sizeof(Struct) on all config/source/out structs
   opaque_handles: [UnpolarTokenizer, UnpolarTokenizerScratch, UnpolarEngine, UnpolarSession]
   session_lease_primitive: atomic-u8-3-state  # FREE=0, LEASED=1, DESTROYING=2 (AtomicBool forbidden: TOCTOU UAF)

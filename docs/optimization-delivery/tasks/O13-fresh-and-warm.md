@@ -35,9 +35,11 @@ The part of the 14% that is page faults (`ru_majflt`) on the mapped weights and
 1. On the Rust engine (`ENG-04`/`ENG-05`, or pre-cutoff R1 feasibility if run
    before `2027-03-01`), measure the first and the second item of fresh
    processes, with `ru_majflt` / page-in counts and `cold_to_warm_ratio`.
-2. Test a bounded `madvise` prefetch and/or warm-up decode of a few tokens
-   after the model loads, recording M1 of the first item with and without it,
-   peak `phys_footprint` (`MiB`), and its energy cost.
+2. Test a bounded `madvise` prefetch and/or Metal shader warm-up via the
+   explicit `unpolar_engine_warmup` C-ABI hook (and/or a short warm-up decode
+   of a few tokens) after the model loads, recording M1 of the first item with
+   and without it, peak `phys_footprint` (`MiB`), and its energy cost (never
+   using whole-file `MADV_WILLNEED` on `ios-decision`).
 3. Measure the handler's lifetime with the model resident across idle gaps on
    `floor-mobile` (33.9).
 

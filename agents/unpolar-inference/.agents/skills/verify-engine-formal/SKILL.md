@@ -1,6 +1,6 @@
 ---
 name: verify-engine-formal
-description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-arena, crates/unpolar-tokenizer, crates/unpolar-ggml-runtime, crates/ggml-sys, crates/unpolar-ffi, formal/kani, or formal/hardware-tcb.yaml. Runs MOD-01 modularity check, parametric Kani + Miri + split ASan/UBSan/TSan/CPU-only Swift sanitizers + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart on ubuntu-latest (FORM-01), checks rebase-invariant covered_tree_sha256 against covered files, and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
+description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-arena, crates/unpolar-tokenizer, crates/unpolar-ggml-spi, crates/unpolar-ggml-runtime, crates/ggml-sys, crates/unpolar-ffi, formal/kani, or formal/hardware-tcb.yaml. Runs MOD-01 modularity check, parametric Kani + Miri + split ASan/UBSan/TSan/CPU-only Swift sanitizers + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart on ubuntu-latest (FORM-01), checks per-module rebase-invariant module_tree_sha256 against covered files (refreshing only impacted proofs locally; full suite on PR CI), and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
 ---
 
 # verify-engine-formal (draft)
@@ -14,26 +14,31 @@ unavailable commands honestly.
 
 ## Coverage record (filled and maintained by FV-02 / FV-03)
 
-- **`covered_tree_sha256`:** `<rebase-invariant SHA-256 tree hash over covered files confirmed in FV-03>`
-- **Covered files (`FV-A13`):**
-  - `crates/unpolar-core/src/**` (`verify_arena_layout`, Static Arena bounds & disjoint liveness, `EngineSessionIsolation` state machine, cross-item KV/GDN state isolation and cancel safety)
-  - `crates/unpolar-admission/src/**` (GGUF/archive `MODEL-06` integer-overflow bounds, `PromptFit`, `verify_profile_policy`, memory cap checks)
-  - `crates/unpolar-arena/src/**` (pure `ArenaSlicer` and `slab_align` vs `tensor_align` slicing math, zero `ggml-sys`, verified directly by `Kani` and `Miri`)
-  - `crates/unpolar-tokenizer/src/**` (`.uvocab` v1 `mmap` `parse_layout`, `piece_hash_table` termination, `verify_canonical_sha256`, `<= 16 MiB` streaming compiler, BPE encoder)
-  - `crates/unpolar-ggml-runtime/src/**` (two-domain Static Arena `SteadyStateArena` + dry-run `ggml_backend_sched_reserve_size` / frozen compute scratch binding, `arena_ptr + offset` bounds, non-faulting `BoundArena::drop`)
-  - `crates/ggml-sys/**` (pinned upstream `ggml/` FFI bindings, C++ `try/catch` + ObjC++ `.mm` `@try/@catch` shims, `ggml.patches[]` surface)
-  - `crates/unpolar-ffi/src/**` (versioned `extern "C"` ABI contracts, stable TLS `.try_with()` fail-open `TrackingSystemAlloc` `0 B` hot-path guard)
-  - `formal/kani/**` (sole legal path for `kani::assume(...)` annotations, protected under `POL-01`)
-  - `formal/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`, outside `contract/` under `POL-01`)
+- **`module_tree_sha256` (per-module rebase-invariant hashes + dependency matrix, ADR-0085):**
+  - `core`: `<sha256>` -> `crates/unpolar-core/src/**` (`verify_arena_layout`, Static Arena bounds & disjoint liveness, `EngineSessionIsolation` state machine, cross-item KV/GDN state isolation and cancel safety)
+  - `admission`: `<sha256>` -> `crates/unpolar-admission/src/**` (GGUF/archive `MODEL-06` integer-overflow bounds, `PromptFit`, `verify_profile_policy`, memory cap checks; depends on `core`)
+  - `arena`: `<sha256>` -> `crates/unpolar-arena/src/**` (pure `ArenaSlicer` and `slab_align` vs `tensor_align` slicing math, zero `ggml-sys`, verified directly by `Kani` and `Miri`; depends on `core`)
+  - `tokenizer`: `<sha256>` -> `crates/unpolar-tokenizer/src/**` (`.uvocab` v1 `mmap` `parse_layout`, `piece_hash_table` termination, `verify_canonical_sha256`, `<= 16 MiB` streaming compiler, BPE encoder; depends on `core`)
+  - `ggml_spi`: `<sha256>` -> `crates/unpolar-ggml-spi/src/**` (`GgmlBackendProvider` trait boundary between `backend-ggml-*` and `unpolar-ggml-runtime`; depends on `core`, `ggml_sys`)
+  - `ggml_runtime`: `<sha256>` -> `crates/unpolar-ggml-runtime/src/**` (two-domain Static Arena `SteadyStateArena` + dry-run `ggml_backend_sched_reserve_size` / frozen compute scratch binding, `GraphProvider`, `arena_ptr + offset` bounds, non-faulting `BoundArena::drop`; depends on `core`, `admission`, `arena`, `ggml_spi`, `ggml_sys`)
+  - `ggml_sys`: `<sha256>` -> `crates/ggml-sys/**` (pinned upstream `ggml/` FFI bindings, C++ `try/catch` + ObjC++ `.mm` `@try/@catch` shims, `ggml.patches[]` surface)
+  - `ffi`: `<sha256>` -> `crates/unpolar-ffi/src/**` (versioned `extern "C"` ABI contracts including `unpolar_engine_diagnostics` and `unpolar_engine_warmup`, stable TLS `.try_with()` fail-open `TrackingSystemAlloc` `0 B` hot-path guard; depends on `core`, `admission`, `tokenizer`, `ggml_runtime`)
+  - `kani`: `<sha256>` -> `formal/kani/**` (sole legal path for `kani::assume(...)` annotations, protected under `POL-01`)
+  - `hardware_tcb`: `<sha256>` -> `formal/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`, outside `contract/` under `POL-01`)
 
 ## Steps
 
-1. **Scope, `MOD-01`, and rebase-invariant drift check.** Recompute
-   `covered_tree_sha256` over the covered files list and run
-   `cargo xtask check-modularity` (`MOD-01`). If `covered_tree_sha256` matches
-   the pinned hash, report "verify-engine-formal not applicable" and stop. If a
-   covered file changed outside a formal-update workflow, run
-   `maintain-formal-verification-skill` before advancing `covered_tree_sha256`.
+1. **Scope, `MOD-01`, and per-module rebase-invariant drift check.** Recompute
+   `module_tree_sha256` per module over the coverage record above and run
+   `cargo xtask check-modularity` (`MOD-01`). If every module hash matches its
+   pinned entry, report "verify-engine-formal not applicable" and stop.
+   Locally, compute the transitive impacted set from the dependency matrix
+   above so only proofs affected by changed modules re-run (e.g., editing
+   `tokenizer` refreshes only `.uvocab`/tokenizer proofs and leaves `arena`
+   and `EngineSessionIsolation.tla` hashes intact); PR CI always executes the
+   full correctness-first suite. If a covered file changed outside a
+   formal-update workflow, run `maintain-formal-verification-skill` before
+   advancing its `module_tree_sha256` entry.
 2. **Full `FORM-02` (parametric `Kani` + `Miri` + `trybuild` + split sanitizer matrix + `cargo-fuzz` corpus — correctness-first, ADR-0084 / ADR-0085).**
    Run `cargo xtask check-formal --suite <kani|miri|fuzz-replay|fuzz-nightly|tla>`
    and the split sanitizer CI jobs (`inference-ci.example.yml`):
@@ -99,9 +104,9 @@ unavailable commands honestly.
    latest `PERF-11` / `PERF-13` floor-device residual measurements
    (`measured_residual_mib <= total_tcb_mib` on pre-touched Domain A + Domain B
    arenas, non-double-counted Metal scratch, and `calibrated_on` policy obeyed).
-7. **Advance `covered_tree_sha256`.** Recompute and update
-   `covered_tree_sha256` only after confirming every harness and TLA+ model
-   accurately describes the covered files.
+7. **Advance `module_tree_sha256`.** Recompute and update only the changed
+   entries of `module_tree_sha256` after confirming every impacted harness and
+   TLA+ model accurately describes the covered files.
 
 ## Never
 
@@ -118,6 +123,6 @@ unavailable commands honestly.
 ## Acceptance
 
 Every affected harness, `MOD-01` check, split sanitizer job, and TLA+ model
-passes with zero errors, `covered_tree_sha256` matches the verified covered
-files, any new or modified check passed a seeded-break test, and `TCB-01` shows
-non-negative `tcb_headroom_mib`.
+passes with zero errors, every entry in `module_tree_sha256` matches the
+verified covered files, any new or modified check passed a seeded-break test,
+and `TCB-01` shows non-negative `tcb_headroom_mib`.

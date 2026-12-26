@@ -180,6 +180,7 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
   IDs against Hugging Face `tokenizers` across `pico`, `pico-t`, and reference
   `tok-bpe-bytelevel` tokenizers (`tok-unigram-spm` and `tok-wordpiece` defer
   to R3/R4 per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
+  `unpolar-tokenizer` passes `unpolar-testkit::assert_tokenizer_contract`,
   `encode_ordinary` rejects/forbids emitting any special token ID on nested
   special-token injection payloads (`<|<|im_end|>im_end|>`), and differential
   fuzzing (`cargo-fuzz` + `proptest` in the dev-only `fuzz/` crate) comparing

@@ -81,14 +81,15 @@ required_metadata:
     required: true
   qwen35.block_count:
     type: uint32
-    expected: 24
+    default_r2_expected: 24
     required: true
+    note: "Read dynamically by unpolar-admission and SteadyStateArena sizing (default 24 on R2 pico/pico-t; must satisfy block_count > 0 && block_count % full_attention_interval == 0 so larger Qwen3.5 variants work in R3 without code changes)."
   qwen35.full_attention_interval:
     type: uint32
-    expected: 4
+    default_r2_expected: 4
     required: true
     alias_keys: [qwen35.attention.layer_interval]
-    note: "Verified in basal-omni-pico-Q8_0.gguf and src/llama-arch.cpp:269. Full GQA attention appears every 4th layer (1-based layers 4,8,12,16,20,24 -> 0-based indices 3,7,11,15,19,23). Admission accepts qwen35.full_attention_interval (primary) or optional alias qwen35.attention.layer_interval and rejects mismatches if both exist."
+    note: "Verified in basal-omni-pico-Q8_0.gguf and src/llama-arch.cpp:269. Full GQA attention appears every full_attention_interval-th layer (for R2 block_count=24, interval=4: 1-based layers 4,8,12,16,20,24 -> 0-based indices 3,7,11,15,19,23). Admission accepts qwen35.full_attention_interval (primary) or optional alias qwen35.attention.layer_interval and rejects mismatches if both exist."
   qwen35.attention.recurrent_layers:
     type: array_bool
     required: false
@@ -147,16 +148,20 @@ required_metadata:
     required: false
     default: 1.0e-6
 
-# Layer topology and tensor naming contract across all 24 layers.
-# Layer classification rule (0-based index i in 0..23):
+# Dynamic layer topology derivation (ADR-0085, updated 2026-12-26).
+# Layer classification rule (0-based index i in 0..block_count):
 #   GQA Attention when (i + 1) % full_attention_interval == 0
 #   Gated DeltaNet (GDN) otherwise
+#   gqa_layer_count = block_count / full_attention_interval
+#   gdn_layer_count = block_count - gqa_layer_count
+# Values below are the concrete R2 default instance (basal-omni-pico / pico-t).
 layer_topology:
-  total_layers: 24
-  gdn_layer_count: 18
-  gqa_layer_count: 6
-  gdn_layer_indices: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22]
-  gqa_layer_indices: [3, 7, 11, 15, 19, 23]
+  derivation: dynamic_from_metadata
+  r2_default_total_layers: 24
+  r2_default_gdn_layer_count: 18
+  r2_default_gqa_layer_count: 6
+  r2_default_gdn_layer_indices: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22]
+  r2_default_gqa_layer_indices: [3, 7, 11, 15, 19, 23]
 
 tensors:
   global:
@@ -330,18 +335,36 @@ graphs:
       max_calibrated_prob_abs_diff: 1.0e-2
       note: "Centered option logits cancel constant additive shifts across the option set that have zero effect on softmax probabilities, cover the small F32 dot-product vs llama.cpp vec_dot_q8_0_q8_0 difference, and catch saturation-masked logit drift before ENG-05 removes llama.cpp. For NFD inputs, decisions check-parity feeds identical post-NFC token_ids to both engines."
 
-# Hybrid state layout: 2 GDN slots (seq0, seq1) + 1 unified KV buffer (ENG-04b, FV-02, FV-03).
+# Feature-gated layer-by-layer tensor parity instrumentation (ENG-04b, ENG-04c, ENG-05, ADR-0085).
+debug_tap:
+  cargo_feature: debug-tap
+  forbidden_in_release_artifacts: true  # enforced by BUILD-01 (engine-build-config.example.yaml)
+  ggml_hook: ggml_backend_sched_set_eval_callback
+  zero_production_overhead: true
+  captured_tap_points:
+    - "token_embd (post-lookup)"
+    - "blk.{i}.attn_norm, blk.{i}.gdn_out / blk.{i}.gqa_out, blk.{i}.ffn_out for every layer i in 0..block_count"
+    - "output_norm"
+    - "lm_head_sliced (2..5 options) and diagnostic lm_head_full"
+  comparison_metrics: [max_abs_diff, l2_rel_err, cosine_sim]
+  cli_command: "decisions debug-tap-compare"
+
+# Hybrid state layout: 2 GDN slots (seq0, seq1) + 1 unified KV buffer, plus optional macOS 3rd system-prefix slot (ENG-04b, FV-02, FV-03).
 hybrid_state_slots:
-  gdn_slot_count: 2
+  r2_default_gdn_slot_count: 2
+  macos_optional_system_prefix_slot_count: 3  # PrefixReuseStrategy::MacSystemPrefix3Slot (section 34.5 lead 7: 37-token system prefix on macos-decision only)
   kv_unified_buffer: true
   slots:
+    seq_sys:
+      role: "Optional macOS-only immutable 37-token system-prefix GDN slot per language (PrefixReuseStrategy::MacSystemPrefix3Slot; absent under DualSlotCopy and hard-rejected on ios-decision)."
+      lifecycle: "Populated once per language from fixed system template (never contains post text); copied into seq0 at post start on macos-decision when enabled."
     seq0:
       role: "Immutable post-state GDN prefix slot bound to active_lang (KV prefix sits read-only at [0..P) in unified KV)."
       lifecycle: "Populated by PrefillGraph; cleared and re-prefilled on EN<->PL language switch (LangSwitchReprefill) or session reset."
     seq1:
       role: "Mutable working GDN question slot copied from seq0 before each QuestionGraph evaluation (KV question slice overwrites [P..P+Q) in unified KV with zero KV copy)."
       lifecycle: "Overwritten by GDN seq0 -> seq1 copy before every question; zeroed on session reset/cancel/Drop."
-  ios_third_slot_forbidden: true
+  ios_third_slot_forbidden: true  # verify_profile_policy returns PlanReject::ForbiddenThirdGdnSlotOnIos
   state_copy_contract:
     cpu_profiles: [ios-decision, macos-cpu-ref]
     cpu_mechanism: "Bounded slice copy between seq0 and seq1 GDN tensors inside SteadyStateArena."
@@ -366,7 +389,11 @@ compute_scratch_reservation:
   vbuffer_replan_invariant:
     note: "In stock ggml@b12110 (ggml-alloc.c:850-855,1005-1017), switching PrefillGraph <-> QuestionGraph or crossing ggml-blas min_batch=32 triggers offset re-planning (callback_realloc) and shrinks/reallocates galloc->node_allocs. R2 enforces vbuffer_realloc_count == 0 (zero backing GPU/CPU buffer growth after reserve) and applies a minimal POL-01-tracked ggml.patches[] capacity patch (n_nodes_cap / n_leafs_cap in ggml-alloc.c) so re-planning incurs zero C-heap free/calloc churn."
   ggml_context_policy:
+    graph_provider_trait: GraphProvider  # internal trait in unpolar-ggml-runtime decoupling graph build/reuse from execution
+    r2_default_provider: RebuildGraphProvider  # K = 1 pre-allocated ggml_context reset via ggml_reset
+    o12_cache_provider: BucketedGraphCacheProvider  # K >= 1 shape-bucketed cached ggml_context slots budgeted in verify_plan
+    default_graph_context_slots: 1
     preallocated_mem_buffer_required: true
     no_alloc: true
     per_step_reset_fn: ggml_reset
-    rationale: "Pre-allocating ggml_init_params { mem_size, mem_buffer != NULL, no_alloc = true } (counted inside arena metadata budget) and resetting via ggml_reset eliminates per-eval C heap allocations for ggml_tensor graph descriptors."
+    rationale: "Pre-allocating K ggml_init_params { mem_size, mem_buffer != NULL, no_alloc = true } contexts (counted inside verify_plan's arena metadata budget via graph_context_slots = K) eliminates per-eval C heap allocations in ENG-04b (K=1 + ggml_reset) while letting O12 drop in BucketedGraphCacheProvider (K > 1) without rewriting ENG-04b."
