@@ -3,7 +3,7 @@ type: Issue
 id: "BYOM-02"
 trail: BYOM
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065a", "R3-06"]
+depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065a", "R3-05"]
 status: Deferred
 release: R4
 ---

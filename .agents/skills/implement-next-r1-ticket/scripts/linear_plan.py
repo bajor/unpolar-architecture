@@ -17,7 +17,7 @@ BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
 R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
-R3_PROJECT = "R3 — cross-platform & multi-browser limits and builds"
+R3_PROJECT = "R3 — desktop Chrome cross-platform limits and builds"
 R4_PROJECT = "R4 — BYOM, ANE and imported sites"
 R5_PROJECT = "R5 — open model tuning and CUDA"
 R6_PROJECT = "R6 — local opt-in collection, AI attribution and fine-tuning"
@@ -53,8 +53,8 @@ R2_MILESTONES = {
     "R2-REL": "REL · R2 release sign-off",
 }
 R3_MILESTONES = {
-    "R3-PLAT": "R3-PLAT · Cross-platform limits study, native engine and closure",
-    "R3-EXT": "R3-EXT · Shared MV3 extensions, Native Messaging and Android",
+    "R3-PLAT": "R3-PLAT · Desktop Chrome limits study, native engine and closure",
+    "R3-EXT": "R3-EXT · Chrome MV3 extension, Native Messaging and desktop builds",
 }
 R4_MILESTONES = {
     "BYOM": "BYOM · Custom model import",

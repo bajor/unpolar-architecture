@@ -2,7 +2,7 @@
 id: "080"
 trail: J
 repository: github.com/bajor/unpolar-sites
-depends_on: ["045", "BYOM-01", "R3-06"]
+depends_on: ["045", "BYOM-01", "R3-05"]
 status: Deferred
 release: R4
 ---
