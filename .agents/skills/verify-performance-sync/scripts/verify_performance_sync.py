@@ -32,6 +32,7 @@ PERF_WATCHED_PATHS = (
     "docs/measurements/",
     "docs/specs/budgets.example.yaml",
     "docs/specs/decision-profiles.example.yaml",
+    "docs/specs/engine-build-config.example.yaml",
     "docs/specs/engine-perf-matrix.example.yaml",
     "docs/specs/hardware-tcb.example.yaml",
     "docs/specs/memory-ledger.example.yaml",
@@ -39,6 +40,8 @@ PERF_WATCHED_PATHS = (
     "docs/31-privacy-consent-and-legal-notices.md",
     "docs/08-ml-architecture.md",
     "docs/optimization-delivery/",
+    "docs/r2-delivery/",
+    "docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md",
     "docs/adr/",
 )
 
@@ -164,6 +167,13 @@ def check_doctor(arch_root: Path, perf_root: Path) -> list[str]:
                     errors.append(
                         f"{meta_path}: `source_commits['unpolar-architecture']` ({arch_full}) "
                         f"does not start with `source_commit` ({arch_short})"
+                    )
+                inf_sha = sc.get("unpolar-inference")
+                if inf_sha is not None and not (
+                    isinstance(inf_sha, str) and re.fullmatch(r"[0-9a-f]{7,40}", inf_sha.strip())
+                ):
+                    errors.append(
+                        f"{meta_path}: `source_commits['unpolar-inference']` must be a git hex SHA or null, got {inf_sha!r}"
                     )
         except (json.JSONDecodeError, ValueError, OSError) as exc:
             errors.append(f"{meta_path}: invalid JSON: {exc}")

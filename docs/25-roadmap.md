@@ -6,7 +6,10 @@ status: Proposed
 
 **[design choice]** Build the gates needed for each release before its features.
 Each PR below is one Entire trail change in `github.com/bajor/unpolar`, readable in
-under 15 minutes, numbered by merge order. Nothing here is implemented yet.
+under 15 minutes, numbered by merge order. R1 implementation is actively in
+progress (`63 Done / 67 Planned` R1 cards in
+[r1-delivery/README.md](r1-delivery/README.md)); R2, R3, and R4 remain planned
+behind the R1 release (`065`) and frozen baseline (`065a`).
 
 **[user requirement, 2026-12-06; amended 2026-12-11 by ADR-0071, 2026-12-21
 by ADR-0081, and 2026-12-24 by ADR-0084]** R1 is inference only and the
@@ -82,10 +85,14 @@ The backlog's cards are the authoritative decomposition of this work: where a
 row below disagrees with a card, the card governs, and a PR label below names
 a bootstrap area, not a separate unit of work.
 
-The [R2 agent backlog](r2-delivery/README.md) plans the training framework
-as loops, from one run end to end to runs on a schedule. Its first loops
-publish runs, not releases, because `measure` waits for the constants study
-(8.9).
+The [post-R1 agent backlog](r2-delivery/README.md) splits delivery across R2,
+R3, and R4 per [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md):
+**R2** is engine-first (modular Rust core, Static Arena, `FORM-01`/`FORM-02`,
+`TCB-01`, `PERF-13`, replacing `llama.cpp`), **R3** adds BYOM, Core ML ANE,
+and imported sites after `BYOM-01`, and **R4** owns the training framework
+loops (`L0`, `L1`, `L2`, `L5`, whose first loops publish runs rather than
+releases because `measure` waits for the constants study in 8.9) plus full
+CUDA builds (`ENG-R4-01`).
 
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
@@ -174,7 +181,7 @@ No release has Premium, data collection, export or iCloud sync
 | Release | Scope | Requirement coverage added |
 |---|---|---|
 | R1 | **Inference only [user requirement, 2026-12-06] ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)):** Apple apps and Safari extension; `consent` for the mandatory agreement; `filter-settings` and `content-filtering` for extraction and site controls (`x` and `instagram` authored in `github.com/bajor/unpolar-sites` and pinned over HTTPS from `github.com/bajor/unpolar-sites`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)); `content-filtering` inference and dim/reveal ([ADR-0034](adr/0034-inference-ships-in-r1.md)); `filter-settings` user filters with the editor, "Try it" on text the user types or pastes, and the starter library; `model-management` with the decision engine pinned from `github.com/bajor/unpolar-inference` ([ADR-0037](adr/0037-inference-repository.md)), bundled prebuilt platform defaults (`basal-omni-pico-Q8_0` on macOS and `pico-t` on iOS/iPadOS, which the inference repository produces), provenance and the atomic activation of a prepared default. **Executable delivery contract:** [r1-delivery-contract.md](r1-delivery/r1-delivery-contract.md) and [r1-delivery-contract.yaml](specs/r1-delivery-contract.yaml) map every R1 portion below to its owner, acceptance case, gate, and task card. **Website [user requirement, 2026-12-01; amended 2026-12-10]:** a static project website, built from the release's own files, that says plainly where the code is, how unpolar works, which licenses apply, how it uses data through the Privacy Policy as shipped, and publishes form-free testing invitations (static Apple TestFlight links in `065`, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)). **Release channel [user requirement, 2026-12-10]:** R1 concludes with an owner-authorized **Apple TestFlight external beta** release rather than public App Store submission ([ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); public App Store publication moves after R1 | REQ-AGENCY (filters and site controls), REQ-SITE-CHOICE (bundled plugins), REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT (filters), REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality, REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-MODEL-ATOMIC (prepared defaults), REQ-MODEL-CHOICE (stock defaults), REQ-ONE-TRAINING (derived iOS default), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS (state window and inference), REQ-COMMERCIAL-USE (bundled assets), REQ-CONFIG-SYNC (nothing syncs) |
-| R2 | **Own Rust Engine (Engine-first, immediately after R1 `065-bdd` and before the June 2027 talk, unblocked from `BYOM-01`)** ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md), [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md), [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)): **100% Free & Open Source (Apache-2.0)** — modular Rust inference core (`ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`, `PERF-R2-01/02`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`) with pragmatic Rust type-level design (`ENG-02a`), pluggable compile-time-selectable backend adapters (Apple CPU/Accelerate, macOS Metal, Linux `cargo check` portability; existing kernels only with `POL-01`-protected `ggml.patches[]`; `ENG-05` removes llama.cpp; full `windows-cuda`/`linux-cuda` builds move to R4 `ENG-R4-01`), independent `tok-bpe-bytelevel` tokenizer enforcing Single Vocab Ownership and 3-tier deterministic compatibility checks (`TOK-02`; `tok-unigram-spm`/`tok-wordpiece` defer to R3/R4), declarative build configurator (`BUILD-01`), dual-threshold Static Arena `verify_plan` (`124`/`115 MiB`) + `TrackingSystemAlloc` + C/C++ `libmalloc` guard + blocking `TCB-01`, correctness-first full `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`) and `EngineSessionIsolation.tla` (`FORM-01`), dual-baseline 4-phase `PERF-13`, and engine optimization cards (`O12`, `O14`, `O15`). Zero training code, paid feature, BYOM, or data collection in R2; deterministic inference (`REQ-DETERMINISTIC-INFERENCE`, `DEC-03`) is withdrawn ([ADR-0083](adr/0083-withdraw-deterministic-inference.md)) | REQ-EFFICIENCY (own Rust engine, Static Arena, `TCB-01`, `PERF-13`), REQ-LOCAL-INFERENCE (llama.cpp removed), REQ-FREE, REQ-OPEN-SOURCE |
+| R2 | **Own Rust Engine (Engine-first, immediately after R1 `065` and `065a` and before the June 2027 talk, unblocked from `BYOM-01`)** ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md), [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md), [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md), [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)): **100% Free & Open Source (Apache-2.0)** — modular Rust inference core (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-05b`, `FV-01`..`FV-03`, `PERF-R2-01/02`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `REL-R2-01`, optional `BMB-R2-01`) with pragmatic Rust type-level design (`ENG-02a`), pluggable compile-time-selectable backend adapters (Apple CPU/Accelerate, macOS Metal, Linux `cargo check` portability; existing kernels only with `POL-01`-protected `ggml.patches[]`; `ENG-05`/`ENG-05b` remove llama.cpp; full `windows-cuda`/`linux-cuda` builds move to R4 `ENG-R4-01`), independent `tok-bpe-bytelevel` tokenizer enforcing Single Vocab Ownership and 3-tier deterministic compatibility checks (`TOK-02`; `tok-unigram-spm`/`tok-wordpiece` defer to R3/R4), declarative build configurator (`BUILD-01`), dual-threshold Static Arena `verify_plan` (`124`/`115 MiB`) + `TrackingSystemAlloc` + C/C++ `libmalloc` guard + blocking `TCB-01`, correctness-first parametric `Kani`/`Miri`/`cargo-fuzz` + split `ASan`+`UBSan` and `TSan` (`FORM-02`) and `EngineSessionIsolation.tla` (`FORM-01`), dual-baseline 7-phase `PhaseTimingsUs` `PERF-13`, and engine optimization cards (`O12`, `O14`, `O15`). Zero training code, paid feature, BYOM, or data collection in R2; deterministic inference (`REQ-DETERMINISTIC-INFERENCE`, `DEC-03`) is withdrawn ([ADR-0083](adr/0083-withdraw-deterministic-inference.md)) | REQ-EFFICIENCY (own Rust engine, Static Arena, `TCB-01`, `PERF-13`), REQ-LOCAL-INFERENCE (llama.cpp removed), REQ-FREE, REQ-OPEN-SOURCE |
 | R3 | **BYOM, Core ML ANE, and Imported Sites (gated by `BYOM-01`, scheduled after DSS 2027 or immediately if R2 finishes ahead of schedule)** ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0082](adr/0082-dense-models-only-no-moe.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)): **100% Free & Open Source (Apache-2.0)** — **Bring Your Own Model (`BYOM-01`..`BYOM-06`, `077`, `FV-04`)** plugging any compliant dense model into iOS/iPadOS and macOS over the R2 Rust engine (dense-only admission refusing MoE, optional `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model), **Core ML / ANE (`MLState`) fallback backend** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)), imported site documents (`080`–`082a`), and Bombadil Safari recheck (`BMB-R3-01`). Zero training code, paid feature, or data collection in R3 | REQ-USER-MODELS (any compliant dense model), REQ-MODEL-CHOICE (imported models), REQ-IMPORTED-SITES, REQ-SITE-CHOICE (imported documents), REQ-FREE |
 | R4 | **The project's open model tuning & full CUDA engine builds [user requirement, 2026-12-21; amended 2026-12-24] ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda` and `linux-cuda` engine builds and CI runners (`ENG-R4-01`), plus the Apache-2.0 training framework `github.com/bajor/unpolar-post-training` (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`) and its loops L0, L1, L2 and L5 fine-tuning basal starting models on openly licensed public datasets, training the Mac model once and deriving the iPhone and iPad model, measuring every trained model against its original and against the project's earlier releases, and publishing each release with its framework tag, recipe and constants, dataset revisions and digests, run report, measurement record, datasheet and model card on public Hugging Face, linked from the website (track D, `D-01`, `D-02`). The user downloads a release file, imports it and chooses it in the app on each device; the app downloads no model | REQ-OPEN-TRAINING, REQ-ONE-TRAINING, REQ-BASAL-MODELS (project training), REQ-COMMERCIAL-USE (training inputs), REQ-PII-REDACTION (project corpora), REQ-MODEL-CHOICE (project releases), REQ-MEASURED-RELEASE, REQ-MODEL-COMPARISON |
 
@@ -204,13 +211,17 @@ paragraph is how to read them.
 **[design choice]** Each release retains earlier protections. Partial coverage
 above is not a claim that the complete requirement ships early. R1 has no
 training, distillation or dataset-tuning code. Runtime preparation of a prebuilt artifact is not training,
-and neither is the project's one-time vocabulary trim of pico that produces the
-iOS default, which runs outside the app and outside the product repository:
-since [ADR-0055](adr/0055-inference-only-until-dss-2027.md) the inference
-repository produces that artifact for R1 (card 071), because R1 creates no
-training repository; cards 071a and 072a fetch and validate it inline in
-`unpolar` and `unpolar-release` (`MODEL-02`, `decisions check`; `.github/workflows/model-artifact.yml` activates in R3+), and it is
-referenced by digest, never committed (HYG-01).
+and neither is the project's weight-preserving vocabulary trim and quantization
+of pico that produces the iOS default, which runs outside the app and outside
+the product repository: early R1 (`071`) produces the Q8_0 trim in
+`unpolar-inference`, and late R1 (`071c`–`071f`,
+[ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
+creates `github.com/bajor/unpolar-post-training` solely for deterministic
+weight-preserving BF16 vocab trim + single-step Q4 quantization (while full
+open model tuning waits for R4); cards 071a and 072a fetch and validate it
+inline in `unpolar` and `unpolar-release` (`MODEL-02`, `decisions check`;
+`.github/workflows/model-artifact.yml` activates in R3+), and it is referenced
+by digest, never committed (HYG-01).
 
 **[assumption / R1 blocker]** Compatible prebuilt defaults exist for both profiles.
 The Mac default is stock pico. The iOS default `pico-t` is trimmed, and its

@@ -2,7 +2,7 @@
 id: "066b"
 trail: I
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["066a-bdd", "BYOM-01", "BYOM-05"]
+depends_on: ["066a", "BYOM-01", "BYOM-05"]
 status: Deferred
 release: R4
 ---
@@ -23,10 +23,14 @@ release: R4
 
 ## Deliver
 
-1. Create `github.com/bajor/unpolar-training` with Apache-2.0, its `AGENTS.md` and
-   `CLAUDE.md`, the `local-training` Python package skeleton, its own
-   `licenses.yaml`, hooks, `Makefile` and GitHub Actions workflow with the linux and
-   macOS queues, and its pinned generic skills with their lock.
+1. Extend the existing `github.com/bajor/unpolar-post-training` repository
+   (created in late R1 by card
+   [071c](071c-post-training-repository-and-runpod-runner.md) per
+   [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)
+   with Apache-2.0, `AGENTS.md`, `CLAUDE.md`, `licenses.yaml`, hooks,
+   `Makefile`, GitHub Actions CI, and `skills.lock.json`) with the
+   `local-training` Python package skeleton and Linux/macOS fine-tuning CI
+   queues.
 2. Add `model-import.lock.json` with the inference tag, the contract `VERSION`
    and a tree hash per contract path, and `product.lock.json` with the product
    commit whose REQ table its tests are checked against. Add the MODEL-08 check

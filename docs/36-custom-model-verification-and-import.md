@@ -115,9 +115,10 @@ Key architectural invariants of the 4-layer flow:
    over `180 MiB` without signal, layer (3) writes an atomic
    `probe_in_progress` marker for the candidate digest before loading weights
    and clears it only after clean unload. If the process terminates mid-probe,
-   the next launch sees the marker, permanently rejects that candidate for
-   exceeding device memory, and leaves the active working model untouched
-   **[design choice]**.
+   the next launch sees the marker, records `InterruptedProbe` and refuses
+   automatic resume (`NoAutoResumeCrashLoop` — zero crash loop, while allowing
+   an explicit user-initiated retry after warning), leaving the active working
+   model untouched **[design choice]**.
 3. **Strict separation of provenance tiers.** Project-signed releases retain
    Ed25519 signature verification (`MODEL-06`). User-imported external models
    do not require a project signature, but require explicit user confirmation

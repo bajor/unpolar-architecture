@@ -103,12 +103,14 @@ alternative for iPhone and iPad.
 
 ## 33.3 `pico-t` on the floor iPhone
 
-- **Question.** Does `pico-t` stay under the 130 MB iOS cap on the floor
+- **Question.** Does `pico-t` stay under the 130 MB (`124 MiB` active binary
+  cap; `[historical decimal MB pre-ADR-0072]`) iOS cap on the floor
   iPhone, and what does one item cost there?
 - **Why.** The iPhone is the device that decides iOS inference and has never
   been measured: it was locked during
   [M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md).
-  The iPad peak was 118.3 MB, 11.7 MB under the cap.
+  The iPad peak was 118.3 MB (`112.8 MiB`), 11.7 MB (`11.2 MiB`) under the cap
+  `[historical decimal MB pre-ADR-0072]`.
 - **Method.** The archived feasibility harness, Metal-free with Accelerate
   BLAS, on an unlocked iPhone Air: `n_ctx` 1,024, `n_batch` 512, `n_ubatch` 64
   and 128, `n_seq_max` 2, `n_outputs_max` 2, 4 threads. The footprint by step
@@ -118,8 +120,9 @@ alternative for iPhone and iPad.
 - **Record.** Kernel peak per step and per shape, per-item p50 and p95 by
   number of filters, terminations with their kernel records.
 - **Pass.** At least one shape completes three consecutive fresh processes
-  with a kernel peak at most 130 MB. Latency has no pass rule until the owner
-  sets the per-item target.
+  with a kernel peak at most 130 MB (`124 MiB`, `[historical decimal MB
+  pre-ADR-0072]`). Latency has no pass rule until the owner sets the per-item
+  target.
 - **If it fails.** `pico-t` cannot be the mobile default. In R1 unpolar ships
   **macOS only** (never an empty iOS/iPadOS binary without filtering, App
   Review Guidelines 2.1 and 4.2,
@@ -134,7 +137,9 @@ alternative for iPhone and iPad.
 - **Question.** Does the extension handler process charge more than the app
   process the feasibility tier used?
 - **Why.** Every R1 number must come from the handler (30.10). The ledger's
-  `13.4 MB` allocator entry (`13,400,000 B`, [ADR-0064](adr/0064-architecture-review-hardening.md)) was measured as the gap in an app process (29.4).
+  `13.4 MB` (`12.78 MiB`, `13,400,000 B`, `[historical decimal MB pre-ADR-0072]`,
+  [ADR-0064](adr/0064-architecture-review-hardening.md)) allocator entry was
+  measured as the gap in an app process (29.4).
 - **Method.** A minimal containing app and Safari web extension whose native
   handler loads `pico-t` through the same harness code when a synthetic page
   sends a message, on the required mobile floor device (`iPad Air M3` or

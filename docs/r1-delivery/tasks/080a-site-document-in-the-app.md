@@ -2,7 +2,7 @@
 id: "080a"
 trail: J
 repository: github.com/bajor/unpolar
-depends_on: ["079-bdd", "080-bdd"]
+depends_on: ["079", "080-bdd"]
 status: Deferred
 release: R3
 ---

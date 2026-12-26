@@ -38,9 +38,10 @@ product repository and covers what the app ships: R1 prebuilt model defaults
 and the bundled Public Suffix List (no standalone capture tokenizer is
 shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)). The training repository keeps its own register in the same
 shape for what training and derivation read, the inference repository keeps one
-for what it vendors and builds into DecisionKit (the llama.cpp source and
-basal's conformance fixtures), and LIC-01 runs over each repository's own
-register
+for what it vendors and builds into DecisionKit (the llama.cpp source, R2
+extracted `ggml` subtree, Rust Cargo workspace crates under the `LIC-01`
+permissive allowlist, and basal's conformance fixtures), and LIC-01 runs over
+each repository's own register
 ([section 20.7](20-enforcement.md#207-the-training-repository),
 [section 20.8](20-enforcement.md#208-the-inference-repository),
 [section 20.9](20-enforcement.md#209-the-sites-repository),
@@ -86,7 +87,12 @@ that reads a `conditional` entry until legal review and DPIA clear it to `approv
 | `pico-t` and its trimmed tokenizer | iOS prebuilt default bundled in R1, made by this project's one-time vocabulary trim | Apache-2.0, inherited from `basal-omni-pico`. The trim is a conversion of published weights that reads no corpus ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)) | Approved; keep the Apache-2.0 notice and Qwen attribution, and carry them in the derived model card ([review, section 5](research/2026-11-11-commercial-use-legal-review.md#5-derived-ios-weights)) |
 | [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | None since 2026-11-20. It was planned to name groups of posts, in a design withdrawn since, and to generate the project's synthetic text, but its card says "Like every basal model it does not write text" **[verified, [card at `7413e576`](https://huggingface.co/Remek/basal-omni-1.1-max/blob/7413e576df591a990770a2c29d97b005378e44a3/README.md)]**, so it can do neither | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google's Prohibited Use Policy binds only models under the Gemma Terms of Use, which exclude Gemma 4 ([review, section 1](research/2026-11-11-commercial-use-legal-review.md#1-gemma-4-and-googles-prohibited-use-policy)) |
 | [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) | Bundled in the app; gives each site host its registrable domain, which keys the one filter per domain ([ADR-0045](adr/0045-one-filter-per-domain.md)) | MPL-2.0 **[verified, the list's header at commit `a41d764`, 2026-11-29]**; **[design choice]** the app ships the file unmodified with the license text, so no modified MPL-2.0 file needs publishing. Its test cases are dedicated to the public domain (CC0-1.0) | Approved |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Runtime on both platforms, built from source by the inference repository; the vocabulary trim, GGUF export and corpus answers in the training repository | MIT | Approved |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Runtime on both platforms in R1, built from source by the inference repository; the vocabulary trim, GGUF export and corpus answers in the post-training repository | MIT | Approved |
+| Extracted `ggml` subtree (`crates/ggml-sys`, pinned to `ggml-org/llama.cpp` `ggml/`) | R2 modular Rust engine compute backends (`backend-ggml-cpu`, `backend-ggml-metal`, R4 `backend-ggml-cuda`) after `ENG-05` removes `llama.cpp`'s model layer | MIT | Approved |
+| Rust Cargo workspace crates (`unpolar-inference`, R2) | Engine core, `.uvocab` v1 tokenizer, GGUF parser, and FFI dependencies | `LIC-01` permissive allowlist only: `Apache-2.0`, `MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Unicode-3.0`, `Zlib` (zero GPL, AGPL, SSPL, or non-commercial licenses) | Approved (enforced by `LIC-01`) |
+| `Kani`, `Miri`, `cargo-fuzz` | CI/dev-only Rust formal verification, UB checking, and fuzzing (`FORM-02`, not shipped in app or XCFramework) | Apache-2.0 / MIT | Approved (CI/dev-only) |
+| Dead-code scanners (`Periphery`, `knip`, `vulture`, `cargo-machete`) | CI/dev-only repository-wide dead-code and unused-dependency analysis (`DEAD-01`, not shipped) | MIT / ISC | Approved (CI/dev-only) |
+| `Bombadil` (`antithesishq/bombadil`) | CI/dev-only exploratory Safari web-extension verification (`BMB-R2-01` / `BMB-R3-01`, not shipped) | Apache-2.0 | Approved (CI/dev-only) |
 | [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt format 2 (the runtime contract and the vendored conformance fixtures), `basal-finetune`, `basal-fuse-adapter`, `basal-export-gguf`, `basal-calibrate`, `basal-serve` and `basal-selfcheck` off the device | Apache-2.0 | Approved; keep NOTICE |
 | PyTorch, Hugging Face transformers | Training and derivation (not shipped) | BSD-style; Apache-2.0 | Approved |
 | `Remek/basal-2.0-mini` and `basal-2.0-max` | Former Mac candidate and labeler | Apache-2.0 cards, but fine-tuned from Bielik v3 (`Bielik-1.5B-v3.0-Instruct`, `Bielik-PL-11B-v3.0-Instruct`). Bielik's [Terms of Use](https://bielik.ai/terms/) cover fine-tuned versions, forbid "processing any personal data" and limit use to people aged 18 or over | Excluded: unpolar processes web comments that contain personal data |

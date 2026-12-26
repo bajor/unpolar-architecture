@@ -15,13 +15,32 @@ from typing import Any
 DEFAULT_ROOT = Path(__file__).resolve().parents[4]
 
 
-def resolve_paths(root: Path) -> tuple[Path, Path, Path, Path]:
+def resolve_paths(root: Path, release: str = "R1") -> tuple[Path, Path, Path, Path]:
+    rel_dir = "r1-delivery" if release == "R1" else "r2-delivery"
     return (
         root,
-        root / "docs" / "r1-delivery" / "tasks",
-        root / "docs" / "r1-delivery" / "README.md",
-        root / "docs" / "r1-delivery" / "HANDOFF.md",
+        root / "docs" / rel_dir / "tasks",
+        root / "docs" / rel_dir / "README.md",
+        root / "docs" / rel_dir / "HANDOFF.md",
     )
+
+
+def load_release_tasks(root: Path, release: str) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Return (target_tasks, all_known_tasks) for R1 or R2 selection."""
+    r1_tasks = load_tasks(root, root / "docs" / "r1-delivery" / "tasks")
+    if release == "R1":
+        return r1_tasks, r1_tasks
+    r2_dir_tasks = load_tasks(root, root / "docs" / "r2-delivery" / "tasks")
+    opt_dir = root / "docs" / "optimization-delivery" / "tasks"
+    opt_tasks = load_tasks(root, opt_dir) if opt_dir.is_dir() else {}
+    target: dict[str, dict[str, Any]] = {
+        tid: t for tid, t in r2_dir_tasks.items() if t.get("release") == "R2" and t.get("status") != "Withdrawn"
+    }
+    for oid in ("O12", "O14", "O15"):
+        if oid in opt_tasks:
+            target[oid] = opt_tasks[oid]
+    all_known = {**r1_tasks, **r2_dir_tasks, **opt_tasks}
+    return target, all_known
 
 STOP_STATUS = "STOP"
 UNBLOCKING_STATUSES = {"Done"}
@@ -181,23 +200,32 @@ def load_handoff(handoff_path: Path) -> dict[str, Any]:
     return parsed
 
 
-def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> list[str]:
+def validate_dag(
+    tasks: dict[str, dict[str, Any]],
+    readme_order: list[str],
+    *,
+    all_known_tasks: dict[str, dict[str, Any]] | None = None,
+    check_readme_order: bool = True,
+    allow_deferred_prereqs: bool = False,
+) -> list[str]:
     errors: list[str] = []
+    known = all_known_tasks if all_known_tasks is not None else tasks
+    allowed_dep_statuses = ACTIVE_STATUSES | ({"Deferred"} if allow_deferred_prereqs else set())
     readme_set = set(readme_order)
     for tid, task in tasks.items():
         status = task.get("status")
-        if status in ACTIVE_STATUSES and tid not in readme_set:
+        if check_readme_order and status in ACTIVE_STATUSES and tid not in readme_set:
             errors.append(f"Active card {tid} ({status}) missing from README.md")
         if status not in ACTIVE_STATUSES:
             # Deferred/Withdrawn/Merged cards may point to cross-release R2 tasks (e.g. P2-01-bdd)
             # or retain historical links outside the active R1 subgraph.
             continue
         for dep in task["depends_on"]:
-            if dep not in tasks:
+            if dep not in known:
                 errors.append(f"Active card {tid} depends on unknown task {dep!r}")
                 continue
-            dep_status = tasks[dep].get("status")
-            if status == "Planned" and dep_status not in ACTIVE_STATUSES:
+            dep_status = known[dep].get("status")
+            if status == "Planned" and dep_status not in allowed_dep_statuses:
                 errors.append(f"Planned card {tid} depends on {dep} whose status is {dep_status!r}")
 
     state: dict[str, str] = {}
@@ -217,14 +245,15 @@ def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> l
         state[node] = "visited"
 
     order_pos = {tid: idx for idx, tid in enumerate(readme_order)}
-    for tid, task in sorted(tasks.items()):
-        if task.get("status") not in ACTIVE_STATUSES or tid not in order_pos:
-            continue
-        for dep in task["depends_on"]:
-            if dep in order_pos and order_pos[dep] >= order_pos[tid]:
-                errors.append(
-                    f"Topological inversion in README.md: {tid} (pos {order_pos[tid]}) depends on {dep} (pos {order_pos[dep]})"
-                )
+    if check_readme_order:
+        for tid, task in sorted(tasks.items()):
+            if task.get("status") not in ACTIVE_STATUSES or tid not in order_pos:
+                continue
+            for dep in task["depends_on"]:
+                if dep in order_pos and order_pos[dep] >= order_pos[tid]:
+                    errors.append(
+                        f"Topological inversion in README.md: {tid} (pos {order_pos[tid]}) depends on {dep} (pos {order_pos[dep]})"
+                    )
 
     for tid, task in sorted(tasks.items()):
         if task.get("status") in ACTIVE_STATUSES and tid not in state:
@@ -350,15 +379,20 @@ def validate_handoff_and_done(
     return errors
 
 
-def attach_bdd(task: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def attach_bdd(
+    task: dict[str, Any],
+    tasks: dict[str, dict[str, Any]],
+    all_known_tasks: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    known = all_known_tasks if all_known_tasks is not None else tasks
     bdd_id = f"{task['id']}-bdd"
-    bdd = tasks.get(bdd_id)
+    bdd = known.get(bdd_id)
     out = dict(task)
     out["bdd_file"] = bdd["file"] if bdd else None
     out["bdd_status"] = bdd.get("status") if bdd else None
     out["owner_gate"] = bool(task.get("owner_gate", False))
     out["unmet_dependencies"] = [
-        d for d in task["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES
+        d for d in task["depends_on"] if known.get(d, {}).get("status") not in UNBLOCKING_STATUSES
     ]
     return out
 
@@ -466,9 +500,10 @@ def _print_human_report(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Architecture repository root path.")
+    parser.add_argument("--release", choices=["R1", "R2"], default="R1", help="Target delivery release (default: R1).")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
-    parser.add_argument("--check", action="store_true", help="Validate R1 DAG invariants and exit non-zero on error.")
-    parser.add_argument("--group", help="Filter ready tickets by trail group letter (e.g. P, I, A).")
+    parser.add_argument("--check", action="store_true", help="Validate DAG invariants and exit non-zero on error.")
+    parser.add_argument("--group", help="Filter ready tickets by trail group letter (e.g. P, I, A, ENG, FV).")
     parser.add_argument("--id", dest="task_id", help="Inspect a specific task ID.")
     parser.add_argument(
         "--critical-path",
@@ -477,11 +512,18 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    root, tasks_dir, readme_path, handoff_path = resolve_paths(args.root.resolve())
-    tasks = load_tasks(root, tasks_dir)
+    root, _, readme_path, handoff_path = resolve_paths(args.root.resolve(), release=args.release)
+    tasks, all_known_tasks = load_release_tasks(root=root, release=args.release)
     readme_order, readme_stops = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
     handoff = load_handoff(handoff_path)
-    errors = validate_dag(tasks, readme_order)
+    allow_deferred_prereqs = args.release == "R2" and any(t.get("status") == "Deferred" for t in tasks.values())
+    errors = validate_dag(
+        tasks,
+        readme_order,
+        all_known_tasks=all_known_tasks,
+        check_readme_order=(args.release == "R1"),
+        allow_deferred_prereqs=allow_deferred_prereqs,
+    )
     errors.extend(validate_handoff_and_done(handoff=handoff, tasks=tasks, readme_stops=readme_stops))
     stop_triggers = detect_stop_triggers(tasks=tasks, readme_stops=readme_stops, handoff=handoff)
 
@@ -515,7 +557,7 @@ def main() -> int:
                 continue
             if args.group and str(task.get("trail", "")).upper() != args.group.upper():
                 continue
-            enriched = attach_bdd(task, tasks)
+            enriched = attach_bdd(task, tasks, all_known_tasks=all_known_tasks)
             if not enriched["unmet_dependencies"]:
                 ready.append(enriched)
         if args.critical_path:

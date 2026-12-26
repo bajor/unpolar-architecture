@@ -65,7 +65,7 @@ and checks them against its own REQ table, so neither needs a product pin
 ([ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md),
-[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). `unpolar-training`, which this
+[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). `unpolar-post-training`, which this
 repository never pins, names the product commit whose REQ table it was checked
 against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
 checks fail a missing, stale or edited pin
@@ -92,7 +92,7 @@ is answered on the training repository's next build (MODEL-08), not by a
 registry query; `scrub` applies the training repository's own redaction
 configuration (PRIV-01).
 **Agent context:** it gets its own root instructions,
-[agents/unpolar-training/AGENTS.md](../agents/unpolar-training/AGENTS.md),
+[agents/unpolar-post-training/AGENTS.md](../agents/unpolar-post-training/AGENTS.md),
 instead of a nested template, which is why the path-scoped rules no longer have
 to cover Python training inside the app's tree. **CI cost:** its build is its
 own and selects nothing here
