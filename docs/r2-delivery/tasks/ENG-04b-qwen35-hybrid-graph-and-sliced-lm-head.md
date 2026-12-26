@@ -39,9 +39,12 @@ two-process centered option-logit parity against `llama.cpp b12110` before
    contract of [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
    (existing `ggml` operations only; any missing op is recorded as a refusal,
    never written as a kernel):
-   - 24-layer Qwen3.5 hybrid topology strictly matching
+   - Dynamic Qwen3.5 hybrid topology derived from `AdmittedModel` GGUF metadata
+     (`block_count` and `full_attention_interval`, requiring
+     `block_count % full_attention_interval == 0` — yielding 18 GDN + 6 GQA on
+     R2 `pico`/`pico-t` without hardcoding `24 / 18 / 6`) strictly matching
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml):
-     18 Gated DeltaNet layers (`ggml_ssm_conv`, `ggml_transpose`, per-head
+     Gated DeltaNet layers (`ggml_ssm_conv`, `ggml_transpose`, per-head
      `ggml_l2_norm`, pre-transformed FP32 `ssm_a` = `-exp(A_log)` with zero
      `ggml_exp`/`ggml_neg`, non-in-place `ggml_gated_delta_net` +
      `ggml_view_4d` + `ggml_cpy` state writeback, `ggml_rms_norm` + `ggml_scale`
@@ -59,8 +62,11 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      matching `kv_unified: true` in `contract/profiles.yaml`) **plus 2-slot
      GDN recurrent/conv state** (`seq0` immutable post-state prefix slot +
      `seq1` mutable working question slot across 18 GDN layers, `38.54 MiB`),
-     parameterized behind `PrefixReuseStrategy::DualSlotCopy` (leaving
-     `SingleSlotKvTruncate` for pure-attention R3 BYOM models). On Metal
+     parameterized behind `PrefixReuseStrategy::DualSlotCopy` (default in R2;
+     optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
+     section 34.5 lead 7's 37-token system prefix — hard-rejected on
+     `ios-decision` in `verify_profile_policy`; and `SingleSlotKvTruncate` for
+     pure-attention R3 BYOM models). On Metal
      (`macos-decision`), mandate **`ggml_backend_synchronize` BEFORE
      `ggml_backend_tensor_copy`** (or `ggml_backend_tensor_copy_async` on the
      same queue) for `seq0 -> seq1` copies so in-flight GPU prefill writes
@@ -69,7 +75,14 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      (`reset_or_cancel()` + `prefill(new_lang_tokens, new_lang)`, keeping
      `EngineSession` tokenizer-free per `ENG-02a`) and strictly forbid a 3rd
      GDN slot on `ios-decision`.
-   - **Two static graphs (`PrefillGraph` and `QuestionGraph`, `ADR-0085`):**
+   - **Two static graphs (`PrefillGraph` and `QuestionGraph`) behind
+     `GraphProvider` (`ADR-0085`):**
+     - Route graph construction/lookup through an internal `GraphProvider`
+       trait in `unpolar-ggml-runtime` (implementing `RebuildGraphProvider`
+       with `graph_context_slots = K = 1` + `ggml_reset` in `ENG-04b`, while
+       budgeting `K * graph_context_meta_bytes` in `verify_plan` so `O12` can
+       drop in `BucketedGraphCacheProvider` for `K > 1` shape-bucketed cached
+       graphs without rewriting `ENG-04b`).
      - `PrefillGraph` omits `lm_head` completely (state prefill needs `0`
        logits, saving compute and avoiding full-vocab output allocation).
      - `QuestionGraph` resolves the output projection via explicit fallback
@@ -81,6 +94,15 @@ two-process centered option-logit parity against `llama.cpp b12110` before
        trap) while preserving an optional full-logit diagnostic mode (dequantized
        to `F32`) for indexing proof (`<= 1e-5`) and top-16 parity verification
        in `ENG-05`.
+   - **Feature-gated `DebugTap` (`#[cfg(feature = "debug-tap")]`) for
+     layer-by-layer parity (`ENG-04c`):** wire upstream
+     `ggml_backend_sched_set_eval_callback` behind non-default Cargo feature
+     `debug-tap` (forbidden in release artifacts by `BUILD-01`, `0 B` / zero
+     overhead when disabled) capturing `token_embd`, every `blk.{i}` GDN/GQA
+     and FFN output, `output_norm`, and `lm_head` per
+     [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml) so
+     [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md) can
+     pinpoint any layer divergence against `llama.cpp b12110` in minutes.
    - **Zero-overhead `TelemetrySink` across `PURE-01`:** ZST `NoopTelemetry`
      in production builds and `MachClockTelemetry` (`mach_continuous_time()`)
      in `unpolar-ffi`/`bench/`, populating a flat `#[repr(C)] PhaseTimingsUs`
@@ -148,7 +170,10 @@ two-process centered option-logit parity against `llama.cpp b12110` before
   `63/64/65/511/512/513` boundary lengths.
 - Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-11`,
   `TCB-01` draft ceilings, assert `vbuffer_realloc_count == 0` after
-  dominant-graph `sched_reserve`, populate every `PhaseTimingsUs` sub-phase
-  with `0 B` Rust heap alloc in `strict-alloc-audit`, pass `MOD-01`, and pass
+  dominant-graph `sched_reserve`, verify `unpolar-testkit`'s
+  `assert_executor_contract` on the real Qwen3.5 executor, populate every
+  `PhaseTimingsUs` sub-phase with `0 B` Rust heap alloc in
+  `strict-alloc-audit`, confirm `debug-tap` compiles cleanly under `--features
+  debug-tap` and leaves zero symbols in release builds, pass `MOD-01`, and pass
   `ASan`/`UBSan`/`TSan` on real `DecisionKit` `eval_item`/`cancel`/`PromptFitPort`
   concurrency.

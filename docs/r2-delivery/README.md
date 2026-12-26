@@ -17,7 +17,8 @@ Post-R1 delivery is split into five clean releases
   optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
   `ENG-02a`, `ENG-03` with `tok-bpe-bytelevel`, `ENG-04` GGUF loader + Apple
   adapters + Linux `cargo check`, `ENG-04b` Qwen3.5 hybrid graph + sliced
-  `lm_head`, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
+  `lm_head` + `GraphProvider` + `DebugTap`, `ENG-04c` layer-by-layer `DebugTap`
+  parity verification, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
   verification (`FV-01`..`FV-03`, correctness-first CI + split `ASan`/`UBSan`/`TSan`),
   `PERF-R2-02`, engine optimizations (`O12`, `O14`, `O15`), and R2 release
   closure (`REL-R2-01`; [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
@@ -70,8 +71,8 @@ and [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-trai
 **all R1–R5 releases and core app features are 100% free and open source
 (Apache-2.0)**, and R6 sketches only an optional one-time paid automation of
 the identical R5 DIY workflow (zero subscriptions):
-- **R2 — Track ENG (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-05b`):** the project's own engine, which replaces
-  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary, dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor`, plus one shared `crates/ggml-sys` parameterized by Cargo features, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
+- **R2 — Track ENG (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-04c`, `ENG-05b`):** the project's own engine, which replaces
+  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary + `unpolar_engine_diagnostics`/`unpolar_engine_warmup`, thin contract crate `crates/unpolar-ggml-spi` [`GgmlBackendProvider`], dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor` with `GraphProvider` and feature-gated `DebugTap`, dev-only `crates/unpolar-testkit` + `cargo xtask dev-check --module`, plus one shared `crates/ggml-sys` parameterized by Cargo features with `<= 5` `ggml.patches[]` + mandatory `verify_test`, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
   adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, plus `backend-ggml-cuda` in R4 and `backend-coreml-ane` slot in R3 — existing kernels only, none of the project's own), independent
   selectable tokenizer engines (`tok-bpe-bytelevel` in R2) with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler + pre-compiled `.uvocab` release provisioning, and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
@@ -85,7 +86,7 @@ the identical R5 DIY workflow (zero subscriptions):
   `ArenaSlicer` + `BoundedArenaBackend` + `TrackingSystemAlloc` `0 B` Rust heap alloc + bounded-delta C/C++ `libmalloc` guard during
   `eval_item`), calibrated TCB memory residual contract
   (`formal/hardware-tcb.yaml` kept outside `contract/` under `POL-01`, blocking gate `TCB-01`), correctness-first Rust `Kani` + `Miri` +
-  `cargo-fuzz` safety verification (`FORM-02`), `EngineSessionIsolation.tla` on `ubuntu-latest` (`FORM-01`), and anti-drift `verify-engine-formal` skill (`covered_tree_sha256`)
+  `cargo-fuzz` safety verification (`FORM-02`), `EngineSessionIsolation.tla` on `ubuntu-latest` (`FORM-01`), and anti-drift `verify-engine-formal` skill (per-module `module_tree_sha256`)
   ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 - **R3 — Track BYOM (`BYOM-01`..`BYOM-06`, `077`, `FV-04`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
@@ -209,8 +210,9 @@ sites)**, and **R4 (open model tuning and full CUDA builds)**:
   gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   `BMB-R2-01`), `ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03` (`tok-bpe-bytelevel`),
   `ENG-04` (GGUF loader + Apple adapters + Linux `cargo check`), `ENG-04b`
-  (Qwen3.5 hybrid graph + sliced `lm_head`), `ENG-05`, `ENG-05b` (`unpolar`
-  cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`, optimization cards
+  (Qwen3.5 hybrid graph + sliced `lm_head` + `GraphProvider` + `DebugTap`),
+  `ENG-04c` (layer-by-layer `DebugTap` switchover parity), `ENG-05`, `ENG-05b`
+  (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`, optimization cards
   `O12`, `O14`, `O15`, and R2 release closure (`REL-R2-01`).
 - **R3 tracks** wait for owner approval of
   **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)** (the
@@ -286,7 +288,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02a` / `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
 | Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04b and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`, `ADR-0085`) |
-| ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph & sliced `lm_head`), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
+| ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
 | BYOM (R3, blocker first) | BYOM-01 (hard R3 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
@@ -323,11 +325,12 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                        \          /
                                         v        v
                                         [ENG-04b]
-                                            |
-                                            v
-                    [PERF-R2-02] (owner gate) -> [FV-03]
-                                                    |
-            [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-06] -> [ENG-05]
+                                        /       \
+                                       v         v
+        [PERF-R2-02] (owner gate) -> [FV-03]  [ENG-04c] (DebugTap parity)
+                                        \       /
+                                         v     v
+      [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/ENG-06] -> [ENG-05]
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
                     [ENG-05] -> [O12] (O09 optional)
@@ -478,7 +481,8 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 - [ENG-02a Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission`](tasks/ENG-02a-rust-type-level-design-and-typestates.md)
 - [ENG-03 Independent selectable Rust tokenizer (`tok-bpe-bytelevel` in R2), Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)](tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md)
 - [ENG-04 GGUF v3 `mmap` loader, `unpolar-ggml-runtime`, Apple backend adapters, threadpool/QoS, and Linux portability check](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
-- [ENG-04b Qwen3.5 hybrid forward graph, 2-slot GDN+KV state layout, sliced `lm_head`, `TelemetrySink`, and raw-logit parity](tasks/ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md)
+- [ENG-04b Qwen3.5 hybrid forward graph, 2-slot GDN+KV state layout, sliced `lm_head`, `GraphProvider`, `DebugTap`, `TelemetrySink`, and raw-logit parity](tasks/ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md)
+- [ENG-04c Layer-by-layer `DebugTap` tensor parity verification before R2 engine switchover](tasks/ENG-04c-debug-tap-layer-by-layer-parity-verification.md)
 - [ENG-05 Replace llama.cpp with the project's own Rust engine on existing kernels](tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) **(owner gate)**
 - [ENG-05b Product cutover in `unpolar`: MAJOR `DecisionKit` bump, `BasalRuntime` removal, macOS XPC & `.uvocab` v1 provisioning](tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) **(owner gate)**
 - [ENG-06 An R2 release cannot hold llama.cpp (REL-01 fixture)](tasks/ENG-06-r2-release-holds-no-llama-cpp.md)

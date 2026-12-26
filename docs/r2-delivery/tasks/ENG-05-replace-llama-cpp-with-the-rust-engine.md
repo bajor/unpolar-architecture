@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-05"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04b", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
+depends_on: ["ENG-04b", "ENG-04c", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
 owner_gate: true
 status: Deferred
 release: R2
@@ -22,9 +22,11 @@ one change. R2 is not released before this card merges.
 - [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
   [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
-- [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md) and
-  [ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md), which
-  build the GGUF loader, backend adapters, and Qwen3.5 forward graphs
+- [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md),
+  [ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md), and
+  [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md), which
+  build the GGUF loader, backend adapters, Qwen3.5 forward graphs, and
+  layer-by-layer `DebugTap` switchover parity references
 - [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md), which cuts over
   `github.com/bajor/unpolar` onto this MAJOR `DecisionKit` release
 - [ENG-06](ENG-06-r2-release-holds-no-llama-cpp.md), whose REL-01 fixture
@@ -55,7 +57,9 @@ one change. R2 is not released before this card merges.
    (`63/64/65/511/512/513` tokens), multi-question (`1/3/9`) + EN↔PL
    `LangSwitchReprefill` `seq_copy` vs full-decode, and the committed `071b`
    200–300 post PL+EN corpus (`bench/fixtures/picot-golden-pl-en.jsonl`),
-   preventing softmax saturation from hiding logit bugs.
+   alongside [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md)'s
+   `perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl` layer-by-layer
+   tensor references, preventing softmax saturation from hiding logit bugs.
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
    `floor-mac` with `ENG-04b`'s graphs via two-process `decisions check-parity`
    against `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`:
@@ -117,11 +121,12 @@ one change. R2 is not released before this card merges.
      closure passes `REL-01` once `ENG-05b` pins it in `unpolar`. `DecisionKit`
      is then the Swift 6 facade (`UnpolarEngine` + `~Copyable` + `actor` +
      non-actor `CancelFlag`) over the Rust core alone.
-4. `BUILD-01` enforces `forbidden_links: [LlamaRuntime, libllama]` and
+4. `BUILD-01` enforces `forbidden_links: [LlamaRuntime, libllama]`,
    `forbidden_symbols: [llama_model_, llama_init_, llama_decode, llama_vocab_]`
    (canonical unprefixed C names normalized across Mach-O leading `_`, never
-   colliding with Rust `LlamaBpe`) on both `UnpolarEngine.xcframework` and
-   `UnpolarReference.xcframework`.
+   colliding with Rust `LlamaBpe`), and `forbidden_release_features:
+   [debug-tap]` (zero `DebugTap` instrumentation in shipped release binaries)
+   on both `UnpolarEngine.xcframework` and `UnpolarReference.xcframework`.
 5. Update `github.com/bajor/unpolar-performance` (`src/postep.html`) with the
    combined R1->R2 performance trend chart and the `ENG-05` engine-switch
    marker once the post-removal `PERF-13` record lands.

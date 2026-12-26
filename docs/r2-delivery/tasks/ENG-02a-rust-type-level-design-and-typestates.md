@@ -85,12 +85,17 @@ at compile time with zero runtime overhead
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)
      (`slab_align` + per-tensor `tensor_align`, zero floats in `verify_plan`;
      YAML `MiB` converted conservatively at load: ceil TCB charges, floor caps).
-   - Witness types `UnverifiedPlan`, `ArenaConstraints`, `CalibratedTcb`
-     (rejecting any `null` entry in release builds), `ProfileCap`,
-     `PlanAdmission { plan: VerifiedPlan, warnings }`, and `PlanReject`
-     (`OverProfileCap` above `124.00 MiB`, `OverRealLoadGate` at `>= 115.00 MiB`
-     for project defaults on `ios-decision`, `PlanWarning::NearRealLoadGate`
-     for imported BYOM models), with `VerifiedPlan` constructible only inside
+   - Witness types `UnverifiedPlan` (carrying `graph_context_slots: u32` for
+     `GraphProvider` — default `K = 1` in `ENG-04b`, `K >= 1` for `O12`
+     `GraphCache` — and dynamic `block_count` / `full_attention_interval`
+     derived from `AdmittedModel` rather than hardcoded `24 / 18 / 6`),
+     `ArenaConstraints`, `CalibratedTcb` (rejecting any `null` entry in release
+     builds), `ProfileCap`, `PlanAdmission { plan: VerifiedPlan, warnings }`,
+     and `PlanReject` (`OverProfileCap` above `124.00 MiB`, `OverRealLoadGate`
+     at `>= 115.00 MiB` for project defaults on `ios-decision`,
+     `ForbiddenThirdGdnSlotOnIos` if `PrefixReuseStrategy::MacSystemPrefix3Slot`
+     is requested on `ios-decision`, `PlanWarning::NearRealLoadGate` for
+     imported BYOM models), with `VerifiedPlan` constructible only inside
      `unpolar-core::plan_validator` / `unpolar-admission`.
    - Owning `BoundArena` type contract (no `'a`, implemented in
      `crates/unpolar-ggml-runtime` in `FV-02`) consuming `VerifiedPlan` via
@@ -113,7 +118,10 @@ at compile time with zero runtime overhead
      - `EngineSession<'a, E, Prefilled>::eval_question(self, q:
        &VerifiedQuestion) -> Result<(EngineSession<'a, E, Prefilled>,
        OptionProbs), (EngineSession<'a, E, Dirty>, EngineErr)>`
-       (parameterized by `PrefixReuseStrategy::DualSlotCopy` in R2; R3 slot
+       (parameterized by `PrefixReuseStrategy::DualSlotCopy` default in R2,
+       optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
+       section 34.5 lead 7's 37-token system prefix — hard-rejected on
+       `ios-decision` in `verify_profile_policy` — and R3 slot
        `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
        stays completely **tokenizer-free**: EN↔PL `LangSwitchReprefill` is
        orchestrated by the caller detecting `active_lang != question.lang`,

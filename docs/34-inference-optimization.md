@@ -210,7 +210,10 @@ measures it.
    header are 37 tokens on every item
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
    keeping their immutable prefix state between items is restricted to
-   `macos-decision` (`505 MiB` headroom) and **forbidden on `ios-decision`**,
+   `macos-decision` (`505 MiB` headroom, modeled in R2 as optional
+   `PrefixReuseStrategy::MacSystemPrefix3Slot` with an immutable language-bound
+   `seq_sys` slot) and **hard-rejected on `ios-decision`**
+   (`PlanReject::ForbiddenThirdGdnSlotOnIos` in `verify_profile_policy`),
    where a third Gated DeltaNet slot (`+19.27 MiB`) would breach the `115 MiB`
    real-load gate in R1 (`llama.cpp` 2-slot `llama_memory_seq_cp`) and conflict
    with R2 `EngineSession` full-arena reset between items
