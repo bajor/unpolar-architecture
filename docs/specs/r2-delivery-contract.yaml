@@ -81,6 +81,7 @@ r2_gates:
     - MODEL-07
     - MODEL-09
     - SITE-02
+    - URL-01
     - PRIV-01
     - DATA-01
     - CON-02

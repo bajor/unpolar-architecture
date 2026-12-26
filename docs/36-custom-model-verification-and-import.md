@@ -52,6 +52,17 @@ A candidate that violates any hard criterion from any of the three authorities
 is refused with a concrete, user-readable reason and never replaces the active
 working tuple (`REQ-MODEL-ATOMIC`).
 
+**[user requirement, 2026-12-26 UTC]** On the **Models / Custom Model Import**
+screen (`BYOM-04`; there is no data-collection UI in any release per
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+the app offers a local **"Copy AI instructions to create your own model"**
+button ([BYOM-07](r2-delivery/tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md))
+that copies a self-contained prompt referencing `unpolar-inference`,
+`unpolar-architecture`, and `unpolar-post-training` with zero network requests
+(`SEC-01`); in R4, [D-03](r2-delivery/tasks/D-03-models-ui-r4-training-ai-instructions.md)
+extends the prompt with the full open-training framework URLs and public model
+links. Gate `URL-01` checks that every referenced URL stays current.
+
 ## 36.2 Hard qualification criteria (`unpolar-performance`, `unpolar-inference`, `unpolar`)
 
 Every imported model (whether `basal`-derived or another architecture) must

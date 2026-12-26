@@ -26,13 +26,13 @@ Post-R1 delivery is split into three clean releases
   pre-implementation design blocker
   [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)
   ([section 36](../36-custom-model-verification-and-import.md)), covering
-  `BYOM-02`..`BYOM-06`, `077`, `FV-04`, `ANE-01`, `tok-unigram-spm` /
+  `BYOM-02`..`BYOM-07`, `077`, `FV-04`, `ANE-01`, `tok-unigram-spm` /
   `tok-wordpiece` when a BYOM model needs them, imported site documents
-  (`080`–`082a`), and Bombadil Safari recheck (`BMB-R3-01`).
+  (`080`–`082a`, `SITE-R3-01`), and Bombadil Safari recheck (`BMB-R3-01`).
 - **R4 (Open model tuning & full CUDA builds):** full `windows-cuda` and
   `linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
   (`066b`, `066e`, `066f`, `066h`, `066j`, `078d`), loops `L0`, `L1`, `L2`,
-  `L5`, and track D (`D-01`, `D-02`).
+  `L5`, and track D (`D-01`, `D-02`, `D-03`).
 Until R1's release no card here runs
 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). The talk's subject
 is the project's own Rust engine of track ENG **[user requirement,
@@ -250,11 +250,11 @@ product-side measurement records live under `performance/measurements/` (not
 | ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph & sliced `lm_head`), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan`, TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard, `contract/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
-| BYOM (R3, blocker first) | BYOM-01 (hard R3 blocker), BYOM-02 to BYOM-06 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05, 077) |
-| ANE & Imported Sites (R3) | ANE-01 (Core ML ANE fallback), 080..082a (imported site documents) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a) |
+| BYOM (R3, blocker first) | BYOM-01 (hard R3 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
+| ANE & Imported Sites (R3) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R3-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R3-01) |
 | L0 (R4) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 (R4) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
-| D (R4) | D-01 and D-02 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02; the owner creates the public Hugging Face repositories |
+| D (R4) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
 
 ## Ordered tasks
 
@@ -294,9 +294,10 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
         [BYOM-01] (HARD R3 DESIGN BLOCKER, owner approval) + [REL-R2-01]
            |
            +--> [BYOM-02] -> [BYOM-03] -> [BYOM-04] (<- [077]) -> [BYOM-05]
-           +--> [BYOM-06] (waits BYOM-02; gates BYOM-05)
+           +--> [BYOM-06] (waits BYOM-02; gates BYOM-05, BYOM-07)
+           +--> [BYOM-04] + [BYOM-06] -> [BYOM-07] (AI model prompt, URL-01)
            +--> [FV-04] (waits BYOM-04)
-           +--> [ANE-01], imported sites (080..082a)
+           +--> [ANE-01], imported sites (080..082a; 081 -> [SITE-R3-01])
         [BMB-R2-01] + [REL-R2-01] --> [BMB-R3-01] (Bombadil Safari check again)
 
 R4 (open model tuning and full CUDA builds, after R3 ships):
@@ -305,6 +306,7 @@ R4 (open model tuning and full CUDA builds, after R3 ships):
                                             |
                                             v
                          [L0-08] + [065a] + [BYOM-01] --> [D-01] --> [D-02]
+                         [BYOM-07] + [D-02] ------------> [D-03] (URL-01)
 
 Not drawn: R3 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for
@@ -450,6 +452,7 @@ work does not wait for `BYOM-01`).
 - [BYOM-04 Custom model import UX, provenance disclosure, filter fit check and atomic rollback](tasks/BYOM-04-custom-model-import-ui-and-rollback.md) (builds on [077](../r1-delivery/tasks/077-model-import-and-rollback.md))
 - [BYOM-05 Floor-device qualification of reference non-basal custom models and negative suites](tasks/BYOM-05-qualify-reference-non-basal-models.md)
 - [BYOM-06 Dense-only admission: refuse mixture-of-experts (MoE) models](tasks/BYOM-06-dense-only-admission.md)
+- [BYOM-07 Models UI: "Copy AI instructions to create your own model" button and URL freshness check (`URL-01`)](tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md)
 
 ### DTI. Deterministic free inference
 
@@ -465,6 +468,16 @@ anchors resolve.
 Adds no R1 or R2 gate and keeps `InferencePort` unchanged.
 
 - [ANE-01 Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine`](tasks/ANE-01-coreml-ane-mlstate-backend.md)
+
+### Imported sites AI authoring prompt (R3 Free)
+
+**[user requirement, 2026-12-26 UTC]** Adds a local **"Copy AI instructions to
+create your own site"** button on the R3 Import Site screen
+([081](../r1-delivery/tasks/081-site-import-and-list.md)) and introduces the
+shared `URL-01` freshness gate verifying every repository link embedded in the
+copied prompts.
+
+- [SITE-R3-01 Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)](tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md) (builds on [081](../r1-delivery/tasks/081-site-import-and-list.md))
 
 ### Withdrawn tracks
 
@@ -494,6 +507,7 @@ Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr
 
 - [D-01 Publish every bundled model on Hugging Face](tasks/D-01-publish-bundled-models.md)
 - [D-02 Link the public models from the release and the website](tasks/D-02-link-public-models.md)
+- [D-03 Models UI (R4): extend AI instructions prompt with open model training framework URLs (`URL-01`)](tasks/D-03-models-ui-r4-training-ai-instructions.md)
 
 ## Later loops
 
