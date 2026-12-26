@@ -42,8 +42,8 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
      `phase_timings_us.graph_bind_us` without rewriting `ENG-04b`),
    - carryover tuning of `O05`–`O11` parameters on the Rust `ExecutionPlan`
      (thread counts, `n_ubatch`/`n_ctx` envelope, KV/GDN dtype, plus optional
-     macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for the 37-token
-     system prefix of section 34.5 lead 7),
+     `PrefixReuseStrategy::SystemPrefix3Slot` where `allow_system_prefix_slot:
+     true` for the 37-token system prefix of section 34.5 lead 7),
    - bounded `madvise` / read-ahead prefetch tuning on mapped weights and
      `.uvocab` v1 pages (`O13` carryover via `unpolar_engine_warmup`),
    - `POL-01`-protected `ggml.patches[]` entries (`path`, `sha256`,

@@ -67,9 +67,12 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
      `formal/hardware-tcb.yaml` (hard reject `PlanReject::OverProfileCap` above
      `profile_cap_bytes` for all models; on `ios-decision`,
      `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` for project defaults,
-     `PlanReject::ForbiddenThirdGdnSlotOnIos` if
-     `PrefixReuseStrategy::MacSystemPrefix3Slot` is requested on iOS, and
-     `PlanWarning::NearRealLoadGate` for imported BYOM models),
+     `PlanReject::SystemPrefixSlotNotAllowed` if
+     `PrefixReuseStrategy::SystemPrefix3Slot` is requested on any profile where
+     `allow_system_prefix_slot != true` (fail-closed default `false`, rejecting
+     `ios-decision`, `macos-cpu-ref`, and any profile not explicitly opting in
+     via `engine-build-config.yaml`), and `PlanWarning::NearRealLoadGate` for
+     imported BYOM models),
      dynamic `block_count` / `full_attention_interval` layer counts (zero
      hardcoded `24 / 18 / 6`), explicit `K * graph_context` metadata budgeting
      (`graph_context_slots = K`), `artifact_bytes <= artifact_cap_bytes`,
@@ -88,7 +91,8 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
      pre-allocated contiguous slab aligned to `slab_align` (`16 KiB` / `4 KiB`)
      for unified 1-slot KV cache + dynamic `gdn_layer_count` (18 on R2
      `pico`/`pico-t`) 2-slot Gated DeltaNet recurrent/conv states (or 3 slots
-     under macOS-only `MacSystemPrefix3Slot`, `HybridStateSlots`) + option
+     under `SystemPrefix3Slot` when permitted by `allow_system_prefix_slot:
+     true`, `HybridStateSlots`) + option
      logits (`ggml_backend_cpu_buffer_from_ptr` / Metal shared buffer) sliced
      strictly by `unpolar_arena::ArenaSlicer` at `arena_base + plan.offset[i]`
      (with `tensor_align = max(64, buft_align)` per tensor), with

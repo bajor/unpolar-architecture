@@ -52,11 +52,15 @@ hybrid forward graph and sliced `lm_head` sit in
      Q4_K`, exact `(block_size, type_size)` per
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml)) via
      `QuantFormat::checked_tensor_bytes`.
-   - **No whole-file `MADV_WILLNEED` on `ios-decision`:** forbid whole-file
+   - **No whole-file `MADV_WILLNEED` on `ios-decision` & OS-scoped `mmap` seam:**
+     isolate `mmap` / `madvise` behind a thin OS-scoped file-mapping module
+     (`[design choice]`: `#[cfg(unix)]` in R2, keeping `unpolar-ggml-runtime`
+     ready for R3 Windows `CreateFileMappingW`/`MapViewOfFile` and
+     `Win32Handle`), forbid whole-file
      `MADV_WILLNEED` during `Warmup` on `ios-decision` (which faults the entire
-     weight file into Jetsam-visible memory); allow only `MADV_SEQUENTIAL` or
-     an `O13`-measured bounded prefetch window, with zero `mlock`, zero weight
-     copies, and zero `CPU_REPACK`.
+     weight file into Jetsam-visible memory), and allow only `MADV_SEQUENTIAL`
+     or an `O13`-measured bounded prefetch window, with zero `mlock`, zero
+     weight copies, and zero `CPU_REPACK`.
    - **Explicit 4-phase `unpolar_engine_create` & pre-allocated graph metadata:**
      implement the 4-phase startup sequence of [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md)
      (Phase 1 header admission reading dynamic `block_count` /
@@ -86,7 +90,12 @@ hybrid forward graph and sliced `lm_head` sit in
    `cpu_isa.baseline = armv8.2-a+dotprod`, `runtime_dispatch: []` on Apple
    Silicon R2 (preventing `SIGILL` on M1 while keeping Apple Silicon dotprod
    baseline clean), `POL-01`-tracked `ggml.patches[]` (`<= 5` active patches,
-   each carrying a mandatory `verify_test` regression test) for Apple Silicon
+   each carrying a mandatory `verify_test` regression test; `[design choice]`:
+   Apple-only patches such as `pthread_set_qos_class_self_np` are guarded with
+   `#ifdef __APPLE__` so `crates/ggml-sys` continues to compile on Linux in the
+   `ubuntu-latest` `FORM-02` `ASan`/`TSan` CI jobs of
+   [`inference-ci.example.yml`](../../specs/inference-ci.example.yml) and stays
+   ready for R3 Windows) for Apple Silicon
    QoS (`pthread_set_qos_class_self_np`) and `ggml-alloc.c` capacity retention
    (`n_nodes_cap`/`n_leafs_cap` preventing graph-capacity shrink reallocs),
    plus C++ `try/catch` and ObjC++ `.mm` `@try/@catch (NSException *)` shims

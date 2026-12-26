@@ -87,17 +87,20 @@ at compile time with zero runtime overhead
      YAML `MiB` converted conservatively at load: ceil TCB charges, floor caps).
    - Witness types `UnverifiedPlan` (carrying `prefix_reuse_strategy:
      PrefixReuseStrategy` — yielding `gdn_slot_count = 2` for `DualSlotCopy` or
-     `3` for macOS `MacSystemPrefix3Slot` — `graph_context_slots: u32` for
+     `3` for `SystemPrefix3Slot` — `graph_context_slots: u32` for
      `GraphProvider` [default `K = 1` in `ENG-04b`, `K >= 1` for `O12`
      `GraphCache`], and dynamic `block_count` / `full_attention_interval`
      derived from `AdmittedModel` rather than hardcoded `24 / 18 / 6`),
      `ArenaConstraints`, `CalibratedTcb` (rejecting any `null` entry in release
-     builds), `ProfileCap`, `PlanAdmission { plan: VerifiedPlan, warnings }`,
+     builds), `ProfileCap` (carrying fail-closed `allow_system_prefix_slot:
+     bool`, default `false`, populated from `engine-build-config.yaml`),
+     `PlanAdmission { plan: VerifiedPlan, warnings }`,
      and `PlanReject` (`OverProfileCap` above `124.00 MiB`, `OverRealLoadGate`
      at `>= 115.00 MiB` for project defaults on `ios-decision`,
-     `ForbiddenThirdGdnSlotOnIos` if `PrefixReuseStrategy::MacSystemPrefix3Slot`
-     is requested on `ios-decision`, `PlanWarning::NearRealLoadGate` for
-     imported BYOM models), with `VerifiedPlan` constructible only inside
+     `SystemPrefixSlotNotAllowed` if `PrefixReuseStrategy::SystemPrefix3Slot`
+     is requested on any profile where `allow_system_prefix_slot == false`,
+     `PlanWarning::NearRealLoadGate` for imported BYOM models), with
+     `VerifiedPlan` constructible only inside
      `unpolar-core::plan_validator` / `unpolar-admission`.
    - Owning `BoundArena` type contract (no `'a`, implemented in
      `crates/unpolar-ggml-runtime` in `FV-02`) consuming `VerifiedPlan` via
@@ -121,10 +124,14 @@ at compile time with zero runtime overhead
        &VerifiedQuestion) -> Result<(EngineSession<'a, E, Prefilled>,
        OptionProbs), (EngineSession<'a, E, Dirty>, EngineErr)>`
        (parameterized by `PrefixReuseStrategy::DualSlotCopy` default in R2,
-       optional macOS-only `PrefixReuseStrategy::MacSystemPrefix3Slot` for
-       section 34.5 lead 7's 37-token system prefix — hard-rejected on
-       `ios-decision` in `verify_profile_policy` — and R4 slot
-       `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
+       optional `PrefixReuseStrategy::SystemPrefix3Slot` for
+       section 34.5 lead 7's 37-token system prefix — gated fail-closed by
+       per-profile `allow_system_prefix_slot: bool` [default `false`; `true` on
+       `macos-decision`, `false` on `ios-decision` and `macos-cpu-ref`, and
+       declaratively opt-in for R3 desktop profiles in
+       `engine-build-config.yaml` without changing
+       `unpolar-core`/`unpolar-admission`] — and
+       R4 slot `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
        stays completely **tokenizer-free**: EN↔PL `LangSwitchReprefill` is
        orchestrated by the caller detecting `active_lang != question.lang`,
        calling `reset_or_cancel()`, and re-invoking
@@ -135,7 +142,8 @@ at compile time with zero runtime overhead
        and `Dirty`, clearing KV/GDN buffers and returning `Idle` only when
        backend reset succeeds (otherwise keeping `Dirty` with the typed error).
        Under `DualSlotCopy` (default), reset clears all `seq0`/`seq1` GDN and
-       KV buffers; under optional macOS-only `MacSystemPrefix3Slot`, inter-item
+       KV buffers; under optional `SystemPrefix3Slot` (when permitted by
+       `allow_system_prefix_slot: true`), inter-item
        reset clears post buffers (`seq0`/`seq1` and KV `[S..n_ctx)`) while
        preserving the immutable language-bound system prefix (`seq_sys` + KV
        `[0..S)`, where `S` is derived dynamically from the active template —
