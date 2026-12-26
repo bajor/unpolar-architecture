@@ -16,7 +16,7 @@ release files and imports. R5 adds explicit opt-in (`OFF` by default)
 local-only user pair collection, user-only local self-export, strictly local
 off-app AI pair-to-question labeling (`ATTR-01`), and strictly local off-app
 personal fine-tuning guarded by local multi-domain generalization & teacher
-verification (`MEAS-04`, zero external LLM APIs or data uploads)
+verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 R6 sketches an optional one-time paid (never subscription) automation of that
 exact same R5 export + personalized fine-tuning pipeline with explicit per-run

@@ -13,7 +13,7 @@ status: Deferred
 Implements the auditable, strictly local offline AI pair-to-question labeling
 command (`local-training attribute`) in
 `github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs,
-zero data uploads) that maps each exported `(disliked_post,
+zero pipeline uploads) that maps each exported `(disliked_post,
 random_previous_ok_post, active_filters_snapshot)` pair to the specific filter
 question(s) available at capture time in its snapshot, producing clean
 per-question training pairs and quarantining ambiguous or conflicting items.

@@ -19,7 +19,7 @@ builds and the project's open tuning of models on public datasets in
 local-only user pair collection, user self-export, strictly local off-app AI
 pair-to-question labeling (`ATTR-01`), and local personal fine-tuning guarded
 by a local multi-domain generalization & teacher verification check (`MEAS-04`,
-zero external LLM APIs or data upload)
+zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md));
 and R6 sketches an optional **one-time paid** (never subscription) automation
 of the exact same R5 personalized training pipeline
@@ -46,7 +46,7 @@ for R3; full CUDA builds and open model tuning in
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); opt-in
 local-only user pair collection, self-export, strictly local off-app AI
 pair-to-question labeling, and local personal fine-tuning with local-model
-evaluation & generalization guard (zero external APIs or uploads) wait for R5
+evaluation & generalization guard (zero external APIs and zero pipeline uploads) wait for R5
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md));
 optional one-time paid automation of that same R5 personalized training
 workflow is sketched for R6

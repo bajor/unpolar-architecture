@@ -59,7 +59,7 @@ sketch sixth release, **R6**, strictly after R5:
      local-only user pair collection, user self-export, strictly local off-app
      AI pair-to-question labeling on `labeling_teacher`, and local personal
      fine-tuning guarded by `MEAS-04` + local `verification_teacher` with zero
-     external APIs or uploads) keep their exact scope, order, and 100% free &
+     external APIs and zero pipeline uploads) keep their exact scope, order, and 100% free &
      open-source guarantees ([ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md),
      [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md),
      [ADR-0087](0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).

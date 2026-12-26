@@ -19,7 +19,7 @@ run only in R4 after R3. **R5** ([ADR-0087](../adr/0087-r5-local-opt-in-collecti
 adds opt-in (`OFF` by default) local-only user pair collection, local
 self-export, strictly local off-app AI pair-to-question labeling (`ATTR-01`),
 and strictly local off-app personal fine-tuning guarded by local generalization
-& teacher verification (`MEAS-04`, zero external LLM APIs or data uploads;
+& teacher verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads;
 gated by `R5-01`). **R6 (sketch)** ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
 adds an optional one-time paid (never subscription) automation of the exact
 same R5 personalized training workflow (gated by `R6-01`). No release has
