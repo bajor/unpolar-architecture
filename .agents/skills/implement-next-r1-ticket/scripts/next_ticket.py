@@ -549,7 +549,10 @@ def main() -> int:
     readme_order, readme_stops = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
     handoff = load_handoff(handoff_path)
     readme_label = str(readme_path.relative_to(root))
-    allow_deferred_prereqs = args.release == "R2" and any(t.get("status") == "Deferred" for t in tasks.values())
+    r2_core_tasks = [t for tid, t in tasks.items() if tid not in {"O12", "O14", "O15"}]
+    allow_deferred_prereqs = (
+        args.release == "R2" and bool(r2_core_tasks) and all(t.get("status") == "Deferred" for t in r2_core_tasks)
+    )
     errors = validate_dag(
         tasks,
         readme_order,

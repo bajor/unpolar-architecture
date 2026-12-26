@@ -174,6 +174,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
     uint64_t real_load_gate_bytes; // 115 MiB on iOS (0 if unused)
     uint64_t tcb_total_bytes;    // integer Bytes(u64) ceil TCB sum
     uint64_t product_reserve_bytes; // e.g. 2 MiB result-cache reserve
+    uint64_t product_overhead_bytes; // fixed app overhead (hardware-tcb.yaml)
     uint8_t  expected_canonical_vocab_sha256[32];
 };
 
@@ -188,7 +189,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
     uint8_t  mmap_enabled;
     uint8_t  repack_enabled;               // always 0 (false)
     uint8_t  metal_gpu_execution_verified; // 1 on verified MTL0 run
-    uint8_t  _pad[5];                      // must be 0
+    uint8_t  _pad[1];                // aligns u64 at 32 (48 B, 0 hidden pad)
     uint64_t steady_arena_bytes;
     uint64_t compute_arena_bytes;
 };

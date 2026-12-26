@@ -232,10 +232,11 @@ Facts verified in this repository:
      jobs — never combining `ASan` and `TSan` in one binary):
      - **Linux `x86_64` CI:** `ASan + UBSan` job and separate `TSan` job over
        `ggml-sys` (CPU) + `unpolar-ggml-runtime` + `unpolar-ffi`.
-     - **macOS `arm64` CI/local:** `ASan + UBSan` job over `ggml-sys`
-       (Accelerate/CPU + Metal FFI boundary) + `unpolar-ffi` + `DecisionKit`
-       Swift harness, plus a separate CPU-only `TSan` job (excluding Apple
-       Metal driver internals, which are not TSan-instrumented).
+     - **macOS `arm64` CI/local:** `ASan + UBSan` job on hosted macOS CI runs
+       CPU-only `UnpolarReference` + `unpolar-ffi` + `DecisionKit` Swift
+       harness (with the Metal FFI boundary covered on local Apple Silicon /
+       self-hosted hardware), plus a separate CPU-only `TSan` job (excluding
+       Apple Metal driver internals, which are not TSan-instrumented).
    - Upgrade `.uvocab` v1 header to a fixed **256-byte** little-endian,
      8-byte-aligned layout (normative binary specification in
      [`docs/specs/uvocab-v1-format.md`](../specs/uvocab-v1-format.md),

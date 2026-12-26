@@ -55,9 +55,9 @@ profile-parameterized `Alignment` [`Cpu64 | Page4K | Page16K`], `TokenId`,
 domain quantities and IDs, the `AdmittedModel` -> `UnverifiedPlan` ->
 `verify_plan` -> `VerifiedPlan` -> owning `BoundArena::try_alloc_once(plan)`
 witness chain, the `EngineSession<'a, E: ModelExecutor, S>` typestate over
-`Idle | Prefilled | Dirty` storing `Option<SessionInner<'a, E>>` so `Drop`
-cleanly resets KV/Gated DeltaNet buffers on abnormal drop without `unsafe`
-(paired with `HotPathHook`), sum types (`Provenance`, `Calibration`) plus
+`Idle | Prefilled | Dirty` storing `SessionInner<'a, E> { needs_reset: bool }`
+(without an `Option` wrapper) so `Drop` cleanly resets KV/Gated DeltaNet
+buffers on abnormal drop without `unsafe` or `E0509` (paired with `HotPathHook`), sum types (`Provenance`, `Calibration`) plus
 Cargo-feature backend isolation instead of `bool` flags, and the versioned
 cross-platform C ABI (`UNPOLAR_STATUS_*` codes, `UnpolarByteSource`,
 caller-owned error buffer, cooperative `cancel_flag`) specified in

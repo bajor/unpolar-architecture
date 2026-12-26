@@ -56,7 +56,7 @@ verifies the pinned JRE/TLC toolchain against a minimal canary specification on
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
 version, and stored in the owning feature/repository directory. A model run
 records its bounds and fails on timeout, zero explored states, or a stale
-`sync_commit`. Each invariant also has a property test against the real
+`covered_tree_sha256`. Each invariant also has a property test against the real
 Swift/Rust transition (`PROP-01`): the model checks the interleavings, the
 property test checks the code.
 
@@ -86,19 +86,22 @@ property test checks the code.
    runs (`result_cache_bytes = 0`) by checking
    `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`,
    `0 B` Rust hot-path allocations (TLS fail-open `TrackingSystemAlloc`),
-   backend-aware `malloc_get_all_zones` across all Darwin zones (`@autoreleasepool`
-   on Metal), and non-positive `ledger_phys_footprint` monotonic slope (`<= 0`)
-   across `eval_item` iterations `10..100..200` ([ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
-   against protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
+   backend-aware `malloc_get_all_zones` (`malloc_statistics_t.size_in_use`,
+   with `vm_deallocate` and `@autoreleasepool` on Metal) and bounded-delta
+   stability (`delta(10->200) <= max_jitter_kib && delta(100->200) <= max_jitter_kib`)
+   on `malloc_zones` and `ledger_phys_footprint` separately across `eval_item`
+   iterations `10..100..200` ([ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
+   against `POL-01`-protected [`formal/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 
 **Anti-drift upkeep:** repo-local skills `verify-engine-formal`
 (`unpolar-inference`) and `verify-product-formal` (`unpolar`) are generated
 with `create-formal-verification-skill` and kept synchronized via
-`maintain-formal-verification-skill` (`sync_commit` tracking and mandatory
-seeded-break checks whenever a harness or model is added or edited).
+`maintain-formal-verification-skill` (rebase-invariant `covered_tree_sha256`
+tracking and mandatory seeded-break checks whenever a harness or model is
+added or edited).
 
 **Acceptance:** an untested REQ ID, an unknown REQ tag, a removed guard in the
 activation or probe-marker transition, a removed bounds check in `.uvocab` v1
 or `BoundedArenaBackend`, an allocation in `eval_item`, and a residual exceeding
-`contract/hardware-tcb.yaml` each fail their respective gate.
+`formal/hardware-tcb.yaml` each fail their respective gate.

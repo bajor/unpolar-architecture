@@ -377,6 +377,7 @@ def check_specs(root: Path) -> dict[str, Any]:
             ("003-bdd freshness", "test_state_freshness_contract.py", "test_state_freshness_contract.StateFreshnessContractSpecTests"),
             ("017a-bdd device-lab", "test_device_lab_readiness.py", "test_device_lab_readiness.DeviceLabReadinessSpecTests"),
             ("026c-bdd state-window-and-starters", "test_r1_state_window_and_starters.py", "test_r1_state_window_and_starters.StateWindowAndStartersSpecTests"),
+            ("r2-modularity-and-hardening", "test_r2_audit_hardening_and_modularity.py", "test_r2_audit_hardening_and_modularity"),
         ):
             test_file = tests_dir / fname
             if not test_file.exists():
@@ -960,22 +961,10 @@ def main() -> int:
     args = parser.parse_args()
 
     root = args.root.resolve()
-    runners = {
-        "doctor": check_doctor,
-        "links": check_links,
-        "specs": check_specs,
-        "dag": check_dag,
-        "r1-walls": check_r1_walls,
-    }
-
+    runners = {"doctor": check_doctor, "links": check_links, "specs": check_specs, "dag": check_dag, "r1-walls": check_r1_walls}
     selected = list(runners.keys()) if args.command == "all" else [args.command]
-    checks_out: dict[str, Any] = {}
-    total_errors = 0
-    for name in selected:
-        res = runners[name](root)
-        checks_out[name] = res
-        total_errors += len(res["errors"])
-
+    checks_out = {name: runners[name](root) for name in selected}
+    total_errors = sum(len(res["errors"]) for res in checks_out.values())
     report = {
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "root": str(root),
@@ -984,10 +973,8 @@ def main() -> int:
         "total_errors": total_errors,
         "checks": checks_out,
     }
-
     if args.evidence_dir:
         write_evidence(args.evidence_dir.resolve(), report)
-
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -996,7 +983,6 @@ def main() -> int:
             for err in payload["errors"]:
                 print(f"  ERROR: {err}", file=sys.stderr)
         print(f"Overall: {report['overall_status'].upper()} (total_errors={total_errors})")
-
     return 0 if total_errors == 0 else 1
 
 
