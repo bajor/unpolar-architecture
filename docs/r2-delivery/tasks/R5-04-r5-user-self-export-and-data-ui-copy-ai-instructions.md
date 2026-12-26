@@ -39,10 +39,9 @@ from exported data"** button directly in the R5 **Data Collection** screen
    - Present an exact preview before export (pair count, domains, filter
      snapshots included, byte size, and SHA-256 digest) plus a plain-language
      warning that exported files leave app protection, can reveal political or
-     personal views, and that handing the exported file to a third-party cloud
-     AI assistant or cloud attribution backend sends that data to that provider
-     under its terms (recommending a local AI model or running
-     `local-training scrub` locally first).
+     personal views, and should stay strictly local on the user's own machine
+     for the offline local-only `unpolar-post-training` pipeline (never
+     uploading personal exports to external cloud AI APIs or remote servers).
    - Export only after explicit user confirmation via system file picker,
      AirDrop, or share sheet — zero developer endpoint, zero automatic network
      upload (`SEC-01`, `REQ-NO-COLLECTION`, `REQ-FREE`).
@@ -54,15 +53,20 @@ from exported data"** button directly in the R5 **Data Collection** screen
    - Copy the bundled static prompt locally (`UIPasteboard`/`NSPasteboard`)
      with zero network calls (`SEC-01`) and **zero user post text or user
      filters embedded in the prompt** (`REQ-SENSITIVE-BY-DEFAULT`).
-   - The prompt includes an explicit privacy warning advising a local AI
-     assistant/backend (or local `local-training scrub` before any cloud AI
-     tool) and instructs the assistant how to take the user's locally exported
-     file and run the external R5 pipeline in
+   - The prompt includes an explicit privacy warning requiring strictly local
+     on-machine execution (never uploading exported user posts or filter
+     snapshots to external LLM APIs or remote servers) and instructs the
+     assistant how to take the user's locally exported file and run the
+     strictly local off-app R5 pipeline in
      `github.com/bajor/unpolar-post-training`:
-     1. AI pair-to-question attribution (`R5-05`, `ATTR-01`, local backend by
-        default),
-     2. dense-only fine-tuning & iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`),
-     3. mandatory generalization & anti-forgetting guard (`R5-06`, `MEAS-04`),
+     1. strictly local AI pair-to-question labeling (`R5-05`, `ATTR-01`,
+        pinned local open-weights `labeling_teacher` model only — zero external
+        LLM APIs),
+     2. local dense-only fine-tuning & iOS derivation (`ADR-0082`,
+        `REQ-ONE-TRAINING`),
+     3. mandatory local fine-tuning evaluation: generalization,
+        anti-forgetting & pinned local `verification_teacher` guard (`R5-06`,
+        `MEAS-04` — zero external LLM APIs),
      4. offline qualification via `decisions qualify` (`github.com/bajor/unpolar-inference`),
         and
      5. offline file import back into `unpolar` (`BYOM-04` / `077`).

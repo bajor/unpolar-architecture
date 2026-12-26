@@ -53,9 +53,11 @@ permanently live and is never archived; after each architecture update,
    visible and exportable only by the user (`(disliked_post,
    random_previous_ok_post, active_filters_snapshot)` up to cap `N` with a
    readiness indicator at `>= M_min` and local "Copy AI instructions" in the
-   Data Collection UI), external AI pair-to-question attribution (`ATTR-01`),
-   and external fine-tuning with a multi-domain generalization guard
-   (`MEAS-04`) in `github.com/bajor/unpolar-post-training`. **R6 (sketch)**
+   Data Collection UI), strictly local off-app AI pair-to-question labeling on
+   local open-weights models (`ATTR-01`, zero external LLM APIs), and local
+   off-app personal fine-tuning with a multi-domain generalization & local
+   teacher verification guard (`MEAS-04`, zero data upload) in
+   `github.com/bajor/unpolar-post-training`. **R6 (sketch)**
    ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
    gated by `R6-01`) amends ADR-0081's blanket paid-feature ban strictly to
    offer an optional **one-time paid** (never a subscription) convenience

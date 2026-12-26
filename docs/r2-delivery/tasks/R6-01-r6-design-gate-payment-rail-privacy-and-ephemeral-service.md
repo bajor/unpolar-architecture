@@ -64,13 +64,13 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      both distinct from the *distillation teacher* primary Mac model in
      [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
      any teacher upgrade approved in `R6-01` updates that single shared
-     `unpolar-post-training` release-manifest pin so free DIY R5 `--local-only`
-     and paid R6 always run identical models (within `R5-01`'s DIY hardware
-     floor). Verify `LIC-01` approval for both teacher models (including
-     explicit license permission to use outputs for training and verifying
-     other models), benchmark EN + PL quality and GPU VRAM/latency, and lock
-     the hard rule that R6 permits **zero external third-party LLM API calls**
-     on user data.
+     `unpolar-post-training` release-manifest pin so free local DIY R5 and
+     paid R6 always run identical local teacher models (within `R5-01`'s local
+     DIY hardware floor). Verify `LIC-01` approval for both teacher models
+     (including explicit license permission to use outputs for training and
+     verifying other models), benchmark EN + PL quality and GPU VRAM/latency,
+     and lock the hard rule that neither R5 nor R6 permits **any external
+     third-party LLM API calls** on user data.
    - **Pre-staged artifact set & default-deny egress allowlist (`EPH-01`):**
      lock the complete, digest-pinned inventory of artifacts either sealed into
      the runner image or delivered strictly over the internal orchestrator

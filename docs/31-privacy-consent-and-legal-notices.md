@@ -108,8 +108,9 @@ R6 job/consent state.
    sensitive data (`REQ-CONFIG-SYNC`, `REQ-NO-COLLECTION`). In R1–R4 nothing
    is exported; in R5, user-initiated self-export requires an exact preview
    and explicit user confirmation disclosing that exported files leave app
-   protection (and that handing them to a third-party cloud AI assistant sends
-   data to that provider); in R6 (sketch), an optional one-time paid run
+   protection and should stay strictly local on the user's machine for the
+   offline local-only pipeline (never uploaded to external APIs or remote
+   servers); in R6 (sketch), an optional one-time paid run
    requires a fresh explicit per-run GDPR Art. 9 transfer consent matching the
    exact preview digest before encrypted upload and immediate zero-retention
    purge (`EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
@@ -131,9 +132,11 @@ in R1–R4 the app stores no captured content, so nothing is redacted on the
 device. Classification reads item text only in memory. In **R5**
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
 opted-in local pairs stay strictly on the device in App Group `Sensitive/`
-(never sent to the developer), and users who export them may optionally run
-`local-training scrub` outside the app in `unpolar-post-training` before any
-cloud AI attribution. The project's corpora are redacted as
+(never sent to the developer), and R5 personal pair labeling, fine-tuning, and
+evaluation run strictly locally on the user's own machine with pinned local
+open-weights models (zero external LLM APIs and zero data uploads; users may
+still optionally run `local-training scrub` locally for defense-in-depth). The
+project's corpora are redacted as
 [section 31.3](#313-project-training-corpora) describes, which holds the
 redaction configuration.
 
@@ -295,11 +298,13 @@ transfer consent (`EPH-01`) only if the user chooses to buy one.
      `(disliked_post, random_previous_ok_post, active_filters_snapshot)` up to
      cap `N` strictly on this device, inspect or delete them anytime, and
      self-export them locally after preview and explicit confirmation (warning
-     that exported files leave app protection and that passing them to a cloud
-     AI provider shares them with that provider; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+     that exported files leave app protection and should stay strictly local on
+     the user's machine for offline local-only fine-tuning rather than being
+     uploaded to external APIs or remote servers; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
    - **Added in R6 (sketch):** zero background collection and zero
-     subscriptions; all R1–R5 features (including DIY self-export and external
-     fine-tuning) remain permanently free; only if the user buys an optional
+     subscriptions; all R1–R5 features (including local DIY self-export and
+     strictly local off-app fine-tuning) remain permanently free; only if the
+     user buys an optional
      one-time paid automated training run and signs a fresh per-run GDPR Art. 9
      transfer consent does the app upload the previewed R5 export bundle over
      TLS 1.3 for isolated ephemeral execution and immediate zero-retention
@@ -371,7 +376,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 | Document | Must state (split by shipped edition, [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 |---|---|
 | Terms of Use | **R1:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's TestFlight terms govern R1 external beta distribution (and Apple's standard EULA governs post-R1 App Store distribution, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R3+:** imported models and imported site documents are the user's responsibility. **Added in R6 (sketch):** terms for the optional one-time paid automated training run (never a subscription), exact parity with free DIY R5, withholding/refund rules when `MEAS-04` blocks a model (`R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
-| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in R1–R5, that imported site documents and models stay on the device where they were imported, and that R1–R5 download no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user (explicitly noting that exported files leave app protection and that handing them to a third-party cloud AI assistant sends them to that provider under its terms; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). **Added in R6 (sketch):** zero background collection; only an explicit user-purchased, per-run-consented one-time automated training run transmits the previewed R5 export bundle (GDPR Art. 9 special-category data) to named ephemeral compute infrastructure and payment processors for single-user execution using strictly local self-hosted open-weights teacher models for data labeling and fine-tuned model verification (zero external third-party AI/LLM API processors and default-deny outbound worker egress) and immediate zero-retention deletion (`EPH-01`, `R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
+| Privacy Policy | **R1:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored and nothing leaves the device; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added in R3 and later:** that the developer collects nothing in R1–R5, that imported site documents and models stay on the device where they were imported, and that R1–R5 download no model. **Added in R5:** that optional local pair collection starts off by default, stores opted-in pairs and active filter snapshots exclusively on this device (never sent to the developer and never synced), can reveal political or personal views, and can be inspected, deleted or exported locally solely by the user (explicitly noting that exported files leave app protection and should stay strictly local on the user's machine for the offline local-only pipeline rather than being uploaded to external APIs or remote servers; [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). **Added in R6 (sketch):** zero background collection; only an explicit user-purchased, per-run-consented one-time automated training run transmits the previewed R5 export bundle (GDPR Art. 9 special-category data) to named ephemeral compute infrastructure and payment processors for single-user execution using strictly local self-hosted open-weights teacher models for data labeling and fine-tuned model verification (zero external third-party AI/LLM API processors and default-deny outbound worker egress) and immediate zero-retention deletion (`EPH-01`, `R6-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 
@@ -422,7 +427,9 @@ default), Settings exposes the user-only **Data Collection** screen showing
 indicator at `>= M_min`, full pair inspection (disliked post, paired random
 earlier visible non-dimmed post, captured active filter snapshot), single-pair
 and clear-all deletion, user-initiated local self-export with exact preview,
-SHA-256 digest, and cloud-AI warning, and a local "Copy AI instructions" button
+SHA-256 digest, and local-only privacy warning (keep exported files local; do
+not upload to external APIs or remote servers), and a local "Copy AI
+instructions" button
 (`URL-01`, cards `R5-02`..`R5-04`). Zero data ever reaches the developer or
 iCloud.
 

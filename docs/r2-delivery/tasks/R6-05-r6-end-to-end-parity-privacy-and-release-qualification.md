@@ -67,5 +67,5 @@ compliance before shipping R6.
 
 Do not ship R6 without signed `r6-release-assessment.yaml`, verified
 zero-retention purge and default-deny egress-allowlist local-teacher execution
-(`EPH-01`), confirmed R5 DIY `--local-only` parity (`PAID-01`), and explicit
+(`EPH-01`), confirmed local DIY R5 parity (`PAID-01`), and explicit
 owner authorization.

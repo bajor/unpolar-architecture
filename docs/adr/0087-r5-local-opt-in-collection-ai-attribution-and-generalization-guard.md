@@ -21,7 +21,9 @@ data collection visible and exportable **only by the user**:
   1. Multi-question filters make a single dislike tap ambiguous without knowing
      which active filter question a post violated; R5 therefore snapshots **all
      active filters** alongside every captured pair and defines an explicit,
-     auditable external **AI pair-to-question attribution** pipeline.
+     auditable **local (off-app)** AI pair-to-question labeling pipeline running
+     strictly on local open-weights models (zero external LLM APIs and zero
+     sending user data anywhere).
   2. Single-question retention (HateCheck alone) did not detect quality loss on
      unmarked questions; R5 therefore requires a multi-domain, unseen-question
      **generalization and anti-forgetting guard** during fine-tuning.
@@ -74,46 +76,53 @@ data collection visible and exportable **only by the user**:
      - user-initiated **local self-export** (exact preview + digest + explicit
        confirmation via system file picker / AirDrop / share sheet, zero
        developer upload, `SEC-01`), explicitly warning that the exported file
-       leaves app protection and that handing it to a cloud AI provider sends
-       potentially political/personal data to that provider under its terms, and
+       leaves app protection, can reveal political or personal views, and
+       should stay strictly local on the user's own machine for the offline
+       local-only pipeline (never uploading personal data to external cloud AI
+       APIs or remote servers), and
      - a local **"Copy AI instructions to fine-tune your own model from
        exported data"** button ([R5-04](../r2-delivery/tasks/R5-04-r5-user-self-export-and-data-ui-copy-ai-instructions.md),
        depending on [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)
        so the tagged R5 guide exists before `URL-01` pins it) extending
        `platform/apple/shared/ai-instructions/urls.json` and `URL-01`
        ([ADR-0086](0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
-4. **External AI pair-to-question attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
+4. **Strictly local (off-app) AI pair-to-question labeling / attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
    - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
      ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)),
-     defaulting to a pinned **local on-machine open-weights labeling teacher
-     model** (a *labeling teacher* approved in `LIC-01` including output use
-     for training — distinct from the *distillation teacher* primary Mac model
-     in [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)),
-     recording `attribution_model` and `attribution_model_digest` in the report.
-     In DIY R5, a cloud backend is permitted only via an explicit opt-in flag
-     (`--allow-cloud-attribution`) after a privacy warning (with optional local
-     `local-training scrub` beforehand); passing `--local-only` (mandatory in
-     R6) hard-rejects `--allow-cloud-attribution` and any outbound LLM API call.
-   - Takes the user's exported `(disliked_post, random_previous_ok_post,
-     active_filters_snapshot)` pairs, runs an auditable AI attribution step
-     assigning each pair to the matching question(s) in its snapshot, outputs
-     structured per-question pairs with attribution rationale/confidence, and
-     explicitly quarantines or drops ambiguous/conflicting pairs instead of
-     guessing silently.
-5. **Fine-tuning generalization, local teacher verification & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) and R5 user-run scope [user requirement, design choice].**
+     running **exclusively** on a pinned **local on-machine open-weights
+     `labeling_teacher` model** (a *labeling teacher* approved in `LIC-01`
+     including output use for training — distinct from the *distillation
+     teacher* primary Mac model in
+     [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)),
+     recording `attribution_model` and `attribution_model_digest` in the
+     report. **Zero external LLM APIs, zero cloud attribution backends, and
+     zero outbound data transmission** are planned or supported in R5:
+     `local-training attribute` exposes no cloud-API flag and performs zero
+     outbound network calls (users may still optionally run `local-training
+     scrub` locally for defense-in-depth).
+   - Takes the user's locally exported `(disliked_post,
+     random_previous_ok_post, active_filters_snapshot)` pairs, runs an
+     auditable local labeling step assigning each pair strictly to the matching
+     question(s) available at capture time in its `active_filters_snapshot`,
+     outputs structured per-question pairs with attribution
+     rationale/confidence, and explicitly quarantines or drops
+     ambiguous/conflicting pairs instead of guessing silently.
+5. **Local fine-tuning, generalization, local teacher verification & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) and R5 user-run scope [user requirement, design choice].**
    - Lives in `github.com/bajor/unpolar-post-training`
      ([R5-06](../r2-delivery/tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md),
      [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)).
    - **Separation from R4 project releases:** `OPEN-01`, `DATA-01`, `PRIV-01`,
      `RUN-01`, and `MEAS-01` continue to govern the project's public-dataset
-     releases (`ops/publish-run`). R5 **user runs** (`local-training attribute`,
-     `local-training finetune-user`, `local-training measure-generalization`)
-     operate strictly offline/externally on the user's own exported bundle,
-     never enter `ops/` project publication, and are gated by `ATTR-01`,
-     `MEAS-04`, and `decisions qualify` (`TOOL-01`).
-   - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md)) fine-tuned
-     externally on attributed user pairs is evaluated against its starting
-     model across:
+     releases (`ops/publish-run`). R5 **personal local user runs**
+     (`local-training attribute`, `local-training finetune-user`,
+     `local-training measure-generalization`) operate strictly offline and
+     locally on the user's own machine over the user's own exported bundle
+     (never uploading personal exports to RunPod, external LLM APIs, or any
+     remote server, and never entering `ops/` project publication), and are
+     gated by `ATTR-01`, `MEAS-04`, and `decisions qualify` (`TOOL-01`).
+   - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md))
+     fine-tuned locally on attributed user pairs is evaluated strictly locally
+     against its starting model across:
      1. held-out attributed user pairs (strict zero-leakage group split),
      2. a multi-domain, unseen-question EN+PL generalization & retention suite
         approved in the [commercial-use register](../14-licensing-strategy.md#commercial-use-register)
@@ -145,8 +154,10 @@ data collection visible and exportable **only by the user**:
 - `ADR-0081` is amended for R5 only: developer data collection, Premium,
   accounts, iCloud sync, and in-app training remain forbidden in **every**
   release; opt-in local-only user pair collection, user self-export, and
-  external user fine-tuning with a generalization guard are restored strictly
-  in **R5** with the new multi-question attribution and generalization design.
+  strictly local (off-app) personal fine-tuning with local-model pair labeling
+  and local fine-tuning evaluation/generalization guard (zero external APIs,
+  zero data upload) are restored strictly in **R5** with the new multi-question
+  attribution and generalization design.
 - `ADR-0086` is amended so that R5's Data Collection UI (`R5-04`) adds the
   user-export fine-tuning AI instructions prompt under the same `URL-01`
   pinned-manifest discipline (while R3 `BYOM-07` and R4 `D-03` stay unchanged

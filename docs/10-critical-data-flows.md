@@ -13,8 +13,10 @@ R3 adds compliant custom dense model import (including non-basal models), Core
 ML ANE, and imported site documents. R4 adds full CUDA builds and the models
 the project tunes in the open on public datasets, which the user downloads as
 release files and imports. R5 adds explicit opt-in (`OFF` by default)
-local-only user pair collection, user-only local self-export, external AI
-pair-to-question attribution, and generalization-guarded external fine-tuning
+local-only user pair collection, user-only local self-export, strictly local
+off-app AI pair-to-question labeling (`ATTR-01`), and strictly local off-app
+personal fine-tuning guarded by local multi-domain generalization & teacher
+verification (`MEAS-04`, zero external LLM APIs or data uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
 R6 sketches an optional one-time paid (never subscription) automation of that
 exact same R5 export + personalized fine-tuning pipeline with explicit per-run

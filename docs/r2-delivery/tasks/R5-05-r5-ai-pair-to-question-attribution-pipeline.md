@@ -7,15 +7,16 @@ repository: github.com/bajor/unpolar-post-training
 depends_on: ["R5-01", "L1-05"]
 status: Deferred
 ---
-# R5-05. R5 external AI pair-to-question attribution pipeline (`ATTR-01`)
+# R5-05. R5 strictly local (off-app) AI pair-to-question labeling pipeline (`ATTR-01`)
 
 **[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
-Implements the auditable, offline/external AI attribution command
-(`local-training attribute`) in `github.com/bajor/unpolar-post-training` that
-maps each exported `(disliked_post, random_previous_ok_post,
-active_filters_snapshot)` pair to the specific filter question(s) in its
-captured snapshot, producing clean per-question training pairs and
-quarantining ambiguous or conflicting items.
+Implements the auditable, strictly local offline AI pair-to-question labeling
+command (`local-training attribute`) in
+`github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs,
+zero data uploads) that maps each exported `(disliked_post,
+random_previous_ok_post, active_filters_snapshot)` pair to the specific filter
+question(s) available at capture time in its snapshot, producing clean
+per-question training pairs and quarantining ambiguous or conflicting items.
 
 ## Read first
 
@@ -37,19 +38,18 @@ quarantining ambiguous or conflicting items.
      obvious contradictions where the control post matches the hiding criterion
      stronger than the disliked post).
    - Multi-question attribution (2–9 active questions): runs a structured,
-     auditable AI attribution prompt/verifier **defaulting to the `R5-01`-pinned
-     local on-machine open-weights `labeling_teacher` model** (`LIC-01`
-     approved with output-use permission, recording `attribution_model` and
-     `attribution_model_digest` in the output report) behind a typed
-     `LocalTeacherPort` (allowing CI to inject a lightweight deterministic
-     fixture teacher marked `fixture: true`, refused by release packaging,
-     without downloading multi-GB weights in CI), and supports a strict
-     `--local-only` flag that hard-rejects `--allow-cloud-attribution` and any
-     outbound LLM API call (in DIY R5 only, `--allow-cloud-attribution` is
-     opt-in after a privacy warning — suggesting `local-training scrub` first)
-     that outputs per-question matches `(question_id, question, answers,
-     hiding_answers, positive_text, negative_text, attribution_confidence,
-     attribution_rationale)`.
+     auditable AI labeling/attribution prompt/verifier **exclusively on the
+     `R5-01`-pinned local on-machine open-weights `labeling_teacher` model**
+     (`LIC-01` approved with output-use permission, recording
+     `attribution_model` and `attribution_model_digest` in the output report)
+     behind a typed `LocalTeacherPort` (allowing CI to inject a lightweight
+     deterministic fixture teacher marked `fixture: true`, refused by release
+     packaging, without downloading multi-GB weights in CI), with **zero cloud
+     attribution backend, zero external LLM API flags or client code, and zero
+     outbound network calls** (users may still optionally run `local-training
+     scrub` locally beforehand for defense-in-depth), outputting per-question
+     matches `(question_id, question, answers, hiding_answers, positive_text,
+     negative_text, attribution_confidence, attribution_rationale)`.
 2. **Explicit quarantine for ambiguous or conflicting pairs:**
    - Any pair whose attribution confidence falls below the `R5-01` threshold,
      whose disliked and control posts cannot be cleanly separated for a
@@ -73,11 +73,14 @@ quarantining ambiguous or conflicting items.
   - Seeded ambiguous, out-of-snapshot, and inverted-control fixtures are
     quarantined with explicit reasons and excluded from attributed training
     outputs.
+  - `local-training attribute` exposes zero external LLM API / cloud backend
+    flags and performs zero outbound network calls during attribution.
   - No attribution code or dependency enters `github.com/bajor/unpolar`
     (`REL-01`).
 
 ## Stop conditions
 
-Do not bundle attribution code in the Apple app (`REL-01`), do not synthesize
+Do not bundle attribution code in the Apple app (`REL-01`), do not add any
+cloud/external LLM API backend or send user data off-machine, do not synthesize
 or suggest new user filters, and do not silently coerce low-confidence pairs
 into training data.
