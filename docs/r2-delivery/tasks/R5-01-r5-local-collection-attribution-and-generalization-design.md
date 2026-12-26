@@ -74,24 +74,28 @@ starts.
      license restriction against using model outputs to label training data or
      verify other models.
    - Define and empirically verify the **local DIY hardware floor** (e.g.,
-     Apple Silicon 16 GB+ Mac or a single consumer local GPU tier
-     **[assumption: target floor to be benchmarked in `R5-01`]**) on which
-     both pinned teacher models and local personal fine-tuning run practically
-     on the user's own machine without sending personal data to external APIs
-     or remote pods, so free R5 DIY parity with R6 remains real, not
-     theoretical.
+     Apple Silicon 16 GB+ Mac **[assumption: target floor to be benchmarked in
+     `R5-01`]**; whether an optional local Linux GPU + macOS split path per
+     [section 8.11 rule 4](../../08-ml-architecture.md#811-open-source-training-framework)
+     is also supported for DIY R5 is decided in `R5-01`) on which both pinned
+     teacher models and local personal fine-tuning run practically on the
+     user's own machine without sending personal data to external APIs or
+     remote pods, so free R5 DIY parity with R6 remains real, not theoretical.
    - Specify the auditable offline input/output contract separating one-time
      `local-training fetch-artifacts` pre-staging (downloads and SHA-256
      verifies starting dense weights, both teachers, and `MEAS-04`/HateCheck
-     suites with zero user data read) from strictly offline user-data commands
-     (`attribute`, `finetune-user`, `measure-generalization`, enforced via
-     blocked-socket test harnesses, CLI option allowlists, and LLM-SDK
-     import/lockfile denylists), mapping each pair solely to the filter
-     questions available at capture time (`active_filters_snapshot`),
-     quarantine/drop rules for ambiguous or conflicting multi-question pairs,
-     provenance fields (`attribution_confidence`, `attribution_rationale`,
-     `attribution_model`, `attribution_model_digest`), and golden EN+PL
-     multi-question benchmark thresholds required in `R5-05`.
+     suites; gated by CLI option allowlist and static import checks so it can
+     never accept or load a user-export bundle) from strictly offline user-data
+     commands (`attribute`, `finetune-user`, `measure-generalization`, enforced
+     via blocked-socket test harnesses, CLI option allowlists, LLM-SDK
+     import/lockfile denylists, and content-free stdout/stderr checks emitting
+     only aggregate counts, codes, digests, and file paths), mapping each pair
+     solely to the filter questions available at capture time
+     (`active_filters_snapshot`), quarantine/drop rules for ambiguous or
+     conflicting multi-question pairs, provenance fields
+     (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
+     `attribution_model_digest`), and golden EN+PL multi-question benchmark
+     thresholds required in `R5-05`.
 4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R5 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
      datasets (supplementing HateCheck EN+PL), register every selected dataset

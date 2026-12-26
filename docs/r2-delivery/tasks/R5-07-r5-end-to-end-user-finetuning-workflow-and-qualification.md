@@ -36,11 +36,14 @@ verifies the complete workflow on synthetic fixtures in CI.
 
 1. **Pre-staging (`local-training fetch-artifacts`) & strictly offline personal fine-tuning (`local-training finetune-user`):**
    - Expose a separate one-time **`local-training fetch-artifacts`** command
-     (reads **zero** user data) that downloads and SHA-256-verifies the pinned
-     starting dense weights, `labeling_teacher` and `verification_teacher`
-     weights, `MEAS-04` unseen-question EN+PL suites, and HateCheck EN+PL into
-     the local artifact cache (skipped in R6 where the worker image pre-stages
-     those exact artifacts).
+     (gated by a CLI option allowlist rejecting any user-export bundle
+     path/flag and a static import check forbidding `fetch-artifacts` from
+     importing the `r5-local-export` loader, with seeded negative fixtures
+     failing so it can never read user data) that downloads and SHA-256-verifies
+     the pinned starting dense weights, `labeling_teacher` and
+     `verification_teacher` weights, `MEAS-04` unseen-question EN+PL suites,
+     and HateCheck EN+PL into the local artifact cache (skipped in R6 where the
+     worker image pre-stages those exact artifacts).
    - `local-training finetune-user` orchestrates the strictly offline,
      on-machine user-run workflow over pre-staged artifacts and the user's
      `r5-local-export.schema.json` file (off-app in `unpolar-post-training`,
@@ -51,8 +54,8 @@ verifies the complete workflow on synthetic fixtures in CI.
      1. validates `r5-local-export.schema.json`, verifies SHA-256 digests of all
         pre-staged artifacts offline (refusing to make any network download
         when an artifact is missing), and verifies attributed pair count meets
-        `M_min` (refusing silently under-sized runs unless the user runs an
-        explicit diagnostic dry-run that writes no package),
+        `M_min` (refusing under-sized runs explicitly — never silently — unless
+        the user runs an explicit diagnostic dry-run that writes no package),
      2. runs `local-training attribute` (`R5-05`, `ATTR-01`, strictly offline
         on pre-staged `labeling_teacher` weights — zero cloud backend flags and
         zero outbound network calls, with optional local `local-training scrub`
@@ -91,18 +94,23 @@ verifies the complete workflow on synthetic fixtures in CI.
      packaging), and a synthetic EN+PL `r5-local-export.schema.json` bundle:
      normal offline run produces a qualified dense bundle passing `MEAS-04`
      (metric + local teacher verification) and `decisions qualify` with zero
-     outbound network calls, while seeded `meas04_degraded`,
-     `teacher_verification_failed`, `meas04_and_teacher_failed`,
-     outbound-socket, and forbidden-SDK-import runs fail.
+     outbound network calls and content-free stdout/stderr (only aggregate
+     counts, codes, digests, and paths — zero raw post or filter text), while
+     seeded `meas04_degraded`, `teacher_verification_failed`,
+     `meas04_and_teacher_failed`, outbound-socket, forbidden-SDK-import,
+     `fetch-artifacts` user-export-flag/loader-import, and stdout/stderr-leak
+     runs fail.
 
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` executes the full
-  synthetic R5 workflow end to end offline under the socket-blocking harness
-  and LLM-SDK denylist (with `LocalTeacherPort` CI fixtures) and verifies the
-  passing offline path (zero outbound network calls, zero cloud/external-API
-  flags) as well as seeded `meas04_degraded`, `teacher_verification_failed`,
-  `meas04_and_teacher_failed`, outbound-socket, and forbidden-import blocks.
+  synthetic R5 workflow end to end offline under the socket-blocking harness,
+  LLM-SDK denylist, `fetch-artifacts` zero-user-data gate, and stdout/stderr
+  leak check (with `LocalTeacherPort` CI fixtures) and verifies the passing
+  offline path (zero outbound network calls, zero cloud/external-API flags) as
+  well as seeded `meas04_degraded`, `teacher_verification_failed`,
+  `meas04_and_teacher_failed`, outbound-socket, forbidden-import,
+  `fetch-artifacts` user-data, and stdout/stderr-leak blocks.
 - The tagged R5 guide is published on `github.com/bajor/unpolar-post-training`
   ready for `R5-04` to pin under `URL-01`.
 

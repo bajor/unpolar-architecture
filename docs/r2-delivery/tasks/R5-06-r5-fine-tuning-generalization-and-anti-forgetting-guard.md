@@ -94,10 +94,12 @@ calibration degrade beyond protected margins.
     degradation yields `meas04_and_teacher_failed` with both reasons in
     `withholding_reasons[]`) and is refused by `package`;
     `measure-generalization` reads only pre-staged, SHA-256-verified weights
-    and suites, exposes zero external LLM API or cloud backend flags, and
-    passes the `ATTR-01` socket-blocking test harness and LLM-SDK
-    import/lockfile denylist (with seeded outbound-socket and forbidden-import
-    negative fixtures failing).
+    and suites, exposes zero external LLM API or cloud backend flags, writes
+    only aggregate metrics/codes/digests/paths to stdout/stderr (never raw post
+    or filter text), and passes the `ATTR-01` socket-blocking test harness,
+    LLM-SDK import/lockfile denylist, and stdout/stderr leak check (with seeded
+    outbound-socket, forbidden-import, and stdout-leak negative fixtures
+    failing).
   - Any overlap between training inputs and generalization-suite items fails
     before training starts.
 

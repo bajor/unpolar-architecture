@@ -56,7 +56,7 @@ permanently live and is never archived; after each architecture update,
    Data Collection UI), strictly local off-app AI pair-to-question labeling on
    local open-weights models (`ATTR-01`, zero external LLM APIs), and local
    off-app personal fine-tuning with a multi-domain generalization & local
-   teacher verification guard (`MEAS-04`, zero data upload) in
+   teacher verification guard (`MEAS-04`, zero pipeline uploads) in
    `github.com/bajor/unpolar-post-training`. **R6 (sketch)**
    ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
    gated by `R6-01`) amends ADR-0081's blanket paid-feature ban strictly to
