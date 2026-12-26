@@ -219,11 +219,14 @@ Four rules belong here:
 4. When the chosen model is unavailable, inference is explicitly
    unavailable and nothing is dimmed.
 
-A model reaches a device only as one release file that the user imports:
-from the file picker, by AirDrop or from iCloud Drive in the file picker.
-The app downloads no model, including the project's own releases
+Across R1–R5 a model reaches a device only as one release file that the user
+imports (file picker, AirDrop or iCloud Drive in the file picker) and the app
+downloads no model; in R6 an explicitly purchased, per-run-consented one-time
+automated training run may additionally retrieve its personalized bundle
+directly into `ModelArtifactSource`
 (REQ-MODEL-CHOICE,
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 Model choices stay on the device where they were made and never sync
 (8.10 rule 6, REQ-CONFIG-SYNC). Device-specific runtime and quantization
 compatibility is rechecked before local activation. Model import and the

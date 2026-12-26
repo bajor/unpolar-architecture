@@ -113,10 +113,12 @@ sketch sixth release, **R6**, strictly after R5:
      explicit **per-run transfer consent** disclosing that the bundle may
      reveal political opinions (GDPR Art. 9) and names every processor involved.
    - Client-side R6 state (`PaidJobSession` receipt-bound job token, per-run
-     transfer consent record, staged downloaded bundle, and imported
-     personalized model) lives strictly in App Group `Sensitive/` under
-     `PRIV-03` (`NSFileProtectionComplete`, backup-excluded, non-printable)
-     and is erased by local reset (`041a`).
+     transfer consent record, and staged downloaded bundle) lives strictly in
+     App Group `Sensitive/` under `PRIV-03` (`NSFileProtectionComplete`,
+     backup-excluded, non-printable) and is erased by local reset (`041a`,
+     [section 9](../09-data-architecture.md#erasure-retention-and-undo)); once
+     imported, a personalized model stays in `Sensitive/` under `PRIV-03` and
+     is removable via Settings model management.
    - Bundles travel over TLS 1.3 with SHA-256 digest verification, execute in
      an isolated single-user ephemeral compute job, are **never** mixed with
      other users' data or R4 project training corpora, and follow strict
@@ -133,12 +135,16 @@ sketch sixth release, **R6**, strictly after R5:
      `random_previous_ok_post`, whose authors cannot be consented for by the
      uploading user per [section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission))
      alongside the user's filter snapshots and payment receipts to a
-     developer-operated service, `R6-01` requires formal GDPR counsel review
+     developer-operated service, `R6-01` requires an owner-signed processing
+     authority assessment and DPIA under
+     [section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
      establishing lawful Art. 6 + Art. 9 authority for **both** the uploading
      user's data and third-party post-author text (with mandatory
-     `local-training scrub`), Article 28 / Chapter V processor contracts
-     (including ZDR terms for any external AI processor), Apple App Privacy
-     updates, and App Review 3.1.1 / 5.1.1 clearance recorded at
+     `local-training scrub`, recording whether external legal counsel is
+     retained as in ADR-0064's Civil Comments precedent), Article 28 / Chapter
+     V processor contracts (including ZDR terms for any external AI
+     processor), Apple App Privacy updates, and App Review 3.1.1 / 5.1.1
+     clearance recorded at
      `platform/apple/shared/legal/r6-release-assessment.yaml` before any R6
      code ships.
 
