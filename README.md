@@ -28,13 +28,24 @@ defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-devic
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
 <https://bajor.github.io/unpolar-performance/plan.html>. Since 2026-12-21
-**[user requirement]** unpolar has no Premium, collects no data from its
-users and syncs nothing through iCloud, in any release; R4 is the project's
-open tuning of basal models on openly licensed public datasets with the
-public training framework, published as release files the user imports and
-chooses in the app ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The history below
-records how the scope evolved; where an earlier ADR it cites describes
-Premium, collection, sync, export or personal training, ADR-0081 removed it.
+**[user requirement; amended 2026-12-24 and 2026-12-26]** all core and R1–R5
+capabilities are free and open source (Apache-2.0) with zero subscriptions,
+zero background developer collection, zero iCloud sync, and zero in-app
+training in any release: R2 ships the project's own Rust engine before the June
+2027 talk ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
+R3 adds BYOM dense model import, Core ML ANE, and imported sites, R4 is full
+CUDA builds and the project's open tuning of basal models on openly licensed
+public datasets published as release files the user imports
+([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+R5 adds opt-in (`OFF` by default) local-only user pair collection, local
+self-export, external AI attribution, and generalization-guarded fine-tuning
+([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+and R6 sketches an optional one-time paid (never subscription) automation of
+that exact same R5 personalized training workflow
+([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+The history below records how the scope evolved; where an earlier ADR cites
+subscription Premium, background collection, or iCloud sync, ADR-0081 removed
+it.
 Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),

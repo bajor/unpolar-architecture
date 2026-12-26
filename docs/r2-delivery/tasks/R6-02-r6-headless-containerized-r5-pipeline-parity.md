@@ -28,13 +28,15 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
 ## Deliver
 
 1. **Non-interactive pinned runner for `local-training finetune-user`:**
-   - Expose a clean, documented, zero-secret container / CLI entrypoint in
-     `github.com/bajor/unpolar-post-training` pinned by immutable tag and image
-     digest that reads an `r5-local-export.schema.json` bundle and runs the
-     exact public R5 steps: optional `local-training scrub`, `ATTR-01`
-     attribution (`R5-05`), dense-only Mac fine-tuning + calibration + iOS
-     derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` generalization
-     guard (`R5-06`), and `decisions qualify` (`TOOL-01`).
+   - Expose a clean, documented, zero-secret headless runner / container
+     entrypoint in `github.com/bajor/unpolar-post-training` pinned by immutable
+     tag and digest (matching the Linux/macOS host topology locked in `R6-01`)
+     that reads an `r5-local-export.schema.json` bundle and runs the exact
+     public R5 steps: **mandatory** `local-training scrub` (GDPR Art. 5(1)(c)
+     minimization on third-party post text), `ATTR-01` attribution (`R5-05`,
+     isolated local/worker backend by default), dense-only Mac fine-tuning +
+     calibration + iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04`
+     generalization guard (`R5-06`), and `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
      Generalization Report, and either a qualified dense release bundle or a
      structured withholding code (`meas04_degraded`, `insufficient_pairs`)

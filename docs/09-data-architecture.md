@@ -50,6 +50,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 | LocalCollectionChoice (R5) | local-collection, per device and never synced | Per-device opt-in flag (`off` by default) stored in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`, `LCOL-01`) |
 | LocalPairStore (R5) | local-collection, per device and never synced | Atomic revisioned file store in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`) holding up to `N` opted-in pairs `(disliked_post, random_previous_ok_post, active_filters_snapshot)` (`r5-local-pair-store.schema.json`, non-printable types, visible and exportable solely by the user, [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
+| PaidJobSession & PerRunTransferConsent (R6 sketch) | paid-training, per device and never synced | Ephemeral receipt-bound job token, per-run GDPR Art. 9 transfer consent digest record, and staged downloaded personalized bundle stored strictly in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, non-printable, `PRIV-03`, cleared on job completion/cancellation or local reset `041a`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
 
 ## Capture and synchronization
 
@@ -188,8 +189,9 @@ deletion, and "Delete all collected pairs" (`R5-03`).
 
 Local reset (task `041a`) atomically overwrites each `Sensitive/` entity file
 (`FilterRevision`, `DecisionSettings`, `UserPreferences`, `DeviceSiteState`,
-and from R5 `LocalCollectionChoice` reset to `off` and `LocalPairStore`
-emptied) with a clean empty default state whose persisted revision counter is
+from R5 `LocalCollectionChoice` reset to `off` and `LocalPairStore` emptied,
+and from R6 any `PaidJobSession`, `PerRunTransferConsent`, and staged R6
+download cleared) with a clean empty default state whose persisted revision counter is
 `previousRevision + 1` (removing prior sensitive data via atomic rename while
 preserving monotonic revision watermarks across app and extension restarts).
 Deleting filters, site configuration, or (R5) local pairs in Settings removes
@@ -210,6 +212,7 @@ R5+ `LCOL-01` stores when opted in) and the decision cache, zero background
 developer egress in any release (zero developer egress at all in R1–R5; in R6
 strictly gated by fresh per-run `EPH-01` consent), and no diagnostic content;
 PRIV-03 checks the protection class and backup flag of every sensitive store
-(including R5+ `LocalCollectionChoice` and `LocalPairStore`); local reset
+(including R5+ `LocalCollectionChoice` and `LocalPairStore`, and R6
+`PaidJobSession`, `PerRunTransferConsent`, and staged personalized models); local reset
 leaves every `Sensitive/` entity at its empty default with a higher revision,
 and no successful save is returned before the atomic rename.

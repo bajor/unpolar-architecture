@@ -193,10 +193,10 @@ messaging (section 5.6).
 **[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md) and [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 The example is the free R2/R3 target, not the R1 bootstrap input.
 Root `target_tier` is protected independently of `target_release` and stays
-`Free` across R1–R5 (zero paid features, zero billing/StoreKit code in R1–R5;
-R6 optionally sketches a one-time pay-per-run paid automation module
-`paid-training` without subscriptions or paywalling any R1–R5 capability,
-gated by `R6-01`). R1 is strictly inference-only
+`Free` across R1–R5 (zero paid features, zero billing/StoreKit code in R1–R5)
+and `FreePlusPaidAutomation` in R6 (enabling only the optional one-time
+pay-per-run `paid-training` client module, with zero subscriptions and zero
+paywalling of any R1–R5 capability, gated by `R6-01`). R1 is strictly inference-only
 (`ADR-0055`), R2 ships the project's own Rust engine (`ADR-0075`, `ADR-0084`),
 R3 adds BYOM custom model import, Core ML ANE, and imported sites (`ADR-0071`,
 `ADR-0084`), R4 is the project's open model tuning and full CUDA builds, R5

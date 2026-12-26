@@ -377,12 +377,10 @@ R6 (sketch: optional one-time paid auto personalized training, after R5):
                          |       |
                          |       v
                          +--> [R6-03] (ephemeral backend & purge, EPH-01)
-                         |       |
-                         |       v
-                         +--> [R6-04] (app one-time checkout & upload)
-                                 |
-                                 v
-                              [R6-05] (E2E parity, purge & release gate)
+                         |       |  \
+                         |       v   \
+                         +--> [R6-04] +--> [R6-05] (E2E parity & sign-off)
+                              (app checkout/upload)
 
 Not drawn: R3 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for

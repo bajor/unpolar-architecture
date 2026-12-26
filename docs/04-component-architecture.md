@@ -16,9 +16,10 @@ attribution / generalization-guarded user fine-tuning
 and R6 sketches an optional one-time paid (`paid-training`, never a
 subscription) automation of that exact same public R5 personalized training
 pipeline ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
-Every module in `github.com/bajor/unpolar`, `unpolar-inference`,
-`unpolar-sites`, and `unpolar-post-training` stays open source (Apache-2.0)
-with zero private build dependencies (`OSS-01`). Legacy `feedback-collection`,
+Every first-party repository — `github.com/bajor/unpolar`, `unpolar-inference`,
+`unpolar-sites`, `unpolar-post-training`, and (in R6) `unpolar-premium` —
+stays public and open source (Apache-2.0) with zero closed repositories and
+zero private build dependencies (`OSS-01`). Legacy `feedback-collection`,
 `device-sync`, and `training-export` remain permanently forbidden in every
 release (`REL-01`), `local-collection` is admitted strictly in R5+, and
 `paid-training` is admitted strictly in R6 (never in R1–R5; the external R6

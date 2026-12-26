@@ -46,9 +46,15 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
      destination, processors, zero-retention purge window, and withholding /
      refund policy) and require fresh, explicit per-run consent (`EPH-01`).
    - Upload the verified `r5-local-export.schema.json` bundle over TLS 1.3,
-     show job progress (including clear handling of `MEAS-04` withholding or
-     cancellation), and download the delivered personalized dense model bundle
-     + Generalization Report.
+     show job progress with a working mid-run cancel/withdraw action (GDPR
+     Art. 7(3), triggering immediate server-side abort and purge under
+     `EPH-01`) and clear handling of `MEAS-04` withholding, and download the
+     delivered personalized dense model bundle + Generalization Report.
+   - Store `PaidJobSession` (receipt-bound job token), `PerRunTransferConsent`,
+     staged downloaded bundle, and imported personalized model strictly in App
+     Group `Sensitive/` (`NSFileProtectionComplete`, backup-excluded,
+     non-printable types, `PRIV-03`), cleared cleanly on completion/cancellation
+     and by `041a` local reset.
 3. **Standard local qualification, activation & rollback (`MODEL-03`, `BYOM-04`):**
    - Pass the downloaded personalized bundle strictly through
      `ModelArtifactSource` (`BYOM-04` / `077`) — running the exact same local

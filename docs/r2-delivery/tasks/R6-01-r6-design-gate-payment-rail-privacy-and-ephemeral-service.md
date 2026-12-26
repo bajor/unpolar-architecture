@@ -41,29 +41,53 @@ Art. 9 / Apple App Privacy clearance before any R6 implementation card
      run cannot package a model (e.g., `MEAS-04` blocks a degraded candidate or
      `ATTR-01` quarantines pairs below `M_min`: automatic refund / credit vs
      free retry rules).
-2. **Hosted ephemeral automation service topology & repository authorization:**
-   - Authorize creating `github.com/bajor/unpolar-premium` (deciding license /
-     visibility while preserving `OSS-01`: `github.com/bajor/unpolar` builds
-     100% Apache-2.0 with zero compile/build dependency on the service repo).
-   - Specify the isolated single-user ephemeral compute execution model (e.g.,
-     per-job ephemeral GPU workers), anonymous receipt-bound job tokens (no
-     mandatory persistent user account), and short bounded delivery TTL +
-     immediate purge rules (`EPH-01`).
-3. **Versioned R6 wire and job-status schemas (`docs/specs/`):**
+2. **Hosted ephemeral automation service topology, macOS/Linux split & open repository authorization:**
+   - Authorize creating `github.com/bajor/unpolar-premium` as a **public
+     Apache-2.0 repository** (`REQ-OPEN-SOURCE`, `OSS-01`,
+     [section 14](../../14-licensing-strategy.md)) so `PAID-01` parity and
+     `EPH-01` purge code stay publicly auditable while guaranteeing `unpolar`
+     has zero compile/build dependency on it.
+   - Reconcile the macOS host requirement of `scrub`, `check`/`decisions
+     qualify`, and `package` ([section 8.11](../../08-ml-architecture.md#811-open-source-training-framework)
+     rule 4) with per-job isolation (`EPH-01`): decide either (a) a portable
+     Linux `scrub` (with `PRIV-01` parity fixtures) + Rust `decisions qualify`
+     + `package` worker path, or (b) an explicit two-stage Linux GPU +
+     dedicated macOS host topology with verified per-job ephemeral VM/snapshot
+     wipe/reset between jobs under `EPH-01`.
+   - Default R6 AI attribution to the isolated worker/local backend (zero
+     external LLM API calls; any external AI processor approved here requires
+     contractual zero-data-retention audited under `EPH-01`).
+   - Specify anonymous receipt-bound job tokens (no mandatory persistent user
+     account), immediate post-job/post-cancellation deletion (GDPR Art. 7(3))
+     of uploaded pairs, filter snapshots, attributed intermediates, and
+     temporary weights, and the short bounded delivery TTL for the finished
+     model bundle (`EPH-01`).
+3. **Versioned R6 wire, signing/provenance, and `PRIV-03` schemas (`docs/specs/`):**
    - Publish `docs/specs/r6-training-job.schema.json` covering the encrypted
      upload envelope (reusing `r5-local-export.schema.json` + SHA-256 digest),
-     job status transitions, quarantine/Generalization Report payload,
-     withholding/refund status, and signed/digest-verified model download
-     manifest compatible with `ModelArtifactSource` (`BYOM-04` / `077`).
-4. **R6 legal, GDPR Art. 9, processor, and Apple App Privacy clearance (`LEGAL-01`):**
+     job status transitions (including GDPR Art. 7(3) mid-run cancellation),
+     quarantine/Generalization Report payload, withholding/refund status, and
+     model download manifest compatible with `ModelArtifactSource` (`BYOM-04` /
+     `077`).
+   - Decide R6 bundle authentication/provenance (keeping offline `MODEL-06`
+     project release keys off any online R6 server: e.g., digest-verified
+     user-personalized provenance badge vs dedicated short-lived transport MAC)
+     and confirm `PRIV-03` App Group `Sensitive/` storage + `041a` local reset
+     for `PaidJobSession`, `PerRunTransferConsent`, and staged downloads.
+4. **R6 legal, third-party post-author GDPR Art. 6/9, processor, and Apple App Privacy clearance (`LEGAL-01`):**
    - Draft and approve R6 Terms of Use, Privacy Policy, per-run transfer
      consent wording (explicitly disclosing political-opinion GDPR Art. 9
-     sensitivity, named GPU/payment/AI processors, and zero-retention purge),
-     and updated R6 Apple App Privacy declarations (keeping R1–R5 strictly
+     sensitivity, GDPR Art. 7(3) mid-run cancellation/purge right, named
+     compute/AI/payment processors, and bounded ephemeral delivery TTL), and
+     updated R6 Apple App Privacy declarations (keeping R1–R5 strictly
      `"Data Not Collected"`).
    - Define `platform/apple/shared/legal/r6-release-assessment.yaml` with
-     formal GDPR Art. 6/9 legal basis, Art. 28 processor contracts, Chapter V
-     transfer safeguards, and App Review 3.1.1 / 5.1.1 checklists.
+     formal GDPR legal counsel establishing lawful Art. 6 + Art. 9 basis for
+     **both** the uploading user's data and **third-party post-author text**
+     inside `disliked_post`/`random_previous_ok_post` (requiring mandatory
+     `local-training scrub` for Art. 5(1)(c) data minimization and a DPIA),
+     Art. 28 processor contracts (including ZDR for any external AI processor),
+     Chapter V transfer safeguards, and App Review 3.1.1 / 5.1.1 checklists.
 
 ## Verification and acceptance
 
