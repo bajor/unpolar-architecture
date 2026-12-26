@@ -33,8 +33,10 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      tag and digest (matching the Linux/macOS host topology and pre-staged
      artifact inventory locked in `R6-01`: verifying SHA-256 digests of
      pre-staged starting dense weights, shared-pin `labeling_teacher` and
-     `verification_teacher` weights, `MEAS-04` evaluation suites, and
-     `decisions qualify` binary without fetching anything from the internet)
+     `verification_teacher` weights, `MEAS-04` evaluation suites, `decisions
+     qualify` binary, and pinned `scrub` redaction config + pre-installed
+     NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
+     time without fetching anything from the internet)
      that reads an `r5-local-export.schema.json` bundle and runs the exact
      public R5 `local-training finetune-user --local-only` steps (hard-rejecting
      `--allow-cloud-attribution` and recording `attribution_model_digest` and

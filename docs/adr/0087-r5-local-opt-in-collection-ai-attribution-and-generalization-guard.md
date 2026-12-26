@@ -125,8 +125,9 @@ data collection visible and exportable **only by the user**:
         and post-[ADR-0083](0083-withdraw-deterministic-inference.md)
         margin-tolerant protocol locked in `R5-01`), running strictly locally
         on a pinned `LIC-01`-approved **verification teacher** model from a
-        distinct model family (or distinct verifier checkpoint, avoiding
-        self-confirmation bias of the labeling teacher) to verify candidate
+        distinct model family (a same-family checkpoint is permitted only under
+        the explicit `R5-01` `[design choice]` consistency-check fallback
+        paired with independent public ground-truth labels) to verify candidate
         decisions on held-out user pairs and sampled unseen-question items
         without sending user data to any external LLM API.
    - Emits a **Generalization & Local-Teacher Verification Report** recording
