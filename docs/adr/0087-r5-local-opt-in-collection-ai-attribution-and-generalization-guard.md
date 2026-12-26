@@ -1,0 +1,124 @@
+---
+type: ADR
+status: Accepted
+amends: "0081, 0084, 0086"
+---
+# ADR-0087: Open Release R5 for opt-in local pair collection, AI pair-to-question attribution, self-export, and fine-tuning generalization guard
+
+## Context
+
+**[user requirement, 2026-12-26 UTC]** The product owner decided to open a
+fifth release, **R5**, after R4 so users who want to fine-tune their own
+personal dense model outside the app can explicitly opt in to **local-only**
+data collection visible and exportable **only by the user**:
+
+- **Strict continuity of ADR-0081's core boundaries:** no release has Premium,
+  accounts, developer telemetry/data collection, cloud/iCloud sync, or in-app
+  training (`REQ-FREE`, `REQ-OPEN-SOURCE`, `REQ-NO-COLLECTION`,
+  `REQ-CONFIG-SYNC`, `REL-01`). R1–R4 remain completely unchanged in scope.
+- **Addressing the two gaps noted in [ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md):**
+  1. Multi-question filters make a single dislike tap ambiguous without knowing
+     which active filter question a post violated; R5 therefore snapshots **all
+     active filters** alongside every captured pair and defines an explicit,
+     auditable external **AI pair-to-question attribution** pipeline.
+  2. Single-question retention (HateCheck alone) did not detect quality loss on
+     unmarked questions; R5 therefore requires a multi-domain, unseen-question
+     **generalization and anti-forgetting guard** during fine-tuning.
+
+## Decision
+
+1. **Open Release R5 (`{R1, R2, R3, R4, R5}`) [user requirement].**
+   - R1 (inference only), R2 (own Rust engine before DSS June 2027), R3 (BYOM,
+     Core ML ANE, imported sites, Sites/Models AI prompt buttons), and R4 (full
+     CUDA builds and project open model tuning on public datasets) keep their
+     exact scope and order ([ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)).
+   - **R5** ships strictly after R4, remains 100% free and open source
+     (Apache-2.0), and adds zero developer data collection, zero Premium tier,
+     zero iCloud sync, and zero in-app training runtime (`REL-01`).
+2. **Opt-in local pair capture with active filter snapshot (`REQ-LOCAL-PAIR-COLLECTION`, `LCOL-01`) [user requirement].**
+   - Local collection is controlled by an explicit per-device opt-in toggle
+     that starts **OFF** by default and never syncs (`CFG-01`). While OFF, the
+     extension shows zero marking icons, maintains zero candidate pool, and
+     writes zero pair records.
+   - Only when opted in (after accepting the R5 local-collection disclosure in
+     the agreement, `LEGAL-01`), active supported sites display a small subtle
+     icon on each post to mark disliked posts (with undo).
+   - Marking a disliked post saves **one pair** locally on that device:
+     1. the disliked post text (bounded by `storage_char_limit` /
+        `item_text_byte_cap`),
+     2. **one randomly selected earlier unmarked post from the same page**
+        drawn from a bounded in-memory ring buffer (forming a balanced
+        negative/positive contrast pair from the same feed context), and
+     3. an immutable **snapshot of all active filters** on that device/domain
+        at capture time (every question, answer list, hiding answers, and
+        threshold).
+   - Pairs live strictly in the App Group `Sensitive/` store
+     (`NSFileProtectionComplete`, excluded from backups, `PRIV-03`), bounded by
+     a hard cap of **`N` pairs**, visible and deletable (single or all) only by
+     the user, and never transmitted to the developer (Apple App Privacy stays
+     "Data Not Collected").
+3. **Data Collection UI, readiness indicator, user-only self-export, and AI instructions button [user requirement].**
+   - The R5 **Data Collection** screen (reachable in Settings only in R5,
+     visible only to the user) shows:
+     - the current collected pair count (`count` against fine-tuning readiness
+       threshold `M_min` and storage cap `N`),
+     - a prominent **readiness indicator** that lights up once `count >= M_min`
+       (both `N` and `M_min` are sized empirically in
+       [R5-01](../r2-delivery/tasks/R5-01-r5-local-collection-attribution-and-generalization-design.md)
+       from R4 `L1-04` and basal guidance — never invented),
+     - full pair inspection, single-pair delete, and clear-all controls,
+     - user-initiated **local self-export** (exact preview + digest + explicit
+       confirmation via system file picker / AirDrop / share sheet, zero
+       developer upload, `SEC-01`), and
+     - a local **"Copy AI instructions to fine-tune your own model from
+       exported data"** button extending
+       `platform/apple/shared/ai-instructions/urls.json` and `URL-01`
+       ([ADR-0086](0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
+4. **External AI pair-to-question attribution (`REQ-AI-PAIR-ATTRIBUTION`, `ATTR-01`) [user requirement, design choice].**
+   - Lives strictly outside the app in `github.com/bajor/unpolar-post-training`
+     ([R5-05](../r2-delivery/tasks/R5-05-r5-ai-pair-to-question-attribution-pipeline.md)).
+   - Takes the user's exported `(disliked_post, random_previous_ok_post,
+     active_filters_snapshot)` pairs, runs an auditable AI attribution step
+     assigning each pair to the matching question(s) in its snapshot, outputs
+     structured per-question pairs with attribution rationale/confidence, and
+     explicitly quarantines or drops ambiguous/conflicting pairs instead of
+     guessing silently.
+5. **Fine-tuning generalization & anti-forgetting guard (`REQ-GENERALIZATION-GUARD`, `MEAS-04`) [user requirement, design choice].**
+   - Lives in `github.com/bajor/unpolar-post-training`
+     ([R5-06](../r2-delivery/tasks/R5-06-r5-fine-tuning-generalization-and-anti-forgetting-guard.md),
+     [R5-07](../r2-delivery/tasks/R5-07-r5-end-to-end-user-finetuning-workflow-and-qualification.md)).
+   - Every dense model ([ADR-0082](0082-dense-models-only-no-moe.md)) fine-tuned
+     externally on attributed user pairs is evaluated against its starting
+     model across:
+     1. held-out attributed user pairs (strict zero-leakage group split), and
+     2. a multi-domain, unseen-question EN+PL generalization & retention suite
+        (beyond HateCheck alone), checking separation (AUROC), balanced
+        decision accuracy, and calibration (ECE/Brier) via paired bootstrap
+        lower bounds.
+   - Emits a Generalization Report (`noWorse` vs `degraded` with per-slice
+     deltas) and refuses to package a model whose generalization degrades
+     beyond protected margins. A passing dense model is qualified by
+     `decisions qualify` and imported offline into the app via `BYOM-04`/`077`.
+
+## Consequences
+
+- `ADR-0081` is amended for R5 only: developer data collection, Premium,
+  accounts, iCloud sync, and in-app training remain forbidden in **every**
+  release; opt-in local-only user pair collection, user self-export, and
+  external user fine-tuning with a generalization guard are restored strictly
+  in **R5** with the new multi-question attribution and generalization design.
+- `ADR-0086` is amended so that R5's Data Collection UI (`R5-04`) adds the
+  user-export fine-tuning AI instructions prompt under the same `URL-01`
+  pinned-manifest discipline (while R3 `BYOM-07` and R4 `D-03` stay unchanged
+  and strictly open-dataset only).
+- New requirements `REQ-LOCAL-PAIR-COLLECTION`, `REQ-AI-PAIR-ATTRIBUTION`, and
+  `REQ-GENERALIZATION-GUARD` are defined in
+  [section 2](../02-product-business-architecture.md#stable-requirement-references),
+  enforced by gates `LCOL-01`, `ATTR-01`, and `MEAS-04` in
+  [section 20](../20-enforcement.md#203-gate-catalog), and delivered by cards
+  `R5-01`..`R5-07` in [docs/r2-delivery/README.md](../r2-delivery/README.md).
+
+Acceptance: R1–R4 scopes and gates remain untouched; R5 is formally registered
+across the roadmap, requirements, enforcement catalog, backlog DAG, and
+validators with `verify_architecture.py all` and `next_ticket.py --check`
+passing with zero errors.

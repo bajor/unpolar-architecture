@@ -4,10 +4,16 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
-**[user requirement, 2026-12-21 UTC]** No release stores, syncs or sends
-content the user browses or marks, and nothing the user does in the app
-reaches a training run
+**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087]**
+No release sends content the user browses or marks to the developer, and no
+release syncs data via iCloud
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+In R1–R4 the app stores no browsed or marked content beyond the memory-only
+decision cache; in **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+only when the user explicitly opts in (`OFF` by default), the app stores up to
+`N` local pairs `(disliked_post, random_previous_ok_post,
+active_filters_snapshot)` in App Group `Sensitive/` (`NSFileProtectionComplete`,
+backup-excluded), visible and exportable solely by the user.
 The app persists the agreement, the site switches, the filters,
 `DecisionSettings`, `DeviceSiteState` and the preparation stamp, and from R2
 the imported site documents, imported models and model choices, all on the
@@ -40,11 +46,16 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 
 ## Capture and synchronization
 
-Withdrawn by
+Withdrawn for R1–R4 by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-the app captures, stores and syncs no content the user browses or marks. The
-only text it reads from a post is the bounded input of the
+in R1–R4 the app captures, stores and syncs no content the user browses or
+marks, and the only text read from a post is the bounded input of the
 [capture window](#capture-window), held in memory for inference.
+In **R5** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
+explicit per-device opt-in (`LocalCollectionChoice`, `OFF` by default) enables
+bounded local-only pair capture (`<= N` pairs in App Group `Sensitive/`,
+`PRIV-03`, `LCOL-01`) with user-only inspection, deletion and self-export;
+CloudKit/iCloud synchronization remains forbidden in every release (`CFG-01`).
 
 ## Configuration sync and restorable history
 

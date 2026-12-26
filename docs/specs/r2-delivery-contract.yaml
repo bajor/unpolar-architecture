@@ -90,7 +90,10 @@ r2_gates:
     - MEAS-01
     - MEAS-02
     - MEAS-03
+    - MEAS-04
     - OPEN-01
+    - LCOL-01
+    - ATTR-01
 
 exit_criteria:
   closure_card: REL-R2-01

@@ -1,0 +1,83 @@
+---
+type: Issue
+id: "R5-01"
+trail: R5-COL
+release: R5
+repository: github.com/bajor/unpolar-architecture
+depends_on: ["D-03", "ENG-R4-01"]
+owner_gate: true
+status: Deferred
+---
+# R5-01. R5 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract
+
+**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+Hard pre-implementation design gate for Release **R5**. Finalizes and obtains
+owner approval for the exact data schemas, empirical sizing of storage cap `N`
+and fine-tuning readiness threshold `M_min`, privacy/App-Privacy disclosures,
+AI pair-to-question attribution contract (`ATTR-01`), and generalization
+evaluation contract (`MEAS-04`) before any R5 implementation card (`R5-02`..`R5-07`)
+starts.
+
+## Read first
+
+- [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md),
+  and [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
+- [Section 2: Product requirements](../../02-product-business-architecture.md#stable-requirement-references)
+  (`REQ-LOCAL-PAIR-COLLECTION`, `REQ-AI-PAIR-ATTRIBUTION`,
+  `REQ-GENERALIZATION-GUARD`)
+- [Section 8.9: Measurement against the original](../../08-ml-architecture.md#89-measurement-against-the-original)
+  and [L1-04 constants study](L1-04-constants-study.md)
+- [LCOL-01, ATTR-01, MEAS-04 and URL-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. **Local pair storage and export schemas:**
+   - Publish versioned JSON Schemas under `docs/specs/`:
+     - `r5-local-pair-store.schema.json` defining each stored record: pair ID,
+       timestamp, site/domain ID, bounded `disliked_post` text, bounded
+       `random_previous_ok_post` text (drawn from the same page), immutable
+       `active_filters_snapshot` (all active domain filters with questions,
+       2–5 answers, hiding answers, and thresholds), and undo/tombstone state.
+     - `r5-local-export.schema.json` defining the user-only self-export bundle
+       (schema version, device profile metadata without device identifiers,
+       effective complete pairs with their filter snapshots, and SHA-256
+       bundle digest).
+2. **Empirical sizing of storage cap `N` and readiness threshold `M_min`:**
+   - Using R4 `L1-04` constants-study findings and `basal` fine-tuning sample
+     requirements (referencing the 375–750 complete-pair empirical range noted
+     in `ADR-0081`), define and record with owner sign-off:
+     - the bounded App Group storage cap `N` (default and ceiling, plus exact
+       behavior when full: stop-and-notify vs oldest-eviction, keeping App
+       Group `Sensitive/` memory and disk cost bounded), and
+     - the fine-tuning readiness threshold `M_min` (minimum complete pairs
+       required before the UI readiness indicator lights up).
+3. **AI pair-to-question attribution contract (`ATTR-01`):**
+   - Specify the auditable input/output contract, quarantine/drop rules for
+     ambiguous or conflicting multi-question pairs, provenance fields
+     (`attribution_confidence`, `attribution_rationale`, `attribution_model`),
+     and golden EN+PL multi-question benchmark thresholds required in `R5-05`.
+4. **Generalization & anti-forgetting contract (`MEAS-04`):**
+   - Select the openly licensed (`LIC-01` approved) multi-domain EN+PL
+     unseen-question evaluation datasets (supplementing HateCheck EN+PL),
+     define gated metrics (separation AUROC, balanced decision accuracy,
+     ECE/Brier calibration), paired bootstrap confidence level, and protected
+     non-degradation margins required in `R5-06`.
+5. **R5 privacy & consent boundary:**
+   - Confirm updated R5 Terms/Privacy Policy wording (`LEGAL-01`) preserving
+     Apple App Privacy "Data Not Collected" (zero developer collection, zero
+     iCloud sync, local opt-in user-visible/exportable storage only) and
+     confirm `REL-01` keeps all training and attribution dependencies outside
+     `github.com/bajor/unpolar`.
+
+## Verification and acceptance
+
+- Schemas validate under `verify_architecture.py all`, every new constant is
+  cited to R4 empirical evidence (`BUDGET-03` / `L1-04`), and owner approval
+  is recorded before flipping `R5-02`..`R5-07` from `Deferred` to `Planned`.
+
+## Stop conditions
+
+Do not invent `N`, `M_min`, or generalization margins without empirical
+evidence; do not introduce iCloud sync, developer telemetry, or in-app
+training code.

@@ -45,7 +45,7 @@ R2_ONLY_GATES = {
     "PERF-13",
     "FORM-02",
     "TCB-01",
-    "OPEN-01", "URL-01",
+    "OPEN-01", "URL-01", "LCOL-01", "ATTR-01", "MEAS-04",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
@@ -74,7 +74,7 @@ R2_ONLY_REQS = {
     "REQ-PREMIUM-SAME-TOOLS",
     "REQ-SYSTEM-LABELING",
     "REQ-TRANSFER-CONSENT",
-    "REQ-USER-MODELS",
+    "REQ-USER-MODELS", "REQ-LOCAL-PAIR-COLLECTION", "REQ-AI-PAIR-ATTRIBUTION", "REQ-GENERALIZATION-GUARD",
 }
 IGNORED_SYNTHETIC_REQS = {
     "REQ-MISSING",

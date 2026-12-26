@@ -1,6 +1,7 @@
 ---
 type: ADR
 status: Accepted
+amended_by: "0087 (adds R5 Data Collection UI local 'Copy AI instructions' button for user-exported pair fine-tuning in R5-04 under URL-01; R3 BYOM-07 and R4 D-03 stay unchanged)"
 ---
 # ADR-0086: Local AI-authoring prompts in Sites and Models UI and URL freshness gate (`URL-01`)
 
