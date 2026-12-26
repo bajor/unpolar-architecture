@@ -15,15 +15,15 @@ the copied prompts stays current.
 
 Two architectural constraints govern placement and link integrity:
 
-1. **[verified, ADR-0081]** `unpolar` has no data-collection UI, no export of
+1. **[verified, [ADR-0081](0081-no-premium-no-collection-open-model-tuning-in-r3.md)]** `unpolar` has no data-collection UI, no export of
    browsed/marked data, and no in-app or personal training on user data in any
    release (`REQ-NO-COLLECTION`, `REL-01`).
-2. **[verified, ADR-0055, ADR-0084]** Imported site documents (`080`–`082a`)
+2. **[verified, [ADR-0071](0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)]** Imported site documents (`080`–`082a`)
    and custom dense model import (`BYOM-01`..`BYOM-06`, `077`) ship in **R3**,
    while the full open model tuning framework
-   (`github.com/bajor/unpolar-post-training`, loops `L0`–`L2`, and public
-   Hugging Face model releases `D-01`/`D-02`) ships in **R4**. R1 and R2 have
-   neither feature.
+   (`github.com/bajor/unpolar-post-training`, loops `L0`, `L1`, `L2`, and `L5`,
+   and public Hugging Face model releases `D-01`/`D-02`) ships in **R4**. R1
+   and R2 have neither feature.
 
 ## Decision
 
@@ -62,18 +62,24 @@ Two architectural constraints govern placement and link integrity:
      depends on `BYOM-07` and `D-02` and extends it for R4.
 4. **Immutable URL pinning and contract-derived caps (`URL-01`) [design choice].**
    - To prevent link rot inside already-shipped app binaries when files are
-     later renamed, every entry in `urls.json` declares `ref_kind`:
-     - `repo_root`: stable repository landing URL (e.g.,
-       `https://github.com/bajor/unpolar-sites`), or
-     - `immutable_pin`: file or `#anchor` permalink pinned to an immutable
-       release tag or commit SHA matching the app's lockfiles
-       (`architecture.lock.json`, `@unpolar/sites`, `DecisionKit`, or R4
-       `unpolar-post-training` / Hugging Face revisions).
-   - `URL-01` rejects unpinned `blob/main/` file paths, legacy `entire.com`
-     links, and uncataloged URLs in rendered EN/PL prompts, verifies pinned
-     paths/anchors locally plus fake-HTTP failure fixtures in `make check-fast`
-     (Stages `C`, `P`, `B`), and runs `--live` HTTPS `200` + Markdown
-     `#anchor` checks in Nightly (`N`) and Release (`R`).
+     later renamed, every entry in `urls.json` declares `ref_kind` under a
+     positive structural invariant:
+     - `repo_root`: strictly a bare `https://github.com/bajor/<repo>` landing
+       URL with an empty path (no `/blob/`, `/tree/`, `/raw/`, or subpath), or
+     - `immutable_pin`: every URL carrying a non-empty path must be pinned to
+       an immutable release tag or commit SHA matching its authoritative
+       lockfile or release manifest (`architecture.lock.json` for
+       `unpolar-architecture`, `pnpm-lock.yaml` for `@unpolar/sites`,
+       `Package.resolved` for `DecisionKit`, and in R4 the release manifest
+       from `D-02` for the `unpolar-post-training` release tag and Hugging Face
+       `public_copy` revisions).
+   - `URL-01` rejects any `repo_root` entry carrying a path, any non-pinned
+     path (`blob/main/`, `tree/main/`, `raw.githubusercontent.com/.../main`,
+     `master`, or stale lock ref), legacy `entire.com` links, and uncataloged
+     URLs in rendered EN/PL prompts; verifies pinned paths/anchors locally plus
+     fake-HTTP failure fixtures in `make check-fast` (Stages `C`, `P`, `B`);
+     and runs `--live` HTTPS `200` + Markdown `#anchor` checks in Nightly (`N`)
+     and Release (`R`).
    - Numeric model caps (file size, handler/service RAM, context allowance) are
      either generated from the pinned contract or referenced via the pinned
      [section 36.2](../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar)

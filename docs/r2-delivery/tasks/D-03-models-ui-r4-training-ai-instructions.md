@@ -11,8 +11,8 @@ status: Deferred
 
 **[user requirement, 2026-12-26 UTC; Deferred to R4; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 Once R4 ships the full public Apache-2.0 training framework
-(`github.com/bajor/unpolar-post-training`, loops `L0`–`L2`, and public model
-publication in [D-01](D-01-publish-bundled-models.md) and
+(`github.com/bajor/unpolar-post-training`, loops `L0`, `L1`, `L2`, and `L5`,
+and public model publication in [D-01](D-01-publish-bundled-models.md) and
 [D-02](D-02-link-public-models.md)), extend the Models / Custom Model Import
 screen's **"Copy AI instructions to create your own model"** prompt
 ([BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md)) so it
@@ -41,7 +41,8 @@ pinned and checked by `URL-01`.
      and extend the bundled EN/PL prompt templates from `BYOM-07` with concrete
      R4 open-training instructions:
      - Pinned `github.com/bajor/unpolar-post-training` URLs (`immutable_pin`
-       at the published release tag plus stable `repo_root`) for the training
+       matching the `unpolar-post-training` release tag recorded in the `D-02`
+       release manifest, plus bare `repo_root`) for the training
        guide, `local-training` commands (`scrub`, `train`, `derive`, `measure`,
        `package`, `check`), protected constants and
        `basal-finetune` / `basal-export-gguf` / `basal-calibrate` workflow,
@@ -54,19 +55,21 @@ pinned and checked by `URL-01`.
        admission (`docs/36-custom-model-verification-and-import.md`,
        `docs/adr/0082-dense-models-only-no-moe.md`).
      - Pinned public Hugging Face starting-model / reference-release links
-       published by `D-01`/`D-02` and `github.com/bajor/unpolar-inference`
-       `decisions qualify` CLI docs.
+       (`immutable_pin` matching `public_copy` revisions in the `D-02` release
+       manifest) and `github.com/bajor/unpolar-inference` (`Package.resolved`
+       tag) `decisions qualify` CLI docs.
      - Explicit reminders of the ADR-0081 / ADR-0086 boundaries: training runs
        strictly outside the app (`REL-01`), exclusively on openly licensed
-       public datasets or external corpora and never on unpolar user browsing
-       data or filters (`REQ-NO-COLLECTION`, `REQ-OPEN-TRAINING`,
-       `REQ-COMMERCIAL-USE`), only dense models are admitted (`ADR-0082`), and
-       the resulting release bundle is imported offline as a file
-       (`REQ-USER-MODELS`, `REQ-MODEL-CHOICE`).
+       public datasets (`REQ-COMMERCIAL-USE`, pointing to the project's
+       `REQ-OPEN-TRAINING` framework and recipes) and never on unpolar user
+       browsing data or filters (`REQ-NO-COLLECTION`), only dense models are
+       admitted (`ADR-0082`), and the resulting release bundle is imported
+       offline as a file (`REQ-USER-MODELS`, `REQ-MODEL-CHOICE`).
 2. **Update single URL manifest and `URL-01` checks:**
    - Add all new `unpolar-post-training`, `unpolar-architecture`, and public
-     Hugging Face URLs (`ref_kind: "immutable_pin"` or `"repo_root"`, never
-     unpinned `blob/main/` file paths) to
+     Hugging Face URLs (bare `ref_kind: "repo_root"` or `"immutable_pin"`
+     matched against `architecture.lock.json`, `Package.resolved`, and the
+     `D-02` release manifest) to
      `platform/apple/shared/ai-instructions/urls.json`.
    - Verify `tools/repo check-ai-instruction-urls` passes both offline
      (`make check-fast`) and `--live` (Nightly `N` and Release `R`), including
