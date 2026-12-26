@@ -8,11 +8,11 @@ filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
 (ADR-0034, ADR-0055). R2 ships the project's own Rust engine before the owner's
-talk in June 2027 (ADR-0075, ADR-0084); R3 adds BYOM dense model import and
-imported sites; R4 adds full CUDA builds and the project's openly tuned
-releases; R5 adds opt-in (`OFF` by default) local-only user pair collection and
-self-export (ADR-0087); and R6 sketches optional one-time paid (never
-subscription) automation of that same R5 workflow (ADR-0088). Never build R2–R6
+talk in June 2027 (ADR-0075, ADR-0084); R4 adds BYOM dense model import and
+imported sites; R5 adds full CUDA builds and the project's openly tuned
+releases; R6 adds opt-in (`OFF` by default) local-only user pair collection and
+self-export (ADR-0087); and R7 sketches optional one-time paid (never
+subscription) automation of that same R6 workflow (ADR-0088). Never build R2–R7
 features in R1, nor run a `Deferred` or `Withdrawn` card. No release has
 subscriptions, background developer collection, CloudKit/iCloud sync, or in-app
 training (ADR-0081, ADR-0087, ADR-0088). Respect protected `modules.yaml`
@@ -21,7 +21,7 @@ earlier milestone.
 
 ## Hard R1 Guardrails (NEVER IN R1)
 
-- **Zero collection/training/billing in R1 (and zero subscriptions/in-app training in any release):** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, `local-collection` (R5+), `paid-training` (R6), training code, or StoreKit/billing imports in R1 (`ADR-0055`, `ADR-0081`, `ADR-0087`, `ADR-0088`).
+- **Zero collection/training/billing in R1 (and zero subscriptions/in-app training in any release):** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, `local-collection` (R6+), `paid-training` (R7), training code, or StoreKit/billing imports in R1 (`ADR-0055`, `ADR-0081`, `ADR-0087`, `ADR-0088`).
 - **Zero iCloud/sync, in any release:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0081`).
 - **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
@@ -46,14 +46,14 @@ earlier milestone.
   model on iPhone and iPad. Never add a non-basal model, a category head or a
   question baked into weights; every question comes from the user's filters at
   run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
-- Only the Mac model is trained, and not before R4 (in `github.com/bajor/unpolar-post-training`,
+- Only the Mac model is trained, and not before R5 (in `github.com/bajor/unpolar-post-training`,
   never in this repository, ADR-0036, ADR-0077, ADR-0081, ADR-0084). In R1, the
   initial stock iOS vocabulary trim (`pico-t` `Q8_0`) is produced by `decisions
   derive` in `github.com/bajor/unpolar-inference` (`071`/`071b`, ADR-0055,
   ADR-0072), and in late R1 (`071c`/`071d`/`071g`, ADR-0077) the weight-preserving
   single-step BF16 -> `Q4_K_M` `pico-t` is produced by
   `github.com/bajor/unpolar-post-training` and verified by
-  `github.com/bajor/unpolar-inference`; from R4, `local-training derive` derives
+  `github.com/bajor/unpolar-inference`; from R5, `local-training derive` derives
   iOS models from trained Mac primaries. Never add a separate iOS training path.
 - A release may carry a measurement record for a model the training pipeline
   trained (architecture section 8.9, ADR-0047). Show it, and show a model
@@ -85,15 +85,15 @@ earlier milestone.
   change (section 31.6, LEGAL-01). Keep R1 notices strictly scoped to
   local inference (no mention of collection, sync, import or Premium,
   ADR-0064, LEGAL-01).
-- Core app features and every R1–R5 capability are permanently free with zero
+- Core app features and every R1–R6 capability are permanently free with zero
   subscriptions or accounts (REQ-FREE, FREE-01). In R1 (ADR-0055), ship no
-  model import. From R3 (ADR-0071, ADR-0084), compliant custom dense model
-  import (`BYOM`, REQ-USER-MODELS, gated by `BYOM-01`); from R4 (ADR-0081),
+  model import. From R4 (ADR-0071, ADR-0084), compliant custom dense model
+  import (`BYOM`, REQ-USER-MODELS, gated by `BYOM-01`); from R5 (ADR-0081),
   import and choice of the project's openly tuned releases as files the user
-  downloads (REQ-MODEL-CHOICE); from R5 (ADR-0087), opt-in local-only pair
-  collection and self-export; and R6 (ADR-0088, sketch) adds only an optional
-  one-time paid automation of the identical R5 workflow (zero private build
-  dependencies in `unpolar`, OSS-01). R1–R5 closures hold zero billing,
+  downloads (REQ-MODEL-CHOICE); from R6 (ADR-0087), opt-in local-only pair
+  collection and self-export; and R7 (ADR-0088, sketch) adds only an optional
+  one-time paid automation of the identical R6 workflow (zero private build
+  dependencies in `unpolar`, OSS-01). R1–R6 closures hold zero billing,
   StoreKit, or upload code and never download a model.
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.

@@ -71,7 +71,7 @@ compile-time backend isolation and automated pre- and post-build verification
      together cleanly under `MOD-01` without raw pointers or cross-backend
      coupling; **[user requirement, 2026-12-26 UTC]** in R2 we add only
      `unpolar-ggml-spi`, deferring any further split of `unpolar-ggml-runtime`
-     into `unpolar-gguf` and `unpolar-graph-qwen35` to **R3** for BYOM)
+     into `unpolar-gguf` and `unpolar-graph-qwen35` to **R4** for BYOM)
    - `crates/unpolar-ggml-runtime` (crate scaffold isolating `ggml-sys` from
      `unpolar-core`, `unpolar-arena`, `unpolar-tokenizer`, and `unpolar-ffi`;
      houses `BoundedArenaBackend` in `FV-02`, GGUF v3 `mmap` loader in `ENG-04`,

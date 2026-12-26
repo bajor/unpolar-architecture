@@ -4,11 +4,11 @@ trail: J
 repository: github.com/bajor/unpolar
 depends_on: ["080a-bdd"]
 status: Deferred
-release: R3
+release: R4
 ---
 # 081. Paste, preview and manage imported sites in the app
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for R3 (gated by `BYOM-01`, after R2 and the owner's June 2027 talk, or earlier if R2 finishes ahead of schedule; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1 or R2.
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for R4 (gated by `BYOM-01`, after R2 and the owner's June 2027 talk, or earlier if R2 finishes ahead of schedule; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1, R2 or R3.
 
 **[design choice]** The user sees exactly what the document says before it is saved, and the app never renames it or fetches it; a confirmed import is on, like every site.
 
@@ -24,7 +24,7 @@ release: R3
 
 1. Build the import screen in the containing app: the link to the published
    documents and the format guide in `github.com/bajor/unpolar-sites`
-   (extended in [SITE-R3-01](../../r2-delivery/tasks/SITE-R3-01-sites-ui-copy-ai-instructions-and-url-check.md)
+   (extended in [SITE-R4-01](../../r2-delivery/tasks/SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md)
    with a local "Copy AI instructions to create your own site" button and
    `URL-01` freshness check), the paste box, the refusal with its field and
    limit, and the preview that shows

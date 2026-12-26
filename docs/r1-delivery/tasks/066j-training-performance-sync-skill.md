@@ -4,14 +4,14 @@ trail: I
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["066b", "P01a"]
 status: Deferred
-release: R4
+release: R5
 ---
-# 066j. Pre-push performance-sync verification skill (`verify-performance-sync`) for `unpolar-post-training` (R4)
+# 066j. Pre-push performance-sync verification skill (`verify-performance-sync`) for `unpolar-post-training` (R5)
 
-**Moved to R4 (formerly R3 in ADR-0081; renumbered by ADR-0084)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): the project's open model tuning and the publication of its models ship in R4; this card does not run in R1, R2 or R3.
+**Moved to R5 (formerly R3 in ADR-0081; renumbered by ADR-0084 and ADR-0089)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4.
 
 **[user requirement, 2026-12-10 UTC]** Once `github.com/bajor/unpolar-post-training`
-reaches R4 training activation (canonically renamed from `unpolar-training` per
+reaches R5 training activation (canonically renamed from `unpolar-training` per
 [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)), install its own local `verify-performance-sync` verification
 skill and mandate running it before every push in root `AGENTS.md`: whenever a
 change touches training/derivation performance metrics or limits, check that
@@ -39,7 +39,7 @@ change touches training/derivation performance metrics or limits, check that
 
 ## Inline behavioral checks (`@task-066j`)
 
-Implement inside `066j`'s R4 PR with native `pytest` / shell negative-proof
+Implement inside `066j`'s R5 PR with native `pytest` / shell negative-proof
 fixtures confirming clean pass and non-zero failure on seeded metric drift.
 
 ## Acceptance

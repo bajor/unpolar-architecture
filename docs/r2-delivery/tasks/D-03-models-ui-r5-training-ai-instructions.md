@@ -2,15 +2,15 @@
 type: Issue
 id: "D-03"
 trail: D
-release: R4
+release: R5
 repository: github.com/bajor/unpolar
 depends_on: ["BYOM-07", "D-02"]
 status: Deferred
 ---
-# D-03. Models UI (R4): extend AI instructions prompt with open model training framework URLs (`URL-01`)
+# D-03. Models UI (R5): extend AI instructions prompt with open model training framework URLs (`URL-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R4; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
-Once R4 ships the full public Apache-2.0 training framework
+**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
+Once R5 ships the full public Apache-2.0 training framework
 (`github.com/bajor/unpolar-post-training`, loops `L0`, `L1`, `L2`, and `L5`,
 and public model publication in [D-01](D-01-publish-bundled-models.md) and
 [D-02](D-02-link-public-models.md)), extend the Models / Custom Model Import
@@ -39,7 +39,7 @@ pinned and checked by `URL-01`.
    - Keep the consistent **"Copy AI instructions to create your own model"**
      button label (`en`/`pl`, [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md))
      and extend the bundled EN/PL prompt templates from `BYOM-07` with concrete
-     R4 open-training instructions:
+     R5 open-training instructions:
      - Pinned `github.com/bajor/unpolar-post-training` URLs (`immutable_pin`
        matching the `unpolar-post-training` release tag recorded in the `D-02`
        release manifest, plus bare `repo_root`) for the training
@@ -81,11 +81,11 @@ pinned and checked by `URL-01`.
 - Inline behavioral tests (`@task-D-03`, `@REQ-USER-MODELS`,
   `@REQ-OPEN-TRAINING`, `@REQ-NO-COLLECTION`):
   - **B1.** Pressing the button on the Models / Import screen in `en` and `pl`
-    copies the updated R4 training prompt referencing `unpolar-post-training`,
+    copies the updated R5 training prompt referencing `unpolar-post-training`,
     `unpolar-inference`, `unpolar-architecture`, and public Hugging Face model
     links, with zero network requests (`SEC-01`) and zero user data.
   - **B2.** `URL-01` offline tests and fake-HTTP negative fixtures verify
-    every added R4 URL entry and reject stale/404/broken-anchor URLs.
+    every added R5 URL entry and reject stale/404/broken-anchor URLs.
   - **B3.** `tools/repo check-ai-instruction-urls --live` passes against the
     live GitHub and Hugging Face URLs in nightly and release checks.
 

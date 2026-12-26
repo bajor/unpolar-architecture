@@ -56,7 +56,7 @@ blocks a change that regresses or breaks any active `required`
    `activation_release` using the canonical backend IDs from
    `engine-build-config.yaml` (matching `backend-ggml-cpu` with optional
    `backend_options: { blas: apple-accelerate }`, `backend-ggml-metal`, and
-   R4 `backend-ggml-cuda`; `PO-03`, `SG-01`). `cargo xtask check-config`
+   R5 `backend-ggml-cuda`; `PO-03`, `SG-01`). `cargo xtask check-config`
    rejects an entry whose profile, backend (`backend_options` included), or
    tokenizer is not in `engine-build-config.yaml`, an entry with an explicit
    empty `languages: []`, two entries with the same identity, and a `required`
@@ -81,7 +81,7 @@ blocks a change that regresses or breaks any active `required`
    baselines under `perf/perf-matrix-baselines/**` become protected paths
    (section 20.8).
 2. `cargo xtask perf-matrix run`: builds every **active** profile
-   (`activation_release <= current_release`, skipping R4 `windows-cuda` and
+   (`activation_release <= current_release`, skipping R5 `windows-cuda` and
    `linux-cuda` in R2, `BUILD-01`, `MOD-01`), runs each active configuration with a
    device in the pool **for every declared language (`en`, `pl`, ...)** on that
    device through `bench/` under `benchmark_protocol` (`warmup >= 3`,
@@ -156,7 +156,7 @@ blocks a change that regresses or breaks any active `required`
    measured, and feed the R1->R2 trajectory trend chart on `postep.html`
    (`DC-10`).
 6. CUDA configurations on RunPod (`linux-cuda`, `windows-cuda`) activate in
-   **R4** card [ENG-R4-01](ENG-R4-01-windows-and-linux-cuda-full-builds.md)
+   **R5** card [ENG-R5-01](ENG-R5-01-windows-and-linux-cuda-full-builds.md)
    ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
    running through a runner in this repository that runs only
    `cargo xtask perf-matrix` (ADR-0050 decision 3 as amended by ADR-0076) under
@@ -171,7 +171,7 @@ blocks a change that regresses or breaks any active `required`
    a row compared with another configuration's or language's baseline fails; a
    `floor-iphone` run satisfies `floor-mobile` and an extra `floor-ipad` run
    fills `floor-mobile-second`; a regression in an `optional` row is reported
-   and does not block; a `build-only` or R4-deferred configuration is reported
+   and does not block; a `build-only` or R5-deferred configuration is reported
    as not measured and does not pass; a run on a new GPU type starts a new
    baseline.
 

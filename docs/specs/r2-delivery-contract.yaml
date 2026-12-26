@@ -6,7 +6,7 @@ release_name: "R2 — own Rust engine (DSS 2027)"
 entry_prerequisites:
   r1_release_card: "065"
   r1_frozen_baseline_card: "065a"
-  unblocked_from_byom01: true  # ADR-0084: BYOM-01 gates R3, never R2
+  unblocked_from_byom01: true  # ADR-0084/0089: BYOM-01 gates R4 and R3-01 gates R3, never R2
 
 activation_checklist_after_065a:
   - "Confirm 065 (R1 TestFlight beta) and 065a (frozen B0-R1-065a baseline on unpolar-performance) are status: Done."
@@ -79,6 +79,7 @@ r2_gates:
   retired_in_r2:
     - PERF-07  # superseded by PERF-13 engine matrix + blocking PERF-09 device-lab gate
   excluded_until_r3_or_later:
+    - PLAT-01
     - MODEL-06
     - MODEL-07
     - MODEL-09

@@ -18,7 +18,7 @@ frequently queued or abandoned PR jobs. Per owner instruction on 2026-12-18,
 (`workflow_dispatch`) in GitHub Actions CI while full local macOS enforcement
 ran in `.githooks/pre-commit` and `.githooks/pre-push`. At the beginning of
 R2 — immediately after R1 completes (`065a`) and before the R2 engine track,
-R3 BYOM tracks, or R4 training tracks begin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — restore
+R4 BYOM tracks, or R5 training tracks begin ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)) — restore
 mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
 `macos-26` once runner capacity is reliable, or on dedicated macOS CI runners)
 and consolidate `macos-26` job concurrency to stay within GitHub's runner cap.
@@ -26,7 +26,7 @@ and consolidate `macos-26` job concurrency to stay within GitHub's runner cap.
 ## Read first
 
 - [R2 delivery README](../README.md) and [R2 handoff](../HANDOFF.md)
-- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R3 `BYOM-01`) and
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R4 `BYOM-01`) and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [POL-R2-01](POL-R2-01-reenable-protected-paths-manual-approval.md)
 - [`ci.example.yml`](../../specs/ci.example.yml) and [`inference-ci.example.yml`](../../specs/inference-ci.example.yml)

@@ -18,7 +18,7 @@ R2 (Engine-first before the June 2027 Data Science Summit talk,
 is **ready to activate immediately after R1 finishes** (`065` release +
 [`065a`](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)
 frozen `B0-R1-065a` baseline on `unpolar-performance`). R2 is unblocked from
-`BYOM-01` (which gates R3).
+`BYOM-01` (which gates R4).
 
 - **Delivery contract:** [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)
 - **Backlog & DAG:** [`docs/r2-delivery/README.md`](README.md)

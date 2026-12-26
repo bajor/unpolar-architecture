@@ -198,9 +198,9 @@ configurations:
     languages: [en, pl]
     device: floor-mac
     run: required
-  # Full CUDA builds and RunPod CUDA rows move to R4 (card ENG-R4-01, ADR-0084).
+  # Full CUDA builds and RunPod CUDA rows move to R5 (card ENG-R5-01, ADR-0084).
   - id: linux-cuda/ggml-cuda/bpe/basal-omni-pico/runpod-cuda
-    activation_release: R4
+    activation_release: R5
     profile: linux-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel
@@ -209,7 +209,7 @@ configurations:
     device: runpod-cuda
     run: optional
   - id: windows-cuda/ggml-cuda/bpe/basal-omni-pico/none
-    activation_release: R4
+    activation_release: R5
     profile: windows-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel

@@ -32,7 +32,7 @@ never reimplement it.
    `Q4_K_M` (or `Q5_K_M`/`Q8_0` comparison variants) produced in
    `github.com/bajor/unpolar-post-training` and verified by `decisions check`
    from `github.com/bajor/unpolar-inference` (`071e`), against the pinned import
-   contract (from R4, `local-training derive` in
+   contract (from R5, `local-training derive` in
    `github.com/bajor/unpolar-post-training` derives iOS variants from trained
    Mac primaries, ADR-0081, ADR-0084). It applies the deterministic,
    corpus-free, BPE-merge-closed Polish + English balanced trim (section 8.10):
@@ -52,7 +52,7 @@ never reimplement it.
    cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
    `ios-decision`, the parent's architecture), DEC-02 (the basal contract and
    no baked task), BUDGET-03 (every budget number cites a measurement), LIC-01
-   (every input approved in `licenses.yaml`), and — starting in R4 for
+   (every input approved in `licenses.yaml`), and — starting in R5 for
    trained models (`ADR-0055`, `ADR-0081`, `ADR-0084`) — MEAS-01 (a model with a fused adapter, or
    derived from one, lists a `noWorse` measurement record) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host

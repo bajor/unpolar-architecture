@@ -1,15 +1,15 @@
 ---
 type: Issue
-id: "R5-03"
-trail: R5-COL
-release: R5
+id: "R6-03"
+trail: R6-COL
+release: R6
 repository: github.com/bajor/unpolar
-depends_on: ["R5-02"]
+depends_on: ["R6-02"]
 status: Deferred
 ---
-# R5-03. R5 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator
+# R6-03. R6 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator
 
-**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Builds the durable, bounded App Group `Sensitive/` storage for up to `N`
 captured pairs and the native **Data Collection** screen (visible only to the
 user) showing collected progress, a highlighted fine-tuning readiness indicator
@@ -17,8 +17,8 @@ once `count >= M_min`, full pair inspection, and single/bulk deletion.
 
 ## Read first
 
-- [Task R5-01](R5-01-r5-local-collection-attribution-and-generalization-design.md)
-  and [Task R5-02](R5-02-r5-opt-in-dislike-icon-random-pair-and-filter-snapshot.md)
+- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md)
+  and [Task R6-02](R6-02-r6-opt-in-dislike-icon-random-pair-and-filter-snapshot.md)
 - [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
 - [Section 9: Data, privacy and explicit state ownership](../../09-data-architecture.md)
 - [PRIV-03, LCOL-01, CFG-01 and STYLE-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
@@ -31,13 +31,13 @@ once `count >= M_min`, full pair inspection, and single/bulk deletion.
      `Sensitive/` (`NSFileProtectionComplete` on iOS/iPadOS,
      `isExcludedFromBackup = true` on all platforms, `PRIV-03`, no SQLite WAL
      in the extension handler).
-   - Enforce the `R5-01` hard cap `N` deterministically (zero unbounded disk
+   - Enforce the `R6-01` hard cap `N` deterministically (zero unbounded disk
      growth), support atomic undo, single-pair deletion, and clear-all reset,
      and ensure stored pair types have no printable debug/log description so
      user text never leaks into diagnostics (`SEC-01`, `PRIV-03`).
 2. **Data Collection UI (iOS/iPadOS and macOS, localized `en` and `pl`):**
    - Visible **only to the user** inside the containing app's Settings:
-     - Displays the opt-in collection switch (`R5-02`), current collected
+     - Displays the opt-in collection switch (`R6-02`), current collected
        complete-pair count (`count`), readiness target (`M_min`), and storage
        cap (`N`).
      - Displays a prominent, accessible **fine-tuning readiness indicator**
@@ -54,13 +54,13 @@ once `count >= M_min`, full pair inspection, and single/bulk deletion.
 
 ## Verification and acceptance
 
-- Inline behavioral tests (`@task-R5-03`, `@REQ-LOCAL-PAIR-COLLECTION`,
+- Inline behavioral tests (`@task-R6-03`, `@REQ-LOCAL-PAIR-COLLECTION`,
   `@REQ-SENSITIVE-BY-DEFAULT`, `@REQ-NO-COLLECTION`):
   - **B1.** Below `M_min` pairs, the UI shows exact `count / M_min` progress
     and keeps the readiness indicator off; adding the `M_min`-th complete pair
     lights up the readiness indicator; deleting a pair below `M_min` turns it
     off again.
-  - **B2.** Adding pairs at cap `N` enforces the `R5-01` cap rule without
+  - **B2.** Adding pairs at cap `N` enforces the `R6-01` cap rule without
     exceeding `N` stored pairs or corrupting existing revisions.
   - **B3.** Single-pair delete and "Delete all collected pairs" remove every
     targeted record from App Group `Sensitive/` immediately; `PRIV-03` checks

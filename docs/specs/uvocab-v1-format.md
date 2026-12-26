@@ -39,11 +39,11 @@ read-only, and appends sections 3 and 4 sequentially in Pass 2 inside one file.
 | --- | ---: | --- | --- | --- |
 | `0..8` | 8 | `[u8; 8]` | `magic` | Exact ASCII `"UVOCAB01"` |
 | `8..12` | 4 | `u32` | `format_version` | Must equal `1` |
-| `12..16` | 4 | `u32` | `algorithm_id` | `1 = tok-bpe-bytelevel` (`2 = unigram`, `3 = wordpiece` deferred R3/R4) |
+| `12..16` | 4 | `u32` | `algorithm_id` | `1 = tok-bpe-bytelevel` (`2 = unigram`, `3 = wordpiece` deferred R4/R5) |
 | `16..20` | 4 | `u32` | `pretokenizer_id` | `1 = qwen2` (covers GGUF `"qwen35"` & `"qwen2"`), `2 = gpt2`, `3 = llama-bpe` |
-| `20..24` | 4 | `u32` | `normalizer_id` | `0 = none`, `1 = nfc` (`2 = nfkc` deferred R3/R4); sole authority for normalization |
+| `20..24` | 4 | `u32` | `normalizer_id` | `0 = none`, `1 = nfc` (`2 = nfkc` deferred R4/R5); sole authority for normalization |
 | `24..28` | 4 | `u32` | `flags` | Bit 0 `byte_fallback`, bit 1 `add_bos`, bit 2 `add_eos`, bit 3 `add_dummy_prefix`; bits `4..31` must be `0` (parser rejects any non-zero reserved bit; no `nfc_normalize` bit) |
-| `28..32` | 4 | `u32` | `vocab_size` | Total token count (`>= 256`, `<= 262_144` in R2 in-RAM streaming; `<= 1_048_576` with external spill in R3) |
+| `28..32` | 4 | `u32` | `vocab_size` | Total token count (`>= 256`, `<= 262_144` in R2 in-RAM streaming; `<= 1_048_576` with external spill in R4) |
 | `32..36` | 4 | `u32` | `merge_count` | Number of BPE merge records (`0` for non-BPE) |
 | `36..40` | 4 | `u32` | `special_count` | Number of special token records |
 | `40..44` | 4 | `u32` | `bos_id` | BOS token ID or `u32::MAX` if absent (verified at Tier 1/2, excluded from cross-format `canonical_vocab_sha256`) |
@@ -257,7 +257,7 @@ model release packaging) or inside containing-app `ModelPreparation` (never
 inside `SafariWebExtensionHandler`). Working heap is capped at `<= 16 MiB` on
 up to 262,144-token vocabularies (including 248,320-token `basal-omni-pico`:
 `~8 MiB` `piece_hash_table` + `~3.8 MiB` in-place `sort_unstable` merges;
-external spill handles `> 262,144` in R3):
+external spill handles `> 262,144` in R4):
 
 1. **Pass 0 (ID scan, deduplication, and canonical ordering):** Stream
    `tokenizer.ggml.tokens` from GGUF (or `"vocab"` + `"added_tokens"` from
@@ -298,7 +298,7 @@ external spill handles `> 262,144` in R3):
   with **zero build-time dependency on compiling the `decisions` binary first**
   (avoiding circular CI bootstrapping in `model-artifact.example.yml`).
   `decisions compile-uvocab` remains available for offline reproducibility
-  audits (`TOK-02` Tier 2) and R3 BYOM preparation; `.uvocab` bytes count
+  audits (`TOK-02` Tier 2) and R4 BYOM preparation; `.uvocab` bytes count
   inside `MODEL-02`, and `PreparationStamp.tokenizerDigest` binds
   `canonical_vocab_sha256`.
 

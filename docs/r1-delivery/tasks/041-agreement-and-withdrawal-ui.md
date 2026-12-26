@@ -30,10 +30,10 @@ status: Planned
 2. Compose existing consent transitions for first use, changed documents and
    withdrawal. Withdrawal erases nothing implicitly; local settings/filter reset
    is handled separately in task `041a`. In R1, no collected rows exist to
-   delete because R1–R4 store no browsed or marked content
+   delete because R1–R5 store no browsed or marked content
    ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-3. Ask no collection question in R1 (R1–R4 have none,
+3. Ask no collection question in R1 (R1–R5 have none,
    [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)). Show the
    plain-language summary (including that filters can reveal political views,
@@ -73,5 +73,5 @@ rendering blocks acceptance. Never auto-check, bundle extra agreements or fake c
 
 The app exposes the one required R1 local-inference agreement and withdrawal
 flow, whose texts state that unpolar collects nothing and has no paid
-features in any release and describe no R2/R3/R4 feature, and nothing reads or filters under
+features in any release and describe no R2–R7 feature, and nothing reads or filters under
 missing, declined, outdated or withdrawn authorization.

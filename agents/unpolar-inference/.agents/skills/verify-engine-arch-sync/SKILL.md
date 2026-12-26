@@ -15,7 +15,7 @@ start of R2 using `create-verification-skill` and wires it into `.githooks/pre-p
 - **Authoritative source:** `github.com/bajor/unpolar-inference`:
   - `docs/r2-engine-architecture.md` (layer topology, crate boundaries, Static
     Arena + TCB, Rust type-level design, verification stack, R1-vs-R2 table,
-    R2/R3/R4 scope)
+    R2–R7 scope)
   - `docs/r2-model-requirements.md`
   - `docs/diagrams/**`
   - `engine-build-config.yaml`, `formal/hardware-tcb.yaml`, `Cargo.toml`,
