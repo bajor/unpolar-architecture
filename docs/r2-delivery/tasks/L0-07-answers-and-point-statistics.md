@@ -25,9 +25,13 @@ retention suite come in L1-02, on the same functions.
 ## Deliver
 
 1. In the framework's measurement module, the answering adapter: serve one
-   tuple, the GGUF with its calibration file, with `basal-serve --mode gguf`,
-   ask it every test decision and keep each item's hide probability, which
-   is what a device compares with the threshold.
+   tuple, the GGUF with its calibration file, through `unpolar-inference`'s
+   pinned `decisions` CLI (`macos-decision` on macOS for release `measure` per
+   `RUN-01`; `R3-02` `linux-decision` / `ENG-R5-01` `linux-cuda` CLI on Linux
+   pods/CI; zero `basal-serve` dependency per
+   [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)), ask it
+   every test decision and keep each item's hide probability, which is what a
+   device compares with the threshold.
 2. Pure functions for separation, the area under the ROC curve with ties
    counting half, and for the decision at the filter's settings, the
    balanced accuracy at its threshold; per filter, and averaged over filters

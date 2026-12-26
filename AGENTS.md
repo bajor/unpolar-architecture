@@ -34,7 +34,10 @@ permanently live and is never archived; after each architecture update,
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`
    and `R3-01`, shipping the Rust engine, pragmatic type-level design, Static
    Arena/`TCB-01`, and correctness-first `FORM-01`/`FORM-02`
-   ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)).
+   ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
+   decoupled from `basal` as an architectural/tooling dependency from R2
+   onward (`basal-omni-pico`/`pico-t` remain initial bundled defaults only,
+   [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)).
    **R3** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
    [section 37](docs/37-cross-platform-and-browser-limits.md), gated by
    `R3-01`) focuses solely on researching and measuring limits of desktop
@@ -51,8 +54,10 @@ permanently live and is never archived; after each architecture update,
    `windows-cuda`/`linux-cuda` engine builds (`ENG-R5-01`,
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)) and
-   the project's open model tuning: it fine-tunes basal models on openly
-   licensed public datasets with the public `github.com/bajor/unpolar-post-training`,
+   the project's open model tuning: it fine-tunes any `LIC-01`-approved dense
+   starting model on openly licensed public datasets with the public
+   `github.com/bajor/unpolar-post-training` (decoupled from `basal` CLI tools
+   per [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)),
    measures every trained model against its original and releases it only when
    shown to be no worse, reports its comparison with the project's earlier
    releases without letting it decide, and publishes each release with what is

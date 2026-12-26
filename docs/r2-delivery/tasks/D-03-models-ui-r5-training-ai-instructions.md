@@ -44,8 +44,10 @@ pinned and checked by `URL-01`.
        matching the `unpolar-post-training` release tag recorded in the `D-02`
        release manifest, plus bare `repo_root`) for the training
        guide, `local-training` commands (`scrub`, `train`, `derive`, `measure`,
-       `package`, `check`), protected constants and
-       `basal-finetune` / `basal-export-gguf` / `basal-calibrate` workflow,
+       `package`, `check`), protected constants and the open-source
+       (`LIC-01`-approved permissive OSI) LoRA fine-tuning / GGUF export /
+       temperature-calibration workflow (decoupled from `basal` CLI tools per
+       [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)),
        plus local vs RunPod execution notes.
      - Pinned `github.com/bajor/unpolar-architecture` URLs (`immutable_pin`
        matching `architecture.lock.json`) for open model tuning

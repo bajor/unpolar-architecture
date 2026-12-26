@@ -36,12 +36,13 @@ measurement record, datasheet and model card (REQ-OPEN-TRAINING, OPEN-01,
    repositories.
 2. The ledger row's JSON schema, one row per run in every outcome, so a
    failed or lost run is recorded too: run ID, outcome, UTC times,
-   framework commit, image digest, basal tag, constants file digest, study
-   manifest digest, input digests, GPU type, cloud type, GPU-hours, hourly
-   price, cost, output digests with the repository revision, the run report's
-   digest and, when there are any, device results. It has no text field, and
-   `ops/publish-run` refuses a run whose row does not validate (RUN-01's
-   ledger cases).
+   framework commit, image digest, toolchain lock digest (zero mandatory
+   `basal` tag per [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)),
+   constants file digest, study manifest digest, input digests, GPU type,
+   cloud type, GPU-hours, hourly price, cost, output digests with the
+   repository revision, the run report's digest and, when there are any,
+   device results. It has no text field, and `ops/publish-run` refuses a run
+   whose row does not validate (RUN-01's ledger cases).
 3. The Hugging Face write token stays on the Mac in the Keychain; it is
    never in a manifest and never on a pod (RUN-01).
 4. The ledger holds quality numbers only through the run report's digest.

@@ -81,7 +81,8 @@ same device (MODEL-05), each with its measurement record.
   the product's device steps use the same devices. A harness run that cannot
   read its fixtures fails loudly; it never reports a configuration as passing.
 - No model weights enter git (HYG-01). Fixtures are synthetic, or tiny fixture
-  models in basal's format.
+  models conforming to an admitted declarative decision contract (`basal`
+  format 2 in R1–R3; any admitted R4+ contract thereafter per ADR-0090).
 - Read only inputs that are `approved` in this repository's `licenses.yaml`
   (LIC-01, architecture section 14): the llama.cpp source and the vendored
   basal fixtures. The register is protected.

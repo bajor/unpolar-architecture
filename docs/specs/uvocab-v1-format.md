@@ -219,6 +219,65 @@ Feed SHA-256 with the following little-endian, length-prefixed byte sequence:
 5. Specials (sorted by `token_id` ascending): `special_count: u32`, then for
    each special: `token_id: u32`.
 
+### 3.1 `render_config_sha256` framing (`DEC-01` / `TOOL-01` golden fixture key)
+
+Because `canonical_vocab_sha256` intentionally excludes `bos_id`, `eos_id`,
+`add_bos`, `add_eos`, `add_dummy_prefix`, per-special `SpecialTokenRecord.flags`,
+and the chat template (all of which affect exact rendered `token_ids`),
+`DEC-01` (`unpolar-inference`) and `TOOL-01` (`unpolar-post-training`) key
+frozen golden prompt fixtures by the 3-tuple `(decision_contract,
+canonical_vocab_sha256, render_config_sha256)`
+([ADR-0090](../adr/0090-decouple-from-basal-from-r2-onward.md)).
+
+`render_config_sha256` is defined canonically over the compiled `.uvocab` v1
+header and section 4 (produced by `compile_uvocab_streaming` in §5 from GGUF
+metadata + `tokenizer.json` overlay when present) paired with the bundle's
+`chat_template`. When a bundle ships both GGUF and HF tokenizer files
+(`tokenizer.json` + `tokenizer_config.json`), admission (`TOK-02` Tier 2)
+requires the fields below to agree across both sources and rejects mismatches.
+
+Feed SHA-256 with the following little-endian, length-prefixed byte sequence:
+
+1. Domain separator: `b"unpolar-render-v1"` (17 bytes).
+2. Special-token config tuple (`5 × u32`, 20 bytes):
+   - `bos_id`, `eos_id`: from `.uvocab` v1 header / GGUF
+     `tokenizer.ggml.{bos_token_id,eos_token_id}` / HF `tokenizer_config.json`
+     `bos_token`/`eos_token` (string or `{"content": ...}` resolved via
+     `tokenizer.json`'s token-to-ID map); `u32::MAX` when absent.
+   - `add_bos`, `add_eos`: `0` or `1`, from `.uvocab` v1 header / GGUF
+     `tokenizer.ggml.{add_bos_token,add_eos_token}` / HF effective BOS/EOS
+     behavior (`tokenizer.json` `post_processor` `TemplateProcessing` when
+     present, otherwise `tokenizer_config.json` `{add_bos_token,add_eos_token}`;
+     explicit `0` when absent across both; admission rejects if GGUF and HF
+     effective behavior disagree).
+   - `add_dummy_prefix`: `0` or `1`, from `.uvocab` v1 header flag bit 3 /
+     GGUF `tokenizer.ggml.add_space_prefix` / HF `tokenizer.json` (Metaspace
+     `prepend_scheme != "never"` or ByteLevel `add_prefix_space == true`);
+     explicit `0` when absent (rejecting admission if GGUF and HF disagree).
+3. Special-token flags (sorted by `token_id` ascending): `special_count: u32`,
+   then for each record in `.uvocab` v1 section 4 (all `CONTROL` and
+   `USER_DEFINED` tokens emitted by §5 — matching HF `tokenizer.json`
+   `added_tokens` when overlay is present, or GGUF `tokenizer.ggml.token_type`
+   `CONTROL`/`USER_DEFINED` with bits `0..3 = 0` when no `tokenizer.json`
+   overlay exists): `(token_id: u32, flags: u32)` with bits `0..4` per §2.4
+   and bits `5..31 == 0`. Admission rejects any bundle whose `tokenizer.json`
+   overlay `SpecialTokenRecord.flags` disagree with `.uvocab` section 4.
+4. Canonical chat template: `template_len: u32` followed by
+   `template_bytes[0..template_len]`, where `template_bytes` is the UTF-8
+   `chat_template` string with any leading UTF-8 BOM (`0xEF 0xBB 0xBF`)
+   stripped and `\r\n` / `\r` normalized to `\n`. On a GGUF-only source, read
+   GGUF `tokenizer.chat_template`; on an HF source, read standalone
+   `chat_template.jinja` if present, otherwise `tokenizer_config.json`
+   `chat_template` (if absent, `template_len = 0`; if HF `chat_template` is a
+   list of named templates, select the `"default"` entry or reject admission
+   if no unambiguous template is declared). When a bundle ships both GGUF and
+   HF sources, their canonicalized `template_bytes` MUST be byte-identical
+   (otherwise admission rejects the bundle). **Normative rendering rule:**
+   both `unpolar-core` and `local-training` renderers MUST render from these
+   exact canonicalized `template_bytes` (never raw unnormalized CRLF/BOM
+   bytes), guaranteeing that equal `render_config_sha256` implies identical
+   template inputs.
+
 ## 4. Hot-path zero-alloc normalization and BPE scratch
 
 Hot-path tokenization operates on `UvocabView<'a>` (pure `&[u8]` slice view

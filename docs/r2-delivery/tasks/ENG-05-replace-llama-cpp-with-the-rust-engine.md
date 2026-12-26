@@ -60,6 +60,19 @@ one change. R2 is not released before this card merges.
    alongside [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md)'s
    `perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl` layer-by-layer
    tensor references, preventing softmax saturation from hiding logit bugs.
+   At the same time, freeze `basal/prompt.py` golden renderings (expected
+   prompt string, exact post-NFC `token_ids`, `state_end`, and option
+   `code_ids`, keyed by `(decision_contract, canonical_vocab_sha256,
+   render_config_sha256)` as defined in
+   [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key)
+   so every distinct bundled vocab+render-config tuple — e.g., macOS
+   `basal-omni-pico` and late-R1 `071d`/`071g` vocab-trimmed `pico-t` — and
+   any fine-tuned, fused, or quantized derivative sharing that vocab and render
+   config matches automatically; synthetic Apache-2.0 fixtures only — never
+   basal-1.5/Bielik token IDs) into `contract/basal-format2/` so R2+ `DEC-01`
+   verifies `unpolar-core`'s `BasalFormat2` adapter with zero live `basal`
+   Python dependency
+   ([ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)).
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
    `floor-mac` with `ENG-04b`'s graphs via two-process `decisions check-parity`
    against `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`:
@@ -138,7 +151,12 @@ one change. R2 is not released before this card merges.
   `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` (centered
   option-logit `|(z_i - mean(z))_rust - (z_i - mean(z))_ref| <= 1e-2`
   same-device/same-kernel with cross-backend delta and top-16 cosine similarity
-  reported), `MODEL-05` (`<= 0.01` calibrated probabilities), `071b` corpus
+  reported), `DEC-01` against the newly frozen `contract/basal-format2/`
+  expected renderings (keyed by `(decision_contract, canonical_vocab_sha256,
+  render_config_sha256)` per
+  [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key),
+  `ADR-0090`), `MODEL-05`
+  (`<= 0.01` calibrated probabilities), `071b` corpus
   `Flip Rate <= 0.5%` and `Delta ECE <= 0.005`, `PERF-01`, `PERF-08`, `PERF-11`,
   `MOD-01` (`cargo xtask check-modularity`), `078p` real-load Safari tab
   pressure, and `TCB-01` before the removal, and every measured configuration of

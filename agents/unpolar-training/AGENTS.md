@@ -13,7 +13,8 @@ deferred to R5 (ADR-0081).
 This repository is the public Apache-2.0 training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036, ADR-0081), with which the
 project tunes its models in the open in R5: ingest of openly licensed public
-datasets, training of the Mac model with basal's tools, derivation of the iOS
+datasets, training of the Mac model with the pinned open-source
+LoRA/GGUF/calibration toolchain (ADR-0090), derivation of the iOS
 model, measurement of both against the original (8.9, ADR-0047) and
 publication of each release with what is needed to repeat it
 (REQ-OPEN-TRAINING, OPEN-01). All commands start in R5. The R1 trim and its
@@ -38,7 +39,7 @@ file.
   that changes them, an override that releases a withheld model, a
   comparison that changes a verdict, or a path by which
   a test item, an item of a test item's group or a retention-suite case
-  reaches `basal-finetune`, `basal-calibrate` or a distillation. Set the
+  reaches LoRA fine-tuning, temperature calibration or a distillation. Set the
   test items aside before anything else reads the corpus. `measure` refuses to
   run while a constant is unset; never fill one in to make a run pass. Tests
   pass fixture constants and a synthetic fixture suite to the function the
@@ -52,22 +53,25 @@ file.
   first. Never serve a release whose record names another split rule, and
   never let a failure to read or serve an earlier release fail the run:
   list it as not compared.
-- `basal-finetune` and `basal-calibrate` accuracy reports are discarded; only
+- Training-time and calibration-time accuracy logs are discarded; only
   the refit temperatures are kept (8.8). They are not the measurement.
 - Training examples come only from approved openly licensed public datasets
-  and their published labels (8.9), passed to a model only as a format-2
-  state; never from a user's data, which this repository never receives
+  and their published labels (8.9), passed to a model only as an admitted
+  declarative decision prompt (`basal-format-2` or R4+ `declarative-v2`,
+  ADR-0090); never from a user's data, which project runs never receive
   (REQ-OPEN-TRAINING, ADR-0081). No model writes text. With too few test
   items, write no release.
-- `train` takes the settings it passes to basal's tools only from the
-  protected constants file; never add a flag, file or environment variable
-  that changes them (TOOL-01).
-- Run basal's tools only at the pinned basal tag. Use only basal models and
-  models derived from them (REQ-BASAL-MODELS).
+- `train` takes the settings it passes to the pinned open-source training
+  toolchain only from the protected constants file; never add a flag, file or
+  environment variable that changes them (TOOL-01).
+- Run only the pinned lockfile/container open-source (`LIC-01`-approved
+  permissive OSI) training toolchain and `unpolar-inference`'s `decisions` CLI
+  (zero mandatory `basal` CLI dependency per ADR-0090). Admit only
+  `LIC-01`-approved dense starting models (ADR-0082, ADR-0090).
 - Every artifact carries base, fused adapter, tokenizer, calibration file,
-  runtime, quantization, basal lineage and dataset lineage, and a trained
-  model its measurement record. A record holds numbers and digests only,
-  never item text or one item's answer.
+  runtime, quantization, starting-model/contract lineage and dataset lineage,
+  and a trained model its measurement record. A record holds numbers and
+  digests only, never item text or one item's answer.
 - Every published release carries the framework tag, the recipe and
   constants digest, the dataset revisions and digests, the run report, the
   measurement record, a datasheet and a model card; `package` refuses a
@@ -111,17 +115,24 @@ file.
 - Only the Mac (primary) model is trained on examples. Never add a training
   path, example input or example-fitted prototype for the iOS model; the iOS
   model comes only from `derive` (MODEL-04).
-- Every training and answer request is basal's format-2 prompt with the
-  filter's question in it, built by basal's own tools; the state is the
-  storage window, never cut further (REQ-RUNTIME-PROMPTS, DEC-02). Never bake a
-  question into weights or add a category head (ADR-0032).
+- Every training and answer request uses an admitted declarative decision
+  prompt (`basal-format-2` or R4+ `declarative-v2`, ADR-0090) with the
+  filter's question in it; the state is the storage window, never cut further
+  (REQ-RUNTIME-PROMPTS, DEC-02). Never bake a question into weights or add a
+  category head (ADR-0032). Under `TOOL-01`, `local-training`'s prompt renderer
+  must pass CI byte- and token-exact train/serve parity against pinned
+  `unpolar-inference` frozen golden fixtures (`contract/basal-format2/` and
+  `contract/declarative-v2/`, keyed by `(decision_contract,
+  canonical_vocab_sha256, render_config_sha256)` per `uvocab-v1-format.md`
+  §3.1) and, for synthetic fixture models, pinned `decisions render-prompt`
+  output.
 - `derive` trims the vocabulary once per primary, or distills a student on
   answers from the exact shipped primary tuple (the exported GGUF and its
-  calibration file, `basal-serve --mode gguf`), never from training-time float
-  weights. Fuse every adapter with `basal-fuse-adapter` and export it with
-  `basal-export-gguf` before release; never ship an unfused adapter. Every
-  derived artifact records `derived_from`, the recipe digest and its derivation
-  record, and keeps pico's architecture (MODEL-04).
+  calibration file, served through `unpolar-inference`'s pinned `decisions`
+  CLI per ADR-0090), never from training-time float weights. Merge/fuse every
+  adapter and export it to GGUF before release; never ship an unfused adapter.
+  Every derived artifact records `derived_from`, the recipe digest and its
+  derivation record, and keeps its primary's dense architecture (MODEL-04).
 - Before any push (from R5), run every verification skill in `.agents/skills/`.
   Run `.agents/skills/verify-performance-sync/SKILL.md` before every push
   whenever any training/derivation performance metric, limit, or
