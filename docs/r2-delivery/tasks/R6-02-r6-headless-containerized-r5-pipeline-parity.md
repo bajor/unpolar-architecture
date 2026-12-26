@@ -45,9 +45,9 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      text), `ATTR-01` local `labeling_teacher` data labeling / attribution
      (`R5-05`, zero external LLM API calls), dense-only Mac fine-tuning +
      calibration + iOS derivation (`ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04`
-     metric-based generalization guard **and** always-local distinct-family
-     `verification_teacher` check (`R5-06`, zero cloud option), and
-     `decisions qualify` (`TOOL-01`).
+     metric-based generalization guard **and** always-local
+     `verification_teacher` check (per `R5-01`, `R5-06`, zero cloud option),
+     and `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
      **Generalization & Local-Teacher Verification Report**, and either a
      qualified dense release bundle or a structured `withholding_code`

@@ -37,7 +37,14 @@ from the Python repository to every weight file.
 product repository and covers what the app ships: R1 prebuilt model defaults
 and the bundled Public Suffix List (no standalone capture tokenizer is
 shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)). The training repository keeps its own register in the same
-shape for what training and derivation read, the inference repository keeps one
+shape for what training, derivation, and (from R5+) local open-weights
+`labeling_teacher` / `verification_teacher` attribution and verification read
+(explicitly verifying both commercial-use approval and permission to use model
+outputs for training and verifying other models); the R6 service repository
+(`github.com/bajor/unpolar-premium`, authorized in `R6-01`) keeps no duplicate
+teacher register and instead verifies its pinned runner image's teacher digests
+against `unpolar-post-training`'s single `licenses.yaml` register and
+release-manifest pins (`LIC-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)). The inference repository keeps one
 for what it vendors and builds into DecisionKit (the llama.cpp source, R2
 extracted `ggml` subtree, Rust Cargo workspace crates under the `LIC-01`
 permissive allowlist, and basal's conformance fixtures), and LIC-01 runs over
