@@ -60,7 +60,9 @@ per-question training pairs and quarantining ambiguous or conflicting items.
      silently forced into a wrong question.
    - Emits a structured attribution summary report (total pairs, attributed
      per question, quarantined counts by reason, post-dedup split readiness vs
-     `M_min`).
+     `M_min`), writing only aggregate counts, codes, digests, and output file
+     paths to stdout/stderr — never printing raw post text, filter text,
+     `attribution_rationale`, or quarantine item text to the console.
 3. **Golden multi-question EN+PL benchmark (`ATTR-01`):**
    - Add synthetic EN and PL multi-question fixture bundles (known ground-truth
      question mapping + seeded ambiguous/conflicting pairs) verifying precision,
@@ -75,14 +77,17 @@ per-question training pairs and quarantining ambiguous or conflicting items.
   - Seeded ambiguous, out-of-snapshot, and inverted-control fixtures are
     quarantined with explicit reasons and excluded from attributed training
     outputs.
-  - Offline enforcement checks pass in `make check`: (1) CLI option allowlist
-    rejects any cloud/external-LLM-API flag, (2) static import & lockfile
-    denylist rejects external LLM SDKs (`openai`, `anthropic`, `google-genai`,
-    `litellm`, `cohere`, `mistralai`) and HTTP clients in `attribute` (with a
-    seeded forbidden-import fixture that fails), and (3) a socket-blocking test
-    harness executes `local-training attribute` with all outbound
-    `socket.connect`/DNS calls denied (with a seeded outbound-socket fixture
-    that fails).
+  - Offline and console-privacy enforcement checks pass in `make check`:
+    (1) CLI option allowlist rejects any cloud/external-LLM-API flag,
+    (2) static import & lockfile denylist rejects external LLM SDKs (`openai`,
+    `anthropic`, `google-genai`, `litellm`, `cohere`, `mistralai`) and HTTP
+    clients in `attribute` (with a seeded forbidden-import fixture that fails),
+    (3) a socket-blocking test harness executes `local-training attribute` with
+    all outbound `socket.connect`/DNS calls denied (with a seeded
+    outbound-socket fixture that fails), and (4) a stdout/stderr leak test
+    asserts zero raw post text, filter text, `attribution_rationale`, or
+    quarantine item text appears on stdout/stderr (including on validation
+    errors, with a seeded leak fixture that fails).
   - No attribution code or dependency enters `github.com/bajor/unpolar`
     (`REL-01`).
 

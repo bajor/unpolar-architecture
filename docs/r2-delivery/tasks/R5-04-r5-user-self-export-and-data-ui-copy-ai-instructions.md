@@ -57,9 +57,11 @@ from exported data"** button directly in the R5 **Data Collection** screen
      explicitly forbidding the AI assistant (including cloud coding assistants
      or chat tools) from opening, reading (`cat`), printing, summarizing, or
      ingesting the user's locally exported file (`r5-local-export.schema.json`),
-     attributed pair outputs, or quarantine report into its context/API: the
-     assistant must **only** emit parameterized local shell commands with a
-     file-path placeholder (e.g., `<path-to-export.json>`), leaving quarantine
+     attributed pair outputs, or quarantine report into its context/API (paired
+     with `ATTR-01`/`MEAS-04` content-free CLI stdout/stderr so running
+     commands never echoes user post/filter text back into an agentic
+     assistant's context): the assistant must **only** emit parameterized local
+     shell commands with a file-path placeholder (e.g., `<path-to-export.json>`), leaving quarantine
      review strictly to the user or a local on-machine model, and instructs the
      user/assistant to run the strictly offline local off-app R5 pipeline in
      `github.com/bajor/unpolar-post-training`:
