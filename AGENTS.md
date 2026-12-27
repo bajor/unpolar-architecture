@@ -216,3 +216,8 @@ Codex, and Pi discover `.agents/skills/` natively). Which harness reads which
 path, and the evidence, is in
 [section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill only under
 `.agents/skills/`.
+
+<!-- entire-agent:begin -->
+Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
+@.entire/agent-guide.md
+<!-- entire-agent:end -->
