@@ -3,12 +3,13 @@ id: "036g"
 trail: E
 repository: github.com/bajor/unpolar-sites
 depends_on: ["036d", "036e", "036f"]
-owner_gate: true
+owner_gate: false
+owner_approved_at: 2026-12-27
 status: Planned
 ---
 # 036g. Publish immutable @unpolar/sites GitHub releases from every green main
 
-**[user requirement + design choice, 2026-12-10 UTC, [ADR-0038](../../adr/0038-site-plugins-repository.md), [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)]**
+**[user requirement + design choice, 2026-12-10 UTC; owner approved 2026-12-27 UTC, [ADR-0038](../../adr/0038-site-plugins-repository.md), [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)]**
 Every green merge to `main` in `github.com/bajor/unpolar-sites` that changes a shipped
 path publishes an immutable release tarball, checksum manifest, and `release.json`
 to `github.com/bajor/unpolar-sites` (`REL-02`), so `github.com/bajor/unpolar`
