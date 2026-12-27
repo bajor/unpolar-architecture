@@ -73,7 +73,7 @@ modularity_policy:
   dev_check_command: "cargo xtask dev-check --module <crate>"  # < 30 s per-module unit + unpolar-testkit contract + Miri + micro-bench + MOD-01
   enforce_independent_crate_compilation: true
   forbid_spi_reexports: true  # backend-ggml-* and unpolar-ggml-runtime must never `pub use unpolar_ggml_spi::*` (unpolar-ffi uses closed enum dispatch, never dyn GgmlBackendProvider)
-  r4_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R5 for BYOM
+  r5_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R5 for BYOM
   dev_only_crates: [unpolar-testkit]  # shared contract suites; forbidden in all production [dependencies] and forbidden as dev-dep of unpolar-core (avoids Cargo duplicate-crate cycle)
   dev_only_crate_dependencies:
     unpolar-testkit:

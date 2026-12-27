@@ -119,12 +119,14 @@ and adds release-level enforcement via blocking gate **`OPT-01`**
    analysis record committed there before measurement.
 2. **One change and pre-run prediction:** each optimization PR isolates one
    technique (or one tightly coupled kernel pair), writes its predicted M1, M2,
-   and M3 delta (and refutation criterion) into its measurement record before
-   measuring, and compares against the frozen post-R3 baseline and the last
-   adopted R4 state.
+   and M3 delta (plus M5 where energy/thermal is targeted, and the refutation
+   criterion) into its measurement record before measuring, demonstrates a
+   qualifying improvement in M1, M2, or M5 beyond noise threshold, and compares
+   against the frozen post-R3 baseline and the last adopted R4 state.
 3. **Zero regressions on any platform or language (`PERF-13`):** an optimization
    that accelerates one platform or language (`en`) while regressing another
-   (`pl`, `ios-decision`, `macos-decision`, `floor-windows`, or `floor-linux`)
+   (`pl`, `ios-decision`, `macos-decision`, `windows-decision`, or
+   `linux-decision`)
    is rejected or scoped cleanly via declarative profile flags in
    `engine-build-config.yaml` (`BUILD-01`).
 4. **Hard correctness, memory, and modularity boundaries:**
