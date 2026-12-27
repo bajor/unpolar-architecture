@@ -254,8 +254,9 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   **[R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)**
   (the hard pre-implementation design & limits gate for R3), running after the
   June 2027 talk (or earlier if R2 finishes ahead of schedule):
-  `R3-02`..`R3-07` (`PLAT-01`; an owner deferral of Android in `R3-01` closes
-  `R3-06`/`R3-07` as owner-deferred without blocking `R3-05` or desktop).
+  `R3-02`..`R3-07` (`PLAT-01`; an owner deferral of Android in `R3-01` removes
+  `"R3-07"` from `R3-05`'s `depends_on` and leaves `R3-06`/`R3-07` `Deferred`
+  outside R3 closure without blocking `R3-05` or desktop).
 - **R4 tracks** wait for R3 closure (`R3-05`) and owner approval of
   **[R4-01](tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)**
   (the hard pre-implementation catalog & profiling gate for R4):
@@ -290,8 +291,9 @@ differences:
    No R3 implementation card (`R3-02`..`R3-07`) starts before `REL-R2-01`
    closes and `R3-01` is owner-approved ([ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
    [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)).
-   Deferring Android in `R3-01` closes `R3-06`/`R3-07` as owner-deferred and
-   never blocks `R3-05` or desktop delivery.
+   Deferring Android in `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on`
+   and leaves `R3-06`/`R3-07` `Deferred` outside R3 closure (never falsely
+   marked `Done`), so it never blocks `R3-05` or desktop delivery.
    No R4 implementation card (`R4-02`..`R4-08`) starts before `R3-05` closes
    and `R4-01` is owner-approved ([ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)).
    Design-only card `BYOM-01` (`unpolar-architecture`, `depends_on: ["065a"]`)
@@ -622,8 +624,9 @@ Silicon`, `Linux x86_64` with `R3-01`-measured Snap/Flatpak portal support,
 and `Android arm64` companion app + authenticated `127.0.0.1` loopback),
 alongside R1/R2 `iOS/iPadOS × Safari` and `macOS × Safari` (`Android × Chrome`,
 `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome
-excluded). An owner deferral of Android in `R3-01` closes `R3-06`/`R3-07` as
-owner-deferred and never blocks `R3-05` or desktop shipping. 100% Free & Open
+excluded). An owner deferral of Android in `R3-01` removes `"R3-07"` from
+`R3-05`'s `depends_on` and keeps `R3-06`/`R3-07` `Deferred` outside R3 closure
+(never falsely marked `Done`), so it never blocks `R3-05` or desktop shipping. 100% Free & Open
 Source (Apache-2.0); zero BYOM, imported sites, training, collection, or paid
 features.
 

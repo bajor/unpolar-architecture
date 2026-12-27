@@ -18,9 +18,10 @@ target (reusing `R3-03`'s pure TypeScript filtering core and bundled
 `@unpolar/sites` plugins) on the owner's physical `floor-android` phone.
 
 **Non-blocking Android deferral rule:** if the owner explicitly deferred
-Android in `R3-01`, `R3-07` closes cleanly with a dated owner-deferral record
-referencing `R3-01` so `R3-05` proceeds with desktop Chrome + Firefox release
-without delay.
+Android in `R3-01`, `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` and
+leaves `R3-06`/`R3-07` `Deferred` with a dated deferral note referencing
+`R3-01` (never falsely marked `Done`) so `R3-05` proceeds with desktop Chrome +
+Firefox release without delay.
 
 ## Read first
 
@@ -42,9 +43,15 @@ without delay.
      `libunpolar_ffi.so` via JNI, local filter/settings UI (per-device only,
      `REQ-CONFIG-SYNC`), consent notice (`LEGAL-01`), and the `R3-01`-selected
      **zero-runtime-download model delivery** compliant with
-     [section 32](../../32-secure-training-model-delivery.md) (Google Play
-     Asset Delivery `install-time` pack or direct signed APK fallback, keeping
-     read-only `mmap` weights with SHA-256 verification and zero heap copies).
+     [section 32](../../32-secure-training-model-delivery.md) (**`on-demand`
+     Play Asset Delivery strictly forbidden**; `install-time` pack,
+     `fast-follow` with mandatory fail-open while pending, or direct signed APK
+     fallback; keeping read-only `mmap` weights with SHA-256 verification and
+     zero heap copies). Add a `PLAT-01` archive check verifying `noCompress`
+     (`STORE`) and `16 KiB`-aligned GGUF offsets inside APK/PAD when mapped
+     directly (since `zipalign -P 16` aligns `.so` files, not arbitrary
+     assets), or implementing the `R3-01`-approved `filesDir` extraction
+     fallback if direct `16 KiB` asset `mmap` is unavailable.
    - Enforce the `R3-01`-locked Android hardware floor refusal check
      (`REQ-PLATFORM-FLOOR`: API level, `arm64-v8a`, RAM/ISA) cleanly in EN/PL
      before mapping weights.
@@ -56,29 +63,39 @@ without delay.
      / OEM restrictions.
 2. **Authenticated `127.0.0.1:<port>` loopback HTTP server (`PLAT-01`):**
    - Bind strictly to `127.0.0.1` (`Ipv4Addr::LOCALHOST`; never `0.0.0.0` or
-     `[::]`).
-   - Implement **one-time pairing code** setup establishing a shared secret
-     stored locally (Android Keystore / encrypted local prefs in the app;
-     `storage.local` in Firefox) and recording the extension's per-install
-     random `moz-extension://<uuid>` origin (never hardcoded). Re-pairing
-     rotates and invalidates the prior secret.
+     `[::]`), selecting a free OS-assigned port (`127.0.0.1:0`) or reserved
+     port, **aborting pairing and alerting the user on `EADDRINUSE`**, and
+     including the bound port inside the pairing payload.
+   - Implement the `R3-01`-locked **port-squatting-resistant pairing**
+     protocol — either **PAKE (`SPAKE2`/`CPace`)** over the short one-time
+     pairing code OR an **out-of-band `>= 128`-bit random secret** — so a
+     rogue app squatting on the port during pairing cannot offline-crack the
+     code. Store the derived secret locally (Android Keystore / encrypted local
+     prefs in the app; `storage.local` in Firefox) and record the extension's
+     per-install random `moz-extension://<uuid>` origin (never hardcoded).
+     Re-pairing rotates and invalidates the prior secret.
    - Enforce **mutual authentication** (HMAC-SHA256 challenge-response with
      fresh nonces on both sides and per-request authenticated MACs) **before
      any post text is transmitted**, defending against both unauthorized local
-     apps and malicious port squatting / server impersonation.
+     apps and malicious port squatting / server impersonation (recognizing that
+     cryptographic auth is the sole defense against native apps, while
+     `Host`/`Origin` defend against web-page and DNS-rebinding contexts).
    - Enforce strict `Host` (`127.0.0.1:<port>`) and paired `Origin`
-     (`moz-extension://<paired-uuid>`) validation, **zero `Access-Control-Allow-Origin: *`**
-     (negative fixture in `PLAT-01`), strict request/response body size caps,
-     header/read timeouts, rate limiting / concurrency cap, and auth-failure
-     lockout.
+     (`moz-extension://<paired-uuid>`) validation per the `R3-01`-locked
+     loopback CORS / narrow `http://127.0.0.1/*` mode, **zero
+     `Access-Control-Allow-Origin: *`** (negative fixture in `PLAT-01`), strict
+     request/response body size caps, header/read timeouts, concurrency cap,
+     and **per-connection exponential backoff on auth failures** (never a
+     global lockout that lets a rogue local app DoS the paired extension).
 3. **Zero-egress proof despite `android.permission.INTERNET` (`SEC-01`, `PLAT-01`):**
    - Add static `PLAT-01` checks verifying minimal manifest permissions,
      `network_security_config.xml` (cleartext limited strictly to `127.0.0.1`,
      no user CAs), zero outbound HTTP client or telemetry/analytics SDKs in
      Gradle/Cargo trees, and bind-only-`127.0.0.1` server code.
-   - Add dynamic `SEC-01` verification on `floor-android` proving **`0` bytes**
-     of non-loopback egress across the full lifecycle (cold start, pairing,
-     active browsing/inference, background/idle, error paths).
+   - Add dynamic `SEC-01` verification on `floor-android` proving **`0` bytes
+     for the companion app's UID (per-UID accounting / isolated per-app
+     sinkhole)** on any non-loopback interface across the full lifecycle (cold
+     start, pairing, active browsing/inference, background/idle, error paths).
 4. **Firefox for Android MV3 extension target (`REQ-MULTI-BROWSER-EXTENSION`):**
    - Package the Firefox MV3 extension with `browser_specific_settings.gecko.id`,
      `browser_specific_settings.gecko_android` (`R3-01`-verified min version),
@@ -109,12 +126,17 @@ without delay.
   on owned `floor-android` within `<= 5 s` p95 EN+PL latency.
 - Inline behavioral tests (`@task-R3-07`, `@REQ-CROSS-PLATFORM-LIMITS`,
   `@REQ-MULTI-BROWSER-EXTENSION`, `@REQ-PLATFORM-FLOOR`,
-  `@REQ-LOCAL-INFERENCE`, `@REQ-REVEAL-PRECEDENCE`) cover pairing, mutual
-  HMAC auth rejecting spoofed servers and rogue local clients, `Host`/`Origin`
-  and no-CORS-`*` enforcement, size/rate limits, background-only `fetch`,
-  foreground-service kill/reboot/battery-saver fail-open, and `0`-egress proof.
-- When Android is owner-deferred in `R3-01`: a dated deferral note referencing
-  `R3-01` closes `R3-07` without blocking `R3-05`.
+  `@REQ-LOCAL-INFERENCE`, `@REQ-REVEAL-PRECEDENCE`) cover PAKE / `>= 128`-bit
+  pairing (including port-squatting during pairing and `EADDRINUSE` abort),
+  mutual HMAC auth rejecting spoofed servers and rogue local clients,
+  `Host`/`Origin` and no-CORS-`*` enforcement, size/rate limits with
+  per-connection backoff (verifying rogue clients cannot DoS the paired
+  extension), `16 KiB` GGUF asset alignment / `noCompress` check, background-only
+  `fetch`, foreground-service kill/reboot/battery-saver fail-open, and per-UID
+  `0`-egress proof.
+- When Android is owner-deferred in `R3-01`: `R3-07` remains `Deferred` with a
+  dated deferral note referencing `R3-01` (never falsely marked `Done`) while
+  `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on`.
 
 ## Stop conditions
 

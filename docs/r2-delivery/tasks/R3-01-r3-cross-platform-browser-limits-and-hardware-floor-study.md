@@ -24,7 +24,10 @@ and Flatpak/Snap Linux Chrome remain explicitly excluded.
 `R3-01` finds that Android cannot meet feasibility, hardware-floor, loopback
 `fetch`, store, or latency constraints and the owner explicitly defers Android
 in `R3-01`, **that deferral MUST NOT block `R3-05` or desktop Chrome + Firefox
-delivery** (`R3-06` and `R3-07` close as owner-deferred / out of R3 closure).
+delivery**: `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` list and
+records a dated deferral note on `R3-06`/`R3-07` (keeping them `Deferred`
+outside R3 closure — never falsely marked `Done` — so `next_ticket.py` stays
+truthful).
 
 ## Read first
 
@@ -83,28 +86,38 @@ delivery** (`R3-06` and `R3-07` close as owner-deferred / out of R3 closure).
      recovery, and `.deb`/`.rpm` host interoperability — and record an explicit
      owner decision on Snap and Flatpak Firefox support (keeping Flatpak/Snap
      Chrome excluded).
-   - **AMO `data_collection_permissions` decision (desktop AND Android):**
-     do NOT blindly set `"none"`. Verify current AMO policy and decide whether
-     sending post text from a web page to local `unpolar-host` (desktop) or
-     the local Android companion app (`127.0.0.1`) requires declaring
-     `websiteContent` in `browser_specific_settings.gecko.data_collection_permissions`,
-     plus the exact AMO reviewer disclosure notes and `LEGAL-01` alignment.
+   - **AMO `data_collection_permissions` & source-code submission decision
+     (desktop AND Android):** do NOT blindly set `"none"`. Verify current AMO
+     policy and decide whether sending post text from a web page to local
+     `unpolar-host` (desktop) or the local Android companion app (`127.0.0.1`)
+     requires declaring `websiteContent` in
+     `browser_specific_settings.gecko.data_collection_permissions`, plus the
+     exact AMO reviewer disclosure notes, `LEGAL-01` alignment, and AMO
+     source-code submission requirements for bundled TypeScript builds.
 3. **Firefox for Android (`floor-android`) empirical limits & design decisions (`section 37.3`, `ADR-0093`):**
-   - **Loopback `fetch` on release Firefox for Android:** empirically verify
-     and measure `fetch` from the MV3 **background script** (never content
-     script) to `127.0.0.1:<port>` on the **release** Firefox for Android build
-     on `floor-android` (not assuming WebSockets work due to Firefox Local
-     Network Access reports).
-   - **Loopback security protocol:** lock the pairing and mutual-authentication
-     protocol (`127.0.0.1`-only bind, one-time pairing code, HMAC
-     challenge-response mutual authentication before sending any post text,
-     strict `Host` and per-install random `moz-extension://<uuid>` `Origin`
-     checks, zero CORS `*`, payload size and rate limits).
+   - **Loopback `fetch`, `Origin`, and `host_permissions` / CORS on release
+     Firefox for Android:** empirically verify and measure `fetch` from the MV3
+     **background script** (never content script) to `127.0.0.1:<port>` on the
+     **release** Firefox for Android build on `floor-android` (not assuming
+     WebSockets work due to Firefox Local Network Access reports), confirm
+     whether Firefox sends `Origin: moz-extension://<uuid>` on background
+     `fetch`, and lock the loopback permission/CORS choice (exact paired-origin
+     CORS vs narrow `http://127.0.0.1/*` `host_permissions` without weakening
+     `@unpolar/sites` website host scoping).
+   - **Port-squatting-resistant loopback security protocol:** lock the pairing
+     and mutual-authentication protocol (`127.0.0.1`-only bind with port
+     selection + `EADDRINUSE` abort/alert + port inside the pairing payload,
+     **PAKE (`SPAKE2`/`CPace`) OR `>= 128`-bit out-of-band secret** preventing
+     offline brute-force during pairing, HMAC-SHA256 mutual authentication
+     before sending any post text, strict `Host` and paired per-install random
+     `moz-extension://<uuid>` `Origin` checks for web/DNS-rebinding defense,
+     zero CORS `*`, payload size caps, and per-connection backoff without
+     global DoS lockout).
    - **`INTERNET` permission zero-egress proof (`SEC-01`, `PLAT-01`):**
      lock both static (`network_security_config`, manifest/dep/bind audit) and
-     dynamic (`floor-android` `0`-byte non-loopback capture) proofs that the
-     companion app emits zero external network traffic despite declaring
-     `android.permission.INTERNET`.
+     dynamic (`floor-android` **per-UID** `0`-byte non-loopback capture) proofs
+     that the companion app emits zero external network traffic despite
+     declaring `android.permission.INTERNET`.
    - **Foreground service & lifecycle policy:** verify Google Play policy
      requirements for `foregroundServiceType="specialUse"` (and review form /
      demo video), persistent notification UX, and behavior across LMK/user
@@ -114,11 +127,13 @@ delivery** (`R3-06` and `R3-07` close as owner-deferred / out of R3 closure).
      - Confirm `android-decision` (`aarch64-linux-android`, `backend-ggml-cpu`
        initially `[design choice]`) with `16 KiB` alignment (`Alignment::Page16K`
        and `-Wl,-z,max-page-size=16384`, resolving ADR-0085).
-     - Compare the `071g`-locked `pico-t` model size against Google Play base
-       AAB (`200 MB`) and Play Asset Delivery (`install-time`) limits and lock
-       a `docs/32`-compliant zero-runtime-download delivery path preserving
-       read-only `mmap` (Play Asset Delivery `install-time` pack vs direct
-       signed APK fallback).
+     - Compare the `071g`-locked `pico-t` model size against Google Play's
+       `200 MB` base AAB limit and Play Asset Delivery limits, lock a
+       `docs/32`-compliant zero-runtime-download delivery path (**`on-demand`
+       strictly forbidden**; `install-time` pack, `fast-follow` with mandatory
+       fail-open while pending, or direct signed APK fallback), verify
+       `noCompress` + `16 KiB` GGUF offset alignment for direct `mmap` (vs an
+       explicit decision on whether one-time `filesDir` extraction is allowed).
      - Measure on owned `floor-android` at EN and PL `1,200`-char worst-case
        posts (1–3 questions): **p95 per-post latency (`<= 5 s` budget)** split
        into extension + loopback `fetch`/HMAC IPC + Rust CPU inference, peak
@@ -153,13 +168,18 @@ delivery** (`R3-06` and `R3-07` close as owner-deferred / out of R3 closure).
    - Record all measured limits and pinned market-share snapshots under
      `docs/measurements/` (never inventing numbers), record explicit
      owner-approved exclusions or deferrals for any OS lacking owned floor
-     hardware or failing feasibility — **explicitly noting that an owner
-     deferral of Android in `R3-01` closes `R3-06`/`R3-07` as owner-deferred
-     without blocking `R3-05` or desktop Chrome + Firefox** — and update
-     [section 37](../../37-cross-platform-and-browser-limits.md),
-     `docs/specs/engine-build-config.example.yaml`, and
+     hardware or failing feasibility — **explicitly removing `"R3-07"` from
+     `R3-05`'s `depends_on` and recording dated deferral notes on
+     `R3-06`/`R3-07` if Android is owner-deferred so `R3-05` and desktop Chrome
+     + Firefox are never blocked and no card is falsely marked `Done`** — and
+     update [section 37](../../37-cross-platform-and-browser-limits.md),
+     `docs/32-secure-training-model-delivery.md` (`bundled-default` profile
+     list), `docs/specs/secure-delivery.schema.json` (profile & `min_os_versions`
+     enums), `docs/specs/perf-matrix-record.schema.json` (profile/backend
+     enums), `docs/specs/engine-build-config.example.yaml`, and
      `docs/specs/engine-perf-matrix.example.yaml` with the owner-approved R3
-     profiles and device-pool entries.
+     profiles (`windows-decision`, `linux-decision`, `android-decision`) and
+     device-pool entries.
 
 ## Verification and acceptance
 

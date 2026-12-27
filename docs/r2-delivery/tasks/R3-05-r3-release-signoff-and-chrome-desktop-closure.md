@@ -21,11 +21,12 @@ distribution, and unlocking Release R4 (catalog-driven engine optimization,
 `R4-01`..`R4-08`).
 
 **Non-blocking Android deferral rule [user requirement, 2026-12-27 UTC]:** if
-the owner deferred Android in `R3-01`, `R3-06` and `R3-07` close with dated
-owner-deferral records and **do NOT block `R3-05` or desktop Chrome + Firefox
-release closure**. `R3-05` ships the admitted desktop matrix, records Android
-as explicitly owner-deferred on `unpolar-performance` and `unpolar-website`,
-and unlocks R4 cleanly.
+the owner deferred Android in `R3-01`, `R3-01` removes `"R3-07"` from `R3-05`'s
+`depends_on` and leaves `R3-06`/`R3-07` `Deferred` (with a dated deferral note
+referencing `R3-01`, never falsely marked `Done`), so Android deferral **never
+blocks `R3-05` or desktop Chrome + Firefox release closure**. `R3-05` ships the
+admitted desktop matrix, records Android as explicitly owner-deferred on
+`unpolar-performance` and `unpolar-website`, and unlocks R4 cleanly.
 
 ## Read first
 
@@ -71,7 +72,9 @@ and unlocks R4 cleanly.
      - **Chrome Web Store:** Chrome MV3 extension;
      - **Mozilla Add-ons (AMO):** Firefox MV3 extension (desktop + Android
        `gecko_android` if admitted, with `R3-01`-verified
-       `data_collection_permissions` and reviewer notes);
+       `data_collection_permissions`, reviewer notes, and the required
+       reproducible AMO source-code archive + build instructions for compiled
+       TypeScript);
      - **Desktop companions:** Authenticode-signed Windows installer +
        `unpolar-host.exe` (`signtool verify /pa`), native Linux `.deb`/`.rpm`
        packages, and Developer ID signed `arm64`-only macOS DMG;
@@ -102,8 +105,8 @@ and unlocks R4 cleanly.
 
 ## Stop conditions
 
-Do not start before `R3-04` and `R3-07` are `Done` (where `R3-07` may be
-closed as owner-deferred per `R3-01`). Never publish store builds without
+Do not start before `R3-04` and (unless removed by an `R3-01` owner Android
+deferral) `R3-07` are `Done`. Never publish store builds without
 explicit owner authorization. Never distribute unsigned Windows installers or
 `unpolar-host.exe` binaries (`signtool verify /pa` mandatory; SmartScreen
 reputation also verified on `floor-windows`).

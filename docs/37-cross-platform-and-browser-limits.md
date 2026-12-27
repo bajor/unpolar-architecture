@@ -43,7 +43,10 @@ is blocked behind the hard owner design & limits gate
 **Non-blocking Android deferral rule:** if `R3-01` records an owner-approved
 deferral of Android (due to missing owned `floor-android`, Firefox release
 loopback restrictions, store/delivery walls, or unachievable `<= 5 s` p95),
-that deferral **never blocks `R3-05` or desktop Chrome + Firefox delivery**.
+that deferral **never blocks `R3-05` or desktop Chrome + Firefox delivery**:
+`R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` and records a dated
+deferral note on `R3-06`/`R3-07` (keeping them `Deferred` outside R3 closure —
+never falsely marked `Done` — so `next_ticket.py` stays truthful).
 
 ## 37.1 Supported OS × browser matrix and explicit exclusions
 
@@ -73,10 +76,11 @@ directions from [StatCounter Global Stats](https://gs.statcounter.com/)
   [Chrome Web Store Help](https://support.google.com/chrome_webstore/answer/2664769),
   accessed 2026-12-26), and Firefox on iOS/iPadOS does not support extensions
   (**[verified]** via
-  [Mozilla Extension Workshop](https://extensionworkshop.com/documentation/develop/differences-between-desktop-and-android-extensions/),
-  accessed 2026-12-27). Firefox for Android is the sole major mainstream
-  Android browser with full WebExtension support, so R3 supports it through a
-  dedicated local Android companion app and authenticated loopback transport
+  [Mozilla Support: Add-ons in Firefox for iOS](https://support.mozilla.org/en-US/kb/add-ons-firefox-ios),
+  accessed 2026-12-27). Firefox for Android is the primary mainstream Android
+  browser supporting AMO WebExtensions (`[design choice]` — without
+  `connectNative` for standard add-ons), so R3 supports it through a dedicated
+  local Android companion app and authenticated loopback transport
   ([section 37.3](#373-firefox-on-android-companion-app-loopback-security-and-store-limits)).
 
 | Priority | OS × Browser combination | Status / Release | Extension | Local-inference bridge |
@@ -195,16 +199,20 @@ investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
      `floor-linux` — testing portal consent UX, startup latency, crash
      recovery, and `.deb`/`.rpm` compatibility — and only then decide whether
      Snap and/or Flatpak Firefox ship in R3 or require documented constraints.
-   - **AMO `data_collection_permissions` (desktop AND Android):** Mozilla
-     requires `browser_specific_settings.gecko.data_collection_permissions` in
-     new AMO manifests. **Never blindly set `"none"`:** `R3-01` must verify
-     against current AMO review policy whether sending extracted page post
-     text from the extension to a local process outside the browser (desktop
-     `unpolar-host` over `connectNative`, as well as Android companion app
-     over `127.0.0.1` HTTP) requires declaring `websiteContent` in
-     `data_collection_permissions`, and align AMO reviewer notes and
-     `LEGAL-01` notices accordingly (making clear that zero data leaves the
-     user's device, `REQ-NO-COLLECTION`).
+   - **AMO `data_collection_permissions` & source-code submission (desktop AND
+     Android):** Mozilla requires
+     `browser_specific_settings.gecko.data_collection_permissions` in new AMO
+     manifests. **Never blindly set `"none"`:** `R3-01` must verify against
+     current AMO review policy whether sending extracted page post text from
+     the extension to a local process outside the browser (desktop
+     `unpolar-host` over `connectNative`, as well as Android companion app over
+     `127.0.0.1` HTTP) requires declaring `websiteContent` in
+     `data_collection_permissions`, and align AMO reviewer notes and `LEGAL-01`
+     notices accordingly (making clear that zero data leaves the user's device,
+     `REQ-NO-COLLECTION`). Because the extension bundles compiled TypeScript,
+     `R3-01` also verifies AMO's source-code submission rules so `R3-05`
+     uploads a reproducible source archive and exact build instructions with
+     every AMO release.
 3. **Desktop OS packaging, signing, and backend limits (`Windows`, `Linux`, `macOS`):**
    - **Windows 11 x64:** Supported Windows target is **Windows 11 x64**
      (Windows 10 reached EOL in October 2025 and has no owned floor device in
@@ -358,19 +366,34 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      **impersonate** the Unpolar engine and harvest post text sent by the
      extension (port squatting / server spoofing).
    - **Mandatory controls enforced by `R3-07` and gated by `PLAT-01`:**
-     1. **Bind strictly to `127.0.0.1` only** (`Ipv4Addr::LOCALHOST`; never
-        `0.0.0.0`, `[::]`, or any non-loopback interface).
-     2. **One-time pairing code:** first-time setup displays a short-lived
-        high-entropy one-time pairing code in the Android companion app that
-        the user enters into the Firefox extension popup (or transfers via an
-        explicit user-initiated local flow) to derive and store a shared
-        per-install secret locally (Android Keystore / encrypted local prefs
-        on the app side; extension `storage.local` on Firefox) together with
-        the extension's installed origin. Re-pairing rotates the secret and
-        invalidates the previous secret.
+     1. **Bind strictly to `127.0.0.1` only and communicate port inside
+        pairing:** the companion app binds strictly to `Ipv4Addr::LOCALHOST`
+        (never `0.0.0.0`, `[::]`, or any non-loopback interface) using either
+        an OS-assigned free ephemeral port (`127.0.0.1:0`) or a reserved port.
+        If `bind()` returns `EADDRINUSE` during pairing, the companion app
+        **aborts pairing immediately and alerts the user** rather than
+        proceeding over a potentially squatted port. The bound port number is
+        included inside the out-of-band pairing payload so the extension never
+        assumes an unverified fixed port.
+     2. **Port-squatting-resistant pairing (`PAKE` or `>= 128`-bit out-of-band
+        secret):** a short human-typed pairing code used directly as an HMAC
+        key is vulnerable to offline brute-force if a malicious local app
+        squats on the port during pairing and captures the handshake
+        transcript. `R3-01` locks one of two cryptographically sound options:
+        - **Option A (`PAKE`):** a Password-Authenticated Key Exchange
+          (`SPAKE2` or `CPace`) over the short one-time pairing code, ensuring
+          a port-squatting attacker gets at most one online guess and cannot
+          offline-crack the code from the transcript; OR
+        - **Option B (out-of-band high-entropy secret):** a `>= 128`-bit
+          cryptographically random pairing secret (plus bound port)
+          transferred strictly out-of-band (e.g., copy-paste or local deep-link
+          / QR code, never sent across the loopback port during pairing).
+        Both sides persist the resulting shared secret locally (Android
+        Keystore / encrypted local prefs in the companion app; `storage.local`
+        in Firefox); re-pairing rotates and invalidates the previous secret.
      3. **Mutual authentication before sending any post text:** before any
         post text or filter question leaves the extension, the extension and
-        companion app perform **mutual authentication** (e.g., HMAC-SHA256
+        companion app perform **mutual authentication** (HMAC-SHA256
         challenge-response with fresh nonces from both sides and authenticated
         per-request MACs with replay/timestamp/nonce checks). Because the
         extension verifies the server's HMAC proof *before* transmitting any
@@ -378,25 +401,41 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
         because the server verifies the extension's HMAC proof on every
         request, rogue local apps cannot invoke the engine or read filter
         state.
-     4. **Strict `Host` and `Origin` validation (handling random Firefox
-        UUIDs):** the server rejects any request whose `Host` header is not
-        strictly `127.0.0.1:<port>` or whose `Origin` does not exactly match
-        the paired `moz-extension://<install-uuid>` recorded during pairing.
-        Because Firefox generates a **random per-install UUID** in
-        `moz-extension://<uuid>` (unlike Chrome's deterministic Web Store
-        extension ID), the companion app MUST NEVER hardcode an extension
-        origin; it binds strictly to the UUID captured during one-time
-        pairing.
+     4. **Strict `Host` and `Origin` validation + explicit CORS / loopback
+        permission resolution (`R3-01`):**
+        - *Threat-model boundary:* `Host` and `Origin` headers defend
+          **strictly against web-page contexts (CSRF / cross-site fetch) and
+          DNS rebinding**. Native Android apps can forge arbitrary HTTP
+          headers; against other native Android apps, **cryptographic mutual
+          authentication (PAKE / `>= 128`-bit secret + HMAC) is the sole
+          security boundary**.
+        - *Random Firefox UUID & `Origin` check:* Firefox generates a **random
+          per-install UUID** in `moz-extension://<uuid>` (unlike Chrome's
+          deterministic Web Store ID), so the companion app MUST NEVER
+          hardcode an extension origin. `R3-01` empirically verifies on
+          release Firefox for Android whether background `fetch` sends
+          `Origin: moz-extension://<uuid>` and selects between:
+          (a) **exact paired-origin CORS** (`Access-Control-Allow-Origin:
+          moz-extension://<paired-uuid>` with preflight `OPTIONS` accepted
+          strictly for that paired origin and rejected for all others), or
+          (b) **narrow loopback permission** (`http://127.0.0.1/*` in the
+          Android Firefox manifest, verifying whether Firefox MV3 grants it or
+          requires user confirmation alongside bundled `@unpolar/sites`
+          website host permissions). The server always rejects requests whose
+          `Host` is not strictly `127.0.0.1:<port>` or whose `Origin` (when
+          present / required by the `R3-01`-locked mode) does not equal the
+          paired `moz-extension://<paired-uuid>`.
      5. **Zero wildcard CORS:** `Access-Control-Allow-Origin: *` is strictly
-        forbidden (negative fixture in `PLAT-01`); reject unexpected CORS
-        preflights and never expose permissive cross-origin headers.
-     6. **Strict payload size, concurrency, and rate limits:** reject request
-        bodies exceeding the bounded batch cap (aligned with
+        forbidden (negative fixture in `PLAT-01`); reject any preflight or
+        origin outside the single paired `moz-extension://<paired-uuid>`.
+     6. **Strict payload size, concurrency, and per-connection rate limits:**
+        reject request bodies exceeding the bounded batch cap (aligned with
         `storage_char_limit: 1,200` / `item_text_byte_cap: 2,400` and
         `<= 1,000,000` bytes framing ceiling), enforce strict header/read
-        timeouts, cap concurrent connections and request rate (e.g., token
-        bucket + single active inference queue), and lock out repeated
-        authentication failures.
+        timeouts, cap concurrent connections and request rate, and apply
+        **per-connection exponential backoff on auth failures** (NEVER a
+        global lockout that would let a rogue local app permanently force the
+        paired extension into fail-open DoS).
 3. **Android `INTERNET` permission vs zero-egress proof (`SEC-01`, `PLAT-01`):**
    - Android requires `android.permission.INTERNET` in `AndroidManifest.xml`
      even to open local `127.0.0.1` loopback sockets. Declaring `INTERNET`
@@ -413,12 +452,14 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
        loopback server binds strictly to `127.0.0.1` (`Ipv4Addr::LOCALHOST`)
        with zero outbound `connect()` paths.
    - **Dynamic `SEC-01` proof (on-device / E2E):**
-     - Automated `floor-android` verification captures network traffic / UID
-       counters across the entire app lifecycle (cold launch, pairing, active
+     - Automated `floor-android` verification captures **per-UID** network
+       traffic / UID counters (e.g., `NetworkStatsManager` / `dumpsys netstats`
+       filtered to the companion app's UID, or an isolated per-app VPN
+       sinkhole) across the entire app lifecycle (cold launch, pairing, active
        Firefox browsing & inference, idle/background, error/disconnect paths)
-       using per-UID network accounting / isolated sinkhole or host packet
-       capture and asserts **`0` bytes** sent or received on any non-loopback
-       interface (`wlan0`, `rmnet*`, etc. — strictly `0` egress off `lo`).
+       and asserts **`0` bytes for the companion app's UID** sent or received
+       on any non-loopback interface (`wlan0`, `rmnet*`, etc. — strictly `0`
+       egress off `lo`).
      - Release notes, Play Data Safety form (`Data Not Collected`), and
        `LEGAL-01` notices explicitly explain why `INTERNET` is declared solely
        for `127.0.0.1` loopback IPC with Firefox.
@@ -462,43 +503,65 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      `ADR-0085` previously grouped Android with `x86_64` as a `4 KiB` page
      target (`Alignment::Page4K = 4_096`). Android 15+ devices and Google Play
      require native `arm64-v8a` libraries and memory-mapped buffers to be
-     **16 KB (`16 KiB`) page-size compatible**. [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md)
-     resolves this contradiction:
-     - `android-decision` uses **`slab_align = Alignment::Page16K` (`16_384`
-       bytes)** in `unpolar-core` / `unpolar-arena` (matching Apple Silicon;
-       `Alignment::Page4K` remains strictly for `x86_64`), which works on both
-       `16 KB` and `4 KB` Android kernels (`16_384 = 4 × 4_096`).
-     - All native `.so` artifacts (`libunpolar_ffi.so`, `libc++_shared.so`,
-       etc.) are linked with `-Wl,-z,max-page-size=16384` and audited in
-       `BUILD-01` / `PLAT-01` via `readelf -l` / `llvm-readelf` to prove every
-       `PT_LOAD` segment has `Align >= 0x4000` (`16 KiB`), with zero hardcoded
-       `4096` page assumptions and uncompressed `16 KiB`-aligned packaging
-       inside APK/AAB when mmap'd directly.
+     **16 KB (`16 KiB`) page-size compatible** (**[verified]** via
+     [Android Developers: Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes),
+     accessed 2026-12-27). [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md)
+     resolves this contradiction across two distinct layers:
+     - *Arena & ELF `.so` layer (`R3-06`):* `android-decision` uses
+       **`slab_align = Alignment::Page16K` (`16_384` bytes)** in `unpolar-core`
+       / `unpolar-arena` (matching Apple Silicon; `Alignment::Page4K` remains
+       strictly for `x86_64`), which works on both `16 KB` and `4 KB` Android
+       kernels (`16_384 = 4 × 4_096`). All native `.so` artifacts
+       (`libunpolar_ffi.so`, `libc++_shared.so`, etc.) are linked with
+       `-Wl,-z,max-page-size=16384` and audited in `BUILD-01` / `PLAT-01` via
+       `readelf -l` / `llvm-readelf` to prove every `PT_LOAD` segment has
+       `Align >= 0x4000` (`16 KiB`), with zero hardcoded `4096` page
+       assumptions.
+     - *GGUF asset `mmap` alignment layer (`R3-07`):* `zipalign -P 16` aligns
+       only uncompressed `.so` files, NOT arbitrary APK/PAD assets, while
+       `mmap()` from an APK/asset-pack `AssetFileDescriptor` requires both
+       uncompressed storage (`noCompress` / ZIP `STORE`) AND a file offset
+       divisible by `16_384` bytes on 16 KB kernels. `PLAT-01` therefore adds a
+       dedicated archive check verifying `STORE` compression + `16 KiB` offset
+       alignment on bundled GGUF assets when mapped directly from APK/PAD.
 6. **Model size vs Google Play limits and `docs/32` delivery compliance:**
    - **Model size reality:** stock `pico-t` Q8_0 is `548.95 MiB` (`575,619,136`
      bytes **[measured, M-2026-11-24]**), and late-R1 `071c`–`071g` BF16->`Q4_K_M`/
      `Q5_K_M` `pico-t` will be smaller (`[assumption — exact size pinned by
-     071e/071g]`), whereas Google Play's base AAB module download cap is
-     `200 MB` (well below either `pico-t` variant).
+     071e/071g]`), whereas Google Play's base AAB module download limit is
+     `200 MB` (**[verified]** via
+     [Android Developers: Play Asset Delivery](https://developer.android.com/guide/playcore/asset-delivery),
+     accessed 2026-12-27 — well below either `pico-t` variant).
    - **Strict [section 32](32-secure-training-model-delivery.md) compliance:**
      across R1–R7, the app itself makes **zero network requests to download a
-     model** (`REQ-NO-COLLECTION`, `SEC-01`, `docs/32`). Therefore `R3-01`
-     must evaluate the exact `071g`-locked `pico-t` size against Google Play
-     limits and select one compliant delivery strategy:
+     model** (`REQ-NO-COLLECTION`, `SEC-01`, `docs/32`). Therefore:
+     - **Play Asset Delivery `on-demand` asset packs are strictly FORBIDDEN**
+       in R3 (because `on-demand` downloads are initiated at runtime by app
+       code via Play Core API, violating `docs/32` and `SEC-01`).
      - **Candidate A (Google Play default): Play Asset Delivery
        `install-time` asset pack** — Google Play delivers the model pack
        atomically during store installation (zero app-initiated network calls,
-       keeping `SEC-01` `0`-egress intact; Play Asset Delivery supports
-       install-time packs well above the 200 MB base cap `[assumption — verify
-       exact current Play cap and uncompressed 16 KiB mmap-ability directly
-       from the installed pack without heap/storage duplication in R3-01]`).
+       keeping `SEC-01` `0`-egress intact). If `R3-01` evaluates `fast-follow`
+       (also Play-managed, not app-initiated), the companion app MUST **fail
+       open** until the asset pack finishes arriving.
      - **Candidate B (fallback / direct distribution): signed direct APK**
-       (e.g., immutable GitHub Releases) with an uncompressed, `16 KiB`-aligned
-       GGUF asset ready for direct read-only `mmap`, if Play Asset Delivery
-       limits, compression, or policy constraints block store delivery.
-     - Whichever option `R3-01` approves must preserve read-only `mmap`
-       weights (zero copying into writable heap), verify model SHA-256 digests
-       at preparation time, and honor zero app-initiated network downloads.
+       (e.g., immutable GitHub Releases) with an uncompressed (`noCompress`),
+       `16 KiB`-offset-aligned GGUF asset ready for direct read-only `mmap`, if
+       Play Asset Delivery limits, compression, or policy constraints block
+       store delivery.
+     - **`filesDir` extraction decision (`R3-01`):** if Play Asset Delivery
+       cannot guarantee a `16 KiB`-aligned uncompressed GGUF offset for direct
+       `AssetFileDescriptor` `mmap`, `R3-01` explicitly decides whether a
+       one-time verified extraction to app-private `filesDir` (costing an extra
+       ~`pico-t` disk footprint, e.g. ~`549 MiB` for Q8_0 or smaller for Q4,
+       still mapped read-only via `mmap` with zero heap copy) is acceptable vs
+       selecting Candidate B.
+     - **Spec schema alignment (`R3-01`):** before `R3-06`/`R3-07` produce
+       manifests or `PERF-13` baselines, `R3-01` extends profile enums in
+       `docs/specs/secure-delivery.schema.json`,
+       `docs/specs/perf-matrix-record.schema.json`, and `docs/32` to include
+       all admitted R3 profiles (`windows-decision`, `linux-decision`,
+       `android-decision`).
 7. **AMO (`addons.mozilla.org`) metadata: `gecko_android` and
    `data_collection_permissions`:**
    - The Firefox extension manifest declares `browser_specific_settings.gecko.id`,
@@ -538,7 +601,10 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      if `floor-android` is unavailable or `R3-01` measurements prove Android
      cannot meet `<= 5 s` p95, loopback `fetch`, security, or Google Play
      constraints, the owner may defer Android in `R3-01`. Deferring Android in
-     `R3-01` **never blocks `R3-05` or desktop Chrome + Firefox shipping**.
+     `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` and records a dated
+     deferral note on `R3-06`/`R3-07` (keeping them `Deferred` outside R3
+     closure rather than falsely marking them `Done`), so it **never blocks
+     `R3-05` or desktop Chrome + Firefox shipping**.
 
 ## 37.4 Invariants preserved across every R3 build (Chrome, Desktop Firefox, Android Firefox)
 
