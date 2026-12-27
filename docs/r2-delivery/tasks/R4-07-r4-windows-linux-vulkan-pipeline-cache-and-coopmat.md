@@ -40,12 +40,18 @@ using the Vulkan techniques cataloged in
      (`llama.cpp T60`, `MNN T21`) with runtime Vulkan device capability
      detection so older iGPUs fall back cleanly to standard SPIR-V shaders or
      `backend-ggml-cpu`.
-4. **Measurement records & `OPT-01` evidence:**
-   - Archive dated records for every adopted and rejected Vulkan experiment on
-     `floor-windows` and `floor-linux` (EN and PL `1,200`-char worst-case
-     posts), confirming `MODEL-05 <= 0.01` numerical parity against CPU
-     reference and clean `R3-05`-compatible `build-only` handling if an OS was
-     owner-deferred in `R3-01`.
+4. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01` on RTX 2060 + iGPU), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each Vulkan `OPT-R4-<nnn>` candidate in an isolated `git worktree`
+     (primary crate scope: `crates/backend-ggml-vulkan`) via `opt-hillclimb`
+     and `cargo xtask opt-trial` on `linux-opt-host` (RTX 2060 `6 GiB` Vulkan
+     1.3 + `coopmat1` under exclusive `vulkan-lock`, `< 4.5 GiB` VRAM cap) for
+     rapid screening, followed by no-dGPU iGPU verification on `floor-windows`
+     and `floor-linux` (EN and PL `1,200`-char worst-case posts, `MODEL-05
+     <= 0.01` vs CPU ref, clean `R3-05`-compatible `build-only` handling if an
+     OS was deferred), auto-merging Linux-verified winners onto
+     `opt/linux-frontier` for `R4-07b`, archiving dated rejection records, and
+     documenting every merged winner across `unpolar-inference`,
+     `unpolar-architecture`, and `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 

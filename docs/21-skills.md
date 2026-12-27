@@ -164,7 +164,15 @@ configuration of the device pool against its own baseline before an engine
 change is pushed (PERF-13, `TCB-01`, card
 [PERF-R2-02](r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md);
 draft at
-[`agents/unpolar-inference/.agents/skills/engine-perf-matrix/`](../agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md))
+[`agents/unpolar-inference/.agents/skills/engine-perf-matrix/`](../agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md)),
+an `opt-hillclimb` skill enforcing worktree-isolated autonomous performance
+hill-climbing with anti-tamper guards, pre-run predictions, serialized
+`bench-lock`, Pareto non-degradation, and mandatory 3-repo documentation on
+merge (`OPT-GUARD-01`, card
+[OPT-GUARD-R2-01](r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md),
+[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md);
+draft at
+[`agents/unpolar-inference/.agents/skills/opt-hillclimb/`](../agents/unpolar-inference/.agents/skills/opt-hillclimb/SKILL.md)),
 and a `verify-engine-formal` skill that runs `FORM-02` (`Kani` + `Miri` +
 split `ASan`+`UBSan` and `TSan` over the `ggml`/FFI/Swift boundary +
 `cargo-fuzz` / BPE differential corpus), `FORM-01`

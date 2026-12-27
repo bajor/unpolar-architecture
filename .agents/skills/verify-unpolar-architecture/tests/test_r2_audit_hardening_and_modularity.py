@@ -178,7 +178,13 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
             self.assertIn(oid, issues, f"Missing {oid} in linear_plan.py output")
             self.assertEqual(issues[oid]["project"], "R2 — own Rust engine (DSS 2027)")
         self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
-        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05"])
+        self.assertIn("OPT-GUARD-R2-01", issues["REL-R2-01"]["blocked_by"])
+        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
+        self.assertIn("OPT-GUARD-R2-01", issues)
+        self.assertEqual(issues["OPT-GUARD-R2-01"]["project"], "R2 — own Rust engine (DSS 2027)")
+        for r4id in ("R4-00a", "R4-00b", "R4-01", "R4-07b", "R4-08"):
+            self.assertIn(r4id, issues, f"Missing {r4id} in linear_plan.py output")
+            self.assertEqual(issues[r4id]["project"], "R4 — engine optimization (open-source catalog)")
 
 
 class R2ModularityAndAntiRegressionTests(unittest.TestCase):

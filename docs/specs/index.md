@@ -97,6 +97,13 @@ examples unchanged into R1 or R2.
   normative 256-byte header with `header_crc32` + `body_crc32`, 1-file streaming layout (`Section 2 = piece_hash_table`, `Section 3 = merges`), `is_control` flag, unified `canonical_vocab_sha256` framing (excluding `bos/eos/unk/add_bos/add_eos`), pinned Unicode 15.1.0 NFC tables, fixed-capacity `&mut TokenizerScratch` (`7,200 B` / `>= 8,192 B`), pre-compiled `.uvocab` release provisioning, and Pass 0/1/2 streaming compiler (`ENG-03`, `ENG-05b`).
 - [R2 `unpolar-ffi` C-ABI specification](unpolar-ffi-abi.md):
   canonical 13-code `UNPOLAR_STATUS_*` enum (including `BUFFER_TOO_SMALL`), full `#[repr(C)]` config/capabilities/runtime layouts, `UnpolarByteSource` with `struct_size`, `UnpolarTokenizerScratch*`, single-session 3-state `AtomicU8` lease, ObjC++ `.mm` `@try/@catch` + `GGML_ABORT` TCB boundary, non-actor `CancelFlag`, `SteadyStateArena` sizing formula (1-slot KV + 2-slot GDN), `UnpolarEngine` Swift wrapper, and `UnpolarReference.xcframework` packaging (`ENG-02`, `ENG-02a`, `ENG-04`, `ENG-04b`, `ENG-05`).
+- [R2 autonomous hill-climbing guardrail & R4 Linux host contract](opt-trial-guard.example.yaml):
+  `perf/opt-trial-guard.yaml` of `github.com/bajor/unpolar-inference` (`OPT-GUARD-01`,
+  `OPT-GUARD-R2-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+  defining `opt/*` anti-tamper forbidden paths, pre-run trial manifests, 4-tier
+  verification (`bench-lock = 1`, `formal-lock = 2`), Ryzen 5 2600X / RTX 2060
+  multi-track concurrency (`N = 4` OSIE analysis, `N = 3`/`N = 2` opt trials),
+  `opt/linux-frontier -> main` Apple promotion, and 3-repo documentation rules.
 - [R2 `PERF-13` engine matrix record JSON Schema](perf-matrix-record.schema.json):
   normative schema for `PERF-13` / `HIST-01` measurement records (`record_stage: raw | scored`, required `device_model`, profile-conditional non-null TCB fields, split `malloc_zones` / `phys_footprint` stability deltas, 7-phase `PhaseTimingsUs`, and `mtl_current_allocated_mib`) (`PERF-R2-02`).
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the product's

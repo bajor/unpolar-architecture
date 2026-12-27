@@ -2,7 +2,7 @@
 id: "O12"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-05"]
+depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
 optional_inputs: ["O09", "O10", "O11"]  # consumed when recorded; O12 uses PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
 status: Planned
 week: "after ENG-05, before the talk; the owner sets the weeks (ADR-0075)"
@@ -22,6 +22,9 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
   which already deliver the mandatory baseline (`PrefillGraph` without
   `lm_head`, `QuestionGraph` sliced `lm_head`, persistent `ggml_threadpool_t`,
   and zero-alloc 2-slot `HybridStateSlots` state copy) and replace `llama.cpp`
+- [OPT-GUARD-R2-01](../../r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md)
+  and [`opt-hillclimb`](../../../agents/unpolar-inference/.agents/skills/opt-hillclimb/SKILL.md)
+  (`OPT-GUARD-01` autonomous worktree hill-climbing guardrails)
 - Every technique rated for unpolar: <https://bajor.github.io/open-source-inference-engines/unpolar/>
 
 ## Deliver
@@ -55,8 +58,10 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
      [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
      [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
    A change that writes a new kernel from scratch is out of scope.
-3. Each change with its own M1, M2, M3,
-   and build digests (PERF-08, BUILD-01).
+3. Execute every `O12` change on an isolated `opt/<trial-id>` worktree branch
+   via `opt-hillclimb` and `cargo xtask opt-trial` (`OPT-GUARD-01`), recording
+   each change's pre-run prediction manifest (`prediction_manifest_sha256`
+   bound in its raw record), M1, M2, M3, and build digests (PERF-08, BUILD-01).
 4. The Rust engine reaches the app only in a DecisionKit release (REL-02,
    PERF-11).
 

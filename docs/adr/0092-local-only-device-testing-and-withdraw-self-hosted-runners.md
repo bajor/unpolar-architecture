@@ -2,6 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0052, 0064, 0065, 0067, 0069, 0070, 0072, 0073, 0076, 0084, 0085"
+amended_by: "0094 (confirms local Linux optimization server runs local next-ticket-r4 supervisor and serialized bench-lock with zero self-hosted GitHub Actions runners; Apple physical devices remain local-only merge authority for main)"
 ---
 # ADR-0092: Local-only physical device testing and release signing (withdraw self-hosted GitHub Actions runners)
 

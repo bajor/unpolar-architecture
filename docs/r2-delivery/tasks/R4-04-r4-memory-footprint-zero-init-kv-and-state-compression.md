@@ -52,10 +52,17 @@ precision techniques cataloged in `github.com/bajor/open-source-inference-engine
      domain filter has exactly 1 active question (`llama.cpp T44`, `MLC LLM
      T30`, `LiteRT-LM T11`), verifying Static Arena plan selection and
      `TCB-01` compliance.
-5. **Measurement records & `TCB-01` / `OPT-01` updates:**
-   - Update `formal/hardware-tcb.yaml` citations (`BUDGET-03`) for any adopted
-     memory savings and archive dated records for every adopted and rejected
-     experiment.
+5. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each `OPT-R4-<nnn>` candidate in an isolated `git worktree` via
+     `opt-hillclimb` and `cargo xtask opt-trial` (primary crate scope:
+     `crates/unpolar-arena`, `crates/unpolar-core`, `crates/unpolar-ggml-runtime`
+     state layout; `FORM-01` + `FORM-02` under `formal-lock`, serialized bench
+     under `bench-lock`), auto-merging Linux-verified Pareto winners onto
+     `opt/linux-frontier` for authoritative Apple `TCB-01` / `078p` promotion
+     in `R4-07b`, updating `formal/hardware-tcb.yaml` citations (`BUDGET-03`),
+     archiving dated rejection records, and documenting every merged winner
+     across `unpolar-inference`, `unpolar-architecture`, and
+     `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 
