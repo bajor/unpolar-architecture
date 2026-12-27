@@ -77,10 +77,10 @@ directions from [StatCounter Global Stats](https://gs.statcounter.com/)
   accessed 2026-12-26), and Firefox on iOS/iPadOS does not support extensions
   (**[verified]** via
   [Mozilla Support: Add-ons in Firefox for iOS](https://support.mozilla.org/en-US/kb/add-ons-firefox-ios),
-  accessed 2026-12-27). Firefox for Android is the primary mainstream Android
-  browser supporting AMO WebExtensions (`[design choice]` — without
-  `connectNative` for standard add-ons), so R3 supports it through a dedicated
-  local Android companion app and authenticated loopback transport
+  accessed 2026-12-27). Selecting Firefox for Android (`[design choice]`;
+  without `connectNative` for standard AMO add-ons `[assumption — verify in
+  R3-01]`) gives Android users local filtering through a dedicated companion
+  app and authenticated loopback transport
   ([section 37.3](#373-firefox-on-android-companion-app-loopback-security-and-store-limits)).
 
 | Priority | OS × Browser combination | Status / Release | Extension | Local-inference bridge |
@@ -183,7 +183,7 @@ investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
      `allowed_extensions` and AMO updates bind to a stable add-on identity.
      Unlike Chrome, Firefox treats MV3 `host_permissions` as user-revocable /
      potentially ungranted at install time (**[verified]** via
-     [MDN Manifest V3 migration guide](https://extensionworkshop.com/documentation/develop/manifest-v3-migration-guide/),
+     [Mozilla Extension Workshop: Manifest V3 migration guide](https://extensionworkshop.com/documentation/develop/manifest-v3-migration-guide/),
      accessed 2026-12-27). The Firefox extension MUST explicitly check
      `browser.permissions.contains(...)`, surface a clear non-blocking status
      in the popup/badge when site access is not granted, provide a user-gesture
@@ -192,8 +192,9 @@ investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
    - **Linux Snap and Flatpak Firefox (`R3-01` empirical decision — NOT copied
      from Chrome's exclusion):** Ubuntu ships Firefox as a **Snap** by default,
      and Snap Firefox routes Native Messaging through `xdg-desktop-portal`
-     (`org.freedesktop.portal.WebExtensions`) rather than reading host
-     filesystem manifests directly. Do **not** blindly copy the Flatpak/Snap
+     (`org.freedesktop.portal.WebExtensions` `[assumption — verify exact portal
+     behavior in R3-01]`) rather than reading host filesystem manifests
+     directly. Do **not** blindly copy the Flatpak/Snap
      exclusion that applies to Linux Chrome: `R3-01` must empirically measure
      Native Messaging on Ubuntu Snap Firefox (and Flatpak Firefox) on
      `floor-linux` — testing portal consent UX, startup latency, crash
@@ -303,8 +304,8 @@ investigation in `R3-01` before implementation (`R3-02`..`R3-05`) begins:
 
 **[user requirement, 2026-12-27 UTC; [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 Ordinary Firefox for Android extensions do not have access to
-`browser.runtime.connectNative` (native messaging on Android is restricted to
-privileged GeckoView embedder apps, not standard AMO add-ons). Running local
+`browser.runtime.connectNative` (`[assumption — verify current GeckoView /
+Firefox for Android API status in R3-01]`). Running local
 Rust inference on Android therefore requires a **dedicated local Android
 companion app** paired with the Firefox for Android MV3 extension over
 localhost HTTP:
@@ -444,8 +445,11 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      - `AndroidManifest.xml` declares only minimal required permissions
        (`INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`,
        `POST_NOTIFICATIONS`), with a strict `network_security_config.xml`
-       forbidding cleartext everywhere except `127.0.0.1` and trusting zero
-       user/custom CAs.
+       (defense-in-depth for outbound client calls: forbidding cleartext
+       everywhere except `127.0.0.1` and trusting zero user/custom CAs; note
+       that `network_security_config.xml` governs outbound client traffic only,
+       not the inbound loopback server, so the primary zero-egress proof is the
+       static dependency/bind audit plus dynamic per-UID `SEC-01` check below).
      - Dependency & code audits (`PLAT-01`) reject outbound HTTP client
        libraries, analytics/crash/telemetry SDKs, WebViews, or non-loopback
        socket calls in both Gradle and Rust dependencies, and verify the
@@ -469,7 +473,8 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      `FOREGROUND_SERVICE_SPECIAL_USE` and mandatory `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`
      justification). Because Google Play enforces strict policy review on
      `specialUse` foreground services (requiring a declaration form and
-     demonstration video justifying why no standard FGS type fits), `R3-01`
+     demonstration video justifying why no standard FGS type fits `[assumption
+     — verify current Play Console requirements in R3-01]`), `R3-01`
      must verify `specialUse` eligibility and review requirements against
      current Google Play policy before `R3-07` implements it.
    - **Persistent visible notification:** while the local inference engine is

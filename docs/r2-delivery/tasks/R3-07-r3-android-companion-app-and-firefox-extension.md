@@ -140,8 +140,8 @@ Firefox release without delay.
 
 ## Stop conditions
 
-Do not start before `R3-03` and `R3-06` are `Done` (or before `R3-01` admits
-Android). Never call `127.0.0.1` from content scripts, never send post text
+Do not start before `R3-03` and `R3-06` are `Done`, and never before `R3-01`
+admits Android. Never call `127.0.0.1` from content scripts, never send post text
 before mutual authentication succeeds, never allow `Access-Control-Allow-Origin: *`,
 never download models at runtime (`docs/32`), and never ship Android Chrome or
 iOS Firefox targets.
