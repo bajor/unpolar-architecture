@@ -2,13 +2,13 @@
 id: "L0-03"
 trail: L0
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["L0-02", "ENG-R5-01"]
+depends_on: ["L0-02", "ENG-R6-01"]
 status: Deferred
-release: R5
+release: R6
 ---
 # L0-03. Study items with their published labels
 
-**Moved to R5, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4.
+**Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 
 **[design choice]** The first runs train on items of the scrubbed public
 corpus with the labels the dataset publishes, the same kind of input the
@@ -19,7 +19,7 @@ REQ-OPEN-TRAINING). Nobody labels anything for a run.
 
 ## Read first
 
-- [How to execute R2–R7 cards](../README.md#how-to-execute)
+- [How to execute R2–R8 cards](../README.md#how-to-execute)
 - [Section 8.8](../../08-ml-architecture.md#88-open-model-tuning-on-public-datasets)
   and the test items of
   [section 8.9](../../08-ml-architecture.md#89-measurement-against-the-original)
@@ -65,7 +65,7 @@ REQ-OPEN-TRAINING). Nobody labels anything for a run.
    canonical_vocab_sha256, render_config_sha256)` per
    [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key))
    and, for synthetic tiny fixture models, pinned `decisions render-prompt` CLI
-   output (`ENG-R5-01`).
+   output (`ENG-R6-01`).
 
 ## Verification and evidence
 

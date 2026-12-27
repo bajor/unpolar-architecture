@@ -25,7 +25,7 @@ define the owner-gated `engine-cutover` protocol for `ENG-05b`.
 ## Read first
 
 - [R2 delivery README](../README.md) and [R2 handoff](../HANDOFF.md)
-- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R4 `BYOM-01`) and
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R5 `BYOM-01`) and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ADR-0073](../../adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md)
 - [ADR-0064](../../adr/0064-architecture-review-hardening.md) and [ADR-0065](../../adr/0065-single-mobile-floor-device.md)

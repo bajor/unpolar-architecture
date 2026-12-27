@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1–R7 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1–R8 delivery cards from their frontmatter."""
 
 from __future__ import annotations
 
@@ -18,10 +18,11 @@ TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
 R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
 R3_PROJECT = "R3 — desktop Chrome cross-platform limits and builds"
-R4_PROJECT = "R4 — BYOM, ANE and imported sites"
-R5_PROJECT = "R5 — open model tuning and CUDA"
-R6_PROJECT = "R6 — local opt-in collection, AI attribution and fine-tuning"
-R7_PROJECT = "R7 — optional one-time paid automated personalized training"
+R4_PROJECT = "R4 — engine optimization (open-source catalog)"
+R5_PROJECT = "R5 — BYOM, ANE and imported sites"
+R6_PROJECT = "R6 — open model tuning and CUDA"
+R7_PROJECT = "R7 — local opt-in collection, AI attribution and fine-tuning"
+R8_PROJECT = "R8 — optional one-time paid automated personalized training"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -57,26 +58,30 @@ R3_MILESTONES = {
     "R3-EXT": "R3-EXT · Chrome MV3 extension, Native Messaging and desktop builds",
 }
 R4_MILESTONES = {
+    "R4-CORE": "R4-CORE · Optimization catalog gate, CPU/GDN/memory/threading and closure",
+    "R4-BACKENDS": "R4-BACKENDS · macOS Metal and Windows/Linux Vulkan optimizations",
+}
+R5_MILESTONES = {
     "BYOM": "BYOM · Custom model import",
     "I": "BYOM · Custom model import",
     "FV": "FV · Product formal verification (BYOM)",
     "ANE": "ANE · Core ML / ANE fallback",
     "J": "J · Imported sites",
 }
-R5_MILESTONES = {
+R6_MILESTONES = {
     "ENG": "ENG · Windows and Linux CUDA builds",
     "L0": "L0 · Training, first loop",
     "L1": "L1 · Training, sweeps",
     "D": "D · Public models",
     "I": "TRN · Training repository",
 }
-R6_MILESTONES = {
-    "R6-COL": "R6-COL · Local opt-in collection and self-export",
-    "R6-FT": "R6-FT · AI pair attribution and generalization guard",
-}
 R7_MILESTONES = {
-    "R7-SVC": "R7-SVC · Design gate & ephemeral paid training automation service",
-    "R7-APP": "R7-APP · In-app one-time purchase, consented upload & model delivery",
+    "R7-COL": "R7-COL · Local opt-in collection and self-export",
+    "R7-FT": "R7-FT · AI pair attribution and generalization guard",
+}
+R8_MILESTONES = {
+    "R8-SVC": "R8-SVC · Design gate & ephemeral paid training automation service",
+    "R8-APP": "R8-APP · In-app one-time purchase, consented upload & model delivery",
 }
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
@@ -103,6 +108,8 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 def project_of(card: dict[str, Any]) -> str:
     rel = card.get("release")
+    if rel == "R8":
+        return R8_PROJECT
     if rel == "R7":
         return R7_PROJECT
     if rel == "R6":
@@ -117,12 +124,14 @@ def project_of(card: dict[str, Any]) -> str:
         return R2_PROJECT
     if card["source"] == "r1" and card["status"] != "Deferred":
         return R1_PROJECT
-    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5, R6, R7}}")
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5, R6, R7, R8}}")
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
     rel = card.get("release")
+    if rel == "R8":
+        return R8_MILESTONES[trail]
     if rel == "R7":
         return R7_MILESTONES[trail]
     if rel == "R6":

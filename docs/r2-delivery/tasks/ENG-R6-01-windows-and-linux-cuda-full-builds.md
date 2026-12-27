@@ -1,23 +1,23 @@
 ---
 type: Issue
-id: "ENG-R5-01"
+id: "ENG-R6-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "ENG-05b", "BYOM-05", "ANE-01", "082a", "FV-04"]
 owner_gate: false
 status: Deferred
-release: R5
+release: R6
 ---
-# ENG-R5-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R5)
+# ENG-R6-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R6)
 
-**[user requirement, 2026-12-24 UTC; Deferred to R5 per ADR-0084 and ADR-0089]**
+**[user requirement, 2026-12-24 UTC; Deferred to R6 per ADR-0084 and ADR-0089]**
 Holds dedicated `windows-cuda` and `linux-cuda` builds (CUDA Toolkit installation,
 `crates/backend-ggml-cuda`, `windows-latest` and `ubuntu-latest` CI CUDA
 runners, `dumpbin`/`ldd` `BUILD-01` audits, and optional RunPod CUDA
-`perf-matrix` runs) in **R5** alongside open model tuning. If `R3-01` elects to
+`perf-matrix` runs) in **R6** alongside open model tuning. If `R3-01` elects to
 ship CUDA on R3 desktop, that CUDA backend scope is added directly to `R3-02`
 while this card retains RunPod CUDA benchmarking or is explicitly withdrawn by
-ADR (never shifting `ENG-R5-01` across release order; R3 desktop builds
+ADR (never shifting `ENG-R6-01` across release order; R3 desktop builds
 otherwise use `ggml-cpu` and cross-vendor `ggml-vulkan` per
 [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
 and [section 37](../../37-cross-platform-and-browser-limits.md)).
@@ -46,7 +46,7 @@ toolchains before the June 2027 talk.
    `unpolar-core` backend trait with zero changes to `unpolar-core`.
 2. Enable the `windows-latest` (`windows-cuda`: `.dll`, `.lib`, `.h`, CLI,
    `dumpbin /dependents`) and `ubuntu-latest` (`linux-cuda`: `.so`, `.a`, `.h`,
-   `decisions` CLI used by R5 `unpolar-post-training` RunPod calibration and
+   `decisions` CLI used by R6 `unpolar-post-training` RunPod calibration and
    study evaluation per
    [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md), `ldd`) jobs
    in the `unpolar-inference` GitHub Actions build matrix driven by
@@ -87,6 +87,6 @@ toolchains before the June 2027 talk.
 
 ## Stop conditions
 
-Do not start before R2 (`ENG-04b`, `ENG-05b`) and R4 (`BYOM-05`, `ANE-01`,
-`082a`, `FV-04`) complete and R5 begins. Never start a RunPod pod without an
+Do not start before R2 (`ENG-04b`, `ENG-05b`) and R5 (`BYOM-05`, `ANE-01`,
+`082a`, `FV-04`) complete and R6 begins. Never start a RunPod pod without an
 owner-approved GPU-hour budget.

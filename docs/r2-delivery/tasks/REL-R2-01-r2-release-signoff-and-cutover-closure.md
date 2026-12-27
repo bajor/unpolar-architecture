@@ -53,7 +53,7 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
    contingency) for every mandatory R2 exit gate:
    - `REL-01` (live R2 closure: zero `LlamaRuntime` / `LlamaReference` /
      `BasalRuntime`, zero R3 cross-platform/non-Safari build dependencies,
-     zero R4 BYOM or imported-site paths, zero training, billing, collection,
+     zero R5 BYOM or imported-site paths, zero training, billing, collection,
      or sync code);
    - `REL-02` (immutable `DecisionKit` MAJOR/MINOR release tag from green
      `main` measured on every floor device);

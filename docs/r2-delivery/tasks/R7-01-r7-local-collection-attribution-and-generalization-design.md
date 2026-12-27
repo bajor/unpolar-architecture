@@ -1,21 +1,21 @@
 ---
 type: Issue
-id: "R6-01"
-trail: R6-COL
-release: R6
+id: "R7-01"
+trail: R7-COL
+release: R7
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["D-03", "ENG-R5-01"]
+depends_on: ["D-03", "ENG-R6-01"]
 owner_gate: true
 status: Deferred
 ---
-# R6-01. R6 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract
+# R7-01. R7 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract
 
-**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
-Hard pre-implementation design gate for Release **R6**. Finalizes and obtains
+**[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+Hard pre-implementation design gate for Release **R7**. Finalizes and obtains
 owner approval for the exact data schemas, empirical sizing of storage cap `N`
 and fine-tuning readiness threshold `M_min`, privacy/App-Privacy disclosures,
 AI pair-to-question attribution contract (`ATTR-01`), and generalization
-evaluation contract (`MEAS-04`) before any R6 implementation card (`R6-02`..`R6-07`)
+evaluation contract (`MEAS-04`) before any R7 implementation card (`R7-02`..`R7-07`)
 starts.
 
 ## Read first
@@ -48,7 +48,7 @@ starts.
        effective complete pairs with their filter snapshots, and SHA-256
        bundle digest).
 2. **Empirical sizing of storage cap `N` and readiness threshold `M_min`:**
-   - Using R5 `L1-04` constants-study findings and `basal` fine-tuning sample
+   - Using R6 `L1-04` constants-study findings and `basal` fine-tuning sample
      requirements (referencing the 375–750 complete-pair empirical range noted
      in `ADR-0081`), define and record with owner sign-off:
      - the bounded App Group storage cap `N` (default and ceiling, plus exact
@@ -58,7 +58,7 @@ starts.
        required before the UI readiness indicator lights up).
 3. **Local teacher-model selection & AI pair-to-question attribution contract (`ATTR-01`, `LIC-01`):**
    - Select and pin in one shared release manifest (by exact revision and
-     SHA-256 digest, reused identically by R7 under `PAID-01`) the two local
+     SHA-256 digest, reused identically by R8 under `PAID-01`) the two local
      open-weights teacher models (distinct from the *distillation teacher*
      primary Mac model in
      [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
@@ -75,12 +75,12 @@ starts.
      verify other models.
    - Define and empirically verify the **local DIY hardware floor** (e.g.,
      Apple Silicon 16 GB+ Mac **[assumption: target floor to be benchmarked in
-     `R6-01`]**; whether an optional local Linux GPU + macOS split path per
+     `R7-01`]**; whether an optional local Linux GPU + macOS split path per
      [section 8.11 rule 4](../../08-ml-architecture.md#811-open-source-training-framework)
-     is also supported for DIY R6 is decided in `R6-01`) on which both pinned
+     is also supported for DIY R7 is decided in `R7-01`) on which both pinned
      teacher models and local personal fine-tuning run practically on the
      user's own machine without sending personal data to external APIs or
-     remote pods, so free R6 DIY parity with R7 remains real, not theoretical.
+     remote pods, so free R7 DIY parity with R8 remains real, not theoretical.
    - Specify the auditable offline input/output contract separating one-time
      `local-training fetch-artifacts` pre-staging (downloads and SHA-256
      verifies starting dense weights, both teachers, and `MEAS-04`/HateCheck
@@ -95,8 +95,8 @@ starts.
      conflicting multi-question pairs, provenance fields
      (`attribution_confidence`, `attribution_rationale`, `attribution_model`,
      `attribution_model_digest`), and golden EN+PL multi-question benchmark
-     thresholds required in `R6-05`.
-4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R6 user-run boundary:**
+     thresholds required in `R7-05`.
+4. **Generalization, local teacher verification & anti-forgetting contract (`MEAS-04`) and R7 user-run boundary:**
    - Select the openly licensed multi-domain EN+PL unseen-question evaluation
      datasets (supplementing HateCheck EN+PL), register every selected dataset
      as `approved` in the
@@ -104,7 +104,7 @@ starts.
      (`LIC-01`), and define gated metrics (separation AUROC, balanced decision
      accuracy, ECE/Brier calibration), paired bootstrap confidence level, and
      protected non-degradation margins (`metric_verdict`: `noWorse` vs
-     `degraded`) required in `R6-06`.
+     `degraded`) required in `R7-06`.
    - Define the formal **always-local verification teacher contract** inside
      `MEAS-04` (zero cloud backend option): exact evaluation inputs (held-out
      attributed user pairs + sampled unseen-question EN+PL items), prompt
@@ -117,14 +117,14 @@ starts.
      `meas04_and_teacher_failed` > `meas04_degraded` >
      `teacher_verification_failed`), and the combined packaging rule
      (`metric_verdict == noWorse && teacher_verdict == pass`).
-   - Specify the formal separation between R5 project releases (`ops/publish-run`,
-     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R6 strictly
+   - Specify the formal separation between R6 project releases (`ops/publish-run`,
+     `OPEN-01`, `DATA-01`, `PRIV-01`, `RUN-01`, `MEAS-01`) and R7 strictly
      local off-app user-run mode (`local-training attribute` / `finetune-user` /
      `measure-generalization`, zero external LLM APIs and zero pipeline uploads,
      gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`, never entering `ops/`
      project publication).
-5. **R6 privacy, release assessment & consent boundary:**
-   - Confirm updated R6 Terms/Privacy Policy wording (`LEGAL-01`) preserving
+5. **R7 privacy, release assessment & consent boundary:**
+   - Confirm updated R7 Terms/Privacy Policy wording (`LEGAL-01`) preserving
      Apple App Privacy "Data Not Collected" (zero developer collection, zero
      iCloud sync, local opt-in user-visible/exportable storage only), define
      the required `platform/apple/shared/legal/r5-release-assessment.yaml`
@@ -137,11 +137,11 @@ starts.
 ## Verification and acceptance
 
 - Schemas validate under `verify_architecture.py all`, every new constant
-  (`N`, `M_min`, generalization margins) is cited to R5 empirical evidence
+  (`N`, `M_min`, generalization margins) is cited to R6 empirical evidence
   (`BUDGET-03` / `L1-04`), the local DIY hardware floor is backed by a
   recorded measurement running both pinned teacher models and personal
   fine-tuning on the declared floor, and owner approval is recorded before
-  flipping `R6-02`..`R6-07` from `Deferred` to `Planned`.
+  flipping `R7-02`..`R7-07` from `Deferred` to `Planned`.
 
 ## Stop conditions
 

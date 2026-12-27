@@ -1,15 +1,15 @@
 ---
 type: Issue
-id: "R6-05"
-trail: R6-FT
-release: R6
+id: "R7-05"
+trail: R7-FT
+release: R7
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["R6-01", "L1-05"]
+depends_on: ["R7-01", "L1-05"]
 status: Deferred
 ---
-# R6-05. R6 strictly local (off-app) AI pair-to-question labeling pipeline (`ATTR-01`)
+# R7-05. R7 strictly local (off-app) AI pair-to-question labeling pipeline (`ATTR-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Implements the auditable, strictly local offline AI pair-to-question labeling
 command (`local-training attribute`) in
 `github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs,
@@ -20,7 +20,7 @@ per-question training pairs and quarantining ambiguous or conflicting items.
 
 ## Read first
 
-- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md)
+- [Task R7-01](R7-01-r7-local-collection-attribution-and-generalization-design.md)
   (attribution contract and `r6-local-export.schema.json`)
 - [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
 - [Section 8.8: Open model tuning](../../08-ml-architecture.md#88-open-model-tuning-on-public-datasets)
@@ -41,7 +41,7 @@ per-question training pairs and quarantining ambiguous or conflicting items.
      stronger than the disliked post).
    - Multi-question attribution (2–9 active questions): runs a structured,
      auditable AI labeling/attribution prompt/verifier **exclusively on the
-     `R6-01`-pinned local on-machine open-weights `labeling_teacher` model**
+     `R7-01`-pinned local on-machine open-weights `labeling_teacher` model**
      (`LIC-01` approved with output-use permission, recording
      `attribution_model` and `attribution_model_digest` in the output report)
      behind a typed `LocalTeacherPort` (allowing CI to inject a lightweight
@@ -53,7 +53,7 @@ per-question training pairs and quarantining ambiguous or conflicting items.
      matches `(question_id, question, answers, hiding_answers, positive_text,
      negative_text, attribution_confidence, attribution_rationale)`.
 2. **Explicit quarantine for ambiguous or conflicting pairs:**
-   - Any pair whose attribution confidence falls below the `R6-01` threshold,
+   - Any pair whose attribution confidence falls below the `R7-01` threshold,
      whose disliked and control posts cannot be cleanly separated for a
      question, or whose snapshot has zero matching questions is routed to an
      explicit `quarantined` output with its reason — never silently dropped or
@@ -73,7 +73,7 @@ per-question training pairs and quarantining ambiguous or conflicting items.
 
 - `ATTR-01` passes in `github.com/bajor/unpolar-post-training`:
   - Valid single-question and multi-question EN+PL fixtures attribute each pair
-    to its ground-truth question within the `R6-01` precision/recall thresholds.
+    to its ground-truth question within the `R7-01` precision/recall thresholds.
   - Seeded ambiguous, out-of-snapshot, and inverted-control fixtures are
     quarantined with explicit reasons and excluded from attributed training
     outputs.

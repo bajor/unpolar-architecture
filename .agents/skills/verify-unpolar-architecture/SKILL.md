@@ -69,13 +69,14 @@ against three qualitative wall checks:
 - **Producer before consumer:** every config key, Swift type, JSON field, or
   GitHub Actions runner/environment introduced or renamed in `docs/` or `docs/specs/` has a `Planned`
   or `Merged` R1 task whose `depends_on` edges ensure the consumer runs after it.
-- **No accidental R2–R7 leakage in R1:** no `Planned` R1 card requires
-  R3 cross-platform/non-Safari builds (`PLAT-01`), R4 imported site documents
-  (`SITE-02` / `080`–`082a`), R5 fine-tuning or training loops, R6 local pair
-  collection (`LCOL-01`), or R7 paid automation (`PAID-01`/`EPH-01`), and no
+- **No accidental R2–R8 leakage in R1:** no `Planned` R1 card requires
+  R3 cross-platform/non-Safari builds (`PLAT-01`), R4 catalog-driven engine
+  optimization (`OPT-01`), R5 imported site documents
+  (`SITE-02` / `080`–`082a`), R6 fine-tuning or training loops, R7 local pair
+  collection (`LCOL-01`), or R8 paid automation (`PAID-01`/`EPH-01`), and no
   card of any release requires subscriptions, background developer collection,
   CloudKit sync, or in-app training
-  (ADR-0055 / ADR-0067 / ADR-0068 / ADR-0081 / ADR-0087 / ADR-0088 / ADR-0089).
+  (ADR-0055 / ADR-0067 / ADR-0068 / ADR-0081 / ADR-0087 / ADR-0088 / ADR-0089 / ADR-0091).
 - **No external tooling or archival traps:** no `Planned` card requires `make check-scenarios`,
   Gherkin `.feature` runners, Buildkite, `et/unpolar/*` git origins, paid/unprovisioned CI hardware, or archiving `unpolar-architecture`.
 

@@ -2,14 +2,14 @@
 type: Issue
 id: "BYOM-07"
 trail: BYOM
-release: R4
+release: R5
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-04", "BYOM-06", "SITE-R4-01"]
+depends_on: ["BYOM-04", "BYOM-06", "SITE-R5-01"]
 status: Deferred
 ---
 # BYOM-07. Models UI: "Copy AI instructions to create your own model" button and URL freshness check (`URL-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R4; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 On the containing app's **Models / Custom Model Import** screen
 ([BYOM-04](BYOM-04-custom-model-import-ui-and-rollback.md),
 [077](../../r1-delivery/tasks/077-model-import-and-rollback.md)), give users a
@@ -19,17 +19,17 @@ them prepare, convert, quantize, or train externally on openly licensed public
 datasets (never on unpolar user browsing data or filters) and qualify a
 compatible dense model for unpolar using unpolar's repositories, verified by
 the `URL-01` checker introduced in
-[SITE-R4-01](SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md).
+[SITE-R5-01](SITE-R5-01-sites-ui-copy-ai-instructions-and-url-check.md).
 
 > **Placement and ADR-0081 boundary ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)):**
 > `unpolar` has no data-collection UI and never collects, exports, or trains on
 > user browsing data in any release (`REQ-NO-COLLECTION`, `REL-01`). This
 > control belongs on the **Models / Custom Model Import** screen (`BYOM-04` /
-> `077`). Once R5 ships the full open training framework
+> `077`). Once R6 ships the full open training framework
 > (`github.com/bajor/unpolar-post-training` loops `L0`, `L1`, `L2`, and `L5`,
 > and public releases `D-01`/`D-02`),
-> [D-03](D-03-models-ui-r5-training-ai-instructions.md) extends
-> this same prompt (keeping the same button label) with the live R5
+> [D-03](D-03-models-ui-r6-training-ai-instructions.md) extends
+> this same prompt (keeping the same button label) with the live R6
 > open-training URLs and commands.
 
 ## Read first
@@ -41,7 +41,7 @@ the `URL-01` checker introduced in
 - [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
   [ADR-0082](../../adr/0082-dense-models-only-no-moe.md) and
   [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)
-- [SITE-R4-01](SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md)
+- [SITE-R5-01](SITE-R5-01-sites-ui-copy-ai-instructions-and-url-check.md)
   (shared `urls.json` manifest and `URL-01` checker)
 - [MODEL-03, SEC-01 and URL-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
 
@@ -57,14 +57,14 @@ the `URL-01` checker introduced in
      (`SEC-01`), zero model downloads (`REQ-MODEL-CHOICE`), zero user filters
      or browsing data (`REQ-NO-COLLECTION`, `REQ-SENSITIVE-BY-DEFAULT`), and no
      payment or account requirement (`REQ-FREE`).
-2. **Bundled R4 model-authoring AI prompt and URL catalog entries:**
+2. **Bundled R5 model-authoring AI prompt and URL catalog entries:**
    - Extend `platform/apple/shared/ai-instructions/urls.json` (created by
-     [SITE-R4-01](SITE-R4-01-sites-ui-copy-ai-instructions-and-url-check.md))
+     [SITE-R5-01](SITE-R5-01-sites-ui-copy-ai-instructions-and-url-check.md))
      with every external URL referenced by the model prompt, using bare
      `ref_kind: "repo_root"` or `ref_kind: "immutable_pin"` matching the app's
      lockfiles (`architecture.lock.json` and `Package.resolved` for
      `DecisionKit`; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)).
-   - Author the static EN and PL R4 model-authoring prompt templates reading
+   - Author the static EN and PL R5 model-authoring prompt templates reading
      their links from `urls.json`. The prompt instructs an AI assistant to:
      - Read the pinned repository docs in `github.com/bajor/unpolar-inference`
        (`docs/r2-model-requirements.md`, `contract/`, and the
@@ -86,7 +86,7 @@ the `URL-01` checker introduced in
        resulting model bundle offline via the system file picker, AirDrop, or
        the iCloud Drive file picker.
 3. **URL freshness verification (`URL-01`):**
-   - Extend `tools/repo check-ai-instruction-urls` (from `SITE-R4-01`) to cover
+   - Extend `tools/repo check-ai-instruction-urls` (from `SITE-R5-01`) to cover
      the model-prompt templates and pinned `unpolar-inference` /
      `docs/architecture/` paths in offline mode (`make check-fast`) and in
      `--live` mode (Nightly `N` and Release `R`).
@@ -97,7 +97,7 @@ the `URL-01` checker introduced in
   `@REQ-NO-COLLECTION`, `@REQ-FREE`):
   - **B1.** Pressing the button on the Models / Import screen in `en` and `pl`
     copies the localized prompt to the clipboard, shows copied confirmation,
-    contains every cataloged R4 model URL, and includes zero user-filter or
+    contains every cataloged R5 model URL, and includes zero user-filter or
     browsing data.
   - **B2.** Network observation (`SEC-01`) records zero network requests when
     rendering the screen or pressing the copy button, and no URL import field

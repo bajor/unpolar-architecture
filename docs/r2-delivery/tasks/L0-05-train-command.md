@@ -2,13 +2,13 @@
 id: "L0-05"
 trail: L0
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["L0-03", "ENG-R5-01"]
+depends_on: ["L0-03", "ENG-R6-01"]
 status: Deferred
-release: R5
+release: R6
 ---
 # L0-05. Train, export and calibrate the Mac model
 
-**Moved to R5, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4.
+**Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 
 **[design choice; amended by [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)]**
 `train` runs the pinned open-source (`LIC-01`-approved permissive OSI)
@@ -19,7 +19,7 @@ so two runs with different settings are two commits, never a flag.
 
 ## Read first
 
-- [How to execute R2–R7 cards](../README.md#how-to-execute)
+- [How to execute R2–R8 cards](../README.md#how-to-execute)
 - [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)
 - [Section 8.8](../../08-ml-architecture.md#88-open-model-tuning-on-public-datasets)
   and the `train` row of the
@@ -37,7 +37,7 @@ so two runs with different settings are two commits, never a flag.
    adapter and exports the fused GGUF (`--outtype q8_0` or recipe quant); and
    fits temperature calibration on the held-out quarter against raw option
    logits emitted by `unpolar-inference`'s pinned `decisions eval --raw-logits`
-   CLI (`macos-decision` on macOS; `R3-02` `linux-decision` / `ENG-R5-01`
+   CLI (`macos-decision` on macOS; `R3-02` `linux-decision` / `ENG-R6-01`
    `linux-cuda` CLI on Linux; zero second inference implementation per
    `TOOL-01`).
    It writes the fused Mac GGUF, the calibration file and the training record:
@@ -60,7 +60,7 @@ so two runs with different settings are two commits, never a flag.
    render_config_sha256)` per
    [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key))
    and, for the synthetic tiny fixture model, pinned `decisions render-prompt`
-   CLI output (`ENG-R5-01`, `TOOL-01`), and recording its wall time and peak
+   CLI output (`ENG-R6-01`, `TOOL-01`), and recording its wall time and peak
    memory in the HIST-01 entry.
 
 ## Verification and evidence

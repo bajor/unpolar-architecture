@@ -1,15 +1,15 @@
 ---
 type: Issue
-id: "R6-02"
-trail: R6-COL
-release: R6
+id: "R7-02"
+trail: R7-COL
+release: R7
 repository: github.com/bajor/unpolar
-depends_on: ["R6-01"]
+depends_on: ["R7-01"]
 status: Deferred
 ---
-# R6-02. R6 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot
+# R7-02. R7 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot
 
-**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Implements the explicit opt-in local collection toggle (`OFF` by default) and
 the Safari content-script capture flow: when enabled by the user, a subtle icon
 appears on posts so the user can mark disliked posts, capturing each disliked
@@ -18,7 +18,7 @@ plus a full snapshot of all active filters at that moment.
 
 ## Read first
 
-- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md)
+- [Task R7-01](R7-01-r7-local-collection-attribution-and-generalization-design.md)
   and `docs/specs/r5-local-pair-store.schema.json`
 - [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)
 - [Section 6: Site plugins and activation](../../06-plugin-architecture.md#activation-on-a-page)
@@ -29,7 +29,7 @@ plus a full snapshot of all active filters at that moment.
 
 1. **Explicit per-device opt-in (`LocalCollectionChoice`, `OFF` by default):**
    - Add per-device `LocalCollectionChoice` (`off` by default, never synced
-     `CFG-01`) to Settings and update the R6 mandatory agreement/disclosure
+     `CFG-01`) to Settings and update the R7 mandatory agreement/disclosure
      (`LEGAL-01`) explaining plainly that opted-in pairs and filter snapshots
      stay strictly on this device, can reveal political/personal views, and
      never reach the developer.
@@ -66,7 +66,7 @@ plus a full snapshot of all active filters at that moment.
 
 ## Verification and acceptance
 
-- Inline behavioral tests (`@task-R6-02`, `@REQ-LOCAL-PAIR-COLLECTION`,
+- Inline behavioral tests (`@task-R7-02`, `@REQ-LOCAL-PAIR-COLLECTION`,
   `@REQ-NO-COLLECTION`, `@REQ-CONFIG-SYNC`):
   - **B1.** With `LocalCollectionChoice == off`, fixture feeds render `0`
     icons, keep `0` candidate entries, and reject seeded native capture writes.

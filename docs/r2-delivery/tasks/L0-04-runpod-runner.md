@@ -2,13 +2,13 @@
 id: "L0-04"
 trail: L0
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["L0-01", "ENG-R5-01"]
+depends_on: ["L0-01", "ENG-R6-01"]
 status: Deferred
-release: R5
+release: R6
 ---
 # L0-04. Run the framework on a RunPod pod
 
-**Moved to R5, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4.
+**Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 
 **[design choice]** The runner moves files and runs the public commands or
 the study's evaluation on a rented GPU, and nothing else. It gives the pod
@@ -17,7 +17,7 @@ RUN-01).
 
 ## Read first
 
-- [How to execute R2–R7 cards](../README.md#how-to-execute)
+- [How to execute R2–R8 cards](../README.md#how-to-execute)
 - [ADR-0050](../../adr/0050-runpod-training-and-device-tests.md)
 - RUN-01, DATA-01 and TOOL-01 in the
   [gate catalog](../../20-enforcement.md#203-gate-catalog), and
@@ -30,7 +30,7 @@ RUN-01).
 
 1. The pod image: the training repository at one commit with the pinned
    open-source (`LIC-01`-approved permissive OSI) LoRA/GGUF training
-   toolchain, `unpolar-inference`'s `ENG-R5-01` `linux-cuda` `decisions` CLI,
+   toolchain, `unpolar-inference`'s `ENG-R6-01` `linux-cuda` `decisions` CLI,
    and the CUDA libraries it needs (zero mandatory `basal` engine dependency
    per [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)),
    pushed to a registry the owner chooses. The protected

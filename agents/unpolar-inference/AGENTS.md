@@ -82,7 +82,7 @@ same device (MODEL-05), each with its measurement record.
   read its fixtures fails loudly; it never reports a configuration as passing.
 - No model weights enter git (HYG-01). Fixtures are synthetic, or tiny fixture
   models conforming to an admitted declarative decision contract (`basal`
-  format 2 in R1–R3; any admitted R4+ contract thereafter per ADR-0090).
+  format 2 in R1–R4; any admitted R5+ contract thereafter per ADR-0090).
 - Read only inputs that are `approved` in this repository's `licenses.yaml`
   (LIC-01, architecture section 14): the llama.cpp source and the vendored
   basal fixtures. The register is protected.

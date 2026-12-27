@@ -17,8 +17,8 @@ shaders and `@autoreleasepool`) wired into `FV-02`'s `BoundedArenaBackend`,
 persistent `ggml_threadpool_t` + Apple Silicon QoS/ISA controls, both
 `UnpolarEngine.xcframework` and Metal-free `UnpolarReference.xcframework`, and
 the R2 GitHub Actions Apple build + Linux portability check matrix (full
-`windows-cuda`/`linux-cuda` builds sit in R5
-[ENG-R5-01](ENG-R5-01-windows-and-linux-cuda-full-builds.md); the Qwen3.5
+`windows-cuda`/`linux-cuda` builds sit in R6
+[ENG-R6-01](ENG-R6-01-windows-and-linux-cuda-full-builds.md); the Qwen3.5
 hybrid forward graph and sliced `lm_head` sit in
 [ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md);
 [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
@@ -36,7 +36,7 @@ hybrid forward graph and sliced `lm_head` sit in
 - [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md),
   [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md), and
   [FV-02](FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md)
-- [ANE-01](ANE-01-coreml-ane-mlstate-backend.md) (R4 whole-model `ModelExecutor` slot)
+- [ANE-01](ANE-01-coreml-ane-mlstate-backend.md) (R5 whole-model `ModelExecutor` slot)
 - [Section 34.6 Gate G1](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine)
 
 ## Deliver
@@ -147,11 +147,11 @@ hybrid forward graph and sliced `lm_head` sit in
      Record initial `floor-mac` Metal `native_alloc_stability` bounded-delta
      calibration (iter `10..100..200` on one fixed worst-case prompt, feeding
      `FV-03`/`PERF-R2-02`/`ENG-05` and `formal/hardware-tcb.yaml`).
-   - `crates/backend-ggml-cuda`: deferred to **R5** card
-     [ENG-R5-01](ENG-R5-01-windows-and-linux-cuda-full-builds.md); the
+   - `crates/backend-ggml-cuda`: deferred to **R6** card
+     [ENG-R6-01](ENG-R6-01-windows-and-linux-cuda-full-builds.md); the
      `ModelExecutor` trait stays platform-agnostic.
    - Independent non-`ggml` extension slot (zero dependency on `crates/ggml-sys`
-     or host `BoundArena`): `crates/backend-coreml-ane` (delivered in R4 by
+     or host `BoundArena`): `crates/backend-coreml-ane` (delivered in R5 by
      `ANE-01`, implementing `unpolar_core::ModelExecutor` directly).
 3. Add the R2 GitHub Actions Apple build and Linux portability matrix driven
    by `cargo xtask` (per [`inference-ci.example.yml`](../../specs/inference-ci.example.yml),

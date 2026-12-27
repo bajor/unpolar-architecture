@@ -62,8 +62,8 @@ explicitly excluded.
      worst-case workload (`ADR-0057`). Produce an explicit **R3 optimization
      plan** for `R3-02` (engine backend/threading/model or no-dGPU tuning) and
      `R3-03` (extension + `unpolar-host` hot-path optimization) whenever
-     measured p95 approaches or exceeds `5 s`. Dedicated CUDA remains in R5
-     (`ENG-R5-01`).
+     measured p95 approaches or exceeds `5 s`. Dedicated CUDA remains in R6
+     (`ENG-R6-01`).
    - **Windows Authenticode digital signing & SmartScreen plan [user requirement, 2026-12-26 UTC]:**
      lock the Authenticode code-signing certificate/service (e.g. OV/EV or
      Trusted Signing) and signing pipeline (`signtool verify /pa`) for both

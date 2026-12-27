@@ -10,28 +10,28 @@ ADR-0087 and ADR-0088]** R1 is inference-only (`basal` defaults;
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). R2 ships the project's
 own Rust engine before the June 2027 talk (unblocked from `BYOM-01`,
 [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)). R4 is free
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)). R5 is free
 and open source and adds custom dense model import, including **non-basal**
 models passing [section 36](36-custom-model-verification-and-import.md), gated
-by the hard R4 blocker `BYOM-01`
+by the hard R5 blocker `BYOM-01`
 ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0082](adr/0082-dense-models-only-no-moe.md)).
-R5 adds full CUDA builds and the project's open model tuning on public datasets
-(8.8). R6 adds opt-in (`OFF` by default) local-only user pair collection, user
+R6 adds full CUDA builds and the project's open model tuning on public datasets
+(8.8). R7 adds opt-in (`OFF` by default) local-only user pair collection, user
 self-export, strictly local off-app AI pair-to-question labeling on pinned
 local open-weights models (`ATTR-01`), and strictly local off-app personal
 fine-tuning guarded by local multi-domain generalization & teacher verification
 (`MEAS-04`, zero external LLM APIs and zero pipeline uploads)
 ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-and R7 sketches an optional one-time paid (never subscription) automation of
-that exact same public R6 personalized training pipeline
+and R8 sketches an optional one-time paid (never subscription) automation of
+that exact same public R7 personalized training pipeline
 ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 No release has subscriptions, background developer data collection, CloudKit
 sync, or in-app training
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
-**Deferred, 2026-12-06; moved to R3, 2026-12-21 (ADR-0081), R4, 2026-12-24 (ADR-0084), and R5, 2026-12-26 (ADR-0089).**
-R1, R2, R3 and R4 train nothing; training and measurement wait for R5
+**Deferred, 2026-12-06; moved to R3, 2026-12-21 (ADR-0081), R4, 2026-12-24 (ADR-0084), R5, 2026-12-26 (ADR-0089), and R6, 2026-12-27 (ADR-0091).**
+R1, R2, R3, R4 and R5 train nothing; training and measurement wait for R6
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 The vocabulary trim of 8.10 that produces `pico-t` stays in R1, in the
 inference repository
@@ -55,27 +55,27 @@ annotations or factual verdicts.
 
 **[design choice]** R1 consumes prebuilt artifacts and owns their validation
 ([ADR-0034](adr/0034-inference-ships-in-r1.md));
-the production recipes below start in R5. The named candidates are not verified
+the production recipes below start in R6. The named candidates are not verified
 R1 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 8.1 Models and evidence limits
 
-**[user requirement, 2026-11-20; amended for R4 imports 2026-12-11 by ADR-0071, R2 engine decoupling 2026-12-26 by ADR-0090; design choice where marked]**
+**[user requirement, 2026-11-20; amended for R5 imports 2026-12-11 by ADR-0071, R2 engine decoupling 2026-12-26 by ADR-0090; design choice where marked]**
 In R1, project-shipped defaults use basal models (`REQ-BASAL-MODELS`,
 [ADR-0032](adr/0032-basal-runtime-prompts.md)); from R2 onward
 ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), `basal-omni-pico`
 and `pico-t` remain initial bundled defaults only, with zero runtime or build
-dependency on `basal` (`BasalRuntime` is removed in `ENG-05`). From R4 (after
+dependency on `basal` (`BasalRuntime` is removed in `ENG-05`). From R5 (after
 `BYOM-01`), user-imported models open to any dense architecture passing
 [section 36](36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`,
-[ADR-0082](adr/0082-dense-models-only-no-moe.md)), and from R5 project open
+[ADR-0082](adr/0082-dense-models-only-no-moe.md)), and from R6 project open
 training (`local-training`) trains any `LIC-01`-approved dense starting model
 with a pinned open-source (`LIC-01`-approved permissive OSI)
 LoRA/GGUF/calibration toolchain and measures through `unpolar-inference`'s own
 `decisions` CLI (`ADR-0090`).
 Macs run stock `basal-omni-pico` (`macos-decision`) as the initial bundled
 primary model. For any chosen `LIC-01`-approved dense starting model (whether
-`basal-omni-pico` or another R5+ starting model published as an additional or
+`basal-omni-pico` or another R6+ starting model published as an additional or
 replacement project choice per `ADR-0090`), only its Mac primary model is
 trained or fine-tuned, and its iPhone and iPad model (`ios-decision`, 8.10) is
 derived from that primary (`REQ-ONE-TRAINING`): `pico-t`, a vocabulary trim,
@@ -102,7 +102,7 @@ the weights and exported to GGUF
 ([SERVING.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/SERVING.md)).
 **[design choice]** unpolar follows that same workflow using its own pinned
 open-source (`LIC-01`-approved permissive OSI) LoRA/GGUF/calibration toolchain
-from R5 onward ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)):
+from R6 onward ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)):
 it fuses and exports every adapter before any device runs it, refits the
 temperatures on the exported GGUF served by `unpolar-inference`'s `decisions`
 CLI because the user's thresholds compare against these probabilities (8.3),
@@ -145,7 +145,7 @@ which names the questions the model was tuned on, and its measurement record
 (8.7), and says that results can be wrong
 (section 31.5). Training and calibration runs print accuracy figures of their
 own (historically noted for `basal-finetune`/`basal-calibrate` and equally
-true of the R5 open LoRA/calibration toolchain,
+true of the R6 open LoRA/calibration toolchain,
 [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)); the framework
 does not gate on them, because they are computed on the part that fits the
 temperatures and before the model is exported (8.8, 8.9).
@@ -199,7 +199,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, decision contract (`basal.json` format 2 for R1–R4 project defaults; generalized declarative contract of [section 36](36-custom-model-verification-and-import.md) for R4+ BYOM imports and R5+ project releases per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), manifest, digests and provenance (Ed25519 signature for project releases under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
+| Right profile, decision contract (`basal.json` format 2 for R1–R5 project defaults; generalized declarative contract of [section 36](36-custom-model-verification-and-import.md) for R5+ BYOM imports and R6+ project releases per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), manifest, digests and provenance (Ed25519 signature for project releases under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |
@@ -240,9 +240,9 @@ Four rules belong here:
 4. When the chosen model is unavailable, inference is explicitly
    unavailable and nothing is dimmed.
 
-Across R1–R6 a model reaches a device only as one release file that the user
+Across R1–R7 a model reaches a device only as one release file that the user
 imports (file picker, AirDrop or iCloud Drive in the file picker) and the app
-downloads no model; in R7 an explicitly purchased, per-run-consented one-time
+downloads no model; in R8 an explicitly purchased, per-run-consented one-time
 automated training run may additionally retrieve its personalized bundle
 directly into `ModelArtifactSource`
 (REQ-MODEL-CHOICE,
@@ -257,8 +257,8 @@ standalone `local-training` framework need no account or payment
 ## 8.7 Model release record
 
 Record the model GGUF, tokenizer, chat template, calibration file and runtime
-digests, the base lineage (basal base register for R1–R4 project defaults;
-dense provenance for R4+ user imports and R5+ project releases per `ADR-0090`,
+digests, the base lineage (basal base register for R1–R5 project defaults;
+dense provenance for R5+ user imports and R6+ project releases per `ADR-0090`,
 plus any fused adapter), tuned questions (with example counts), recipe and
 seed, dataset revisions and digests, license approvals, device evidence,
 signing trust, rollback target and override behavior.
@@ -305,7 +305,7 @@ section was "Personal training from clustered marks";
 replaced it, and earlier records that link here describe that withdrawn
 design.
 
-**[user requirement, 2026-12-21; design choice where marked]** From R5 the
+**[user requirement, 2026-12-21; design choice where marked]** From R6 the
 project tunes basal starting models on openly licensed public datasets with
 the public framework of 8.11 and publishes every release with what is needed
 to repeat it (REQ-OPEN-TRAINING, OPEN-01, track D,
@@ -720,7 +720,7 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
 - **A trim preserves answers only where the pieces survive, and tokenizer choice per language drives character capacity and prefill cost [measured, M-2026-11-24 and M-2026-12-09].** The arithmetic is exact, and the segmentation is not. At a 40,000-token cut-off no realistic prompt tokenizes identically: none of ten Polish and none of ten English fixtures, because Polish needs 1.39 to 1.45 times more tokens and English 1.027 times (`1.47x` on the 1,200-char Polish post, derived from `M-2026-12-09` table 2.2: `551` `pico-t` vs `374` `pico` tokens). On those prompts calibrated probabilities move by up to 0.320 (Polish) and 0.384 (English), so the derived model answers filters differently from its primary. Higher token inflation also consumes more of `n_ctx` per character (`901/1,024` tokens for a 1,200-char PL post + 5-answer filter vs `452/1,024` EN in `M-2026-12-09`) and lengthens state prefill (`142` tokens = `279 ms` vs `762` tokens = `1,318 ms` in `M-2026-11-24`; **[assumption]** roughly proportional at `551` tokens, unmeasured separately). A 100,000-token trim cuts Polish inflation to 1.16x but exceeds the caps ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)).
 - **Calibration of a trim (ADR-0064).** In R1 (`No corpus`, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)),
   stock `pico-t` ships with its primary's stock temperatures (no refit corpus
-  in R1; `ADR-0060` help omits refit-calibration claims). From R5, trained
+  in R1; `ADR-0060` help omits refit-calibration claims). From R6, trained
   `pico-t` refits its calibration file on its own GGUF and records its digest.
   MODEL-05 keeps exact-pieces correctness and reports corpus divergence
   ([section 20](20-enforcement.md#203-gate-catalog)); owner sets acceptable
@@ -805,7 +805,7 @@ Rules:
    (REQ-USER-MODELS).** In distillation terms the primary is the *teacher* and
    a derived model is its *student*. The user chooses the Mac model and the
    iPhone and iPad model separately. Any admitted dense model (`basal`-derived
-   in R1–R3; any compliant dense model from R4+ per `ADR-0082`/`ADR-0090`) is
+   in R1–R3; any compliant dense model from R5+ per `ADR-0082`/`ADR-0090`) is
    allowed if it passes the app-owned device checks (8.5, MODEL-03), also
    exposed through `decisions check`. A user's iPhone and iPad model need not
    be derived from their Mac model. The project's iPhone and iPad models are
@@ -819,7 +819,7 @@ Rules:
      and iPad model, or both. The manifest lists every file with its SHA-256
      and size, each model's tuple hash (model GGUF, tokenizer, chat
      template, calibration file and runtime), the base lineage (basal register
-     for R1–R4 project defaults; dense provenance for R4+ user imports and R5+
+     for R1–R5 project defaults; dense provenance for R5+ user imports and R6+
      project releases per `ADR-0090`), and the tuned questions. Each model states its `derivation`: `none` for an
      admitted published base or fused Mac model, `trim` or `student` for a
      derived one, which also records `derived_from` (its teacher's tuple hash)
@@ -847,14 +847,14 @@ Rules:
      metadata stays on the device and never syncs (REQ-CONFIG-SYNC,
      [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
    - *When.* R1 ships with prebuilt defaults, R2 replaces `llama.cpp` with the
-     project's own Rust engine, R4 opens compatible dense import, choice and
-     rollback to everyone, and R5 adds the project's tuned releases ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
+     project's own Rust engine, R5 opens compatible dense import, choice and
+     rollback to everyone, and R6 adds the project's tuned releases ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 7. **Cost.** With `pico-t` the iOS side of a tuned model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
    conversion of minutes]**. Order-of-magnitude reference: LoRA training on a
    0.8B model (as benchmarked by `basal-finetune` on pico on a Mac) uses about
    4 GB of unified memory **[verified, FINETUNE.md]**; time for a given corpus
-   size under the open R5 LoRA toolchain ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md))
+   size under the open R6 LoRA toolchain ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md))
    is unmeasured until `L0-06`. A student distillation is dominated by step 3.
    In the historical `basal-serve --mode gguf` estimate (decoding each prompt
    from its first token, [research 2026-11-20, 3.4](research/2026-11-20-basal-on-apple-devices.md#34-what-can-run-the-runtime-contract)),
@@ -867,7 +867,7 @@ Rules:
 8. **Legacy Premium history withdrawn** by
    [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
    subscription Premium and cloud-hosted model history do not exist. A device
-   keeps the releases the user imported (including any R6 DIY or R7 one-time
+   keeps the releases the user imported (including any R7 DIY or R8 one-time
    paid personalized model imported through `ModelArtifactSource`,
    [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
    and can activate any of them locally (rule 6).
@@ -895,9 +895,9 @@ external `basal` CLI tools: it trains any `LIC-01`-approved dense starting
 model using a pinned open-source (`LIC-01`-approved permissive OSI)
 LoRA/GGUF/calibration toolchain and evaluates exported GGUFs through
 `unpolar-inference`'s own `decisions` CLI (`macos-decision` on macOS, `R3-02`
-`linux-decision` / `ENG-R5-01` `linux-cuda` CLI on Linux). The
+`linux-decision` / `ENG-R6-01` `linux-cuda` CLI on Linux). The
 project builds its releases with it, so there is one pipeline and it
-is public. The framework starts in R5
+is public. The framework starts in R6
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap),
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 The app provides no training guide or launcher. R1's vocabulary trim and its
@@ -966,22 +966,22 @@ Rules:
    by `check`, and is responsible for what they train on.
 6. **In the app [user requirement, 2026-11-14; amended by ADR-0081, ADR-0086, ADR-0087 and ADR-0088].**
    The app never bundles a training runtime or local training dependency
-   (`FREE-01`, `REL-01`). In R1–R5 the app provides no data export; from R4
+   (`FREE-01`, `REL-01`). In R1–R6 the app provides no data export; from R5
    (`BYOM-07`, `D-03`, [ADR-0086](adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md))
    it may copy a static local AI prompt pointing to the public repository
-   guides (`URL-01`); in R6 (`R6-04`,
+   guides (`URL-01`); in R7 (`R7-04`,
    [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
    the user-only Data Collection UI adds local self-export of opted-in pairs
-   plus a local AI prompt pointing to the R6 `unpolar-post-training` guide;
-   and in R7 (sketch, `R7-04`,
+   plus a local AI prompt pointing to the R7 `unpolar-post-training` guide;
+   and in R8 (sketch, `R8-04`,
    [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
    the Data Collection UI optionally offers a one-time paid (never
-   subscription) automation that submits the previewed R6 export bundle (after
+   subscription) automation that submits the previewed R7 export bundle (after
    explicit per-run consent) to an external ephemeral worker running the exact
-   same public `unpolar-post-training` R6 pipeline (`R7-02`, `PAID-01`,
+   same public `unpolar-post-training` R7 pipeline (`R8-02`, `PAID-01`,
    `EPH-01`). The training repository's public `README.md` and guides (item 7
-   and `R6-07`) remain the authoritative home for training instructions
-   (`scrub`, `train`, `derive`, `measure`, `check`, `package`, and R6/R7
+   and `R7-07`) remain the authoritative home for training instructions
+   (`scrub`, `train`, `derive`, `measure`, `check`, `package`, and R7/R8
    `attribute` / `measure-generalization` / `finetune-user`), stating that a
    trained model is released or packaged only when measurement shows it is no
    worse than the original.

@@ -3,9 +3,9 @@ type: Issue
 id: "BYOM-02"
 trail: BYOM
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065a", "R3-05"]
+depends_on: ["BYOM-01", "ENG-03", "ENG-05", "065a", "R4-08"]
 status: Deferred
-release: R4
+release: R5
 ---
 # BYOM-02. Generalized non-basal decision contract, static validator and `decisions qualify` CLI
 
@@ -49,7 +49,7 @@ and [ENG-03](ENG-03-independent-tokenizer-and-deterministic-checks.md).
    `contract/declarative-v2/` (keyed by `(decision_contract,
    canonical_vocab_sha256, render_config_sha256)` per
    [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key))
-   consumed by R4+ `DEC-02` and R5+ `TOOL-01` train/serve prompt-parity checks
+   consumed by R5+ `DEC-02` and R6+ `TOOL-01` train/serve prompt-parity checks
    ([ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)).
 2. Implement `StaticAdmissionValidator` in `unpolar-admission` (exposed through
    `DecisionKit`) checking all static criteria without allocating model weights:

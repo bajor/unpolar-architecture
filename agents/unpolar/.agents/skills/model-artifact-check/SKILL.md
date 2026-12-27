@@ -1,6 +1,6 @@
 ---
 name: model-artifact-check
-description: Use when a model artifact becomes a bundled default or a release candidate of this app - the macos-decision GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a calibration file or a model manifest. Runs the pinned decisions check of github.com/bajor/unpolar-inference through this repository's make targets to validate size caps, the admitted decision contract and lineage (basal in R1-R3; generalized dense declarative contracts from R4+ per ADR-0090), conformance (basal engine in R1; frozen contract/ goldens in unpolar-core from R2+) and numerical validity, then licenses and the load-time memory charge, before the artifact can ship.
+description: Use when a model artifact becomes a bundled default or a release candidate of this app - the macos-decision GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a calibration file or a model manifest. Runs the pinned decisions check of github.com/bajor/unpolar-inference through this repository's make targets to validate size caps, the admitted decision contract and lineage (basal in R1-R3; generalized dense declarative contracts from R5+ per ADR-0090), conformance (basal engine in R1; frozen contract/ goldens in unpolar-core from R2+) and numerical validity, then licenses and the load-time memory charge, before the artifact can ship.
 ---
 
 # model-artifact-check (draft)
@@ -17,16 +17,16 @@ never reimplement it.
 
 ## Export rules
 
-1. **Through R4 (project bundled defaults):** every bundled default is a basal
+1. **Through R5 (project bundled defaults):** every bundled default is a basal
    model directory with GGUF weights, `basal.json` with `"prompt": 2`,
    tokenizer, chat template, and a calibration file of format 2 that states its
-   option orders (R1–R4 train no project adapters; any optional upstream
+   option orders (R1–R5 train no project adapters; any optional upstream
    `basal`-format adapter is fused with `basal-fuse-adapter` and exported with
    `basal-export-gguf`, and lineage ends at a base in the basal register,
-   REQ-BASAL-MODELS). **From R4 (user imports, `BYOM-02`) / R5 (project
+   REQ-BASAL-MODELS). **From R5 (user imports, `BYOM-02`) / R6 (project
    releases/defaults) onward (ADR-0090):** any admitted dense model conforming
    to a `BYOM-01`-approved declarative decision contract (`basal-format-2` or
-   `declarative-v2`) is accepted, and R5+ adapters are merged and exported by
+   `declarative-v2`) is accepted, and R6+ adapters are merged and exported by
    `local-training` without requiring `basal-*` CLI tools; no adapter ever
    ships unfused.
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
@@ -38,7 +38,7 @@ never reimplement it.
    `Q4_K_M` (or `Q5_K_M`/`Q8_0` comparison variants) produced in
    `github.com/bajor/unpolar-post-training` and verified by `decisions check`
    from `github.com/bajor/unpolar-inference` (`071e`), against the pinned import
-   contract (from R5, `local-training derive` in
+   contract (from R6, `local-training derive` in
    `github.com/bajor/unpolar-post-training` derives iOS variants from trained
    Mac primaries, ADR-0081, ADR-0084). It applies the deterministic,
    corpus-free, BPE-merge-closed Polish + English balanced trim (section 8.10):
@@ -58,9 +58,9 @@ never reimplement it.
    cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
    `ios-decision`, the parent's architecture), DEC-02 (the admitted decision
    contract — `basal` format 2 in R1–R3 or `BYOM-01` declarative contract from
-   R4+ — and no baked task), BUDGET-03 (every budget number cites a
+   R5+ — and no baked task), BUDGET-03 (every budget number cites a
    measurement), LIC-01 (every input approved in `licenses.yaml`), and —
-   starting in R5 for trained models (`ADR-0055`, `ADR-0081`, `ADR-0084`,
+   starting in R6 for trained models (`ADR-0055`, `ADR-0081`, `ADR-0084`,
    `ADR-0090`) — MEAS-01 (a model with a fused adapter, or derived from one,
    lists a `noWorse` measurement record) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
@@ -69,7 +69,7 @@ never reimplement it.
    against the shipped reference of the base model (or, for a fused or trimmed
    model, against a reference made by `basal-selfcheck --make-reference` from
    `basal-serve` on that model's own files). **From R2 (`ENG-05`) onward
-   (ADR-0090)**, `unpolar-core`'s `BasalFormat2` adapter (and from R4+ any
+   (ADR-0090)**, `unpolar-core`'s `BasalFormat2` adapter (and from R5+ any
    `BYOM-01`-admitted declarative adapter) is verified strictly against frozen
    golden fixtures in `contract/` with zero `BasalRuntime` or live `basal`
    Python dependency (`basal-selfcheck` is optional and applies only when

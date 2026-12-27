@@ -329,7 +329,7 @@ Layer counts are derived dynamically from `AdmittedModel` GGUF metadata
 (`block_count` and `full_attention_interval`, requiring
 `full_attention_interval >= 2 && block_count >= full_attention_interval &&
 block_count % full_attention_interval == 0` and agreeing with optional
-`qwen35.attention.recurrent_layers`, so larger Qwen3.5 variants in R4 work
+`qwen35.attention.recurrent_layers`, so larger Qwen3.5 variants in R5 work
 without changing the formula; for R2 `pico`/`pico-t`, `24 / 4 = 6` GQA and
 `18` GDN). **Unified KV rule:** GQA prefix KV entries `[0..P)` are strictly
 read-only during question evaluation (`QuestionGraph` writes `[P..P+Q)` and

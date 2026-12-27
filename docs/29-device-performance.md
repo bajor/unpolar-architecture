@@ -108,9 +108,9 @@ that owns its value; the product reads the inference file at the tag it pins.
 Inference budgets and model checks are due before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md),
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-[scope](20-enforcement.md#203-gate-catalog)). R1–R5 have no collection budgets, and no release has an on-device redactor
+[scope](20-enforcement.md#203-gate-catalog)). R1–R6 have no collection budgets, and no release has an on-device redactor
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
-R6 opt-in local pair storage bounds are sized in `R6-01`,
+R7 opt-in local pair storage bounds are sized in `R7-01`,
 [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)), and no standalone tokenizer runs beside the engine
 ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
 
@@ -331,8 +331,8 @@ the devices' identities stay in the table above.
 | `run` | Meaning | Example |
 |---|---|---|
 | `required` | Owned device; a run must exist for each declared language, and a regression, config-limit breach, missing run or missing baseline fails PERF-13 | `ios-decision` (`en`, `pl`) on `floor-mobile` (floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md)), `macos-decision` and `macos-cpu-ref` (`en`, `pl`) on `floor-mac` |
-| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod (R5 `ENG-R5-01`, [ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)) |
-| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda` (R5 `ENG-R5-01`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); any Android profile added later |
+| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod (R6 `ENG-R6-01`, [ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)) |
+| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda` (R6 `ENG-R6-01`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); any Android profile added later |
 
 Each `(configuration × language)` row is compared only with its own baseline,
 under its profile's standalone caps and `n_ctx` / `min_post_token_allowance`
@@ -530,9 +530,9 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
 2. Run shipped R1 workload cases: app launch/idle, extension-inert behavior,
    bridge, scrolling, settings, filter editing and inference cases as delivered
-   (R1–R5 have no collection or retained-data UI cases,
+   (R1–R6 have no collection or retained-data UI cases,
    [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
-   R6 opt-in local pair UI is bounded in `R6-01`/`R6-03`,
+   R7 opt-in local pair UI is bounded in `R7-01`/`R7-03`,
    [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
    Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
    energy and thermal behavior where applicable. Do not infer energy from simulator

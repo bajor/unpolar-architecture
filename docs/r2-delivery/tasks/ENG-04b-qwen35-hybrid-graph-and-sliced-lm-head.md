@@ -75,7 +75,7 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      per-profile `allow_system_prefix_slot: bool` [default `false`; `true` on
      `macos-decision`, `false` on `ios-decision` and `macos-cpu-ref`, and
      opt-in for R3 desktop profiles in `engine-build-config.yaml`];
-     and `SingleSlotKvTruncate` for pure-attention R4 BYOM models). On Metal
+     and `SingleSlotKvTruncate` for pure-attention R5 BYOM models). On Metal
      (`macos-decision`), mandate **`ggml_backend_synchronize` BEFORE
      `ggml_backend_tensor_copy`** (or `ggml_backend_tensor_copy_async` on the
      same queue) for `seq0 -> seq1` copies so in-flight GPU prefill writes

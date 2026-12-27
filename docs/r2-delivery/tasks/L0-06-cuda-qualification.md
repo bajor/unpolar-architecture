@@ -4,11 +4,11 @@ trail: L0
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["L0-04", "L0-05"]
 status: Deferred
-release: R5
+release: R6
 ---
 # L0-06. Qualify training on a pod against the Mac
 
-**Moved to R5, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4.
+**Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 
 **[design choice; amended by [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)]**
 Before any training result depends on a rented CUDA pod, the same run of
@@ -19,7 +19,7 @@ difference goes to the owner
 
 ## Read first
 
-- [How to execute R2–R7 cards](../README.md#how-to-execute)
+- [How to execute R2–R8 cards](../README.md#how-to-execute)
 - [ADR-0050](../../adr/0050-runpod-training-and-device-tests.md), consequences
   2 and 3, and [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)
 - The "Rented GPUs for the project's runs" row of
@@ -36,7 +36,7 @@ difference goes to the owner
    price; the held-out loss reported by `train`; and the calibrated hide
    probabilities of both GGUFs on the same fixture prompts, served by
    `unpolar-inference`'s pinned `decisions` CLI (`macos-decision` on Mac,
-   `ENG-R5-01` `linux-cuda` CLI on the pod), with the largest absolute
+   `ENG-R6-01` `linux-cuda` CLI on the pod), with the largest absolute
    difference and its distribution.
 3. A measurement page in the product repository's
    `docs/architecture/measurements/` with the commands, versions, image

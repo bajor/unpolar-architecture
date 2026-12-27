@@ -73,7 +73,7 @@ modularity_policy:
   dev_check_command: "cargo xtask dev-check --module <crate>"  # < 30 s per-module unit + unpolar-testkit contract + Miri + micro-bench + MOD-01
   enforce_independent_crate_compilation: true
   forbid_spi_reexports: true  # backend-ggml-* and unpolar-ggml-runtime must never `pub use unpolar_ggml_spi::*` (unpolar-ffi uses closed enum dispatch, never dyn GgmlBackendProvider)
-  r4_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R4 for BYOM
+  r4_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R5 for BYOM
   dev_only_crates: [unpolar-testkit]  # shared contract suites; forbidden in all production [dependencies] and forbidden as dev-dep of unpolar-core (avoids Cargo duplicate-crate cycle)
   dev_only_crate_dependencies:
     unpolar-testkit:
@@ -228,7 +228,7 @@ profiles:
           options: { blas: apple-accelerate }  # required_links Accelerate + required_symbols ggml_backend_blas_init apply iff options.blas == apple-accelerate (O07-safe)
       optional_adapters:
         - name: backend-coreml-ane
-          activation_release: R4
+          activation_release: R5
       required_links:
         - Accelerate
       required_symbols:
@@ -249,7 +249,7 @@ profiles:
         - ggml_backend_metal_
     tokenizers:
       engines:
-        - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R4/R5 (ADR-0084)
+        - tok-bpe-bytelevel  # R2 implements tok-bpe-bytelevel only; tok-unigram-spm and tok-wordpiece defer to R5/R6 (ADR-0084)
       deferred_engines:
         - tok-unigram-spm
         - tok-wordpiece
@@ -261,7 +261,7 @@ profiles:
         - name: basal-format-2
           activation_release: R2
         - name: declarative-v2
-          activation_release: R4
+          activation_release: R5
       single_sequence_decode: true
       allow_system_prefix_slot: false  # fail-closed default: ios-decision rejects SystemPrefix3Slot (PlanReject::SystemPrefixSlotNotAllowed)
     pinned_default_model_check:
@@ -309,7 +309,7 @@ profiles:
           options: { blas: apple-accelerate }
       optional_adapters:
         - name: backend-coreml-ane
-          activation_release: R4
+          activation_release: R5
       required_links:
         - Accelerate
         - Metal
@@ -339,7 +339,7 @@ profiles:
         - name: basal-format-2
           activation_release: R2
         - name: declarative-v2
-          activation_release: R4
+          activation_release: R5
       single_sequence_decode: true
       allow_system_prefix_slot: true  # macos-decision permits optional SystemPrefix3Slot (37-token system prefix, section 34.5 lead 7)
     pinned_default_model_check:
@@ -402,14 +402,14 @@ profiles:
         - name: basal-format-2
           activation_release: R2
         - name: declarative-v2
-          activation_release: R4
+          activation_release: R5
       single_sequence_decode: true
       allow_system_prefix_slot: false
 
-  # Full Windows/Linux CUDA builds and CI CUDA runners move to R5 (card ENG-R5-01, ADR-0084).
+  # Full Windows/Linux CUDA builds and CI CUDA runners move to R6 (card ENG-R6-01, ADR-0084).
   # In R2 (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`.
   windows-cuda:
-    activation_release: R5  # ENG-R5-01 (ADR-0084)
+    activation_release: R6  # ENG-R6-01 (ADR-0084)
     target_triples:
       - x86_64-pc-windows-msvc
     ci_runner: windows-latest
@@ -459,12 +459,12 @@ profiles:
         - name: basal-format-2
           activation_release: R2
         - name: declarative-v2
-          activation_release: R4
+          activation_release: R5
       single_sequence_decode: true
-      allow_system_prefix_slot: false  # fail-closed default until R5 ENG-R5-01 measures and explicitly opts in
+      allow_system_prefix_slot: false  # fail-closed default until R6 ENG-R6-01 measures and explicitly opts in
 
   linux-cuda:
-    activation_release: R5  # ENG-R5-01 (ADR-0084)
+    activation_release: R6  # ENG-R6-01 (ADR-0084)
     target_triples:
       - x86_64-unknown-linux-gnu
     ci_runner: ubuntu-latest
@@ -513,6 +513,6 @@ profiles:
         - name: basal-format-2
           activation_release: R2
         - name: declarative-v2
-          activation_release: R4
+          activation_release: R5
       single_sequence_decode: true
-      allow_system_prefix_slot: false  # fail-closed default until R5 ENG-R5-01 measures and explicitly opts in
+      allow_system_prefix_slot: false  # fail-closed default until R6 ENG-R6-01 measures and explicitly opts in

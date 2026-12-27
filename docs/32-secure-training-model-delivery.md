@@ -5,19 +5,19 @@ status: Proposed
 # 32. Secure training transfer and Apple model delivery
 
 **[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
-Across **R1–R6** the app makes no network request for a dataset or a model:
-R1–R5 export nothing, R6 supports user-only local self-export to a user-chosen
+Across **R1–R7** the app makes no network request for a dataset or a model:
+R1–R6 export nothing, R7 supports user-only local self-export to a user-chosen
 destination (`LCOL-01`), and a release file reaches the app only when the user
 imports it ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
 [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-In **R7 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-gated by `R7-01`), an optional one-time paid (never subscription) automated
+In **R8 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R8-01`), an optional one-time paid (never subscription) automated
 personalized-training run may upload a previewed `r6-local-export.schema.json`
 bundle after fresh per-run GDPR Art. 9 consent over TLS 1.3 and retrieve the
 resulting qualified dense model bundle into `ModelArtifactSource` with
 immediate zero-retention purge (`PAID-01`, `EPH-01`). R1 has no import path;
 R2 is engine-first before the June 2027 talk, and custom model import ships in
-R4 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
+R5 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
@@ -27,10 +27,10 @@ R4 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
 and installation protocol for REQ-MODEL-ATOMIC and REQ-USER-MODELS. It
 refines the [contracts](07-module-catalog-contracts.md), not the
 [product intent](02-product-business-architecture.md#20-product-intent-and-user-control).
-From R4 (after `BYOM-01`), the public host (`github.com/bajor/unpolar`,
+From R5 (after `BYOM-01`), the public host (`github.com/bajor/unpolar`,
 Apache-2.0) owns model import (`model-management`, including non-basal dense
 models per [section 36](36-custom-model-verification-and-import.md));
-from R5, `local-training` in `github.com/bajor/unpolar-post-training`
+from R6, `local-training` in `github.com/bajor/unpolar-post-training`
 (canonically renamed from `unpolar-training`,
 [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
 trains,
@@ -45,18 +45,18 @@ These later decisions take precedence where they meet this section:
 
 - measurement of every trained model against its original before release
   ([ADR-0047](adr/0047-measured-training-and-premium-model-history.md));
-- through R4, only basal decision models in GGUF for project bundled defaults
-  ([ADR-0032](adr/0032-basal-runtime-prompts.md)); from R4 (user imports) and
-  R5 (project releases/defaults) onward, any admitted dense model conforming to
+- through R5, only basal decision models in GGUF for project bundled defaults
+  ([ADR-0032](adr/0032-basal-runtime-prompts.md)); from R5 (user imports) and
+  R6 (project releases/defaults) onward, any admitted dense model conforming to
   an admitted declarative decision contract
   ([ADR-0082](adr/0082-dense-models-only-no-moe.md),
   [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), asked at run
   time, with no category head or request budget, and trained project models
   fused from adapters with refit calibration;
 - zero subscriptions, zero background collection, and zero in-app training in
-  any release; R1–R6 have zero paid/upload code, R6 adds local-only opt-in
+  any release; R1–R7 have zero paid/upload code, R7 adds local-only opt-in
   pair collection & user self-export ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-  and R7 sketches optional one-time paid automation of the exact same R6
+  and R8 sketches optional one-time paid automation of the exact same R7
   pipeline ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
   [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
@@ -83,13 +83,13 @@ These constraints support review; Apple's documentation does not preapprove the 
 
 ## 32.2 Consent, transport and storage
 
-Withdrawn for R1–R6 by
+Withdrawn for R1–R7 by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-across R1–R6 the app uploads and downloads nothing, so it holds no transfer
-grant, endpoint credential or provider session (R6 local self-export writes
+across R1–R7 the app uploads and downloads nothing, so it holds no transfer
+grant, endpoint credential or provider session (R7 local self-export writes
 only to a user-chosen destination via file picker/share sheet, `LCOL-01`).
-In **R7 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-gated by `R7-01`), an optional one-time paid run transmits the previewed
+In **R8 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
+gated by `R8-01`), an optional one-time paid run transmits the previewed
 `r6-local-export.schema.json` bundle strictly after fresh per-run GDPR Art. 9
 transfer consent over TLS 1.3 with SHA-256 verification to an isolated
 ephemeral worker and purges all uploaded and intermediate data immediately
@@ -102,10 +102,10 @@ like every sensitive store
 Legacy v1 subscription provider protocol is withdrawn by
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
 the [wire schema](specs/secure-delivery.schema.json) keeps only the release
-definitions of [section 32.4](#324-signed-release-and-trust). R6's local
-self-export schema (`r6-local-export.schema.json`) is defined in `R6-01`, and
-R7's ephemeral one-time job/upload envelope (`r7-training-job.schema.json`) is
-defined in `R7-01` ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+definitions of [section 32.4](#324-signed-release-and-trust). R7's local
+self-export schema (`r6-local-export.schema.json`) is defined in `R7-01`, and
+R8's ephemeral one-time job/upload envelope (`r7-training-job.schema.json`) is
+defined in `R8-01` ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 
 ## 32.4 Signed release and trust
 
@@ -144,14 +144,14 @@ instead of promising immediate recall.
 
 **What the manifest binds.** The schema binds all blobs, the admitted
 declarative decision contract (in R1–R3, `basal.json` format 2, tokenizer,
-chat template and calibration file; from R4 `BYOM-02` onward, any
+chat template and calibration file; from R5 `BYOM-02` onward, any
 `BYOM-01`-approved declarative decision contract such as `declarative-v2` per
 [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md),
 [section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models)),
 runtime envelopes, the tuned questions (`trained_filters`), provenance,
-licenses, the base/starting-model lineage (basal base register for R1–R4
-project bundled defaults; generalized dense provenance lineage from R4 for
-user imports and R5 for project releases/defaults per `ADR-0090`) and
+licenses, the base/starting-model lineage (basal base register for R1–R5
+project bundled defaults; generalized dense provenance lineage from R5 for
+user imports and R6 for project releases/defaults per `ADR-0090`) and
 Mac/derived lineage, and, for a model the pipeline trained, its measurement record. A profile's known app-side
 input/output contract and runtime envelope must match, not be redefined by the
 imported file. Canonical SHA-256 definitions (`RFC 8785` canonical JSON, UTF-8):
@@ -174,7 +174,7 @@ unpacking or invoking a parser. Reject absolute/traversing/duplicate paths,
 links, nested archives, unexpected files, over-expansion and unsupported
 operators. Models are complete GGUF files, with any adapter fused in before
 export, read only by the bundled pinned runtime; the model directory's
-declarative metadata files (e.g., `basal.json` or R4+ declarative contract
+declarative metadata files (e.g., `basal.json` or R5+ declarative contract
 manifest, Jinja template, and tokenizer files) are bounded JSON, Jinja and
 tokenizer files, never executed beyond the runtime's own template rendering.
 
@@ -214,7 +214,7 @@ lowers that high-water mark. An older project release the user imports
 again is accepted the same way: only as the user's explicit choice of that
 release digest, never as an update, and without lowering the mark.
 
-**Artifact pipeline.** In R4 (`MODEL-06`), `tools/repo fetch-artifact --release-url
+**Artifact pipeline.** In R5 (`MODEL-06`), `tools/repo fetch-artifact --release-url
 URL --release-sha256 DIGEST --trust-scope project --profile PROFILE --out
 DIRECTORY` implements this section's Ed25519 signature verification before
 exposing candidate files to later tools; it runs in the repository's
@@ -293,18 +293,18 @@ the boundary between bundled model assets and app updates:
   ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
   [ADR-0064](adr/0064-architecture-review-hardening.md),
   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-- **R4–R6 additions:** review notes showing model import, switch and rollback,
+- **R5–R7 additions:** review notes showing model import, switch and rollback,
   that the app downloads no model and collects zero developer data
   (`Data Not Collected`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
   [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-  and (R6) opt-in local-only pair collection and user self-export.
-- **R7 (sketch) additions:** review notes covering the optional one-time paid
+  and (R7) opt-in local-only pair collection and user self-export.
+- **R8 (sketch) additions:** review notes covering the optional one-time paid
   (never subscription) automated training run (`PAID-01`), per-run GDPR Art. 9
-  transfer consent and zero-retention purge (`EPH-01`), updated R7 App Privacy
+  transfer consent and zero-retention purge (`EPH-01`), updated R8 App Privacy
   answers, and App Review 3.1.1 / 5.1.1 compliance (`r7-release-assessment.yaml`,
   [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
   Submission approval belongs to the app release, not each imported model.
-  Every import (including R7 delivered personalized models) passes the same
+  Every import (including R8 delivered personalized models) passes the same
   local security and compatibility gates without an account.
 
 **Acceptance:** a seeded untrusted or tampered artifact, replay, interrupted install and stale-generation presentation

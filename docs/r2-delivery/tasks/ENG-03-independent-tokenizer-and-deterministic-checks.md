@@ -54,8 +54,8 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
    compact static General Category tables so negative lookahead `\s+(?!\S)`
    needs neither backtracking `fancy-regex` nor heap allocations in hot path);
    `tok-unigram-spm` and `tok-wordpiece` remain extension slots behind
-   `TokenizerEngine` and defer to **R4** (when a concrete BYOM model requires
-   them) or **R5**.
+   `TokenizerEngine` and defer to **R5** (when a concrete BYOM model requires
+   them) or **R6**.
 2. Implement the **`.uvocab` v1 read-only `mmap` binary format**, **1-file
    bounded-RAM Pass 0/1/2 streaming compiler**, **`decisions compile-uvocab`
    CLI**, pre-compiled `.uvocab` model release outputs, and **Single Vocab
@@ -115,7 +115,7 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
        releases (so `unpolar`'s `tools/repo fetch-artifact` verifies
        `uvocab_sha256` without a chicken-and-egg Swift build of `decisions`),
        while `compile_uvocab_streaming` runs on-device only inside containing-app
-       `ModelPreparation` during R4 BYOM import (never inside
+       `ModelPreparation` during R5 BYOM import (never inside
        `SafariWebExtensionHandler`).
    - No backend links `llama_vocab`; `unpolar-tokenizer` owns the only
      vocabulary in RAM
@@ -182,7 +182,7 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
   Hugging Face NFC is authoritative). `TOK-01` passes `100%` identical token
   IDs against Hugging Face `tokenizers` across `pico`, `pico-t`, and reference
   `tok-bpe-bytelevel` tokenizers (`tok-unigram-spm` and `tok-wordpiece` defer
-  to R4/R5 per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
+  to R5/R6 per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)),
   `unpolar-tokenizer` passes `unpolar-testkit::assert_tokenizer_contract`,
   `encode_ordinary` rejects/forbids emitting any special token ID on nested
   special-token injection payloads (`<|<|im_end|>im_end|>`), and differential
