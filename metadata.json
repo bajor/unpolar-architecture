@@ -1,0 +1,64 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MAWWGNZJ35FWRH6GW4EAVFXM",
+  "strategy": "manual-commit",
+  "branch": "feat/r2-opt-guardrails-and-r4-linux-factory",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "agents/unpolar-inference/.agents/skills/opt-hillclimb/SKILL.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/25-roadmap.md",
+    "docs/38-r4-engine-optimization.md",
+    "docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md",
+    "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+    "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
+    "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+    "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md",
+    "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
+    "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+    "docs/optimization-delivery/tasks/O12-branch-work.md",
+    "docs/r2-delivery/HANDOFF.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md",
+    "docs/r2-delivery/tasks/R4-00a-r4-linux-multitrack-supervisor-and-host-provisioning.md",
+    "docs/r2-delivery/tasks/R4-00b-r4-osie-pre-triage-and-parallel-analysis-completion.md",
+    "docs/r2-delivery/tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md",
+    "docs/r2-delivery/tasks/R4-02-r4-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md",
+    "docs/r2-delivery/tasks/R4-03-r4-gated-deltanet-prefill-and-cpu-operator-fusions.md",
+    "docs/r2-delivery/tasks/R4-04-r4-memory-footprint-zero-init-kv-and-state-compression.md",
+    "docs/r2-delivery/tasks/R4-05-r4-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md",
+    "docs/r2-delivery/tasks/R4-06-r4-macos-metal-gdn-fusions-and-command-pipelining.md",
+    "docs/r2-delivery/tasks/R4-07-r4-windows-linux-vulkan-pipeline-cache-and-coopmat.md",
+    "docs/r2-delivery/tasks/R4-07b-r4-apple-perf13-frontier-promotion-and-three-repo-docs.md",
+    "docs/r2-delivery/tasks/R4-08-r4-engine-optimization-release-signoff-and-r5-unlock.md",
+    "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md",
+    "docs/specs/index.md",
+    "docs/specs/inference-ci.example.yml",
+    "docs/specs/opt-trial-guard.example.yaml",
+    "docs/specs/r2-delivery-contract.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "redaction": {
+    "replacements": 11,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 11,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
