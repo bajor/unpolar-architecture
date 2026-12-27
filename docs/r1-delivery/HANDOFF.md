@@ -73,7 +73,7 @@ last_completed: "025"
 
 Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --critical-path --json` for live DAG state.
 
-**Unlocked R1 Backlog (`67` Done including `025`; `3` non-`owner_gate` cards ready in independent repos, `1` `owner_gate: true` card ready):**
+**Unlocked R1 Backlog (`67` Done including `025`; `2` non-`owner_gate` cards ready for parallel `--id` (`036g`, `026a`), `069p` blocked awaiting Safari enablement, `1` `owner_gate: true` card ready):**
 
 1. **`069p`** *(blocked: awaiting manual Safari extension enablement on `floor-mac`; resume after owner enables `MacOS Metal Probe (069p)` and allows `127.0.0.1`)* — *Sandboxed macOS XPC / `.appex` Metal residency-set and GPU-signal probe* (`github.com/bajor/unpolar-inference`, card [069p](tasks/069p-macos-appex-metal-probe.md)); unblocks `069`.
 2. **`036g`** *(ready for parallel `--id 036g`, owner-approved 2026-12-27 UTC, no `owner_gate`)* — *Publish immutable `@unpolar/sites` GitHub releases from every green `main`* (`github.com/bajor/unpolar-sites`, card [036g](tasks/036g-sites-release-pipeline.md)); unblocks `045` and `037`.
