@@ -166,10 +166,11 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-formal" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-arch-sync" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "engine-perf-matrix" / "SKILL.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "opt-hillclimb" / "SKILL.md",
     ] + [
         p
         for p in sorted((root / "docs" / "r2-delivery" / "tasks").glob("*.md"))
-        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "REL-R2-"))
+        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "OPT-GUARD-R2-", "REL-R2-"))
     ]
     drift_patterns = [
         (re.compile(r"contract/hardware-tcb\.yaml"), "stale `contract/hardware-tcb.yaml` (canonical path is `formal/hardware-tcb.yaml`)"),
@@ -326,6 +327,25 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
             errors.append(
                 f"docs/specs/r2-delivery-contract.yaml: exit_criteria.closure_card `{closure_card}` not in active_r2_cards"
             )
+
+    opt_guard_path = specs_dir / "opt-trial-guard.example.yaml"
+    if not opt_guard_path.exists():
+        errors.append("docs/specs/opt-trial-guard.example.yaml: missing required OPT-GUARD-01 guardrail & Linux host contract (ADR-0094)")
+    else:
+        og = load_yaml(opt_guard_path)
+        if og.get("gate") != "OPT-GUARD-01":
+            errors.append(f"docs/specs/opt-trial-guard.example.yaml: gate must be `OPT-GUARD-01`, got {og.get('gate')!r}")
+        if og.get("frontier_branch") != "opt/linux-frontier" or og.get("authoritative_branch") != "main":
+            errors.append("docs/specs/opt-trial-guard.example.yaml: expected frontier_branch=`opt/linux-frontier` and authoritative_branch=`main`")
+        at = og.get("anti_tamper") or {}
+        if at.get("execute_checker_from_trusted_base") is not True or at.get("execute_checker_working_dir_is_trusted_worktree") is not True:
+            errors.append("docs/specs/opt-trial-guard.example.yaml: trusted-base checker execution and working-dir isolation must both be true")
+        forbid = set(at.get("forbidden_paths_on_opt_branches") or [])
+        for req_path in ("xtask/**", "tools/**", ".cargo/**", "rust-toolchain*", "engine-build-config.yaml", ".github/**", "bench/fixtures/**"):
+            if req_path not in forbid:
+                errors.append(f"docs/specs/opt-trial-guard.example.yaml: forbidden_paths_on_opt_branches missing `{req_path}`")
+        if (og.get("linux_opt_host") or {}).get("role") != "screening_host_never_deciding":
+            errors.append("docs/specs/opt-trial-guard.example.yaml: linux_opt_host.role must be `screening_host_never_deciding`")
 
     errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors

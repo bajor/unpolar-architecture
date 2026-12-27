@@ -4,7 +4,7 @@ id: "R4-08"
 trail: R4-CORE
 release: R4
 repository: github.com/bajor/unpolar
-depends_on: ["R4-02", "R4-03", "R4-04", "R4-05", "R4-06", "R4-07"]
+depends_on: ["R4-07b"]
 owner_gate: true
 status: Deferred
 ---
@@ -22,9 +22,12 @@ sites).
 
 ## Read first
 
-- [Task R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
-  through [Task R4-07](R4-07-r4-windows-linux-vulkan-pipeline-cache-and-coopmat.md)
+- [Task R4-00a](R4-00a-r4-linux-multitrack-supervisor-and-host-provisioning.md),
+  [Task R4-00b](R4-00b-r4-osie-pre-triage-and-parallel-analysis-completion.md),
+  [Task R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
+  through [Task R4-07b](R4-07b-r4-apple-perf13-frontier-promotion-and-three-repo-docs.md)
 - [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)
+  and [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [Gate catalog (`OPT-01`, `PERF-09`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `PLAT-01`, `REL-01`)](../../20-enforcement.md#203-gate-catalog)
 
@@ -67,5 +70,6 @@ sites).
 
 ## Stop conditions
 
-Do not start before `R4-02` through `R4-07` are `Done`. Never publish builds
-without explicit owner authorization or bypass `OPT-01` / `PERF-13` / `MODEL-05`.
+Do not start before `R4-07b` is `Done`. Never publish builds
+without explicit owner authorization or bypass `OPT-01` / `OPT-GUARD-01` /
+`PERF-13` / `MODEL-05`.

@@ -4,7 +4,7 @@ id: "REL-R2-01"
 trail: R2-REL
 release: R2
 repository: github.com/bajor/unpolar
-depends_on: ["ENG-05b", "O15"]
+depends_on: ["ENG-05b", "O15", "OPT-GUARD-R2-01"]
 owner_gate: true
 status: Deferred
 ---
@@ -80,6 +80,10 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
    - `TOK-02` (3-tier deterministic tokenizer compatibility, Single Vocab
      Ownership, `.uvocab` v1 read-only `mmap` + `<= 16 MiB` streaming compiler,
      and EN+PL prompt-fit checks green);
+   - `OPT-GUARD-01` (`OPT-GUARD-R2-01` autonomous hill-climbing guardrails:
+     `cargo xtask opt-trial`, serialized `tools/bench-lock`, pre-commit/
+     pre-push anti-tamper checks, `verify-opt-trial-guard` CI job, and
+     protected `opt-hillclimb` skill green);
    - `DEAD-01` (`verify-dead-code` green across all active repositories,
      including `unpolar-post-training` when created or recorded `065a(a)`
      contingency);

@@ -50,10 +50,15 @@ dispatch optimizations prioritized in `R4-01` from
      [section 34.5](../../34-inference-optimization.md#345-leads)) yields a
      qualifying gain over direct on-the-fly int8 GEMM without breaking
      read-only weight mapping, disk caps, or stock-GGUF fallback.
-5. **Measurement records & `OPT-01` evidence:**
-   - Record one dated measurement report per experiment (adopted or rejected)
-     with pre-run predictions, catalog SHA links, and full `PERF-13` /
-     `MODEL-05` / `TCB-01` / `MOD-01` verification.
+5. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each `OPT-R4-<nnn>` candidate in an isolated `git worktree` via
+     `opt-hillclimb` and `cargo xtask opt-trial` (primary crate scope:
+     `crates/backend-ggml-cpu`, `crates/ggml-sys` patches; serialized Linux
+     screening under `bench-lock`), auto-merging Linux-verified Pareto winners
+     onto `opt/linux-frontier` (`frontier-merge-lock`) for authoritative Apple
+     promotion in `R4-07b`, archiving dated records for every rejected trial,
+     and documenting every merged winner across `unpolar-inference`,
+     `unpolar-architecture`, and `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 

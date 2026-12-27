@@ -43,6 +43,7 @@ R2_ONLY_GATES = {
     "MEAS-03",
     "MOD-01",
     "PERF-13",
+    "OPT-GUARD-01",
     "FORM-02",
     "TCB-01",
     "OPEN-01", "URL-01", "LCOL-01", "ATTR-01", "MEAS-04", "PAID-01", "EPH-01", "PLAT-01", "OPT-01",

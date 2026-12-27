@@ -47,9 +47,15 @@ techniques cataloged in `github.com/bajor/open-source-inference-engines`.
      caching (`llama.cpp T5/T12`, `ExecuTorch T13/T31`, `LiteRT-LM T5`),
      measuring `model_load_cold_ms`, `cold_to_warm_ratio`, `ru_majflt`, and
      peak `phys_footprint` (`M2`) across three fresh processes per platform.
-4. **Measurement records & `OPT-01` evidence:**
-   - Archive dated records for every adopted and rejected experiment with
-     pre-run predictions and `open-source-inference-engines` citations.
+4. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each `OPT-R4-<nnn>` candidate in an isolated `git worktree` via
+     `opt-hillclimb` and `cargo xtask opt-trial` (primary crate scope:
+     `crates/unpolar-ffi`, `crates/unpolar-ggml-runtime` scheduler/prefix/
+     warmup; serialized bench under `bench-lock`), auto-merging Linux-verified
+     Pareto winners onto `opt/linux-frontier` for authoritative Apple `PERF-13`
+     + `M5` promotion in `R4-07b`, archiving dated rejection records, and
+     documenting every merged winner across `unpolar-inference`,
+     `unpolar-architecture`, and `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 

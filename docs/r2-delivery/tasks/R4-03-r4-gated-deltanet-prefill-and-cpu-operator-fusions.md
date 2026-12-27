@@ -48,10 +48,16 @@ GDN and fusion techniques cataloged in
    - Evaluate tiled CPU FlashAttention (`llama.cpp T33`, `ik_llama.cpp T6`,
      `MNN T8`) for the 6 full-attention layers, verifying online softmax
      memory savings and `MODEL-05 <= 0.01` numerical parity.
-5. **Measurement records & `OPT-01` evidence:**
-   - Record one dated measurement report per experiment (adopted or rejected)
-     citing `open-source-inference-engines` SHAs, pre-run predictions, and
-     `PhaseTimingsUs` / `M6` operation-share deltas.
+5. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each `OPT-R4-<nnn>` candidate in an isolated `git worktree` via
+     `opt-hillclimb` and `cargo xtask opt-trial` (primary crate scope:
+     `crates/unpolar-ggml-runtime`, `crates/ggml-sys` GDN/fusion patches;
+     serialized Linux screening under `bench-lock`), auto-merging
+     Linux-verified Pareto winners onto `opt/linux-frontier` for authoritative
+     Apple promotion in `R4-07b`, archiving dated rejection records with
+     `PhaseTimingsUs` / `M6` deltas, and documenting every merged winner across
+     `unpolar-inference`, `unpolar-architecture`, and `unpolar-performance`
+     ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 

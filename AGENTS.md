@@ -34,8 +34,10 @@ permanently live and is never archived; after each architecture update,
    [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)):
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
    `R3-01`, and `R4-01`, shipping the Rust engine, pragmatic type-level design, Static
-   Arena/`TCB-01`, and correctness-first `FORM-01`/`FORM-02`
-   ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
+   Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, and autonomous
+   performance hill-climbing guardrails (`OPT-GUARD-01`, `OPT-GUARD-R2-01`)
+   ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
+   [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
    decoupled from `basal` as an architectural/tooling dependency from R2
    onward (`basal-omni-pico`/`pico-t` remain initial bundled defaults only,
    [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)).
@@ -54,6 +56,7 @@ permanently live and is never archived; after each architecture update,
    talk, or immediately if R2 finishes ahead of schedule.
    **R4** ([ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
    [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+   [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
    [section 38](docs/38-r4-engine-optimization.md), gated by `R4-01`, after
    `R3-05`) dedicates an entire release exclusively to systematic,
    measurement-driven optimization of `github.com/bajor/unpolar-inference`
@@ -61,7 +64,8 @@ permanently live and is never archived; after each architecture update,
    `arm64` CPU when admitted by `R3-05`, `macOS` Metal/CPU, `Windows 11 x64`
    CPU/Vulkan, `Linux x86_64` CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU`
    excluded) based on techniques cataloged in
-   `github.com/bajor/open-source-inference-engines` (`R4-01`..`R4-08`, `OPT-01`).
+   `github.com/bajor/open-source-inference-engines` (`R4-00a`..`R4-08`, `OPT-01`,
+   `OPT-GUARD-01`).
    **R5** adds custom model import of any compliant dense non-basal or basal
    model after the hard R5 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and

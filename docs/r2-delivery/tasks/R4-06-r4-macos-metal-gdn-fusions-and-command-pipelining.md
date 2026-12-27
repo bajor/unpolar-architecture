@@ -44,9 +44,15 @@ latency, cold-start shader jitter, and wired GPU memory delta.
      (and `<= 1e-2` centered option-logit parity) against `macos-cpu-ref`,
      applying FP32 accumulation in attention/GDN reductions (`MLC LLM T52`)
      wherever FP16 accumulation eats into the `0.01` budget.
-5. **Measurement records & `OPT-01` evidence:**
-   - Archive dated records for every adopted and rejected Metal experiment on
-     `floor-mac` (1, 3, and 9 questions, EN and PL) with `MTL0` GPU proof.
+5. **Trial execution (`OPT-GUARD-01` on `floor-mac`) & 3-repo docs:**
+   - Execute each Metal `OPT-R4-<nnn>` candidate in an isolated `git worktree`
+     (primary crate scope: `crates/backend-ggml-metal`) via `opt-hillclimb` and
+     `cargo xtask opt-trial` locally on `floor-mac` under `tools/device-lock`
+     (1, 3, and 9 questions, EN and PL, with `MTL0` GPU proof; Linux server
+     cannot run Apple Metal), merging verified winners cleanly in `R4-07b`,
+     archiving dated rejection records, and documenting every merged winner
+     across `unpolar-inference`, `unpolar-architecture`, and
+     `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ## Verification and acceptance
 

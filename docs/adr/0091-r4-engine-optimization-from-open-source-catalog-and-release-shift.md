@@ -2,7 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0076 (extends cross-platform PERF-13 qualification across dedicated R4 engine optimization release; CUDA stays in R6 ENG-R6-01), 0081, 0084, 0085 (shifts post-R3 BYOM / ANE / imported-site references to R5 and open model tuning / CUDA to R6 while keeping R1, R2, and R3 unchanged), 0086, 0087, 0088, 0089 (shifts every release after R3 by +1: former R4->R5 BYOM/ANE/imported sites, former R5->R6 open model tuning & CUDA, former R6->R7 opt-in local pair collection/attribution/generalization guard, former R7->R8 sketch optional one-time paid automation; opens new Release R4 dedicated exclusively to systematic optimization of the project's Rust inference engine based on findings curated in github.com/bajor/open-source-inference-engines so release identifiers become {R1, R2, R3, R4, R5, R6, R7, R8}), 0090 (updates basal bundled-default sunset from R4/R5 to R5/R6)"
-amended_by: "0093 (adds Android arm64 CPU to the R4 optimization target platforms when Android is admitted by R3-05, while keeping Hexagon, OpenCL, WebGPU, and WASM excluded)"
+amended_by: "0093 (adds Android arm64 CPU to the R4 optimization target platforms when Android is admitted by R3-05, while keeping Hexagon, OpenCL, WebGPU, and WASM excluded), 0094 (expands R4 with Linux multi-track supervisor R4-00a, pre-triaged parallel OSIE analysis completion R4-00b, N=3 worktree optimization execution onto opt/linux-frontier, authoritative Apple PERF-13 promotion + bisect R4-07b, and mandatory 3-repo documentation)"
 ---
 # ADR-0091: Open Release R4 for systematic engine optimization from `open-source-inference-engines` and shift all post-R3 releases by +1 (`R4..R7 -> R5..R8`)
 

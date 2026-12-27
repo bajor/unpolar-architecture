@@ -26,7 +26,9 @@ Post-R1 delivery is split into seven clean releases
   `lm_head` + `GraphProvider` + `DebugTap`, `ENG-04c` layer-by-layer `DebugTap`
   parity verification, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
   verification (`FV-01`..`FV-03`, correctness-first CI + split `ASan`/`UBSan`/`TSan`),
-  `PERF-R2-02`, engine optimizations (`O12`, `O14`, `O15`), and R2 release
+  `PERF-R2-02`, autonomous hill-climbing guardrails (`OPT-GUARD-R2-01`,
+  `OPT-GUARD-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+  engine optimizations (`O12`, `O14`, `O15`), and R2 release
   closure (`REL-R2-01`; [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
   **Unblocked from `BYOM-01`:** starts immediately after R1 releases
   (`065`) and freezes its full Mac + iPad + iPhone performance baseline
@@ -57,9 +59,14 @@ Post-R1 delivery is split into seven clean releases
   `R3-05`, `macOS` Metal/CPU, `Windows 11 x64` CPU/Vulkan, `Linux x86_64`
   CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU` excluded) based on techniques
   cataloged in `github.com/bajor/open-source-inference-engines`
-  (`R4-01`..`R4-08`, `OPT-01`, [section 38](../38-r4-engine-optimization.md),
+  (`R4-00a` Linux multi-track supervisor `next-ticket-r4`, `R4-00b` pre-triage
+  & `N = 4` OSIE completion, `R4-01`..`R4-07`, `R4-07b` multi-OS physical
+  `PERF-13` frontier promotion `Apple + Linux + Windows + Android` + 3-repo
+  docs, `R4-08`, `OPT-01`,
+  `OPT-GUARD-01`, [section 38](../38-r4-engine-optimization.md),
   [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-  [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)).
+  [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+  [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
   Zero BYOM, Core ML ANE, imported sites, training, collection, or paid code.
 - **R5 (BYOM, Core ML ANE, imported sites — after R4 `R4-08`):** gated by the hard R5
   pre-implementation design blocker
@@ -248,7 +255,8 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   `ENG-04` (GGUF loader + Apple adapters + Linux `cargo check`), `ENG-04b`
   (Qwen3.5 hybrid graph + sliced `lm_head` + `GraphProvider` + `DebugTap`),
   `ENG-04c` (layer-by-layer `DebugTap` switchover parity), `ENG-05`, `ENG-05b`
-  (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`, optimization cards
+  (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`,
+  `OPT-GUARD-R2-01` (`OPT-GUARD-01` hill-climbing guardrails), optimization cards
   `O12`, `O14`, `O15`, and R2 release closure (`REL-R2-01`).
 - **R3 tracks** wait for R2 release closure (`REL-R2-01`) and owner approval of
   **[R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)**
@@ -257,10 +265,13 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   `R3-02`..`R3-07` (`PLAT-01`; an owner deferral of Android in `R3-01` removes
   `"R3-07"` from `R3-05`'s `depends_on` and leaves `R3-06`/`R3-07` `Deferred`
   outside R3 closure without blocking `R3-05` or desktop).
-- **R4 tracks** wait for R3 closure (`R3-05`) and owner approval of
+- **R4 tracks** wait for R3 closure (`R3-05`): Linux supervisor `R4-00a` ->
+  pre-triaged parallel OSIE completion `R4-00b` -> owner approval of
   **[R4-01](tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)**
   (the hard pre-implementation catalog & profiling gate for R4):
-  `R4-02`..`R4-08` (`OPT-01`).
+  `R4-02`..`R4-07` (`OPT-01`, `OPT-GUARD-01`) -> `R4-07b` (multi-OS `PERF-13`
+  frontier promotion `Apple + Linux + Windows + Android` + 3-repo docs) ->
+  `R4-08`.
 - **R5 tracks** wait for R4 closure (`R4-08`) and owner approval of
   **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)** (the
   hard pre-implementation gate for R5):
@@ -343,13 +354,13 @@ product-side measurement records live under `performance/measurements/` (not
 | Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference`, `unpolar-sites` and `unpolar-post-training`); runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02` / `ENG-05` (`ENG-01` does not wait on it) |
 | Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02a` / `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
 | Bombadil (R2 and R5, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R5-01 (the same check again at the start of R5 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R5-01 at the beginning of R5 after R2 ships; no card waits for either |
-| Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04b and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`, `ADR-0085`) |
+| Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) and OPT-GUARD-R2-01 (autonomous hill-climbing guardrails `OPT-GUARD-01`, `cargo xtask opt-trial`, serialized `bench-lock`, anti-tamper hooks/CI, `opt-hillclimb` skill) | `github.com/bajor/unpolar-inference`; PERF-R2-02 after ENG-04b and PERF-R2-01, before ENG-05; OPT-GUARD-R2-01 after PERF-R2-02 and FV-03, gating O12 and REL-R2-01 (`ADR-0076`, `ADR-0084`, `ADR-0085`, `ADR-0094`) |
 | ENG (R2, own engine; R6 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R6: ENG-R6-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R5 product) | FV-01 to FV-03 (R2 engine); FV-04 (R5 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
 | R3-PLAT (R3, limits & engine) | R3-01 (hard R3 design & limits gate, owner approval), R3-02 (Windows/Linux native engine builds & `PERF-13`), R3-06 (Android `arm64` CPU `16 KiB` engine profile & `floor-android` `PERF-13`), R3-05 (R3 release sign-off, CWS/AMO/desktop/Android distribution & `unpolar-performance` limits publication, owner gate) | `github.com/bajor/unpolar-architecture` (R3-01), `github.com/bajor/unpolar-inference` (R3-02, R3-06), `github.com/bajor/unpolar` (R3-05) |
 | R3-EXT (R3, Chrome/Firefox & Android) | R3-03 (desktop Chrome & Firefox MV3 extensions, `unpolar-host` & `PLAT-01`), R3-04 (Windows/Linux/macOS desktop Chrome & Firefox installers & E2E), R3-07 (Android companion app, authenticated `127.0.0.1` loopback, Firefox for Android MV3 extension & `floor-android` E2E) | `github.com/bajor/unpolar` (reusing bundled `@unpolar/sites` from `github.com/bajor/unpolar-sites`) |
-| R4-CORE (R4, engine optimization core) | R4-01 (hard R4 catalog freeze & profiling gate, owner approval), R4-02 (CPU GEMM / panel dequant / ISA dispatch), R4-03 (18-layer Gated DeltaNet CPU prefill & fusions), R4-04 (memory footprint / zero-init / KV & GDN compression), R4-05 (P-core threadpool / prefix reuse / prefetch), R4-08 (R4 release sign-off, `unpolar-performance` publication & R5 unlock, owner gate) | `github.com/bajor/unpolar-architecture` (R4-01), `github.com/bajor/unpolar-inference` (R4-02..R4-05), `github.com/bajor/unpolar` (R4-08) |
+| R4-CORE (R4, engine optimization core) | R4-00a (Linux supervisor `next-ticket-r4` & host provisioning), R4-00b (OSIE pre-triage & `N=4` parallel analysis completion), R4-01 (hard R4 catalog freeze, `unpolar` filtering & profiling gate, owner approval), R4-02 (CPU GEMM / panel dequant / ISA dispatch), R4-03 (18-layer Gated DeltaNet CPU prefill & fusions), R4-04 (memory footprint / zero-init / KV & GDN compression), R4-05 (P-core threadpool / prefix reuse / prefetch), R4-07b (multi-OS physical `PERF-13` frontier promotion `Apple + Linux + Windows + Android` + bisect + 3-repo docs, owner gate), R4-08 (R4 release sign-off, `unpolar-performance` publication & R5 unlock, owner gate) | `github.com/bajor/unpolar-architecture` (R4-00a, R4-01), `github.com/bajor/open-source-inference-engines` (R4-00b), `github.com/bajor/unpolar-inference` (R4-02..R4-05, R4-07b), `github.com/bajor/unpolar` (R4-08) |
 | R4-BACKENDS (R4, GPU backend opt) | R4-06 (macOS Apple Metal GDN fusions, command pipelining & shader cache), R4-07 (Windows/Linux Vulkan pipeline cache, host overhead & `coopmat`) | `github.com/bajor/unpolar-inference` (R4-06, R4-07) |
 | BYOM (R5, blocker first) | BYOM-01 (hard R5 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
 | ANE & Imported Sites (R5) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R5-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R5-01) |
@@ -391,11 +402,12 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                         \       /
                                          v     v
       [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/ENG-06] -> [ENG-05]
+      [PERF-R2-02] + [FV-03] ------------------------> [OPT-GUARD-R2-01]
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
-                    [ENG-05] -> [O12] (O09 optional)
+                    [ENG-05] + [OPT-GUARD-R2-01] --------> [O12] (O09 optional)
                     [O12] + [ENG-05b] + [078c] -> [O14] -> [O15]
-                    [ENG-05b] + [O15] -------------------> [REL-R2-01]
+                    [ENG-05b] + [O15] + [OPT-GUARD-R2-01] -> [REL-R2-01]
    |
    +--> R3 (Chrome + Firefox desktop & Android limits + builds, ADR-0089/0093):
         [REL-R2-01] -> [R3-01] (HARD R3 LIMITS & DESIGN GATE, owner approval)
@@ -411,8 +423,14 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                                         R3-01 Android deferral
                                                         never blocks R3-05)
    |
-   +--> R4 (engine optimization from open-source-inference-engines, ADR-0091):
-        [R3-05] -> [R4-01] (HARD R4 CATALOG & PROFILING GATE, owner approval)
+   +--> R4 (engine opt from open-source-inference-engines, ADR-0091/0094):
+        [R3-05] -> [R4-00a] (Linux supervisor next-ticket-r4 & host locks)
+                      |
+                      v
+                   [R4-00b] (OSIE pre-triage & N=4 parallel analyses)
+                      |
+                      v
+                   [R4-01] (HARD R4 CATALOG & PROFILING GATE, owner approval)
                       |
                       +--> [R4-02] (CPU GEMM, panel dequant, ISA dispatch)
                       +--> [R4-03] (18-layer GDN CPU prefill & fusions)
@@ -421,7 +439,13 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                       +--> [R4-06] (macOS Metal GDN & command pipelining)
                       +--> [R4-07] (Win/Linux Vulkan cache & coopmat)
                                 |
-           [R4-02..R4-07] ------+--> [R4-08] (R4 closure, owner gate)
+           [R4-02..R4-07] ------+--> [R4-07b] (Multi-OS PERF-13
+                                               Apple+Lin+Win+And
+                                               frontier->main, bisect
+                                               & 3-repo docs, owner)
+                                        |
+                                        v
+                                     [R4-08] (R4 closure, owner gate)
    |
    +--> R5 (BYOM, Core ML ANE, imported sites, after R4 ships):
         [BYOM-01] (HARD R5 DESIGN BLOCKER, owner approval) + [R4-08]
@@ -493,6 +517,12 @@ of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-pe
   config's limits (`n_ctx`, `storage_char_limit`, `min_post_token_allowance`,
   memory, latency) and compared against its own baseline, and none may regress
   ([ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
+- [OPT-GUARD-R2-01 Autonomous performance hill-climbing guardrails (`OPT-GUARD-01`), `opt-hillclimb` skill, `cargo xtask opt-trial`, and anti-tamper hooks/CI](tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md)
+  **[user requirement, 2026-12-27 UTC]**: equips `unpolar-inference` in R2 with
+  worktree-isolated 4-tier trial verification, anti-tamper pre-commit/pre-push
+  hooks and CI checks, exclusive serialized `bench-lock`, Pareto
+  non-degradation, and the protected `opt-hillclimb` skill before `O12` and R4
+  ([ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
 
 ### POL-R2. Protected-paths manual approval gate (start of R2)
 
@@ -598,7 +628,7 @@ Post-cutover optimization and final R2 evidence cards tracked in
 scheduled into the R2 delivery sequence (`next_ticket.py --release R2` and
 `linear_plan.py`):
 
-- [O12 Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05]`, `O09`..`O11` optional)
+- [O12 Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`, `O09`..`O11` optional)
 - [O14 User view: arrival rate, latency budget, energy, and the Mac](../optimization-delivery/tasks/O14-user-view.md) (`depends_on: [078c, ENG-05b, O12]`)
 - [O15 Final R2 `PERF-13` run against `B0-R1-065a` and DSS 2027 evidence](../optimization-delivery/tasks/O15-final-run.md) (`depends_on: [O14]`)
 
@@ -650,6 +680,8 @@ curated in `github.com/bajor/open-source-inference-engines` (`analyses/unpolar.t
 gate `OPT-01`). 100% Free & Open Source (Apache-2.0); zero BYOM, Core ML ANE,
 imported sites, training, collection, or paid features.
 
+- [R4-00a Linux multi-track optimization supervisor (`next-ticket-r4`) and host provisioning on Ryzen 5 2600X / RTX 2060 server](tasks/R4-00a-r4-linux-multitrack-supervisor-and-host-provisioning.md)
+- [R4-00b Pre-triage and parallel completion of all relevant remaining `open-source-inference-engines` analyses (`N = 4` tracks on Linux)](tasks/R4-00b-r4-osie-pre-triage-and-parallel-analysis-completion.md)
 - [R4-01 R4 engine optimization catalog freeze, post-R3 profiling, and `OPT-01` prioritization gate](tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md) **(HARD R4 BLOCKER, owner gate)**
 - [R4-02 CPU quantized GEMM, panel dequantization, runtime ISA dispatch, and packed weight cache studies](tasks/R4-02-r4-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md)
 - [R4-03 18-layer Gated DeltaNet CPU prefill, streaming `conv1d`, operator fusions, and tiled CPU FlashAttention](tasks/R4-03-r4-gated-deltanet-prefill-and-cpu-operator-fusions.md)
@@ -657,6 +689,7 @@ imported sites, training, collection, or paid features.
 - [R4-05 P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup](tasks/R4-05-r4-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md)
 - [R4-06 macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache](tasks/R4-06-r4-macos-metal-gdn-fusions-and-command-pipelining.md)
 - [R4-07 Windows 11 x64 and Linux x86_64 Vulkan backend optimizations: pipeline cache, host overhead, and `coopmat`](tasks/R4-07-r4-windows-linux-vulkan-pipeline-cache-and-coopmat.md)
+- [R4-07b Authoritative multi-OS physical `PERF-13` promotion (`Apple`, `Linux`, `Windows`, `Android`: `opt/linux-frontier -> main`), bisect guard, and 3-repo documentation closure](tasks/R4-07b-r4-apple-perf13-frontier-promotion-and-three-repo-docs.md) **(owner gate)**
 - [R4-08 R4 engine optimization release sign-off, cross-platform `PERF-13` qualification, `unpolar-performance` publication, and R5 unlock](tasks/R4-08-r4-engine-optimization-release-signoff-and-r5-unlock.md) **(owner gate)**
 
 ### BYOM. Custom non-basal model verification and import (R5 Free — Blocker first)
