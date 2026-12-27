@@ -352,58 +352,18 @@ jobs:
           name: perf-host-${{ github.sha }}
           path: build/perf/host/**/*
 
-  check-artifact-macos-metal:
-    name: "macOS Metal artifact numerical validity and basal conformance on bare-metal floor Mac (MODEL-05 DEC-01)"
+  # ADR-0092: zero self-hosted runners. Physical floor-mobile / floor-mac Metal & PERF runs execute
+  # strictly locally via protected verification skills + .githooks/pre-push under tools/device-lock;
+  # GitHub-hosted CI verifies committed measurement schemas, freshness, and budgets portably.
+  verify-committed-device-evidence:
+    name: "verify committed local physical-device evidence (PERF-01 PERF-09 PERF-10 HIST-01)"
     needs: [plan, repo-checks-portable, hygiene, check-artifact-host]
     if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_device_lab == 'true' }}
-    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
-    concurrency:
-      group: device-lab-floor-mac
-      cancel-in-progress: false
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: tools/device-lock acquire --device floor-mac -- sh -c 'make check-artifact PROFILE=macos-decision && make check-conformance'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: perf-host-macos-metal-${{ github.sha }}
-          path: build/perf/host/**/*
-
-  perf-device-floor-mobile:
-    name: "floor mobile (iPad Air M3): PERF-01 PERF-08 PERF-09 PERF-10 MODEL-05"
-    needs: [plan, check-artifact-host]
-    if: needs.plan.outputs.run_device_lab == 'true'
-    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mobile]
-    concurrency:
-      group: device-lab-floor-mobile
-      cancel-in-progress: false
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: tools/device-lock acquire --device floor-mobile -- sh -c 'make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mobile && make check-r1-performance DEVICE_CLASS=floor-mobile'
-      - run: cat build/perf/floor-mobile/annotation.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: perf-floor-mobile-${{ github.sha }}
-          path: build/perf/floor-mobile/**/*
-
-  perf-device-floor-mac:
-    name: "floor Mac: PERF-01 PERF-08 PERF-09 PERF-10 MODEL-05"
-    needs: [plan, check-artifact-macos-metal]
-    if: needs.plan.outputs.run_device_lab == 'true'
-    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
-    concurrency:
-      group: device-lab-floor-mac
-      cancel-in-progress: false
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: tools/device-lock acquire --device floor-mac -- sh -c 'make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mac && make check-r1-performance DEVICE_CLASS=floor-mac'
-      - run: cat build/perf/floor-mac/annotation.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: perf-floor-mac-${{ github.sha }}
-          path: build/perf/floor-mac/**/*
+      - run: make check-r1-performance --check-committed-history && make check-filter-latency --check-committed-history
 
   ci-gate:
     name: "ci-gate"
@@ -428,9 +388,7 @@ jobs:
       - perf-module-ts
       - check-behavioral-evidence
       - check-artifact-host
-      - check-artifact-macos-metal
-      - perf-device-floor-mobile
-      - perf-device-floor-mac
+      - verify-committed-device-evidence
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

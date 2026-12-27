@@ -116,12 +116,16 @@ disconnected_device_preflight_run:
 delegated_ci_rows:
   github_actions_device_lab:
     owner_card: "017b"
-    gates_downstream: ["017c", "078a", "079", "026a"]
-    does_not_block: ["069p", "020a", "030", "023", "P09", "018"]
+    status: "withdrawn_by_adr_0092"
+    replacement: "local_device_perf_skills_and_pre_push_hooks"
+    gates_downstream: []
+    does_not_block: ["069p", "020a", "030", "023", "P09", "018", "026a", "078a", "079"]
   github_actions_release_signing:
     owner_card: "017c"
-    gates_downstream: ["P17", "063"]
-    does_not_block: ["069p", "020a", "030", "023", "P09", "018"]
+    status: "withdrawn_by_adr_0092"
+    replacement: "local_owner_keychain_signing_and_release_local_skill"
+    gates_downstream: []
+    does_not_block: ["069p", "020a", "030", "023", "P09", "018", "P17", "063"]
 
 optional_third_device:
   device_id: floor-mobile-second
