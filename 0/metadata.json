@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MAV8ZRADXZ0CTHN1XN3P343Q",
+  "session_id": "e1e1d472-8b24-41fb-8829-fbf9cf04b244",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-27T08:13:32.843341Z",
+  "branch": "docs/approve-069p",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/069p-macos-appex-metal-probe.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "105f78c364d7",
+  "checkpoint_transcript_start": 77,
+  "transcript_lines_at_start": 77,
+  "compact_transcript_start": 7,
+  "token_usage": {
+    "input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 0,
+    "output_tokens": 0,
+    "api_call_count": 0
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
