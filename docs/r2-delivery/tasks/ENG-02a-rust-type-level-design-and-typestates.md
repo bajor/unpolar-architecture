@@ -131,7 +131,7 @@ at compile time with zero runtime overhead
        declaratively opt-in for R3 desktop profiles in
        `engine-build-config.yaml` without changing
        `unpolar-core`/`unpolar-admission`] — and
-       R4 slot `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
+       R5 slot `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`
        stays completely **tokenizer-free**: EN↔PL `LangSwitchReprefill` is
        orchestrated by the caller detecting `active_lang != question.lang`,
        calling `reset_or_cancel()`, and re-invoking

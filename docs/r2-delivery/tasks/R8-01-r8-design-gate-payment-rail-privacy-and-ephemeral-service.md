@@ -1,29 +1,29 @@
 ---
 type: Issue
-id: "R7-01"
-trail: R7-SVC
-release: R7
+id: "R8-01"
+trail: R8-SVC
+release: R8
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["R6-04", "R6-07"]
+depends_on: ["R7-04", "R7-07"]
 owner_gate: true
 status: Deferred
 ---
-# R7-01. R7 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance
+# R8-01. R8 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance
 
-**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R7; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
-Hard pre-implementation owner design gate for Release **R7**. Finalizes and
+**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
+Hard pre-implementation owner design gate for Release **R8**. Finalizes and
 obtains owner approval for one-time pricing, payment rail, failure/refund
 policy, hosted ephemeral training service topology, wire schemas, and GDPR
-Art. 9 / Apple App Privacy clearance before any R7 implementation card
-(`R7-02`..`R7-05`) begins.
+Art. 9 / Apple App Privacy clearance before any R8 implementation card
+(`R8-02`..`R8-05`) begins.
 
 ## Read first
 
 - [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
   [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
   and [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)
-- [Task R6-04](R6-04-r6-user-self-export-and-data-ui-copy-ai-instructions.md)
-  and [Task R6-07](R6-07-r6-end-to-end-user-finetuning-workflow-and-qualification.md)
+- [Task R7-04](R7-04-r7-user-self-export-and-data-ui-copy-ai-instructions.md)
+  and [Task R7-07](R7-07-r7-end-to-end-user-finetuning-workflow-and-qualification.md)
 - [Section 2: Product requirements](../../02-product-business-architecture.md#stable-requirement-references)
   (`REQ-PAID-AUTO-TRAINING`, `REQ-PAID-PARITY-OPEN-PIPELINE`,
   `REQ-EPHEMERAL-TRAINING-TRANSFER`, `REQ-FREE`, `REQ-OPEN-SOURCE`)
@@ -35,7 +35,7 @@ Art. 9 / Apple App Privacy clearance before any R7 implementation card
 1. **One-time pricing, payment rail, and refund/withholding policy:**
    - Choose and record with owner sign-off the one-time pay-per-run payment
      rail (e.g., StoreKit 2 consumable IAP vs Apple-Review-compliant external
-     web checkout, strictly zero subscriptions and zero paywalling of R1–R6).
+     web checkout, strictly zero subscriptions and zero paywalling of R1–R7).
    - Define the per-run unit economics (covering ephemeral GPU compute for
      fine-tuning **and** local self-hosted teacher-model inference for data
      labeling and candidate verification, plus payment fees) and exact
@@ -58,21 +58,21 @@ Art. 9 / Apple App Privacy clearance before any R7 implementation card
      wipe/reset between jobs under `EPH-01`.
    - **Shared local self-hosted open-weights teacher pins (mandatory, zero data
      leakage):** adopt the **exact same single shared release-manifest pins**
-     defined in `R6-01` for `labeling_teacher` (data labeling / `ATTR-01`) and
-     `verification_teacher` (distinct-family per `R6-01`, always-local
+     defined in `R7-01` for `labeling_teacher` (data labeling / `ATTR-01`) and
+     `verification_teacher` (distinct-family per `R7-01`, always-local
      candidate verification alongside metric-based seeded `MEAS-04` checks —
      both distinct from the *distillation teacher* primary Mac model in
      [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
-     any teacher upgrade approved in `R7-01` updates that single shared
-     `unpolar-post-training` release-manifest pin so on-machine DIY R6 and
-     network-isolated ephemeral R7 always run identical self-hosted teacher
-     models (within `R6-01`'s empirically verified local DIY hardware floor).
+     any teacher upgrade approved in `R8-01` updates that single shared
+     `unpolar-post-training` release-manifest pin so on-machine DIY R7 and
+     network-isolated ephemeral R8 always run identical self-hosted teacher
+     models (within `R7-01`'s empirically verified local DIY hardware floor).
      Verify `LIC-01` approval for both teacher models (including explicit
      license permission to use outputs for training and verifying other
      models), benchmark EN + PL quality and GPU VRAM/latency, and lock the hard
-     rule that neither R6 nor R7 permits **any external third-party LLM API
-     calls** on user data (with R7 explicitly documented as the sole optional,
-     per-run GDPR Art. 9 consented upload exception to R6's on-machine
+     rule that neither R7 nor R8 permits **any external third-party LLM API
+     calls** on user data (with R8 explicitly documented as the sole optional,
+     per-run GDPR Art. 9 consented upload exception to R7's on-machine
      no-upload boundary).
    - **Pre-staged artifact set & default-deny egress allowlist (`EPH-01`):**
      lock the complete, digest-pinned inventory of artifacts either sealed into
@@ -80,7 +80,7 @@ Art. 9 / Apple App Privacy clearance before any R7 implementation card
      channel so the worker never fetches anything from the public internet
      during a user job: (1) starting dense base model weights, (2) pinned
      `labeling_teacher` and `verification_teacher` weights (`LIC-01`), (3)
-     `R6-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
+     `R7-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
      EN+PL evaluation suites, (4) pinned `decisions qualify` binary
      (`unpolar-inference`, `TOOL-01`), and (5) pinned `local-training scrub`
      redaction configuration plus pre-installed OS NaturalLanguage assets
@@ -95,29 +95,29 @@ Art. 9 / Apple App Privacy clearance before any R7 implementation card
      of uploaded pairs, filter snapshots, attributed intermediates, and
      temporary weights, and the short bounded delivery TTL for the finished
      model bundle (`EPH-01`).
-3. **Versioned R7 wire, signing/provenance, and `PRIV-03` schemas (`docs/specs/`):**
+3. **Versioned R8 wire, signing/provenance, and `PRIV-03` schemas (`docs/specs/`):**
    - Publish `docs/specs/r7-training-job.schema.json` covering the encrypted
      upload envelope (reusing `r6-local-export.schema.json` + SHA-256 digest),
      job status transitions (including GDPR Art. 7(3) mid-run cancellation),
      quarantine and **Generalization & Local-Teacher Verification Report**
      payload (`metric_verdict`, `teacher_verdict`, `attribution_model_digest`,
      `verification_teacher_digest`, `withholding_reasons[]`, and per-check
-     reason codes), structured `withholding_code` following `R6-01` precedence
+     reason codes), structured `withholding_code` following `R7-01` precedence
      (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
      `teacher_verification_failed`), and model download manifest compatible
      with `ModelArtifactSource` (`BYOM-04` / `077`).
-   - Decide R7 bundle authentication/provenance (keeping offline `MODEL-06`
-     project release keys off any online R7 server: e.g., digest-verified
+   - Decide R8 bundle authentication/provenance (keeping offline `MODEL-06`
+     project release keys off any online R8 server: e.g., digest-verified
      user-personalized provenance badge vs dedicated short-lived transport MAC)
      and confirm `PRIV-03` App Group `Sensitive/` storage + `041a` local reset
      for `PaidJobSession`, `PerRunTransferConsent`, and staged downloads.
-4. **R7 legal, third-party post-author GDPR Art. 6/9, processor, and Apple App Privacy clearance (`LEGAL-01`):**
-   - Draft and approve R7 Terms of Use, Privacy Policy, per-run transfer
+4. **R8 legal, third-party post-author GDPR Art. 6/9, processor, and Apple App Privacy clearance (`LEGAL-01`):**
+   - Draft and approve R8 Terms of Use, Privacy Policy, per-run transfer
      consent wording (explicitly disclosing political-opinion GDPR Art. 9
      sensitivity, GDPR Art. 7(3) mid-run cancellation/purge right, named
      compute/payment processors, local-only self-hosted teacher models with
      zero external LLM API calls, and bounded ephemeral delivery TTL), and
-     updated R7 Apple App Privacy declarations (keeping R1–R6 strictly
+     updated R8 Apple App Privacy declarations (keeping R1–R7 strictly
      `"Data Not Collected"`).
    - Define `platform/apple/shared/legal/r7-release-assessment.yaml` signed
      by the privacy/product owner under
@@ -137,17 +137,17 @@ Art. 9 / Apple App Privacy clearance before any R7 implementation card
   `attribution_model_digest`, `verification_teacher_digest`,
   `withholding_reasons[]`, and `withholding_code` precedence in
   `r7-training-job.schema.json`) validate under `verify_architecture.py all`,
-  both teacher models share the single `R6-01` release-manifest pin with
+  both teacher models share the single `R7-01` release-manifest pin with
   `LIC-01` commercial + output-use approval, the complete pre-staged artifact
   inventory (starting weights, both teachers, `MEAS-04` suites, `decisions
   qualify`, and pinned `scrub` config + pre-installed NaturalLanguage assets)
   and default-deny egress allowlist are locked, every open decision above has
-  an explicit owner sign-off, and `R7-02`..`R7-05` stay `Deferred` until
-  `R7-01` closes.
+  an explicit owner sign-off, and `R8-02`..`R8-05` stay `Deferred` until
+  `R8-01` closes.
 
 ## Stop conditions
 
-Do not introduce subscriptions, paywall any R1–R6 feature, bundle training
+Do not introduce subscriptions, paywall any R1–R7 feature, bundle training
 dependencies into `github.com/bajor/unpolar` (`REL-01`), send user data to any
 external third-party LLM API, or retain user export data after run completion
 (`EPH-01`).

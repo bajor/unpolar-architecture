@@ -51,7 +51,7 @@ unadoptable, whatever it gains; changing a limit is the owner's decision.
 | Model artifact, iOS | 572 MiB | 29.3, MODEL-01 to 03 | A larger vocabulary or model |
 | Numerical drift | Every fixture probability within 0.01 of the stock engine (or PyTorch/CPU reference for non-BLAS Q8_0 kernels per M-2026-12-09) on the same device, gate decisions unchanged except within 0.01 of a threshold | MODEL-05 | Arithmetic that moves readouts further |
 | Weights | `Q8_0` baseline, or late-R1 single-step BF16-derived `Q4_K_M` (fallback `Q5_K_M`) once qualified by `071b`/`071e` ([ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); always mapped read-only, never repacked or copied at runtime | PERF-08, MODEL-04 | Unqualified lower-bit quantization, runtime repacked layouts |
-| Compute on iPhone and iPad | CPU only: Metal is not linked | [30.2](30-inference-placement.md#302-shared-design), PERF-08 | GPU kernels on iOS; the Neural Engine only through R4's Core ML adapter [ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md), if it qualifies |
+| Compute on iPhone and iPad | CPU only: Metal is not linked | [30.2](30-inference-placement.md#302-shared-design), PERF-08 | GPU kernels on iOS; the Neural Engine only through R5's Core ML adapter [ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md), if it qualifies |
 | Sequences | One per `llama_decode`, `n_seq_max` 2 | PERF-08 | Batching items or questions into one decode |
 | Context, iOS | `n_ctx` 1,024 | [30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision) | Longer states without memory to pay for them |
 | Prompts | Never shortened for speed | REQ-RUNTIME-PROMPTS | Cutting the state or the question |
@@ -226,6 +226,14 @@ measures it.
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
+After R2 ships the modular Rust engine before the June 2027 talk and R3 ships
+desktop Chrome native builds, **Release R4**
+([section 38](38-r4-engine-optimization.md),
+[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+cards `R4-01`..`R4-08`, gate `OPT-01`) dedicates an entire release exclusively
+to systematically implementing and measuring the prioritized techniques from
+that catalog across all four shipped operating systems (`iOS/iPadOS`, `macOS`,
+`Windows 11 x64`, and `Linux x86_64`).
 
 **Offline-packed weights [design choice, experiment candidate].** Compare
 the existing Q8_0 file with a file whose tensor blocks are arranged for one

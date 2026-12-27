@@ -1,30 +1,30 @@
 ---
 type: Issue
-id: "R6-07"
-trail: R6-FT
-release: R6
+id: "R7-07"
+trail: R7-FT
+release: R7
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["R6-01", "R6-06"]
+depends_on: ["R7-01", "R7-06"]
 status: Deferred
 ---
-# R6-07. R6 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide
+# R7-07. R7 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide
 
-**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
-Connects the full R6 user-owned, strictly local fine-tuning pipeline end to end
+**[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+Connects the full R7 user-owned, strictly local fine-tuning pipeline end to end
 in `github.com/bajor/unpolar-post-training` (off-app, zero external LLM APIs
 and zero pipeline uploads) — from an `r6-local-export.schema.json`
-export bundle (`R6-01`) through local `labeling_teacher` pair-to-question
-labeling (`R6-05`), local dense-only fine-tuning and iOS derivation, local
-generalization/anti-forgetting & `verification_teacher` evaluation (`R6-06`),
+export bundle (`R7-01`) through local `labeling_teacher` pair-to-question
+labeling (`R7-05`), local dense-only fine-tuning and iOS derivation, local
+generalization/anti-forgetting & `verification_teacher` evaluation (`R7-06`),
 `decisions qualify`, and offline file import into `unpolar` (`BYOM-04` / `077`)
-— publishes the tagged R6 user guide consumed by `R6-04` (`URL-01`), and
+— publishes the tagged R7 user guide consumed by `R7-04` (`URL-01`), and
 verifies the complete workflow on synthetic fixtures in CI.
 
 ## Read first
 
-- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md),
-  [Task R6-05](R6-05-r6-ai-pair-to-question-attribution-pipeline.md), and
-  [Task R6-06](R6-06-r6-fine-tuning-generalization-and-anti-forgetting-guard.md)
+- [Task R7-01](R7-01-r7-local-collection-attribution-and-generalization-design.md),
+  [Task R7-05](R7-05-r7-ai-pair-to-question-attribution-pipeline.md), and
+  [Task R7-06](R7-06-r7-fine-tuning-generalization-and-anti-forgetting-guard.md)
 - [Task BYOM-02](BYOM-02-generalized-decision-contract-and-cli.md),
   [Task BYOM-04](BYOM-04-custom-model-import-ui-and-rollback.md), and
   [Task BYOM-06](BYOM-06-dense-only-admission.md)
@@ -42,28 +42,28 @@ verifies the complete workflow on synthetic fixtures in CI.
      failing so it can never read user data) that downloads and SHA-256-verifies
      the pinned starting dense weights, `labeling_teacher` and
      `verification_teacher` weights, `MEAS-04` unseen-question EN+PL suites,
-     and HateCheck EN+PL into the local artifact cache (skipped in R7 where the
+     and HateCheck EN+PL into the local artifact cache (skipped in R8 where the
      worker image pre-stages those exact artifacts).
    - `local-training finetune-user` orchestrates the strictly offline,
      on-machine user-run workflow over pre-staged artifacts and the user's
      `r6-local-export.schema.json` file (off-app in `unpolar-post-training`,
-     explicitly separate from R5 `ops/publish-run` project releases, never
+     explicitly separate from R6 `ops/publish-run` project releases, never
      uploading personal user exports to RunPod, external LLM APIs, or any
-     remote server — R7 is the sole optional, per-run GDPR Art. 9 consented
+     remote server — R8 is the sole optional, per-run GDPR Art. 9 consented
      upload exception under `ADR-0088`):
      1. validates `r6-local-export.schema.json`, verifies SHA-256 digests of all
         pre-staged artifacts offline (refusing to make any network download
         when an artifact is missing), and verifies attributed pair count meets
         `M_min` (refusing under-sized runs explicitly — never silently — unless
         the user runs an explicit diagnostic dry-run that writes no package),
-     2. runs `local-training attribute` (`R6-05`, `ATTR-01`, strictly offline
+     2. runs `local-training attribute` (`R7-05`, `ATTR-01`, strictly offline
         on pre-staged `labeling_teacher` weights — zero cloud backend flags and
         zero outbound network calls, with optional local `local-training scrub`
         beforehand for defense-in-depth),
      3. runs local offline dense-only Mac fine-tuning + calibration + iOS
         derivation (`ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train
         and held-out user split),
-     4. runs `local-training measure-generalization` (`R6-06`, `MEAS-04`,
+     4. runs `local-training measure-generalization` (`R7-06`, `MEAS-04`,
         combining metric-based generalization/calibration checks and offline
         `verification_teacher` verification — zero external LLM API or cloud
         backend option), refusing packaging on `meas04_degraded`,
@@ -72,19 +72,19 @@ verifies the complete workflow on synthetic fixtures in CI.
         and packages the qualified offline bundle + Generalization &
         Local-Teacher Verification Report ready for user file import into
         `unpolar` (`BYOM-04` / `077`).
-2. **Versioned R6 user guide & release tag (producer for `R6-04`'s `URL-01` pins):**
-   - Publish and tag a clear, step-by-step R6 user & AI-assistant guide in
+2. **Versioned R7 user guide & release tag (producer for `R7-04`'s `URL-01` pins):**
+   - Publish and tag a clear, step-by-step R7 user & AI-assistant guide in
      `github.com/bajor/unpolar-post-training` documenting every command
      (separating `local-training fetch-artifacts` from offline user-data
      commands), how to verify SHA-256 digests of the pinned `labeling_teacher`
-     and `verification_teacher` weights on the `R6-01` local DIY hardware
+     and `verification_teacher` weights on the `R7-01` local DIY hardware
      floor, expected inputs/outputs, strictly local user/local-model
      quarantine review (forbidding cloud AI assistants from reading export,
      attribution, or quarantine files), offline execution & privacy guidance
      (zero external LLM APIs and zero pipeline uploads), Generalization &
      Local-Teacher Verification Report interpretation, and offline import
      steps, so
-     [R6-04](R6-04-r6-user-self-export-and-data-ui-copy-ai-instructions.md)
+     [R7-04](R7-04-r7-user-self-export-and-data-ui-copy-ai-instructions.md)
      can pin immutable URLs against an already-published tag under `URL-01`.
 3. **Synthetic end-to-end offline CI test (`TOOL-01`, `ATTR-01`, `MEAS-04`):**
    - Exercise the complete guide workflow in CI under the `ATTR-01`
@@ -104,15 +104,15 @@ verifies the complete workflow on synthetic fixtures in CI.
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` executes the full
-  synthetic R6 workflow end to end offline under the socket-blocking harness,
+  synthetic R7 workflow end to end offline under the socket-blocking harness,
   LLM-SDK denylist, `fetch-artifacts` zero-user-data gate, and stdout/stderr
   leak check (with `LocalTeacherPort` CI fixtures) and verifies the passing
   offline path (zero outbound network calls, zero cloud/external-API flags) as
   well as seeded `meas04_degraded`, `teacher_verification_failed`,
   `meas04_and_teacher_failed`, outbound-socket, forbidden-import,
   `fetch-artifacts` user-data, and stdout/stderr-leak blocks.
-- The tagged R6 guide is published on `github.com/bajor/unpolar-post-training`
-  ready for `R6-04` to pin under `URL-01`.
+- The tagged R7 guide is published on `github.com/bajor/unpolar-post-training`
+  ready for `R7-04` to pin under `URL-01`.
 
 ## Stop conditions
 

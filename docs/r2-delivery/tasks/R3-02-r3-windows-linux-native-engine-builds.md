@@ -34,7 +34,7 @@ regressing any R2 Apple profile.
 1. **Pluggable backend adapters over shared `crates/ggml-sys` (`MOD-01`, `BUILD-01`):**
    - Add the `R3-01`-approved desktop backend adapter crate(s)
      (`backend-ggml-cpu` and/or `backend-ggml-vulkan` for Windows and Linux —
-     dedicated CUDA stays in R5 `ENG-R5-01`) over the single shared
+     dedicated CUDA stays in R6 `ENG-R6-01`) over the single shared
      `crates/ggml-sys` without violating `MOD-01` crate DAG isolation or adding
      hand-written kernels (`ADR-0075`).
    - Add declarative profiles in `engine-build-config.yaml` for:

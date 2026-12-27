@@ -26,7 +26,7 @@ status: Planned
    accessibility help text in `Localizable.xcstrings` (`en`, `pl`); do not
    create an app-private preference copy or promise immediate app-to-page push
    unsupported by task 023.
-4. Add no collection switch in R1: R1–R5 collect nothing, and no release has
+4. Add no collection switch in R1: R1–R6 collect nothing, and no release has
    background developer collection
    ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),

@@ -6,13 +6,13 @@ repository: github.com/bajor/unpolar-architecture
 depends_on: ["065a"]
 owner_gate: true
 status: Deferred
-release: R4
+release: R5
 ---
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 
-**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R4 (BYOM, Core ML ANE, imported sites).**
-No R4 implementation card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`)
-and no R5 card (`L0-01`+) may start until this design card is completed and
+**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R5 (BYOM, Core ML ANE, imported sites).**
+No R5 implementation card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`)
+and no R6 card (`L0-01`+) may start until this design card is completed and
 explicitly approved by the owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
@@ -20,7 +20,7 @@ Per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
 and [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 neither **R2 engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`,
 `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`,
-`PERF-R2-02`) nor **R3 desktop Chrome cards** (`R3-01`..`R3-05`)
+`PERF-R2-02`) nor **R3 desktop Chrome cards** (`R3-01`..`R3-05`) nor **R4 engine optimization cards** (`R4-01`..`R4-08`)
 wait for `BYOM-01`; R2 starts immediately after R1 releases and freezes its
 Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
 `REL-R2-01`.
@@ -44,8 +44,8 @@ Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
 
 1. Complete [section 36](../../36-custom-model-verification-and-import.md) and
    the mirrored `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`
-   BYOM specification by closing all six R4 BYOM-specific design questions in
-   [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r4-implementation-byom-01)
+   BYOM specification by closing all six R5 BYOM-specific design questions in
+   [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r5-implementation-byom-01)
    (R2 engine-first architecture — workspace layout, `ENG-01` spike, `BUILD-01`,
    `ENG-02a` type-level design, `tok-bpe-bytelevel`, dual-threshold
    `verify_plan`, `TCB-01`, and `FORM-01`/`FORM-02` — is owned directly by R2
@@ -64,18 +64,18 @@ Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
      option `code_ids` keyed by `(decision_contract, canonical_vocab_sha256,
      render_config_sha256)` per
      [`uvocab-v1-format.md` §3.1](../../specs/uvocab-v1-format.md#31-render_config_sha256-framing-dec-01--tool-01-golden-fixture-key)
-     for R4+ `DEC-02` and R5+ `TOOL-01` train/serve prompt-parity checks per
+     for R5+ `DEC-02` and R6+ `TOOL-01` train/serve prompt-parity checks per
      [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)), the
      machine-readable GGUF architecture/operator/quantization allowlist for
      BYOM models, the `contract/VERSION` v2+ MAJOR bump schema, and
      custom-model `PreparationStamp` semantics preserving R1's 5-field
      invariant (`MODEL-03`).
-   - **Admitted R4 runtime scope & BYOM tokenizer list (`TOK-02` clause 6):**
+   - **Admitted R5 runtime scope & BYOM tokenizer list (`TOK-02` clause 6):**
      which dense architecture families beyond `qwen35` `unpolar-core` admits
      for BYOM (MoE refused per [ADR-0082](../../adr/0082-dense-models-only-no-moe.md)),
      whether concrete BYOM models need `tok-unigram-spm` or `tok-wordpiece`
      beyond R2's `tok-bpe-bytelevel`, the closed `TOK-02` clause 6 variant
-     list and normalizer binding in `.uvocab` v1, and whether R4 admits user
+     list and normalizer binding in `.uvocab` v1, and whether R5 admits user
      models via `backend-coreml-ane` (`ANE-01`).
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models

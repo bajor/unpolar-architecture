@@ -1,15 +1,15 @@
 ---
 type: Issue
-id: "SITE-R4-01"
+id: "SITE-R5-01"
 trail: J
-release: R4
+release: R5
 repository: github.com/bajor/unpolar
 depends_on: ["081"]
 status: Deferred
 ---
-# SITE-R4-01. Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)
+# SITE-R5-01. Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R4; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R5; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 On the containing app's **Sites / Import Site** screen
 ([081](../../r1-delivery/tasks/081-site-import-and-list.md)), give users a
 one-tap **"Copy AI instructions to create your own site"** button that copies a
@@ -45,7 +45,7 @@ and introduce the single URL manifest and `URL-01` freshness checker.
      `platform/apple/shared/ai-instructions/urls.json` shared by all in-app AI
      instruction prompts (extended later by
      [BYOM-07](BYOM-07-models-ui-copy-ai-instructions-and-url-check.md) and
-     [D-03](D-03-models-ui-r5-training-ai-instructions.md)), so UI copy and
+     [D-03](D-03-models-ui-r6-training-ai-instructions.md)), so UI copy and
      verification have one source of truth.
    - Classify each URL entry with `ref_kind` under a positive structural
      invariant: either `repo_root` (strictly a bare
@@ -76,7 +76,7 @@ and introduce the single URL manifest and `URL-01` freshness checker.
        `urls.json`, any non-`https://` or legacy `entire.com` URL, any
        `repo_root` entry with a non-empty path, any URL carrying a path without
        `ref_kind: "immutable_pin"` matching its authoritative lockfile
-       (`architecture.lock.json`, `pnpm-lock.yaml`, `Package.resolved`, or R5
+       (`architecture.lock.json`, `pnpm-lock.yaml`, `Package.resolved`, or R6
        release manifest), or any pinned local path/anchor mismatch against
        `docs/architecture/` and the pinned `unpolar-sites` package; also runs
        deterministic fake-HTTP fixture tests verifying that `404`, unexpected
@@ -90,7 +90,7 @@ and introduce the single URL manifest and `URL-01` freshness checker.
 
 ## Verification and acceptance
 
-- Inline behavioral tests (`@task-SITE-R4-01`, `@REQ-IMPORTED-SITES`,
+- Inline behavioral tests (`@task-SITE-R5-01`, `@REQ-IMPORTED-SITES`,
   `@REQ-NO-COLLECTION`):
   - **B1.** Pressing the button on the Import Site screen in `en` and `pl`
     copies the localized prompt to the clipboard, shows copied confirmation,

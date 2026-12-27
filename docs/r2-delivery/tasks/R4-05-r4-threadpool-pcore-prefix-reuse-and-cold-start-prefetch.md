@@ -1,0 +1,64 @@
+---
+type: Issue
+id: "R4-05"
+trail: R4-CORE
+release: R4
+repository: github.com/bajor/unpolar-inference
+depends_on: ["R4-01"]
+status: Deferred
+---
+# R4-05. P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup
+
+**[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
+Cut scheduling overhead, CPU power draw (`M5`), repeated system-prompt prefill,
+and fresh-process first-item latency (`cold_to_warm_ratio`, `ru_majflt`) across
+all shipped R1–R3 platforms using the threading, prefix-reuse, and startup
+techniques cataloged in `github.com/bajor/open-source-inference-engines`.
+
+## Read first
+
+- [Task R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
+- [Section 38](../../38-r4-engine-optimization.md)
+- [Section 34.5 Leads](../../34-inference-optimization.md#345-leads)
+- [Gate catalog (`OPT-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `FORM-01`)](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. **P-core-only persistent threadpool, pause/spin tuning & QoS:**
+   - Benchmark pinning the persistent engine threadpool strictly to
+     performance cores (P-cores), tuning grain thresholds, hybrid spin/pause
+     between graph runs, and setting `userInteractive` QoS on Apple (`ExecuTorch
+     T10/T11`, `llama.cpp T17` #32378, `CTranslate2 T8`, `MLC LLM T27`),
+     recording both latency (`M1`) and sustained energy/thermal impact (`M5`)
+     on `floor-mobile`, `floor-mac`, `floor-windows`, and `floor-linux`.
+2. **37-token static system prefix reuse (`SystemPrefix3Slot`):**
+   - Measure and tune `PrefixReuseStrategy::SystemPrefix3Slot` (`allow_system_prefix_slot: true`
+     on desktop profiles `macos-decision`, Windows, and Linux; fail-closed
+     `false` on `ios-decision` unless `R4-04` frees verified headroom under
+     `< 115 MiB` real-load gate `078p` and an owner ADR permits it) based on
+     `llama.cpp T34`, `CTranslate2 T17`, `ExLlamaV2 T9`, `ExLlamaV3 T19`,
+     `candle-vllm T18`, `Cactus T15/T16`, `uzu T24`, and `MLC LLM T60`.
+   - Verify exact cross-item isolation (`EngineSessionIsolation.tla`, `FORM-01`)
+     and `MODEL-05 <= 0.01` parity vs cold-decoded prompts.
+3. **Cold-start prefetch (`madvise`/`F_RDADVISE`) & startup warmup:**
+   - Benchmark selective read-ahead (`madvise(MADV_WILLNEED)` / `F_RDADVISE`),
+     bounded startup warmup (`unpolar_engine_warmup`), and compiled-artifact
+     caching (`llama.cpp T5/T12`, `ExecuTorch T13/T31`, `LiteRT-LM T5`),
+     measuring `model_load_cold_ms`, `cold_to_warm_ratio`, `ru_majflt`, and
+     peak `phys_footprint` (`M2`) across three fresh processes per platform.
+4. **Measurement records & `OPT-01` evidence:**
+   - Archive dated records for every adopted and rejected experiment with
+     pre-run predictions and `open-source-inference-engines` citations.
+
+## Verification and acceptance
+
+- Every adopted scheduling/prefix/warmup optimization passes `OPT-01`,
+  `PERF-13`, `MODEL-05` (`<= 0.01` drift), `TCB-01`, `FORM-01`, and `FORM-02`
+  with verified `M5` non-regression.
+- Rejected candidates retain dated measurement records.
+
+## Stop conditions
+
+Do not start before `R4-01` is owner-approved. Never enable
+`allow_system_prefix_slot: true` on `ios-decision` without passing `078p`
+real-load `< 115 MiB` and explicit owner approval.

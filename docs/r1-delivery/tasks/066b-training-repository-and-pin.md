@@ -4,11 +4,11 @@ trail: I
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["066a", "BYOM-01", "BYOM-05"]
 status: Deferred
-release: R5
+release: R6
 ---
-# 066b. Extend `unpolar-post-training` with `local-training` skeleton and R5 contract pins (R5)
+# 066b. Extend `unpolar-post-training` with `local-training` skeleton and R6 contract pins (R6)
 
-**Moved to R5 (formerly R3 in ADR-0081; renumbered by ADR-0084 and ADR-0089)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): the project's open model tuning and the publication of its models ship in R5; this card does not run in R1, R2, R3 or R4. **Note ([ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), 2026-12-19 UTC):** late-R1 card [071c](071c-post-training-repository-and-runpod-runner.md) creates the canonical repository `github.com/bajor/unpolar-post-training` (formerly `unpolar-training`) for weight-preserving R1 post-training (BF16 vocab trim, single-step quantization on RunPod, and Hugging Face publication); in R5 this card extends that existing repository with the `local-training` fine-tuning skeleton and its pins (`product.lock.json`), and the L0 and L1 cards add `scrub`, `train` and `measure`.
+**Moved to R6 (formerly R3 in ADR-0081; renumbered by ADR-0084 and ADR-0089)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5. **Note ([ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), 2026-12-19 UTC):** late-R1 card [071c](071c-post-training-repository-and-runpod-runner.md) creates the canonical repository `github.com/bajor/unpolar-post-training` (formerly `unpolar-training`) for weight-preserving R1 post-training (BF16 vocab trim, single-step quantization on RunPod, and Hugging Face publication); in R6 this card extends that existing repository with the `local-training` fine-tuning skeleton and its pins (`product.lock.json`), and the L0 and L1 cards add `scrub`, `train` and `measure`.
 
 **[design choice]** The framework is a separate repository that runs the published checks from a pinned tag, and never its own copy of them.
 
@@ -19,7 +19,7 @@ release: R5
 - [The open-source training framework](../../08-ml-architecture.md#811-open-source-training-framework)
 - [The training repository's gates](../../20-enforcement.md#207-the-training-repository)
 - Its agent template, [agents/unpolar-post-training/AGENTS.md](../../../agents/unpolar-post-training/AGENTS.md)
-  and the R5 training invariants in [agents/unpolar-training/AGENTS.md](../../../agents/unpolar-training/AGENTS.md)
+  and the R6 training invariants in [agents/unpolar-training/AGENTS.md](../../../agents/unpolar-training/AGENTS.md)
 
 ## Deliver
 
@@ -36,7 +36,7 @@ release: R5
    commit whose REQ table its tests are checked against. Add the MODEL-08 check
    that fails a missing, stale or edited pin, a lock on an untagged revision,
    and a `package` run whose report comes from another tag.
-3. Implement `derive`, `check` and `package` for R5 derived iOS models:
+3. Implement `derive`, `check` and `package` for R6 derived iOS models:
    `check` builds `decisions` from the pinned inference tag and runs
    `decisions check`, and `package` refuses a release without its passing
    report. Leave `scrub`, `train` and `measure` to the L0 and L1 cards.

@@ -6,18 +6,18 @@ whose active R1+ agent instructions live in
 [agents/unpolar-post-training/AGENTS.md](../unpolar-post-training/AGENTS.md)
 (late R1 runs weight-preserving BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization,
 40k EN+PL vocabulary trimming on `runpod.com`, and Mac-side public Hugging Face
-publication in cards `071c`/`071d`/`071f`). The R5 open model tuning rules
+publication in cards `071c`/`071d`/`071f`). The R6 open model tuning rules
 below (`scrub`, `train`, `measure`, `OPEN-01`, `MEAS-01`, `MEAS-03`) remain
-deferred to R5 (ADR-0081).
+deferred to R6 (ADR-0081).
 
 This repository is the public Apache-2.0 training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036, ADR-0081), with which the
-project tunes its models in the open in R5: ingest of openly licensed public
+project tunes its models in the open in R6: ingest of openly licensed public
 datasets, training of the Mac model with the pinned open-source
 LoRA/GGUF/calibration toolchain (ADR-0090), derivation of the iOS
 model, measurement of both against the original (8.9, ADR-0047) and
 publication of each release with what is needed to repeat it
-(REQ-OPEN-TRAINING, OPEN-01). All commands start in R5. The R1 trim and its
+(REQ-OPEN-TRAINING, OPEN-01). All commands start in R6. The R1 trim and its
 checks belong only to the inference repository. No user data reaches this
 repository or a run: the app collects and exports nothing (REQ-NO-COLLECTION,
 ADR-0081). The project's own runs use rented RunPod GPUs (ADR-0050). Nothing
@@ -57,7 +57,7 @@ file.
   the refit temperatures are kept (8.8). They are not the measurement.
 - Training examples come only from approved openly licensed public datasets
   and their published labels (8.9), passed to a model only as an admitted
-  declarative decision prompt (`basal-format-2` or R4+ `declarative-v2`,
+  declarative decision prompt (`basal-format-2` or R5+ `declarative-v2`,
   ADR-0090); never from a user's data, which project runs never receive
   (REQ-OPEN-TRAINING, ADR-0081). No model writes text. With too few test
   items, write no release.
@@ -116,7 +116,7 @@ file.
   path, example input or example-fitted prototype for the iOS model; the iOS
   model comes only from `derive` (MODEL-04).
 - Every training and answer request uses an admitted declarative decision
-  prompt (`basal-format-2` or R4+ `declarative-v2`, ADR-0090) with the
+  prompt (`basal-format-2` or R5+ `declarative-v2`, ADR-0090) with the
   filter's question in it; the state is the storage window, never cut further
   (REQ-RUNTIME-PROMPTS, DEC-02). Never bake a question into weights or add a
   category head (ADR-0032). Under `TOOL-01`, `local-training`'s prompt renderer
@@ -133,7 +133,7 @@ file.
   adapter and export it to GGUF before release; never ship an unfused adapter.
   Every derived artifact records `derived_from`, the recipe digest and its
   derivation record, and keeps its primary's dense architecture (MODEL-04).
-- Before any push (from R5), run every verification skill in `.agents/skills/`.
+- Before any push (from R6), run every verification skill in `.agents/skills/`.
   Run `.agents/skills/verify-performance-sync/SKILL.md` before every push
   whenever any training/derivation performance metric, limit, or
   `docs/measurements/history/` file changed, updating

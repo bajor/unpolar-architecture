@@ -47,7 +47,7 @@ the MAJOR pin bump (`PIN-01`), `model-management` fails to compile on removed
    with the canonical Swift module `UnpolarEngine` / `RustDecisionExecutor` from
    `DecisionKit`, keeping `InferencePort` and `DecisionEngine` contracts
    unchanged (`DEP-01`, `PURE-01`), update `tools/repo/import_graph.py` (for
-   `UnpolarEngine`) and `modules.yaml` (`target_release: R2`, omitting R4
+   `UnpolarEngine`) and `modules.yaml` (`target_release: R2`, omitting R5
    `REQ-USER-MODELS` and `REQ-IMPORTED-SITES` per `REL-01`), verify `CFG-01`
    (zero CloudKit imports, zero iCloud entitlements, zero sync traffic), and
    verify `APL-01`/`DEV-01`/`APP-01` (Xcode project, `Info.plist`, entitlements,

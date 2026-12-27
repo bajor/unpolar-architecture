@@ -24,8 +24,8 @@ of R2 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 ## Deliver
 
-1. Update `tools/repo/ownership.py` (`VALID_RELEASES = {R1..R6}`),
-   `tools/repo/release_cut.py` (`RELEASE_ORDER = {R1..R6}`),
+1. Update `tools/repo/ownership.py` (`VALID_RELEASES = {R1..R7}`),
+   `tools/repo/release_cut.py` (`RELEASE_ORDER = {R1..R7}`),
    `tools/repo/release_scope.py` (making CloudKit / iCloud / `<all_urls>`
    always-forbidden across **every** release and keeping
    `optional_host_permissions` and `NLTagger` forbidden in both `R1` and `R2`,

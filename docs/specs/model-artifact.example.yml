@@ -1,4 +1,4 @@
-# Reference GitHub Actions Model Artifact workflow for github.com/bajor/unpolar (R4+).
+# Reference GitHub Actions Model Artifact workflow for github.com/bajor/unpolar (R5+).
 name: Model Artifact
 
 on:
@@ -22,7 +22,7 @@ permissions:
 
 env:
   UNPOLAR_TIER: model-artifact
-  UNPOLAR_RELEASE: R4
+  UNPOLAR_RELEASE: R5
   MODEL_RELEASE_URL: ${{ inputs.model_release_url }}
   MODEL_RELEASE_SHA256: ${{ inputs.model_release_sha256 }}
   MODEL_PROFILE: ${{ inputs.model_profile }}

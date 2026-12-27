@@ -83,7 +83,7 @@ required_metadata:
     type: uint32
     default_r2_expected: 24
     required: true
-    note: "Read dynamically by unpolar-admission and SteadyStateArena sizing (default 24 on R2 pico/pico-t; must satisfy full_attention_interval >= 2 && block_count >= full_attention_interval && block_count % full_attention_interval == 0 and match optional qwen35.attention.recurrent_layers so larger Qwen3.5 variants work in R4 without code changes)."
+    note: "Read dynamically by unpolar-admission and SteadyStateArena sizing (default 24 on R2 pico/pico-t; must satisfy full_attention_interval >= 2 && block_count >= full_attention_interval && block_count % full_attention_interval == 0 and match optional qwen35.attention.recurrent_layers so larger Qwen3.5 variants work in R5 without code changes)."
   qwen35.full_attention_interval:
     type: uint32
     default_r2_expected: 4
@@ -397,7 +397,7 @@ compute_scratch_reservation:
     n_tokens: n_ubatch
     n_kv: n_ctx
     max_options: 5
-  graph_size_cap_formula: "64 * block_count"  # 1536 nodes for 24-layer R2 Qwen3.5 (~1,200-1,500 nodes); scales dynamically for larger R4 Qwen3.5 variants without code changes
+  graph_size_cap_formula: "64 * block_count"  # 1536 nodes for 24-layer R2 Qwen3.5 (~1,200-1,500 nodes); scales dynamically for larger R5 Qwen3.5 variants without code changes
   r2_default_graph_size_cap: 1536
   reservation_sequence:
     - "1. Build dry-run dominant graphs (QuestionGraph at n_tokens = n_ubatch, n_kv = n_ctx, max_options = 5, plus PrefillGraph at n_tokens = n_ubatch, n_kv = n_ctx) in ggml_context { no_alloc = true } and take the max."

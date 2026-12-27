@@ -229,8 +229,8 @@ explains that simulator GPU behavior differs from hardware.
 4. **Release scope.** REL-01 proves no release has an in-app training,
    CloudKit, iCloud entitlement, subscription billing, or legacy
    `feedback-collection`/`device-sync`/`training-export` dependency, that
-   `local-collection` ships only in R6+, and that optional one-time
-   `paid-training` ships only in R7
+   `local-collection` ships only in R7+, and that optional one-time
+   `paid-training` ships only in R8
    ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
    [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).

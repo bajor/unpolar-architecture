@@ -31,7 +31,7 @@ Native Messaging host binary (`unpolar-host`), and introduces blocking gate
 1. **Desktop Chrome MV3 extension target (`REQ-MULTI-BROWSER-EXTENSION`):**
    - Reuse the pure TypeScript filtering core and bundled `@unpolar/sites`
      plugins (`x`, `instagram`; zero `<all_urls>` or `optional_host_permissions`
-     in R3, keeping imported sites in R4) for one **Chrome MV3** extension
+     in R3, keeping imported sites in R5) for one **Chrome MV3** extension
      target (`chrome.runtime.connectNative`).
    - Preserve exact R1/R2 semantics: `REQ-REVEAL-PRECEDENCE`, `REQ-SITE-CHOICE`,
      `REQ-USER-FILTERS`, `REQ-LOCAL-INFERENCE` (fail-open when host is absent
@@ -91,4 +91,4 @@ Native Messaging host binary (`unpolar-host`), and introduces blocking gate
 
 Do not start before `R3-01` is owner-approved. Never add Android, Edge, or
 Firefox targets, never relax `SITE-01` host scoping, never add remote inference
-or cloud sync, and never pull R4 BYOM or imported sites into R3.
+or cloud sync, and never pull R5 BYOM or imported sites into R3.

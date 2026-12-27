@@ -23,16 +23,17 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2, R3, R4, R5, R6
-   and R7 intent recorded, and build R2 after R1 and before the talk, never in R1
-   **[user requirement, 2026-12-21; amended 2026-12-24 and 2026-12-26]**
+   filter, local inference, content always revealable. Keep the R2, R3, R4, R5, R6, R7
+   and R8 intent recorded, and build R2 after R1 and before the talk, never in R1
+   **[user requirement, 2026-12-21; amended 2026-12-24, 2026-12-26, and 2026-12-27]**
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
    [ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-   [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)):
-   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`
-   and `R3-01`, shipping the Rust engine, pragmatic type-level design, Static
+   [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+   [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)):
+   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
+   `R3-01`, and `R4-01`, shipping the Rust engine, pragmatic type-level design, Static
    Arena/`TCB-01`, and correctness-first `FORM-01`/`FORM-02`
    ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
    decoupled from `basal` as an architectural/tooling dependency from R2
@@ -46,12 +47,20 @@ permanently live and is never archived; after each architecture update,
    (alongside R1/R2's `iOS/iPadOS × Safari` and `macOS × Safari`; Android,
    Edge, and Firefox are excluded) — after the talk, or immediately if R2
    finishes ahead of schedule.
-   **R4** adds custom model import of any compliant dense non-basal or basal
-   model after the hard R4 pre-implementation design blocker `BYOM-01` in
+   **R4** ([ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+   [section 38](docs/38-r4-engine-optimization.md), gated by `R4-01`, after
+   `R3-05`) dedicates an entire release exclusively to systematic,
+   measurement-driven optimization of `github.com/bajor/unpolar-inference`
+   across all shipped R1–R3 platforms (`iOS/iPadOS` ARM64 CPU, `macOS`
+   Metal/CPU, `Windows 11 x64` CPU/Vulkan, `Linux x86_64` CPU/Vulkan) based on
+   techniques cataloged in `github.com/bajor/open-source-inference-engines`
+   (`R4-01`..`R4-08`, `OPT-01`).
+   **R5** adds custom model import of any compliant dense non-basal or basal
+   model after the hard R5 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
-   imported site documents — after R3 (`R3-05`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
-   withdraws deterministic inference). **R5** adds full
-   `windows-cuda`/`linux-cuda` engine builds (`ENG-R5-01`,
+   imported site documents — after R4 (`R4-08`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   withdraws deterministic inference). **R6** adds full
+   `windows-cuda`/`linux-cuda` engine builds (`ENG-R6-01`,
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)) and
    the project's open model tuning: it fine-tunes any `LIC-01`-approved dense
@@ -62,7 +71,7 @@ permanently live and is never archived; after each architecture update,
    shown to be no worse, reports its comparison with the project's earlier
    releases without letting it decide, and publishes each release with what is
    needed to repeat it; the user imports a release file and chooses the model
-   on each device. **R6** ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
+   on each device. **R7** ([ADR-0087](docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
    adds explicit opt-in (`OFF` by default) **local-only** pair collection
    visible and exportable only by the user (`(disliked_post,
    random_previous_ok_post, active_filters_snapshot)` up to cap `N` with a
@@ -71,16 +80,16 @@ permanently live and is never archived; after each architecture update,
    local open-weights models (`ATTR-01`, zero external LLM APIs), and local
    off-app personal fine-tuning with a multi-domain generalization & local
    teacher verification guard (`MEAS-04`, zero pipeline uploads) in
-   `github.com/bajor/unpolar-post-training`. **R7 (sketch)**
+   `github.com/bajor/unpolar-post-training`. **R8 (sketch)**
    ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-   gated by `R7-01`) amends ADR-0081's blanket paid-feature ban strictly to
+   gated by `R8-01`) amends ADR-0081's blanket paid-feature ban strictly to
    offer an optional **one-time paid** (never a subscription) convenience
-   automation of the exact same public R6 export + personalized fine-tuning
+   automation of the exact same public R7 export + personalized fine-tuning
    pipeline (`PAID-01`) using strictly **local self-hosted open-weights teacher
    models** for data labeling and fine-tuned model verification (zero external
    third-party LLM API calls), with explicit per-run GDPR Art. 9 transfer
    consent and default-deny egress-restricted zero-retention ephemeral
-   execution (`EPH-01`). All core and R1–R6 DIY
+   execution (`EPH-01`). All core and R1–R7 DIY
    capabilities remain permanently free and open source; no release has
    subscriptions, background developer data collection/telemetry, iCloud sync,
    or in-app training.

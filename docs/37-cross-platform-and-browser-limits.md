@@ -121,7 +121,7 @@ Every R3 target must pass an explicit, evidence-backed limits investigation in
    - **Chrome Web Store policies:** review requirements for `nativeMessaging`
      and exact site host permissions (`x.com`, `instagram.com`; zero
      `<all_urls>` or `optional_host_permissions` in R3, keeping imported sites
-     in R4).
+     in R5).
 2. **Desktop OS limits (`Windows`, `Linux`, `macOS Chrome`):**
    - **Windows 11 x64:** Supported Windows target is **Windows 11 x64**
      (Windows 10 reached EOL in October 2025 and has no owned floor device in
@@ -141,7 +141,7 @@ Every R3 target must pass an explicit, evidence-backed limits investigation in
      (NVIDIA/AMD/Intel iGPU/dGPU), measuring idle daemon memory, Windows
      Defender cold-load scan latency, and locking an explicit user hardware
      floor (minimum RAM, CPU ISA, iGPU/CPU fallback, and clean startup refusal
-     in `R3-01`). Dedicated CUDA remains in R5 (`ENG-R5-01`).
+     in `R3-01`). Dedicated CUDA remains in R6 (`ENG-R6-01`).
    - **Linux x86_64:** Same backend choice (`backend-ggml-cpu` or
      `backend-ggml-vulkan`) and native system packages **`.deb` and `.rpm`
      only** at launch. Because `.deb` and `.rpm` packages install system-wide
@@ -228,4 +228,4 @@ Every R3 build must preserve all core R1/R2 product and privacy invariants:
   and Safari.
 - **Zero collection, zero sync, zero paid code (`REQ-NO-COLLECTION`, `REQ-CONFIG-SYNC`, `REQ-FREE`, `REQ-OPEN-SOURCE`):**
   no telemetry, no accounts, no cloud sync of filters, no BYOM/imported sites
-  (R4), no training (R5+), and 100% Apache-2.0 source code.
+  (R5), no training (R6+), and 100% Apache-2.0 source code.

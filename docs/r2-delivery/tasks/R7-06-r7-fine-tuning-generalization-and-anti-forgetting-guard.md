@@ -1,15 +1,15 @@
 ---
 type: Issue
-id: "R6-06"
-trail: R6-FT
-release: R6
+id: "R7-06"
+trail: R7-FT
+release: R7
 repository: github.com/bajor/unpolar-post-training
-depends_on: ["R6-05"]
+depends_on: ["R7-05"]
 status: Deferred
 ---
-# R6-06. R6 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)
+# R7-06. R7 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)
 
-**[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Extends `github.com/bajor/unpolar-post-training` with a mandatory
 **generalization and anti-forgetting evaluation** (`MEAS-04`) that measures
 every user-fine-tuned model against its starting/original model across both
@@ -19,9 +19,9 @@ calibration degrade beyond protected margins.
 
 ## Read first
 
-- [Task R6-01](R6-01-r6-local-collection-attribution-and-generalization-design.md)
+- [Task R7-01](R7-01-r7-local-collection-attribution-and-generalization-design.md)
   (selected generalization datasets and margins)
-- [Task R6-05](R6-05-r6-ai-pair-to-question-attribution-pipeline.md)
+- [Task R7-05](R7-05-r7-ai-pair-to-question-attribution-pipeline.md)
 - [Section 8.9: Measurement against the original](../../08-ml-architecture.md#89-measurement-against-the-original)
   and [Task L1-02](L1-02-full-measurement-function.md)
 - [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)
@@ -32,7 +32,7 @@ calibration degrade beyond protected margins.
 
 1. **Multi-domain, unseen-question generalization suite (`LIC-01` approved):**
    - Integrate the openly licensed EN and PL public evaluation suites approved
-     in `R6-01` (covering diverse topics and filter questions disjoint from the
+     in `R7-01` (covering diverse topics and filter questions disjoint from the
      user's fine-tuning set, alongside the existing HateCheck EN+PL retention
      suite), pinned by exact dataset revision and SHA-256 digest.
    - Ensure zero generalization-suite items ever enter fine-tuning or
@@ -49,15 +49,15 @@ calibration degrade beyond protected margins.
        slice and language (EN, PL), computing one-sided paired bootstrap lower
        bounds against the original starting model (`metric_verdict`: `noWorse`
        vs `degraded`).
-     - **Always-local verification teacher check (`R6-01` contract, zero
+     - **Always-local verification teacher check (`R7-01` contract, zero
        external LLM API or cloud option):** evaluates the fine-tuned
-       candidate's decisions on held-out attributed user pairs and the `R6-01`
+       candidate's decisions on held-out attributed user pairs and the `R7-01`
        unseen-question sample using the pinned local open-weights
        `verification_teacher` model (distinct model family from
-       `labeling_teacher` per `R6-01`, `LIC-01`, strictly offline behind
+       `labeling_teacher` per `R7-01`, `LIC-01`, strictly offline behind
        `LocalTeacherPort` with zero external LLM API or cloud backend option,
        following the post-[ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
-       margin-tolerant repeatability protocol from `R6-01`), emitting
+       margin-tolerant repeatability protocol from `R7-01`), emitting
        `teacher_verdict` (`pass` vs `failed` with reason codes and
        `verification_teacher_digest`).
    - Emits a machine-readable and human-readable **Generalization &
@@ -65,12 +65,12 @@ calibration degrade beyond protected margins.
      confidence bound, `metric_verdict`, `teacher_verdict`,
      `attribution_model_digest`, `verification_teacher_digest`,
      `withholding_reasons[]`, and the single deterministic `withholding_code`
-     following `R6-01` precedence (`insufficient_pairs` >
+     following `R7-01` precedence (`insufficient_pairs` >
      `meas04_and_teacher_failed` > `meas04_degraded` >
      `teacher_verification_failed`; `pass` only when
      `metric_verdict == noWorse && teacher_verdict == pass`).
 3. **Fail-closed user-run packaging gate (`MEAS-04`):**
-   - The R6 user-run `package` path (strictly separate from R5 project
+   - The R7 user-run `package` path (strictly separate from R6 project
      `OPEN-01`/`DATA-01`/`MEAS-01` publication under `ops/publish-run`) refuses
      to emit a user model bundle when `metric_verdict != noWorse`,
      `teacher_verdict != pass`, the report carries `fixture: true`, or the

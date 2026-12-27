@@ -19,10 +19,10 @@ and pre-`ENG-05`.
 
 - **Active configuration:** one profile, backend (matching canonical IDs in
   `engine-build-config.yaml`, e.g., `backend-ggml-cpu` with optional
-  `backend_options: { blas: apple-accelerate }`, `backend-ggml-metal`, or R5
+  `backend_options: { blas: apple-accelerate }`, `backend-ggml-metal`, or R6
   `backend-ggml-cuda`), tokenizer engine, model, declared languages (`en`,
   `pl`, ...), and device from `engine-perf-matrix.yaml` whose
-  `activation_release <= current_release` (skipping R5 CUDA profiles in R2).
+  `activation_release <= current_release` (skipping R6 CUDA profiles in R2).
 - **Baseline:** the last passing `main` record of the same `(configuration ×
   language)` row (and same GPU type on a GPU).
 - **Milestone `cumulative_anchor`:** explicit owner-approved tag/SHA in
@@ -81,7 +81,7 @@ Paste this table into the final message, one row per active `(configuration × l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `<id>` | `en` / `pl` | `required` / `optional` | measured device | ms | tok/bind/pre/cp/q/ro/sync | count / ratio | tokens / headroom | ms | MiB | arena / residual / TCB headroom MiB | diff / diff | sha / % | % or MiB | % or MiB | `pass` / `regressed` / `cumulative-drift` / `over-budget` / `tcb-exceeded` / `tail-cap-exceeded` / `parity-failed` / `missing` / `missing-anchor` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
 
-Below it, list `build-only`, R5-deferred, and unrun `optional` configurations
+Below it, list `build-only`, R6-deferred, and unrun `optional` configurations
 as "not measured", with the reason.
 
 ## Never

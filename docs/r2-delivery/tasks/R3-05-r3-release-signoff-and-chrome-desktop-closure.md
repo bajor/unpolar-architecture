@@ -10,12 +10,12 @@ status: Deferred
 ---
 # R3-05. R3 desktop Chrome release sign-off, Chrome Web Store & desktop distribution, limits publication, and R4 unlock
 
-**[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
+**[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
 Formal R3 release closure and owner sign-off gate verifying every shipped
 desktop Google Chrome build (`Windows`, `Linux`, `macOS`), publishing the
 measured cross-platform limits on `unpolar-performance`, completing authorized
 Chrome Web Store and desktop companion distribution, and unlocking Release R4
-(BYOM, Core ML ANE, imported sites).
+(catalog-driven engine optimization, `R4-01`..`R4-08`).
 
 ## Read first
 
@@ -32,7 +32,7 @@ Chrome Web Store and desktop companion distribution, and unlocking Release R4
      `PERF-13`, `SITE-01`, `SEC-01`, `CFG-01`, `LEGAL-01`, `FREE-01`,
      `OSS-01`, and `REL-01` across all `R3-01`-admitted targets (`Windows x64 ×
      Chrome`, `Linux x86_64 × Chrome`, `macOS Apple Silicon × Chrome`, plus
-     R1/R2 Apple+Safari regression guard), confirming zero R4 BYOM/imported-site
+     R1/R2 Apple+Safari regression guard), confirming zero R5 BYOM/imported-site
      code, zero training code, zero collection, and zero paid/billing code
      entered R3.
 2. **Cross-platform limits & baseline publication (`unpolar-performance`):**
@@ -57,9 +57,10 @@ Chrome Web Store and desktop companion distribution, and unlocking Release R4
      (`iOS/iPadOS/macOS Safari` + `Windows/Linux/macOS Chrome`), hardware
      requirements, and plain-language limits.
 4. **R4 unlock:**
-   - Record owner sign-off closing R3 and unlocking R4 implementation cards
-     (`BMB-R4-01`, `BYOM-02`..`BYOM-07`, `077`, `ANE-01`, `FV-04`, `080`..`082a`,
-     `SITE-R4-01`).
+   - Record owner sign-off closing R3 and unlocking R4 engine optimization
+     ([R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
+     through
+     [R4-08](R4-08-r4-engine-optimization-release-signoff-and-r5-unlock.md)).
 
 ## Verification and acceptance
 

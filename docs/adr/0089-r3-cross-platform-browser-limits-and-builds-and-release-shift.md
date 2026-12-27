@@ -2,6 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0076 (opens dedicated R3 desktop Chrome cross-platform limits study and native builds on Windows, macOS, and Linux beyond Apple+Safari while explicitly excluding Android, Edge, Firefox, and Flatpak/Snap Linux Chrome; Windows/Linux R3 select between ggml-cpu and ggml-vulkan while dedicated CUDA stays in R5 ENG-R5-01), 0081, 0084, 0085 (shifts post-R2 SingleSlotKvTruncate / BYOM / ANE references to R4 and generalizes PrefixReuseStrategy::MacSystemPrefix3Slot to SystemPrefix3Slot gated fail-closed by per-profile allow_system_prefix_slot: bool, default false), 0086, 0087, 0088 (shifts every release after R2 by +1: former R3->R4 BYOM/ANE/imported sites, former R4->R5 open model tuning & CUDA, former R5->R6 opt-in local pair collection/attribution/generalization guard, former R6->R7 sketch optional one-time paid automation; opens new Release R3 for desktop Chrome cross-platform limits research and native builds so release identifiers become {R1, R2, R3, R4, R5, R6, R7})"
+amended_by: "0091 (inserts Release R4 for catalog-driven engine optimization after R3-05 and shifts former R4..R7 to R5..R8 so release identifiers become {R1, R2, R3, R4, R5, R6, R7, R8}; R3 desktop Chrome scope and R3-01..R3-05 remain unchanged except R3-05 now unlocks R4)"
 ---
 # ADR-0089: Shift all releases after R2 by +1 (`R3..R6 -> R4..R7`) and open new Release R3 for desktop Chrome (`macOS`, `Windows`, `Linux`) limits research and native builds
 

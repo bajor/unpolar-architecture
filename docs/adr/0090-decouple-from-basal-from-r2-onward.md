@@ -2,6 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0032 (scopes basal lineage to R1-R4 project bundled defaults and basal CLI tools to R1 plus optional starting-model compatibility; decouples R2+ engine, R4+ user imports/decision contracts, and R5+ project releases/open/personal training from basal), 0081 (R5 open model tuning trains any LIC-01-approved dense starting model with an open-source permissive-OSI LoRA/GGUF/calibration toolchain and measures through unpolar-inference rather than requiring basal-finetune/basal-serve)"
+amended_by: "0091 (shifts post-R3 releases by +1 so basal bundled defaults span R1-R5, user BYOM opens in R5, and open model tuning/project releases open in R6)"
 ---
 # ADR-0090: Decouple R2+ engine, decision contracts, and R5+ training from `basal` (`basal-omni-pico`/`pico-t` remain initial bundled defaults only)
 
