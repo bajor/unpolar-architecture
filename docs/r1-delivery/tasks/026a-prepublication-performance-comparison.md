@@ -3,7 +3,10 @@ id: "026a"
 trail: C
 repository: github.com/bajor/unpolar
 depends_on: ["023", "P09"]
-status: Planned
+status: Done
+completed_at: 2026-12-27
+completed_commit: "30077bcabd980e3238763942c96a9109a4f0d91b"
+completed_ref: "https://entire.com/gh/bajor/-/trails/240/changes/unpolar/45"
 ---
 # 026a. Qualify R1 pre-publication performance comparisons
 
