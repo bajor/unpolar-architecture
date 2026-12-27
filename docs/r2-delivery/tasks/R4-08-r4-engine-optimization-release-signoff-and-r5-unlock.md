@@ -13,8 +13,9 @@ status: Deferred
 **[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Formal R4 release closure and owner sign-off gate integrating the optimized R4
 `unpolar-inference` engine across all shipped R1–R3 targets (`iOS/iPadOS
-Safari`, `macOS Safari`, `Windows 11 x64 Chrome`, `Linux x86_64 Chrome`, and
-`macOS Chrome`), verifying full cross-platform `PERF-13` and `OPT-01`
+Safari`, `macOS Safari`, `Windows 11 x64 Chrome & Firefox`, `Linux x86_64
+Chrome & Firefox`, `macOS Chrome & Firefox`, and `Android arm64 Firefox` when
+admitted by `R3-05`), verifying full cross-platform `PERF-13` and `OPT-01`
 qualification, publishing the complete adopted/rejected optimization ledger on
 `unpolar-performance`, and unlocking Release R5 (BYOM, Core ML ANE, imported
 sites).
@@ -31,8 +32,9 @@ sites).
 
 1. **Integrated R4 engine cutover & full gate audit in `unpolar`:**
    - Bump the pinned `DecisionKit` / `unpolar-inference` release across Apple
-     apps (`iOS/iPadOS`, `macOS` XPC) and desktop Chrome `unpolar-host` builds
-     (`Windows 11 x64`, `Linux x86_64`, `macOS arm64`).
+     apps (`iOS/iPadOS`, `macOS` XPC), desktop Chrome & Firefox `unpolar-host`
+     builds (`Windows 11 x64`, `Linux x86_64`, `macOS arm64`), and the Android
+     companion app (`arm64` CPU, when admitted by `R3-05`).
    - Verify green `OPT-01`, `PERF-09`, `PERF-13`, `MODEL-05`, `TCB-01`,
      `FORM-01`, `FORM-02`, `MOD-01`, `BUILD-01`, `TOK-02`, `PLAT-01`, `078p`
      mobile real-load `< 115 MiB` pressure, `FREE-01`, `OSS-01`, and `REL-01`
@@ -48,16 +50,17 @@ sites).
      `bro-visual-review`.
 3. **Owner-authorized R4 release & R5 unlock:**
    - Publish owner-authorized R4 builds across all shipped R1–R3 channels
-     (Apple + Chrome Web Store / signed Windows / native Linux `.deb`/`.rpm` /
-     macOS DMG) and record owner sign-off closing R4 and unlocking R5
+     (Apple + Chrome Web Store / Mozilla AMO / signed Windows / native Linux
+     `.deb`/`.rpm` / macOS DMG / Android companion app if admitted) and record
+     owner sign-off closing R4 and unlocking R5
      implementation cards (`BMB-R5-01`, `BYOM-02`..`BYOM-07`, `077`, `ANE-01`,
      `FV-04`, `080`..`082a`, `SITE-R5-01`).
 
 ## Verification and acceptance
 
 - All owned floor devices admitted by `R3-05` (`floor-mobile`, `floor-mac`,
-  and admitted `floor-windows` / `floor-linux` targets) have green archived R4
-  evidence with zero regressions on any `(configuration × language)` row.
+  and admitted `floor-windows` / `floor-linux` / `floor-android` targets) have
+  green archived R4 evidence with zero regressions on any `(configuration × language)` row.
 - `unpolar-performance` passes `make build && make check` and
   `verify_performance_sync.py all`.
 - Owner sign-off is recorded before any R5 implementation card starts.

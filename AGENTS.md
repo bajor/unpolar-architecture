@@ -40,21 +40,28 @@ permanently live and is never archived; after each architecture update,
    onward (`basal-omni-pico`/`pico-t` remain initial bundled defaults only,
    [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)).
    **R3** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+   [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
    [section 37](docs/37-cross-platform-and-browser-limits.md), gated by
-   `R3-01`) focuses solely on researching and measuring limits of desktop
-   Google Chrome on `Windows 11 x64`, `macOS (Apple Silicon)`, and `Linux x86_64`
-   and building native versions for those three desktop Chrome combinations
-   (alongside R1/R2's `iOS/iPadOS × Safari` and `macOS × Safari`; Android,
-   Edge, and Firefox are excluded) — after the talk, or immediately if R2
-   finishes ahead of schedule.
+   `R3-01`) focuses solely on researching and measuring limits and building
+   native versions for desktop Google Chrome (`Windows 11 x64`, `macOS Apple
+   Silicon`, `Linux x86_64`) and Firefox on every platform where Firefox
+   supports extensions (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
+   x86_64`, and `Android arm64` via companion app + authenticated `127.0.0.1`
+   loopback; alongside R1/R2's `iOS/iPadOS × Safari` and `macOS × Safari`;
+   `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, other
+   browsers, and Flatpak/Snap Linux Chrome are excluded; an owner deferral of
+   Android in `R3-01` never blocks `R3-05` or desktop delivery) — after the
+   talk, or immediately if R2 finishes ahead of schedule.
    **R4** ([ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+   [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
    [section 38](docs/38-r4-engine-optimization.md), gated by `R4-01`, after
    `R3-05`) dedicates an entire release exclusively to systematic,
    measurement-driven optimization of `github.com/bajor/unpolar-inference`
-   across all shipped R1–R3 platforms (`iOS/iPadOS` ARM64 CPU, `macOS`
-   Metal/CPU, `Windows 11 x64` CPU/Vulkan, `Linux x86_64` CPU/Vulkan) based on
-   techniques cataloged in `github.com/bajor/open-source-inference-engines`
-   (`R4-01`..`R4-08`, `OPT-01`).
+   across all shipped R1–R3 platforms (`iOS/iPadOS` ARM64 CPU, `Android`
+   `arm64` CPU when admitted by `R3-05`, `macOS` Metal/CPU, `Windows 11 x64`
+   CPU/Vulkan, `Linux x86_64` CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU`
+   excluded) based on techniques cataloged in
+   `github.com/bajor/open-source-inference-engines` (`R4-01`..`R4-08`, `OPT-01`).
    **R5** adds custom model import of any compliant dense non-basal or basal
    model after the hard R5 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and

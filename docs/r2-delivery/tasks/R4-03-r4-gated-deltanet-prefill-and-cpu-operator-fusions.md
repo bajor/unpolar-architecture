@@ -11,8 +11,9 @@ status: Deferred
 
 **[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Accelerate the 18 Gated DeltaNet layers, 6 attention layers, and elementwise
-graph hops of `qwen35` on CPU (`iOS/iPadOS` ARM64, `Windows 11 x64`, `Linux
-x86_64`) using the highest-impact GDN and fusion techniques cataloged in
+graph hops of `qwen35` on CPU (`iOS/iPadOS` ARM64, `Android` `arm64` CPU when
+admitted by `R3-05`, `Windows 11 x64`, `Linux x86_64`) using the highest-impact
+GDN and fusion techniques cataloged in
 `github.com/bajor/open-source-inference-engines`.
 
 ## Read first

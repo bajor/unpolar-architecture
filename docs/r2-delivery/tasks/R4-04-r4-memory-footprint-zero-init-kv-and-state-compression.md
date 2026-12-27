@@ -11,7 +11,8 @@ status: Deferred
 
 **[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Reduce peak memory (`M2`, expanding iOS `cap_headroom_mib` under `124 MiB` /
-`< 115 MiB` real-load gate `078p` and lowering desktop RSS) and reinvest freed
+`< 115 MiB` real-load gate `078p` and lowering `Android` `arm64` and desktop
+RSS) and reinvest freed
 headroom into faster micro-batching (`n_ubatch`) using the memory and
 precision techniques cataloged in `github.com/bajor/open-source-inference-engines`.
 

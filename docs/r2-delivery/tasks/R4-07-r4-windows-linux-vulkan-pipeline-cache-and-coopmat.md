@@ -19,7 +19,7 @@ using the Vulkan techniques cataloged in
 
 - [Task R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
-- [Section 37: Cross-Platform Desktop Chrome Limits and Native Builds (R3)](../../37-cross-platform-and-browser-limits.md)
+- [Section 37: Cross-Platform Chrome and Firefox Limits and Native Builds (R3)](../../37-cross-platform-and-browser-limits.md)
 - [Gate catalog (`OPT-01`, `PERF-13`, `PLAT-01`, `MODEL-05`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
@@ -61,6 +61,7 @@ strictly `backend-ggml-cpu` without `backend-ggml-vulkan` on Windows and/or
 Linux, do not silently introduce a new GPU backend here: either record an
 explicit owner-approved decision in `R4-01` authorizing Vulkan backend
 activation as part of `R4-07` or close the unaffected OS rows as
-`not-applicable (CPU-only in R3)` with a dated decision record. Do not add
-Android/OpenCL/WebGPU/SYCL or CUDA backends in R4 (CUDA stays in R6
-`ENG-R6-01`; Android, Edge, and Firefox remain excluded per ADR-0089).
+`not-applicable (CPU-only in R3)` with a dated decision record. Do not add Android Vulkan, Hexagon, OpenCL, WebGPU, SYCL, or CUDA backends in
+R4 (Android stays `arm64` CPU-only in R3/R4 per [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md);
+CUDA stays in R6 `ENG-R6-01`; `Android × Chrome`, `iOS/iPadOS × Firefox`, and
+`Edge` remain excluded).

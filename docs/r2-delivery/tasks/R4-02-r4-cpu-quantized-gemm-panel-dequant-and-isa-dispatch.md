@@ -13,6 +13,7 @@ status: Deferred
 Implement and benchmark the CPU matrix-multiplication, dequantization, and ISA
 dispatch optimizations prioritized in `R4-01` from
 `github.com/bajor/open-source-inference-engines` across `iOS/iPadOS` ARM64,
+`Android` `arm64` CPU (when admitted by `R3-05`, [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)),
 `macOS` CPU reference, and `Windows 11 x64` / `Linux x86_64` no-dGPU laptops.
 
 ## Read first

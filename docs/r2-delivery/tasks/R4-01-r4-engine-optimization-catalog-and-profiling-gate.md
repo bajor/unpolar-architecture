@@ -32,16 +32,19 @@ explicitly approved by the product owner.
      `InferLLM`, `quant.cpp`, `TinyChatEngine`, `MLX Swift LM`, `SIE`, or
      `mistral.rs`).
    - Classify every entry in `analyses/unpolar.toml` into:
-     (a) already adopted or superseded in R1–R3 (`O01`–`O15`, `ENG-*`, `R3-02`),
-     (b) out of scope (excluded Android/Hexagon/OpenCL-Adreno/WebGPU/WASM
-     platforms; R5 Core ML ANE; R6 CUDA/HIP/SYCL), or
+     (a) already adopted or superseded in R1–R3 (`O01`–`O15`, `ENG-*`, `R3-02`, `R3-06`),
+     (b) out of scope (excluded `Hexagon` NPU / `OpenCL`-Adreno / `WebGPU` / `WASM`
+     backends and excluded OS/browser targets; R5 Core ML ANE; R6 CUDA/HIP/SYCL —
+     while `Android arm64 CPU` is IN scope when admitted by `R3-05` per
+     [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)), or
      (c) active R4 candidate mapped to exactly one implementation card
      (`R4-02`..`R4-07`), with license compatibility verified (`LIC-01`).
 2. **Post-R3 multi-platform profiling baseline (M1–M6 & `PhaseTimingsUs`):**
    - Capture or consolidate the frozen post-R3 `PERF-13` profile (`M1`–`M6`,
      `PhaseTimingsUs`, `ru_majflt`, `cold_to_warm_ratio`) on every owned floor
      device admitted by `R3-05` (`floor-mobile`, `floor-mac`, `floor-windows`
-     no-dGPU laptop, `floor-linux` no-dGPU laptop) so R4 candidates are ranked
+     no-dGPU laptop, `floor-linux` no-dGPU laptop, and `floor-android` if
+     admitted by `R3-05`) so R4 candidates are ranked
      by real measured bottlenecks, not assumptions.
 3. **Prioritized candidate matrix & patch/kernel governance decision:**
    - Rank active candidates for `R4-02`..`R4-07` by expected Amdahl speedup

@@ -55,23 +55,35 @@ In R1, `manifest.json` uses Manifest V3 with `"manifest_version": 3`,
 **[verified]** iOS backgrounds are nonpersistent; restart-safe listeners and
 storage are necessary. [Apple lifecycle guidance](https://developer.apple.com/documentation/safariservices/optimizing-your-web-extension-for-safari).
 
-**[design choice, 2026-12-24 UTC, amended 2026-12-26 UTC, [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md), [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
+**[design choice, 2026-12-24 UTC, amended 2026-12-26 UTC and 2026-12-27 UTC, [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md), [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 **Cross-browser transport boundary (`NativeTransport`):** R1 and R2 ship Safari
 only (`manifest.json` `"background": { "scripts": ["background.js"],
 "persistent": false }` + `browser.runtime.sendNativeMessage`), without altering
 frozen R1 `shared/contracts` names. To keep R3 desktop Google Chrome
-(`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`; Android, Edge, and
-Firefox excluded per [section 37](37-cross-platform-and-browser-limits.md))
+(`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`), desktop Mozilla
+Firefox (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`), and Firefox
+for Android (`Android arm64`; `Android × Chrome`, `iOS/iPadOS × Firefox`, and
+`Edge` excluded per [section 37](37-cross-platform-and-browser-limits.md))
 decoupled from the inference engine, `platform/web-extension` separates logical
-`requestId`-correlated messages from a thin `NativeTransport` port (Safari
-`sendNativeMessage` in R1/R2; Chrome MV3 `"service_worker"` + persistent
-`chrome.runtime.connectNative` multiplexed 4-byte length-prefixed stdio under a
-conservative `<= 1,000,000`-byte host-to-extension cap against Chrome's `1 MB`
-limit talking directly to the local Rust `unpolar-host` binary wrapping
-`unpolar-ffi` in R3, because `sendNativeMessage` spawns and kills a child
-process per message on Chrome). Apple-specific `PreparationStamp`, App Group,
-and XPC concepts stay strictly inside Swift `DecisionKit` / `platform-apple`,
-never entering `unpolar-core` or `unpolar-ffi`.
+`requestId`-correlated messages from a thin `NativeTransport` port:
+- Safari (R1/R2): `browser.runtime.sendNativeMessage`;
+- Desktop Chrome (R3): MV3 `"service_worker"` + persistent
+  `chrome.runtime.connectNative` multiplexed 4-byte length-prefixed stdio under
+  a conservative `<= 1,000,000`-byte host-to-extension cap (`allowed_origins`)
+  talking to local Rust `unpolar-host` wrapping `unpolar-ffi` (because
+  `sendNativeMessage` spawns and kills a child process per message on Chrome);
+- Desktop Firefox (R3): MV3 `"background": { "scripts": [...] }` (event page) +
+  fixed `browser_specific_settings.gecko.id` + `browser.runtime.connectNative`
+  to the same `unpolar-host` (`allowed_extensions`, with explicit ungranted
+  `host_permissions` handling);
+- Firefox for Android (R3, `R3-07`): MV3 `"background": { "scripts": [...] }`
+  (`gecko_android`) issuing background-only `fetch()` calls (never from content
+  scripts; zero WebSocket assumption) to the paired local Android companion app
+  on `127.0.0.1:<port>` with mutual HMAC authentication before transmitting any
+  post text.
+Apple-specific `PreparationStamp`, App Group, and XPC concepts stay strictly
+inside Swift `DecisionKit` / `platform-apple`, never entering `unpolar-core` or
+`unpolar-ffi`.
 
 **[verified, Apple documentation, 2026-11-13]** Safari asks the user for access
 per website. A content script's `matches` patterns and the manifest's
