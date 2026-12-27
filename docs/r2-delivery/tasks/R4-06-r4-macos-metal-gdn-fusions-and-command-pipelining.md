@@ -11,7 +11,7 @@ status: Deferred
 
 **[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Optimize the `macos-decision` Apple Metal backend (shared by macOS Safari XPC
-and R3 macOS Chrome `unpolar-host`) using the Metal techniques cataloged in
+and R3 macOS Chrome & Firefox `unpolar-host`) using the Metal techniques cataloged in
 `github.com/bajor/open-source-inference-engines`, reducing 3- and 9-question
 latency, cold-start shader jitter, and wired GPU memory delta.
 

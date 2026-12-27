@@ -30,7 +30,8 @@ techniques cataloged in `github.com/bajor/open-source-inference-engines`.
      between graph runs, and setting `userInteractive` QoS on Apple (`ExecuTorch
      T10/T11`, `llama.cpp T17` #32378, `CTranslate2 T8`, `MLC LLM T27`),
      recording both latency (`M1`) and sustained energy/thermal impact (`M5`)
-     on `floor-mobile`, `floor-mac`, `floor-windows`, and `floor-linux`.
+     on `floor-mobile`, `floor-mac`, `floor-windows`, `floor-linux`, and
+     `floor-android` (when admitted by `R3-05`).
 2. **37-token static system prefix reuse (`SystemPrefix3Slot`):**
    - Measure and tune `PrefixReuseStrategy::SystemPrefix3Slot` (`allow_system_prefix_slot: true`
      on desktop profiles `macos-decision`, Windows, and Linux; fail-closed

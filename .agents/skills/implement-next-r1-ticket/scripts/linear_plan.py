@@ -17,7 +17,7 @@ BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
 R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
-R3_PROJECT = "R3 — desktop Chrome cross-platform limits and builds"
+R3_PROJECT = "R3 — Chrome & Firefox (desktop + Android) limits and builds"
 R4_PROJECT = "R4 — engine optimization (open-source catalog)"
 R5_PROJECT = "R5 — BYOM, ANE and imported sites"
 R6_PROJECT = "R6 — open model tuning and CUDA"
@@ -54,8 +54,8 @@ R2_MILESTONES = {
     "R2-REL": "REL · R2 release sign-off",
 }
 R3_MILESTONES = {
-    "R3-PLAT": "R3-PLAT · Desktop Chrome limits study, native engine and closure",
-    "R3-EXT": "R3-EXT · Chrome MV3 extension, Native Messaging and desktop builds",
+    "R3-PLAT": "R3-PLAT · Chrome & Firefox limits study, desktop/Android engine and closure",
+    "R3-EXT": "R3-EXT · Chrome & Firefox MV3 extensions, unpolar-host, Android app and E2E",
 }
 R4_MILESTONES = {
     "R4-CORE": "R4-CORE · Optimization catalog gate, CPU/GDN/memory/threading and closure",

@@ -10,21 +10,24 @@ status: Deferred
 ---
 # R3-02. Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows and Linux
 
-**[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
+**[user requirement, 2026-12-26 UTC; Deferred to R3; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 Builds, qualifies, and locks per-configuration `PERF-13` baselines in
 `github.com/bajor/unpolar-inference` for the desktop R3 profiles approved in
 [`R3-01`](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md):
-Windows x64 and Linux x86_64 (macOS Chrome reuses the R2 `macos-decision`
-Metal/CPU engine), without modifying the `#![no_std]` `unpolar-core` or
-regressing any R2 Apple profile.
+Windows x64 and Linux x86_64 (macOS Chrome/Firefox reuse the R2
+`macos-decision` Metal/CPU engine, and the Android `arm64` CPU engine profile
+lives in separate card [`R3-06`](R3-06-r3-android-arm64-engine-profile.md)),
+without modifying the `#![no_std]` `unpolar-core` or regressing any R2 Apple
+profile.
 
 ## Read first
 
 - [Task R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
   (approved R3 profiles, backend choices, and owned floor devices)
 - [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
-  [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md), and
-  [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
+  [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md),
+  [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), and
+  [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)
 - [Section 37](../../37-cross-platform-and-browser-limits.md)
 - [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml) and
   [engine-perf-matrix.example.yaml](../../specs/engine-perf-matrix.example.yaml)
@@ -71,5 +74,6 @@ regressing any R2 Apple profile.
 
 ## Stop conditions
 
-Do not start before `R3-01` is owner-approved. Do not add Android, BYOM, MoE,
-or training features. Any unowned target must stay `build-only` ("not measured").
+Do not start before `R3-01` is owner-approved. Keep Android `arm64` engine work
+isolated in `R3-06`; do not add BYOM, MoE, or training features. Any unowned
+target must stay `build-only` ("not measured").

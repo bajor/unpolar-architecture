@@ -45,9 +45,11 @@ at compile time with zero runtime overhead
    - `Bytes(u64)` (checked arithmetic only) and `ContextTokens` /
      `PromptTokens` / `PostAllowanceTokens` for `n_ctx` / `PromptFitPort` math.
    - Distinct slab vs tensor alignment types:
-     - `slab_align` (`Alignment::Page16K = 16_384` on Apple Silicon /
-       `Alignment::Page4K = 4_096` on x86_64/Android) for contiguous arena slabs
-       and Metal `newBufferWithBytesNoCopy:` page-rounding requirements;
+     - `slab_align` (`Alignment::Page16K = 16_384` on Apple Silicon and Android
+       `arm64` per [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md) /
+       `Alignment::Page4K = 4_096` on `x86_64`) for contiguous arena slabs
+       and Metal `newBufferWithBytesNoCopy:` / 16 KB Android page-rounding
+       requirements;
      - `tensor_align = max(64, ggml_backend_buft_get_alignment())` (so
        `Alignment::Cpu64 = 64` strictly covers both CPU `64 B` SIMD and Metal
        `32 B` `buft` alignment cleanly) and

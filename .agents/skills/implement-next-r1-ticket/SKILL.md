@@ -43,7 +43,7 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
   `docs/optimization-delivery/tasks/`; enforces `MOD-01`, `BUILD-01`, `TOK-02`,
   `FORM-01`, `FORM-02`, `TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`,
   `CFG-01`, and **mandatory `floor-mobile` + `floor-mac` blocking `PERF-09`**
-  (`PERF-R2-01`), while keeping R3 desktop Chrome builds, R4 engine optimization, R5 BYOM
+  (`PERF-R2-01`), while keeping R3 Chrome & Firefox builds, R4 engine optimization, R5 BYOM
   and imported sites, R6 training, R7 collection, and R8 paid automation
   strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
   and branches `docs/r2-handoff-<id>` / `docs/r2-stop-<id>`. Multi-repo cards
@@ -356,8 +356,8 @@ and R8 implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bd
 specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
 live in project `R1 — inference (DSS 2027)`; `release: R2` engine-first cards
 plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine (DSS 2027)`;
-`release: R3` desktop Chrome cross-platform limits and build cards live in
-`R3 — desktop Chrome cross-platform limits and builds`;
+`release: R3` Chrome & Firefox (desktop + Android) limits and build cards live in
+`R3 — Chrome & Firefox (desktop + Android) limits and builds`;
 `release: R4` catalog-driven engine optimization cards live in
 `R4 — engine optimization (open-source catalog)`;
 `release: R5` BYOM, ANE and imported site cards live in `R5 — BYOM, ANE and imported sites`;
@@ -366,7 +366,7 @@ plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine (DS
 guard cards live in `R7 — local opt-in collection, AI attribution and fine-tuning`;
 and `release: R8` optional one-time paid automation sketch cards live in
 `R8 — optional one-time paid automated personalized training`
-(ADR-0081, ADR-0084, ADR-0087, ADR-0088, ADR-0089, ADR-0091). Milestones are trail
+(ADR-0081, ADR-0084, ADR-0087, ADR-0088, ADR-0089, ADR-0091, ADR-0093). Milestones are trail
 groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
 `blocked by` relations mirror `depends_on`. The card files stay the source of
 truth: Linear is a mirror, never a merge gate, and is never written while an

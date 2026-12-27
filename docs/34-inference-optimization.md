@@ -227,13 +227,15 @@ measures it.
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
 After R2 ships the modular Rust engine before the June 2027 talk and R3 ships
-desktop Chrome native builds, **Release R4**
+Chrome & Firefox (desktop + Android) native builds, **Release R4**
 ([section 38](38-r4-engine-optimization.md),
 [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
 cards `R4-01`..`R4-08`, gate `OPT-01`) dedicates an entire release exclusively
 to systematically implementing and measuring the prioritized techniques from
-that catalog across all four shipped operating systems (`iOS/iPadOS`, `macOS`,
-`Windows 11 x64`, and `Linux x86_64`).
+that catalog across all shipped operating systems (`iOS/iPadOS`, `Android
+arm64 CPU` when admitted by `R3-05`, `macOS`, `Windows 11 x64`, and `Linux
+x86_64`).
 
 **Offline-packed weights [design choice, experiment candidate].** Compare
 the existing Q8_0 file with a file whose tensor blocks are arranged for one
