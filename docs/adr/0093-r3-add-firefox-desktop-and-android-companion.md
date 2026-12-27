@@ -77,10 +77,11 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
          system path for `.deb`/`.rpm` packages).
      - **Linux Snap / Flatpak Firefox is NOT auto-excluded:** because Ubuntu
        ships Firefox as a Snap by default and Snap Firefox routes Native
-       Messaging through the `xdg-desktop-portal` (`WebExtensions`) portal,
-       `R3-01` must empirically measure Snap and Flatpak Firefox Native
-       Messaging on `floor-linux` before deciding support for sandboxed Linux
-       Firefox packages (whereas Flatpak/Snap Linux Chrome stays excluded).
+       Messaging through `xdg-desktop-portal` (`org.freedesktop.portal.WebExtensions`
+       `[assumption — verify exact portal behavior in R3-01]`), `R3-01` must
+       empirically measure Snap and Flatpak Firefox Native Messaging on
+       `floor-linux` before deciding support for sandboxed Linux Firefox
+       packages (whereas Flatpak/Snap Linux Chrome stays excluded).
      - **AMO `data_collection_permissions` & source-code submission (`R3-01`, `R3-05`):**
        do NOT blindly declare `"none"`. `R3-01` must verify against current AMO
        policy whether transmitting page post text to a local process outside
@@ -94,7 +95,9 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
    - **Firefox on Android (`Android arm64 × Firefox`, full specification in
      [section 37.3](../37-cross-platform-and-browser-limits.md#373-firefox-on-android-companion-app-loopback-security-and-store-limits)):**
      - Because ordinary Firefox for Android extensions do not have
-       `runtime.connectNative`, Android uses a dedicated local companion app:
+       `runtime.connectNative` (`[assumption — verify current GeckoView /
+       Firefox for Android API status in R3-01]`), Android uses a dedicated
+       local companion app:
        `content script -> extension background -> HTTP on 127.0.0.1:<port> ->
        Android app foreground service -> Rust engine (unpolar-inference) ->
        response`.
@@ -203,7 +206,7 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
      truthful DAG status semantics in `next_ticket.py` / `verify_architecture.py`
      (never marking unbuilt cards as `Done`), `R3-01` (which edits
      `unpolar-architecture`) removes `"R3-07"` from `R3-05`'s `depends_on`
-     list, updates `R3-06` and `R3-07` with a dated `deferral_record` pointing
+     list, updates `R3-06` and `R3-07` with a dated deferral note pointing
      to `R3-01` (keeping them `Deferred` for a future release rather than R3
      closure, or `Withdrawn` if permanently dropped), and leaves `R3-05`
      unblocked to ship the admitted desktop matrix and unlock R4.
@@ -223,8 +226,9 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
 
 ## Consequences
 
-- `R1` and `R2` scopes, tasks, gates, and the June 2027 DSS talk milestone
-  remain completely unchanged.
+- `R1` and `R2` product scopes, gates, and the June 2027 DSS talk milestone
+  remain unchanged (`ENG-02a` only updates the Android `arm64` page-alignment
+  label from `4 KiB` to `16 KiB`, with zero impact on R2 Apple/Linux builds).
 - Release identifiers remain `{R1, R2, R3, R4, R5, R6, R7, R8}` with zero
   release renumbering.
 - Desktop Chrome and desktop Firefox reuse one pure TypeScript core, one
