@@ -5,7 +5,10 @@ repository: github.com/bajor/unpolar-sites
 depends_on: ["036d", "036e", "036f"]
 owner_gate: false
 owner_approved_at: 2026-12-27
-status: Planned
+status: Done
+completed_at: 2026-12-27
+completed_commit: "45cbc5d7eb556f43cc59ef44a7bd3834319fc88e"
+completed_ref: "https://entire.com/gh/bajor/-/trails/236/changes/unpolar-sites/7"
 ---
 # 036g. Publish immutable @unpolar/sites GitHub releases from every green main
 
