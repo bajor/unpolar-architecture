@@ -56,6 +56,11 @@ using the Vulkan techniques cataloged in
 
 ## Stop conditions
 
-Do not start before `R4-01` is owner-approved. Do not add Android/OpenCL/
-WebGPU/SYCL or CUDA backends in R4 (CUDA stays in R6 `ENG-R6-01`; Android,
-Edge, and Firefox remain excluded per ADR-0089).
+Do not start before `R4-01` is owner-approved. If `R3-01`/`R3-02` shipped
+strictly `backend-ggml-cpu` without `backend-ggml-vulkan` on Windows and/or
+Linux, do not silently introduce a new GPU backend here: either record an
+explicit owner-approved decision in `R4-01` authorizing Vulkan backend
+activation as part of `R4-07` or close the unaffected OS rows as
+`not-applicable (CPU-only in R3)` with a dated decision record. Do not add
+Android/OpenCL/WebGPU/SYCL or CUDA backends in R4 (CUDA stays in R6
+`ENG-R6-01`; Android, Edge, and Firefox remain excluded per ADR-0089).

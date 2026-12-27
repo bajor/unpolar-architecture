@@ -25,11 +25,12 @@ dispatch optimizations prioritized in `R4-01` from
 ## Deliver
 
 1. **Panel / sliced weight dequantization (eliminating large F32 scratch):**
-   - Evaluate fixed-buffer panel/slice dequantization (`ExLlamaV2 T5`
-     `max_dq_size`, `ExLlamaV3 T6` `MAX_RECONSTRUCT_SLICE_N`) wherever the BLAS
-     or fallback CPU path still allocates a full-matrix F32 dequant buffer,
-     measuring peak `phys_footprint` (`M2`) and `n_ubatch` headroom on
-     `floor-mobile`.
+   - Evaluate fixed-buffer panel/slice dequantization on the CPU BLAS fallback
+     path (adapting the bounded-buffer slicing pattern from `ExLlamaV2 T5`
+     `max_dq_size` and `ExLlamaV3 T6` `MAX_RECONSTRUCT_SLICE_N`, originally
+     designed for GPU reconstruction, to CPU `ggml-blas`/panel GEMM) wherever
+     the CPU path still allocates a full-matrix F32 dequant buffer, measuring
+     peak `phys_footprint` (`M2`) and `n_ubatch` headroom on `floor-mobile`.
 2. **Direct int8 GEMM & on-the-fly tile repacking (`Q8_0 × Q8_0` / `iqk`):**
    - Benchmark direct int8 quantized GEMM with dynamically quantized
      activations and on-the-fly tile repacking (`llama.cpp T1/T13/T14/T16`,
