@@ -139,13 +139,14 @@ Stage 2 (affected closure only; unselected jobs skipped; fail-fast: true):
      |--> [affected Swift / TS module jobs]
      |--> [apple-test-ios/macos --> apple-smoke (only if product closure)]
      |--> [check-behavioral-evidence (exact GITHUB_SHA)]
-     v  (Stage 3 runs ONLY on main/perf/*/bump/* after Stage 2 passes)
-
-Stage 3 (self-hosted device-lab, per-device concurrency + tools/device-lock):
-  [floor-mobile & floor-mac PERF-01/08/09/10]
-     |
+     |--> [verify committed local physical-device evidence (ubuntu-latest)]
      v
 [ci-gate (if: always(), needs: [all jobs]) -> required Branch Ruleset check]
+
+Local owner workstation (never triggered by GitHub Actions, ADR-0092):
+  [pre-push hook + verification skills (device-perf/metrics-history/release)]
+     |--> [tools/device-lock -> floor-mobile & floor-mac PERF-01/08..13]
+     |--> [local Keychain signing & TestFlight/App Store upload (P17/063)]
 ```
 
 - **Fail-fast staging and diff-scoped PR execution [user requirement, 2026-12-11 UTC]:**
@@ -222,32 +223,47 @@ resource and dependency inputs, and runs the two required floor rows
 
 ## 24.3 Runners and hardware
 
-| Runner / label set | Host | Runs |
+**[user requirement, 2026-12-27 UTC, [ADR-0092](adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md)]**
+All `github.com/bajor/*` repositories are public, so **no self-hosted GitHub
+Actions runners** (`device-lab` / `017b`, `release-signing` / `017c`) are
+installed or connected to the owner's Mac. GitHub Actions executes strictly on
+GitHub-hosted runners (`ubuntu-latest`, `macos-26`); physical device testing
+and release signing execute 100% locally on the owner's workstation, enforced
+by protected verification skills (`SKL-02` / `POL-01`), local
+`.githooks/pre-push` hooks, and portable GitHub-hosted validation of committed
+measurement and manifest evidence.
+
+| Execution environment / label | Host | Runs |
 |---|---|---|
-| `ubuntu-latest` | GitHub-hosted Linux | `plan`, repo checks, `HYG-01` (`secrets`, `repo-hygiene`), `policy-gate`, TypeScript, portable Python (`tools/repo`), contracts (TS side), TS mutation, `unpolar-architecture`, `unpolar-sites`, `unpolar-website`, `unpolar-performance`, `ci-gate` |
-| `macos-26` | GitHub-hosted Apple Silicon macOS VM (Xcode 26, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` / host `TOK-01` via Metal-free `decisions-reference` |
-| `[self-hosted, macOS, ARM64, device-lab, floor-mobile]` and `[self-hosted, macOS, ARM64, device-lab, floor-mac]` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` = iPad Air M3, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac`; no other required device rows (section 29.5) | `PERF-01`, `PERF-02`, `MODEL-05` on device and Metal `macos-decision` `decisions check` / `DEC-01` `basal-selfcheck` (requiring Metal GPU compute absent from hosted VMs), unprivileged `IOPSCopyPowerSourcesInfo` + `caffeinate -dimsu` battery runs, sustained runs, handler probes ([section 29](29-device-performance.md)), `BDD-01`'s `@device` scenarios of the affected closure (task `P15`), and `unpolar-inference`'s harness runs, which take the same per-device locks. The runner user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
-| `[self-hosted, macOS, ARM64, release-signing]` | Separate self-hosted Mac with signing access (task `017c`, gating only `P17`/`063`), scoped strictly to protected GitHub Environment `release-signing` (deployment branches: `main` and release tags only) | Archive, sign, validate; never runs PR code |
+| `ubuntu-latest` | GitHub-hosted Linux | `plan`, repo checks, `HYG-01` (`secrets`, `repo-hygiene`), `policy-gate`, TypeScript, portable Python (`tools/repo`), contracts (TS side), TS mutation, committed measurement/history/chart/manifest verification (`HIST-01`, `HIST-02`, `PERF-03`, `BUDGET-03`), `unpolar-architecture`, `unpolar-sites`, `unpolar-website`, `unpolar-performance`, `ci-gate` |
+| `macos-26` | GitHub-hosted Apple Silicon macOS VM (Xcode 26, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` / host `TOK-01` via Metal-free `decisions-reference`, portable release validation (`DEV-01`, `REL-01`, `MODEL-02`) |
+| **Local owner workstation (`017a`, never a GitHub runner)** | Owner's local Apple silicon Mac (`floor-mac`, `Mac16,12`) with paired physical `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md), USB or LAN `devicectl`) under `tools/device-lock` | `PERF-01`, `PERF-02`, `PERF-08`, `PERF-09`, `PERF-10`, `PERF-11`, `PERF-13`, `MODEL-05` on device and Metal `macos-decision` `decisions check` / `DEC-01` `basal-selfcheck`, unprivileged `IOPSCopyPowerSourcesInfo` + `caffeinate -dimsu` battery runs, sustained runs, handler probes ([section 29](29-device-performance.md)), `BDD-01` `@device` scenarios, `SMK-02` (`ADR-0079`), `unpolar-inference` `bench/` runs, and local Keychain release archive/signing/TestFlight upload (`P17`, `063`, `065`). Only the local owner user may run narrow `sudo log collect --device-udid` for USB kernel termination records |
 
-Device jobs use workflow/job-level `concurrency: { group: device-lab-<device>, cancel-in-progress: false }`
-so two runs never share a physical device. Release signing credentials exist
-only on the `release-signing` runner.
-
-**[design choice]** The product owner supplies hardware, signing and authorized
-runner registration; the executor of [task 017a](r1-delivery/tasks/017a-device-lab-readiness.md)
-verifies local `devicectl` and shared OS lockfile readiness on `floor-mobile`
-and `floor-mac`, [task 017b](r1-delivery/tasks/017b-github-actions-device-lab-runners.md)
-qualifies the self-hosted GitHub Actions `device-lab` runners (`P09`+), and
-[task 017c](r1-delivery/tasks/017c-github-actions-release-signing-runner.md)
-qualifies the isolated `release-signing` runner before `P17`/`063`. A missing
-runner, required device, GUI session, signing route or authorized diagnostic
-access blocks its consuming gate. The signing runner never executes unreviewed
-PR code. Task `017a` also qualifies the executor's pre-publication invocation
-on the lab host as the approved agent user. Both local runs and CI acquire one
-shared OS lock per physical device via the canonical CLI wrapper
+**[design choice, [ADR-0092](adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md)]**
+Local concurrent runs serialize access to each physical device through the
+canonical CLI wrapper
 `tools/device-lock acquire --device <floor-mobile|floor-mac> -- <command>`
-(advisory `flock`/`fcntl` lock under `/tmp/unpolar-device-locks/<device>.lock`);
-GitHub Actions `concurrency` is not a substitute for local/CI mutual exclusion.
+(advisory `flock`/`fcntl` lock under `/tmp/unpolar-device-locks/<device>.lock`,
+verified in [task 017a](r1-delivery/tasks/017a-device-lab-readiness.md)).
+Enforcement without self-hosted runners works through three linked layers:
+
+1. **Protected verification skills (`SKL-02` / `POL-01`):** `device-perf`
+   (`unpolar`, `026a`/`079`), `metrics-history` & `verify-inference-contract`
+   (`unpolar-inference`, `069a`/`078a`), and `release-local` (`unpolar`,
+   `P17`/`063`) run local physical-device suites and write commit/tree-bound
+   measurement records under `performance/measurements/` or
+   `docs/measurements/history/`.
+2. **Local `.githooks/pre-push`:** runs host-safe `make check` on every push,
+   and on `perf/*`, `bump/*`, release tags, or commits touching the
+   product/engine performance closure enforces fresh local physical-device
+   evidence (failing closed if required floor-device records are missing,
+   stale, or over budget; docs-only pushes never require tethered hardware).
+3. **GitHub-hosted CI evidence verification (`ubuntu-latest` / `macos-26`):**
+   independently verifies committed measurement schemas, `code_tree_hash`
+   freshness, SVG chart parity (`HIST-02`), memory ledgers (`PERF-03`),
+   budget citations (`BUDGET-03`), and release manifests without ever
+   connecting back to the owner's Mac. Release signing credentials stay
+   exclusively in the owner's local macOS Keychain.
 
 ## 24.4 Protected-path gate
 

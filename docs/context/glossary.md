@@ -83,7 +83,7 @@ authoritative; this page is a short reminder.
 | App Group container | Storage shared by the containing app and its extensions; holds `PreparationStamp`, preferences, filters, and consent records (in R1, bundled model weights map read-only from `UnpolarBundledModel.framework`; no release stores collected rows). Sections 30.2 and 31.1. |
 | Floor devices | Two required physical devices ([ADR-0065](../adr/0065-single-mobile-floor-device.md)): **one** mobile floor device (`iPad Air M3` or `iPhone Air`, routed as `floor-mobile`; default `floor-ipad`) plus `MacBook Air M4` (`floor-mac`). The other mobile device is optional/substitute and does not gate CI or release. Section 29.5. |
 | Device coverage | The devices the App Store settings admit: Apple silicon Macs and gaming-tier iPhones and iPads. Only the floor devices are tested. Section 29.5. |
-| Device lab | A self-hosted GitHub Actions Mac with paired physical devices (`floor-mobile` via USB or LAN + `floor-mac`) for benchmarks. Section 24.3. |
+| Device lab | The owner's local Apple silicon Mac (`floor-mac`) with paired physical `floor-mobile` (USB or LAN) serialized via `tools/device-lock` and enforced via local verification skills + `.githooks/pre-push` (zero self-hosted GitHub Actions runners, [ADR-0092](../adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md)). Section 24.3. |
 
 ## Repository and enforcement
 
@@ -99,7 +99,7 @@ authoritative; this page is a short reminder.
 | Effect shell | Adapters that own resources and execute declared effects. Section 27.1. |
 | Gate | A required check with a stable ID, a command and a failure rule. Section 20.3. |
 | Protected path | A file whose change triggers `policy-approval` on GitHub Environment `protected-paths` until a maintainer approves. Section 20.4. |
-| Approval environment | A protected GitHub Environment (`protected-paths`, `release-signing`, `release-approval`) that pauses a workflow job until a permitted reviewer approves. Section 24.4. |
+| Approval environment | A protected GitHub Environment (`protected-paths`, `release-approval`) that pauses a workflow job until a permitted reviewer approves (release signing stays strictly local in the owner's Keychain per [ADR-0092](../adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md)). Section 24.4. |
 | Affected-closure `plan` job | GitHub Actions `plan` job running `tools/repo affected --format github-outputs` so unselected module jobs are skipped. Section 24.2. |
 | Property test | Generated inputs or command sequences checking an invariant, with shrinking and replay. Section 27.3. |
 | Mutant | A deliberate small code change; a good test suite fails on it. A compile error is not a kill. Section 27.4. |

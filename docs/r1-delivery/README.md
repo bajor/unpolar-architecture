@@ -208,9 +208,9 @@ group. Use the installed Entire help for publication and authorization rules.
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
 | M | GitHub hosting and GitHub Actions migration ([ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md)) | M01, M02, M03, M04, M05, M06 | `M01`/`M06` in `github.com/bajor/unpolar-architecture`; `M02` in `github.com/bajor/github-workflows`; `M03` in `github.com/bajor/unpolar-website` (+ `github.com/bajor/unpolar`); `M04` in `github.com/bajor/unpolar-performance`; `M05` in `github.com/bajor/unpolar-inference` |
-| P | Monorepo, verification workflow and delivery | P00, P00a, P00b (historical Done), P01–P17, P01a, P03a, P03b, P03c, P03d, P03e, 007, 017a, 017b, 017c, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `github.com/bajor/skills`; `P00b` historical in `buildkite-pipelines` (superseded by `M02`); `P01a` in `github.com/bajor/unpolar-performance`; `017a` in `github.com/bajor/unpolar-architecture`; remaining tasks in `github.com/bajor/unpolar` (dual-repo `P03c` publishes reports to and `P03d` reads `github.com/bajor/unpolar-performance`) |
+| P | Monorepo, verification workflow and delivery | P00, P00a, P00b (historical Done), P01–P17, P01a, P03a, P03b, P03c, P03d, P03e, 007, 017a, 018 (P04, P05, P06, P13, 017b, 017c withdrawn) | `P00`, `P00a` in `github.com/bajor/skills`; `P00b` historical in `buildkite-pipelines` (superseded by `M02`); `P01a` in `github.com/bajor/unpolar-performance`; `017a` in `github.com/bajor/unpolar-architecture`; remaining tasks in `github.com/bajor/unpolar` (dual-repo `P03c` publishes reports to and `P03d` reads `github.com/bajor/unpolar-performance`) |
 | A | Make the R1 contract and locked defaults implementable | 001, 003, 005, 026c | `github.com/bajor/unpolar-architecture` ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) |
-| B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064; plus 017b after 012) | `github.com/bajor/unpolar` |
+| B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064; 017b withdrawn by ADR-0092) | `github.com/bajor/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019, 020, 020a, 021 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `github.com/bajor/unpolar` |
 | D | Local atomic file store and consent state | 030 to 032 (027 to 029 and 033 to 036 deferred) | `github.com/bajor/unpolar` |
 | E | Consent, app shell and site controls end to end | 036a, 036b, 036d, 036e, 036f, 036g, 037 to 041c, 042 (043 deferred) | `github.com/bajor/unpolar-sites` (`036a`–`036g`, publishing to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`037`–`042`, pinning `@unpolar/sites` over HTTPS) |
@@ -219,7 +219,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | I | Local inference, user filters, bundling, post-training 4-bit `pico-t`, and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 071c, 071d, 078, 078p, 069a, 078a, 078b, 071e, 071f, 071a, 072a, 072m, 073, 073a, 074, 074a, 074b, 075, 050b, 076, 079, 078c, 071g (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b and `071e`; `github.com/bajor/unpolar-post-training` for `071c`, `071d`, `071f` ([ADR-0077](../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); `github.com/bajor/unpolar` for 071a–078c and `071g` (including `072m`, `074a`, `074b`, `050b`) |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `github.com/bajor/unpolar` |
-| H | Release evidence, authorized publication, and pre-R2 baseline | 057, 058, 060 to 065, 065a, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`; dual-repo publishing to `github.com/bajor/unpolar-performance` and `github.com/bajor/unpolar-inference` for `065a`) |
+| H | Release evidence, authorized publication, and pre-R2 baseline | 057, 058, 060 to 065, 065a, with 061a, 061b, 061c, 061d and 062a (059 deferred; 017c withdrawn by ADR-0092; P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`; dual-repo publishing to `github.com/bajor/unpolar-performance` and `github.com/bajor/unpolar-inference` for `065a`) |
 
 Inline behavioral specs (`<ID>-bdd`) live alongside each source card and are
 implemented inside that card's PR (`ADR-0064`), so `P00-bdd` and `P01a-bdd`
@@ -254,12 +254,11 @@ Group P + B (github.com/bajor/unpolar + prerequisites):
   [P08]+[P03d]+[P03e]-->[P14]-->[P15]-->[P16]
   [P08]+[P03d]+[P03e]-->[007]-->[018]
   [018]+[017a(<-M06)]-->[P09]-->[P10]  and  [009]+[010]+[011]+[P15]-->[012]
-  [P09]+[012]-->[017b]+[P16]-->[017c]
   [P09]-->[P03c]-->[064]  (advisory report skill)
   [P08]+[P03d]+[P03e]+[026c]-->[008]-->[009]/[010(<-007)]/[011]
   [008]+[M02]-->[011]   and   [012]-->[013]
   [P14]-->[015]   and   [013]+[015]-->[016]
-  [017c]+[019]-->[P17]-->[063]
+  [017a]+[P16]+[019]-->[P17]-->[063]  (017b/017c withdrawn, ADR-0092)
 
 Group C + D + E + F (github.com/bajor/unpolar):
   [016]+[018]-->[017]   and   [016]+[018]-->[019]
@@ -267,7 +266,7 @@ Group C + D + E + F (github.com/bajor/unpolar):
   [017]+[019]-->[020]   and   [019]+[017a]-->[020a]
   [020]+[020a]-->[021]-->[022]
   [022]-->[025]-->[064]   and   [022]-->[023]
-  [023]+[017b]-->[026a]-->[079]
+  [023]+[P09]-->[026a]-->[079]
   [017]+[017a]-->[030]+[020a]-->[031]+[020]-->[032]
   [036g]+[020a]-->[037]
   [032]+[037]+[023]-->[038]+[P12]-->[039]/[041]
@@ -284,7 +283,7 @@ Group I (github.com/bajor/unpolar-inference, after M06):
   [066c]-->[066k]/[066i(<-P01a)]+[005]-->[066]-->[066m]-->[066a]
   [066a]+[066l(<-066c+P00+P00a)]+[069p(<-017a+066k+066i)]-->[069]
   [069]-->[067]-->[068]-->[070]-->[072]+[026c]-->[071]-->[071b]
-  [071b]-->[078]-->[078p]-->[069a]+[017b]-->[078a]-->[078b]
+  [071b]-->[078]-->[078p]-->[069a]+[017a]-->[078a]-->[078b]
   [066a]+[071b]-->[071c]-->[071d]+[078p]+[078b]-->[071e]-->[071f]
 
 Product integration & Group H (unpolar + unpolar-website):
@@ -349,8 +348,8 @@ into `P09`, and the skill sync of `015` into `P03`.
 - [P09 Device performance history](tasks/P09-device-performance-history.md); inline spec [P09-bdd](tasks/P09-bdd-device-performance-history.md)
 - [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
 - [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); inline spec [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
-- (`P03b`, `P11`, and `P12` depend on `017`/`019` and are listed strictly after `019` under Group C below; `017b` depends on `012` and appears under Group B below; `017c` and `P17` depend on `017b`/`P16`/`019` and appear right before `063` under Group H below so an unprovisioned signing host never stalls earlier groups.)
-- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md) and [ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md): [P04](tasks/P04-feature-drift-skills.md) ([P04-bdd](tasks/P04-bdd-feature-drift-skills.md)), [P05](tasks/P05-platform-drift-skills.md) ([P05-bdd](tasks/P05-bdd-platform-drift-skills.md)), [P06](tasks/P06-readability-review-skill.md) ([P06-bdd](tasks/P06-bdd-readability-review-skill.md)), [P13](tasks/P13-trail-verification-gate.md) ([P13-bdd](tasks/P13-bdd-trail-verification-gate.md))
+- (`P03b`, `P11`, and `P12` depend on `017`/`019` and are listed strictly after `019` under Group C below; `017b` and `017c` are withdrawn by [ADR-0092](../adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md), and `P17` depends directly on `017a`/`P16`/`019` under Group H below.)
+- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md), [ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md), and [ADR-0092](../adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md): [P04](tasks/P04-feature-drift-skills.md) ([P04-bdd](tasks/P04-bdd-feature-drift-skills.md)), [P05](tasks/P05-platform-drift-skills.md) ([P05-bdd](tasks/P05-bdd-platform-drift-skills.md)), [P06](tasks/P06-readability-review-skill.md) ([P06-bdd](tasks/P06-bdd-readability-review-skill.md)), [P13](tasks/P13-trail-verification-gate.md) ([P13-bdd](tasks/P13-bdd-trail-verification-gate.md)), [017b](tasks/017b-github-actions-device-lab-runners.md), [017c](tasks/017c-github-actions-release-signing-runner.md)
 
 ### A. Architecture prerequisites
 
@@ -372,7 +371,6 @@ starting on Day 1; task `008` in Group B syncs `architecture.lock.json` after
 - Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md): [010a Zero-comment gate](tasks/010a-zero-comment-gate.md) ([010a-bdd](tasks/010a-bdd-zero-comment-gate.md))
 - [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md); inline spec [011-bdd](tasks/011-bdd-hygiene-and-licensing.md)
 - [012 Release-aware CI planning](tasks/012-release-aware-ci.md); inline spec [012-bdd](tasks/012-bdd-release-aware-ci.md)
-- [017b Self-hosted GitHub Actions device-lab runners (Group P after P09 and 012)](tasks/017b-github-actions-device-lab-runners.md)
 - [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md); inline spec [013-bdd](tasks/013-bdd-protected-paths-and-merge-gates.md)
 - [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md); inline spec [015-bdd](tasks/015-bdd-skills-and-harness-safeguards.md)
 - [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md); inline spec [016-bdd](tasks/016-bdd-traceability-and-test-inventory.md)
@@ -506,8 +504,7 @@ cards 084 and 085, and
 - [071g Switch iOS R1 bundle to qualified 4-bit `pico-t` from Hugging Face and link it on the website (Group I late-R1 leaf before 063, ADR-0077)](tasks/071g-bundle-ios-4bit-picot-from-huggingface.md); inline spec [071g-bdd](tasks/071g-bdd-bundle-ios-4bit-picot-from-huggingface.md)
 - [062 Legal and store/beta declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
 - [062a TestFlight beta metadata, What to Test notes and Beta App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
-- [017c Isolated GitHub Actions release-signing runner](tasks/017c-github-actions-release-signing-runner.md)
-- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); inline spec [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
+- [P17 iOS and macOS local-signed delivery pipelines](tasks/P17-ios-and-macos-delivery.md); inline spec [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); inline spec [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
 - [065 Authorized TestFlight beta release and website invitations](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)

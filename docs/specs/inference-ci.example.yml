@@ -248,61 +248,12 @@ jobs:
             build/xcframework/build-envelope.json
             build/formal/**/*
 
-  device-lab-perf-floor-mobile:
-    name: "Device-lab physical PERF-13 + TCB-01 (floor-mobile)"
+  # ADR-0092: zero self-hosted runners. Raw physical floor-mobile & floor-mac PERF-13 + TCB-01 runs
+  # execute locally under tools/device-lock via the engine-perf-matrix skill and .githooks/pre-push;
+  # GitHub-hosted CI verifies committed matrix records, baselines, cumulative_anchor, and TCB-01.
+  verify-committed-perf-matrix:
+    name: "Verify committed local PERF-13 matrix and blocking TCB-01 (ADR-0092)"
     needs: [linux-check-and-unit, macos-build-and-swift-sanitizers]
-    if: >-
-      github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch' ||
-      github.ref == 'refs/heads/main' ||
-      startsWith(github.ref, 'refs/heads/perf/') ||
-      startsWith(github.ref, 'refs/heads/bump/')
-    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mobile]
-    concurrency:
-      group: device-lab-floor-mobile
-      cancel-in-progress: false
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run PERF-13 raw matrix rows on floor-mobile under single-device OS lock
-        run: |
-          tools/device-lock acquire --device floor-mobile -- \
-            cargo xtask perf-matrix run --release R2 --device floor-mobile --out build/perf-matrix/floor-mobile
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: device-lab-perf-floor-mobile-${{ github.sha }}
-          path: build/perf-matrix/floor-mobile/**/*
-
-  device-lab-perf-floor-mac:
-    name: "Device-lab physical PERF-13 + TCB-01 (floor-mac)"
-    needs: [linux-check-and-unit, macos-build-and-swift-sanitizers]
-    if: >-
-      github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch' ||
-      github.ref == 'refs/heads/main' ||
-      startsWith(github.ref, 'refs/heads/perf/') ||
-      startsWith(github.ref, 'refs/heads/bump/')
-    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
-    concurrency:
-      group: device-lab-floor-mac
-      cancel-in-progress: false
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run PERF-13 raw matrix rows on floor-mac under single-device OS lock
-        run: |
-          tools/device-lock acquire --device floor-mac -- \
-            cargo xtask perf-matrix run --release R2 --device floor-mac --out build/perf-matrix/floor-mac
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: device-lab-perf-floor-mac-${{ github.sha }}
-          path: build/perf-matrix/floor-mac/**/*
-
-  device-lab-perf-aggregate:
-    name: "Aggregate PERF-13 matrix and enforce blocking TCB-01"
-    needs: [device-lab-perf-floor-mobile, device-lab-perf-floor-mac]
     if: >-
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
@@ -313,18 +264,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          pattern: "device-lab-perf-*-${{ github.sha }}"
-          path: build/perf-matrix
-          merge-multiple: true
-      - name: Score combined matrix against baselines, cumulative_anchor, and formal/hardware-tcb.yaml
+      - name: Score committed local matrix records against baselines, cumulative_anchor, and formal/hardware-tcb.yaml
         run: |
-          cargo xtask perf-matrix compare --input build/perf-matrix --enforce-tcb01
+          cargo xtask perf-matrix compare --input docs/measurements/history --enforce-tcb01
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: device-lab-perf-scored-${{ github.sha }}
+          name: perf-matrix-scored-${{ github.sha }}
           path: build/perf-matrix/**/*
 
   tag-contract-version:
@@ -358,9 +304,7 @@ jobs:
       - linux-asan-ubsan
       - linux-tsan
       - macos-build-and-swift-sanitizers
-      - device-lab-perf-floor-mobile
-      - device-lab-perf-floor-mac
-      - device-lab-perf-aggregate
+      - verify-committed-perf-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
