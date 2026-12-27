@@ -3,12 +3,13 @@ id: "069p"
 trail: I
 repository: github.com/bajor/unpolar-inference
 depends_on: ["017a", "066k", "066i"]
-owner_gate: true
+owner_gate: false
+owner_approved_at: 2026-12-27
 status: Planned
 ---
 # 069p. Sandboxed macOS XPC / `.appex` Metal residency-set and GPU-signal probe
 
-**[design choice]** Measure `MTLResidencySet` wired-memory behavior,
+**[design choice; owner approved 2026-12-27 UTC]** Measure `MTLResidencySet` wired-memory behavior,
 `TASK_POWER_INFO_V2` GPU utilization reporting, `NSXPCConnection` App Sandbox
 wiring, and `newLibraryWithSource:` shader compilation inside a real sandboxed
 macOS XPC service invoked by `.appex` on `floor-mac` (`Mac16,12`) before
