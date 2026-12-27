@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0085 (resolves Android page-size alignment contradiction: android-arm64 uses Alignment::Page16K = 16_384 bytes and 16 KiB-aligned ELF LOAD segments per Android 15+ / Google Play 16 KB page-size compatibility, while Alignment::Page4K stays strictly for x86_64), 0089 (reverses the blanket exclusion of Firefox and Android and the rejection of a separate Android companion app with loopback transport; expands R3 to add Firefox on Windows 11 x64, macOS Apple Silicon, Linux x86_64, and Android arm64 alongside desktop Google Chrome while keeping Android Chrome, iOS/iPadOS Firefox, Edge, Windows 10, other browsers, and Flatpak/Snap Linux Chrome excluded; adds R3-06 and R3-07 and allows R3-01 owner deferral of Android without blocking R3-05 or desktop release), 0091 (adds Android arm64 CPU to the R4 catalog-driven engine optimization target platforms alongside iOS/iPadOS, macOS, Windows 11 x64, and Linux x86_64 when Android is admitted by R3-05, while keeping Hexagon, OpenCL, WebGPU, and WASM excluded)"
+amends: "0076 (adds android-decision arm64 CPU profile and owner-owned floor-android to the R3/R4 engine performance matrix subject to non-blocking R3-01 deferral), 0085 (resolves Android page-size alignment contradiction: android-arm64 uses Alignment::Page16K = 16_384 bytes and 16 KiB-aligned ELF LOAD segments per Android 15+ / Google Play 16 KB page-size compatibility, while Alignment::Page4K stays strictly for x86_64), 0089 (reverses the blanket exclusion of Firefox and Android and the rejection of a separate Android companion app with loopback transport; expands R3 to add Firefox on Windows 11 x64, macOS Apple Silicon, Linux x86_64, and Android arm64 alongside desktop Google Chrome while keeping Android Chrome, iOS/iPadOS Firefox, Edge, Windows 10, other browsers, and Flatpak/Snap Linux Chrome excluded; adds R3-06 and R3-07 and allows R3-01 owner deferral of Android without blocking R3-05 or desktop release), 0091 (adds Android arm64 CPU to the R4 catalog-driven engine optimization target platforms alongside iOS/iPadOS, macOS, Windows 11 x64, and Linux x86_64 when Android is admitted by R3-05, while keeping Hexagon, OpenCL, WebGPU, and WASM excluded)"
 ---
 # ADR-0093: Add Firefox (Desktop & Android companion) to Release R3, resolve Android 16 KiB page alignment, and include Android arm64 CPU in R4
 
@@ -29,8 +29,9 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
      [Chrome Web Store Help](https://support.google.com/chrome_webstore/answer/2664769),
      accessed 2026-12-26).
    - **`iOS / iPadOS × Firefox`** (Firefox on iOS/iPadOS runs on WebKit and
-     does not support browser extensions `[verified]` via
-     [MDN Firefox for Android / mobile extension support](https://extensionworkshop.com/documentation/develop/differences-between-desktop-and-android-extensions/)).
+     does not support browser extensions **[verified]** via
+     [Mozilla Support: Add-ons in Firefox for iOS](https://support.mozilla.org/en-US/kb/add-ons-firefox-ios),
+     accessed 2026-12-27).
    - **`Edge`**, **`Windows 10`** (EOL), and all other non-Safari / non-Chrome /
      non-Firefox browsers.
 4. **Reversal of prior ADR-0089 sub-decisions:** This ADR reverses strictly the
@@ -47,9 +48,11 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
    page-size target (`Alignment::Page4K = 4_096`). However, Android 15+ devices
    and Google Play's native-code compatibility policy require `arm64-v8a`
    native libraries (`.so`) and memory-mapped / arena allocations to support
-   **16 KB (`16 KiB`) memory page sizes** (`ELF` `LOAD` segment alignment
-   `16_384` bytes, zero hardcoded `4096` page-size assumptions). This
-   contradiction must be resolved before R3 introduces `android-decision`.
+   **16 KB (`16 KiB`) memory page sizes** (**[verified]** via
+   [Android Developers: Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes),
+   accessed 2026-12-27: `ELF` `LOAD` segment alignment `16_384` bytes, zero
+   hardcoded `4096` page-size assumptions). This contradiction must be resolved
+   before R3 introduces `android-decision`.
 
 ## Decision
 
@@ -78,14 +81,16 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
        `R3-01` must empirically measure Snap and Flatpak Firefox Native
        Messaging on `floor-linux` before deciding support for sandboxed Linux
        Firefox packages (whereas Flatpak/Snap Linux Chrome stays excluded).
-     - **AMO `data_collection_permissions` (`R3-01` decision gate):** do NOT
-       blindly declare `"none"`. `R3-01` must verify against current AMO policy
-       whether transmitting page post text to a local process outside the
-       browser (`unpolar-host` on desktop or the Android companion app over
+     - **AMO `data_collection_permissions` & source-code submission (`R3-01`, `R3-05`):**
+       do NOT blindly declare `"none"`. `R3-01` must verify against current AMO
+       policy whether transmitting page post text to a local process outside
+       the browser (`unpolar-host` on desktop or the Android companion app over
        loopback) requires declaring `websiteContent` in
        `browser_specific_settings.gecko.data_collection_permissions` on both
        desktop and Android, while documenting clearly that zero data leaves the
-       user's device (`REQ-NO-COLLECTION`, `LEGAL-01`).
+       user's device (`REQ-NO-COLLECTION`, `LEGAL-01`), and verify AMO's
+       source-code submission requirements for bundled TypeScript builds
+       (reproducible source archive + build instructions shipped in `R3-05`).
    - **Firefox on Android (`Android arm64 × Firefox`, full specification in
      [section 37.3](../37-cross-platform-and-browser-limits.md#373-firefox-on-android-companion-app-loopback-security-and-store-limits)):**
      - Because ordinary Firefox for Android extensions do not have
@@ -101,34 +106,57 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
        Firefox for Android on the owner's real phone (`floor-android`).
      - **Loopback security boundary (`PLAT-01`, `SEC-01`):** because any app on
        Android with `INTERNET` can connect to `127.0.0.1:<port>` and another
-       app could squat on the port to impersonate the engine, the loopback
-       protocol must enforce: (1) bind strictly to `127.0.0.1` only; (2)
-       one-time pairing code between app and extension establishing a shared
-       secret stored locally; (3) **mutual authentication** (e.g., HMAC
-       challenge-response) *before* sending any post text; (4) strict `Host`
-       and `Origin` validation against the paired per-install random
-       `moz-extension://<uuid>` (never hardcoded like a Chrome extension ID);
-       (5) zero wildcard CORS (`Access-Control-Allow-Origin: *` forbidden); and
-       (6) strict request/response size caps and rate/concurrency limits.
+       app could squat on the port to impersonate the engine (including during
+       pairing), the loopback protocol must enforce: (1) bind strictly to
+       `127.0.0.1` only (`127.0.0.1:0` OS-assigned ephemeral port or reserved
+       port, aborting pairing and alerting on `EADDRINUSE`, with the chosen
+       port carried inside the pairing payload); (2) **port-squatting-resistant
+       pairing** via either a PAKE protocol (`SPAKE2`/`CPace`, preventing
+       offline guessing of a human-entered short code by a rogue listener) OR
+       an out-of-band `>= 128`-bit random secret transferred outside the
+       loopback port; (3) **mutual authentication** (HMAC-SHA256
+       challenge-response with fresh nonces) *before* sending any post text;
+       (4) strict `Host` and paired per-install random `moz-extension://<uuid>`
+       `Origin` validation (noting that `Host`/`Origin` defend only against
+       web-page/DNS-rebinding contexts while native local apps can spoof
+       headers, so cryptographic auth is the sole native-app boundary; `R3-01`
+       verifies whether Firefox background `fetch` sends `Origin` and chooses
+       between narrow `http://127.0.0.1/*` `host_permissions` vs exact
+       paired-origin CORS); (5) zero wildcard CORS
+       (`Access-Control-Allow-Origin: *` forbidden); and (6) strict payload
+       size caps and per-connection rate-limiting/backoff (never a global
+       lockout that lets a rogue app DoS the paired extension).
      - **Android `INTERNET` permission vs zero-egress proof (`SEC-01`,
        `PLAT-01`):** loopback sockets on Android require
        `android.permission.INTERNET`. `PLAT-01` (static manifest/network
        security config, bind-only-`127.0.0.1` audit, zero outbound HTTP client
-       or telemetry dependencies) and `SEC-01` (dynamic on-device/E2E traffic
-       isolation check proving `0` outbound bytes off `lo`/`127.0.0.1`) must
-       prove zero external network egress despite declaring `INTERNET`.
+       or telemetry dependencies) and `SEC-01` (dynamic on-device/E2E
+       **per-UID** traffic isolation check proving `0` outbound bytes off
+       `lo`/`127.0.0.1` for the companion app's UID) must prove zero external
+       network egress despite declaring `INTERNET`.
      - **Companion app lifecycle:** foreground service (candidate type:
        `specialUse`, requiring Google Play policy declaration verified in
        `R3-01`), persistent visible notification, deterministic handling of
        LMK/user process kill, device reboot, and battery-saving / Doze / OEM
        restrictions. Missing app, unpaired state, stopped service, or timeout
        always **fails open** (`REQ-LOCAL-INFERENCE`, `REQ-REVEAL-PRECEDENCE`).
-     - **Model delivery (`docs/32` compliance):** `R3-01` checks the active
-       model file size (`pico-t`) against Google Play base-module and Play
-       Asset Delivery (`install-time`) limits and selects a delivery mechanism
-       that keeps zero runtime model downloads by the app in R1–R7
-       ([section 32](../32-secure-training-model-delivery.md)) and preserves
-       read-only `mmap` weights (zero heap copies).
+     - **Model delivery (`docs/32` compliance & `16 KiB` asset alignment):**
+       `R3-01` checks the active model file size (`pico-t`) against Google
+       Play's `200 MB` base-module limit and Play Asset Delivery limits
+       (**[verified]** via
+       [Android Developers: Play Asset Delivery](https://developer.android.com/guide/playcore/asset-delivery),
+       accessed 2026-12-27), explicitly forbids `on-demand` asset packs
+       (app-initiated downloads violate [section 32](../32-secure-training-model-delivery.md)),
+       requires fail-open while waiting if `fast-follow` is ever considered,
+       verifies both `noCompress` (`STORE`) and `16 KiB`-aligned GGUF offsets
+       when mmap'd directly from APK/PAD (because `zipalign -P 16` aligns `.so`
+       files, not arbitrary assets), and decides whether a one-time `filesDir`
+       extraction fallback is permitted if direct `16 KiB` asset `mmap` is
+       blocked. `R3-01` also extends profile enums in
+       `docs/specs/secure-delivery.schema.json`,
+       `docs/specs/perf-matrix-record.schema.json`, and `docs/32` for all
+       admitted R3 profiles (`windows-decision`, `linux-decision`,
+       `android-decision`).
      - **AMO Android metadata:** Firefox manifest declares `gecko_android` and
        the `R3-01`-resolved `data_collection_permissions`.
      - **Hardware floor (`floor-android`):** `floor-android` must be an
@@ -171,11 +199,14 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
      `floor-android`, Firefox release LNA blocking loopback `fetch`, Google
      Play `specialUse` / asset-delivery wall, or unachievable `<= 5 s` p95) and
      the owner records an explicit Android deferral in `R3-01`, **that deferral
-     must NOT block `R3-05` or desktop Chrome + Firefox delivery**. In that
-     case `R3-06` (kept `build-only` or closed as owner-deferred) and `R3-07`
-     (closed as owner-deferred) close with a dated deferral record referencing
-     `R3-01`, unblocking `R3-05` to ship the admitted desktop targets and
-     unlock R4.
+     must NOT block `R3-05` or desktop Chrome + Firefox delivery**. To preserve
+     truthful DAG status semantics in `next_ticket.py` / `verify_architecture.py`
+     (never marking unbuilt cards as `Done`), `R3-01` (which edits
+     `unpolar-architecture`) removes `"R3-07"` from `R3-05`'s `depends_on`
+     list, updates `R3-06` and `R3-07` with a dated `deferral_record` pointing
+     to `R3-01` (keeping them `Deferred` for a future release rather than R3
+     closure, or `Withdrawn` if permanently dropped), and leaves `R3-05`
+     unblocked to ship the admitted desktop matrix and unlock R4.
 4. **Include `Android arm64 CPU` in Release R4 engine optimization [user
    requirement, 2026-12-27 UTC].**
    - Amends [ADR-0091](0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
@@ -207,12 +238,14 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
   shares the same Rust engine and `@unpolar/sites` core, is strictly gated by
   empirical `R3-01` measurements on owned `floor-android`, and can be
   owner-deferred in `R3-01` without delaying desktop R3 or R4.
-- Historical ADRs (`0085`, `0089`, `0091`) keep their original historical text
-  and receive only `amended_by: "0093 ..."` annotations.
+- Historical ADRs (`0076`, `0085`, `0089`, `0091`) keep their original
+  historical text and receive only `amended_by: "0093 ..."` annotations.
 
-Acceptance: `ADR-0093` is accepted; `0085`, `0089`, and `0091` carry only
-`amended_by` updates; `docs/37`, `R3-01`..`R3-07`, `R4-01`/`R4-07` (and
+Acceptance: `ADR-0093` is accepted; `0076`, `0085`, `0089`, and `0091` carry
+only `amended_by` updates; `docs/37`, `R3-01`..`R3-07`, `R4-01`/`R4-07` (and
 affected R4 cards), `docs/02`, `docs/20`, `docs/r2-delivery/README.md`,
 `linear_plan.py`, and all remaining Firefox/Android references are consistent;
 `verify_architecture.py all`, `next_ticket.py --check`, `linear_plan.py`, and
-`verify_performance_sync.py all` pass with zero errors.
+`verify_performance_sync.py all --branch-safe` (on the feature branch) plus
+strict `verify_performance_sync.py all` (on `main` after syncing
+`unpolar-performance`) pass with zero errors.

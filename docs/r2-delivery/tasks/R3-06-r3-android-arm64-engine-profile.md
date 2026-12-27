@@ -21,9 +21,11 @@ enforcing Android 15+ / Google Play **16 KB (`16 KiB`) memory page alignment**
 without regressing any Apple, Windows, or Linux profile.
 
 **Non-blocking Android deferral rule:** if the owner explicitly deferred
-Android in `R3-01`, `R3-06` closes cleanly with a dated owner-deferral record
-(leaving `android-decision` `build-only` or deferred out of R3 closure) so
-`R3-07` and `R3-05` never block desktop Chrome + Firefox shipping.
+Android in `R3-01`, `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` and
+records a dated deferral note on `R3-06` and `R3-07` (keeping them `Deferred`
+outside R3 closure — never falsely marked `Done` — with `android-decision`
+`build-only` or deferred) so `R3-05` and desktop Chrome + Firefox ship without
+delay.
 
 ## Read first
 
@@ -87,8 +89,9 @@ Android in `R3-01`, `R3-06` closes cleanly with a dated owner-deferral record
 - Inline behavioral tests (`@task-R3-06`, `@REQ-CROSS-PLATFORM-LIMITS`,
   `@REQ-PLATFORM-FLOOR`) verify `Alignment::Page16K` slab layout, `16 KiB` ELF
   segment checks, and Android CPU/RAM floor refusal contracts.
-- When Android is owner-deferred in `R3-01`: a dated deferral note referencing
-  `R3-01` closes `R3-06` without blocking `R3-05` or desktop targets.
+- When Android is owner-deferred in `R3-01`: `R3-06` remains `Deferred` with a
+  dated deferral note referencing `R3-01` (never falsely marked `Done`) while
+  `R3-05` proceeds without `"R3-07"` in `depends_on`.
 
 ## Stop conditions
 
