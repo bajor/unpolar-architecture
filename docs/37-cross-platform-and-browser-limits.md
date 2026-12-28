@@ -45,7 +45,7 @@ is blocked behind the hard owner design & limits gate
 deferral of Android (due to missing owned `floor-android`, Firefox release
 loopback restrictions, store/delivery walls, or unachievable `<= 5 s` p95),
 that deferral **never blocks `R4-08` or desktop Chrome + Firefox delivery**:
-`R4-01` removes `"R4-06"` from `R4-05`'s `depends_on` and `"R4-07"` from `R4-08`'s `depends_on` and records a dated
+`R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`, `"R4-07"` from `R4-08`'s `depends_on`, and `"floor-android"` from their `required_devices` (with `DEV-REACH-01` honoring `optional_if_r4_01_deferred: true`) and records a dated
 deferral note on `R4-06`/`R4-07` (keeping them `Deferred` outside R4 closure —
 never falsely marked `Done` — so `next_ticket.py` stays truthful).
 
@@ -607,7 +607,7 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
      if `floor-android` is unavailable or `R4-01` measurements prove Android
      cannot meet `<= 5 s` p95, loopback `fetch`, security, or Google Play
      constraints, the owner may defer Android in `R4-01`. Deferring Android in
-     `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on` and `"R4-07"` from `R4-08`'s `depends_on` and records a dated
+     `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`, `"R4-07"` from `R4-08`'s `depends_on`, and `"floor-android"` from their `required_devices` (with `DEV-REACH-01` honoring `optional_if_r4_01_deferred: true`) and records a dated
      deferral note on `R4-06`/`R4-07` (keeping them `Deferred` outside R4
      closure rather than falsely marking them `Done`), so it **never blocks
      `R4-08` or desktop Chrome + Firefox shipping**.

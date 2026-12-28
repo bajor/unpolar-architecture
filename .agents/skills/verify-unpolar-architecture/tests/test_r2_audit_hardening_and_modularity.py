@@ -226,17 +226,66 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             self.assertTrue(any("contract/hardware-tcb.yaml" in e for e in errs), errs)
             self.assertTrue(any("sync_commit" in e for e in errs), errs)
 
-    def test_seeded_device_reachability_incomplete_matrix_fails(self) -> None:
+    def test_seeded_device_reachability_invariants_fail(self) -> None:
+        # 1. Simulator substitution disabled
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            dr = root / "docs/specs/device-reachability.example.yaml"
+            dr.write_text(
+                dr.read_text(encoding="utf-8").replace(
+                    "forbid_simulator_or_emulator_substitution: true",
+                    "forbid_simulator_or_emulator_substitution: false",
+                ),
+                encoding="utf-8",
+            )
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("forbid_simulator_or_emulator_substitution" in e for e in errs), errs)
+
+        # 2. Missing status code + verify_execution_host_match disabled
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
             dr = root / "docs/specs/device-reachability.example.yaml"
             txt = dr.read_text(encoding="utf-8")
-            mutated = txt.replace("forbid_simulator_or_emulator_substitution: true", "forbid_simulator_or_emulator_substitution: false")
+            txt = txt.replace("code: wrong_execution_host", "code: bogus_code")
+            txt = txt.replace("verify_execution_host_match: true", "verify_execution_host_match: false")
+            dr.write_text(txt, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("wrong_execution_host" in e for e in errs), errs)
+            self.assertTrue(any("verify_execution_host_match" in e for e in errs), errs)
+
+        # 3. Incomplete reachability_matrix (missing target in host row)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            dr = root / "docs/specs/device-reachability.example.yaml"
+            txt = dr.read_text(encoding="utf-8")
+            mutated = txt.replace(
+                "    floor-android:\n      mode: direct_attached_or_bridge\n      transport: \"adb_usb_or_ssh_bridge\"\n      requires_bridge: null\n      fallback_bridges: [\"linux-opt-host\", \"floor-linux\", \"floor-windows\"]",
+                "",
+                1,
+            )
             self.assertNotEqual(mutated, txt)
             dr.write_text(mutated, encoding="utf-8")
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
-            self.assertTrue(any("forbid_simulator_or_emulator_substitution" in e for e in errs), errs)
+            self.assertTrue(any("missing targets" in e and "floor-android" in e for e in errs), errs)
+
+        # 4. R3 card with invalid execution_host or forbidden Windows/Android device fails
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            r3_02 = root / "docs/r2-delivery/tasks/R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md"
+            _set_card_frontmatter(
+                r3_02,
+                {
+                    "execution_host": '"invalid-host"',
+                    "required_devices": '["linux-opt-host", "floor-windows"]',
+                },
+            )
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("R3-02" in e and "execution_host" in e for e in errs), errs)
+            self.assertTrue(any("R3-02" in e and "floor-windows" in e for e in errs), errs)
 
     def test_seeded_ci_regressions_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:

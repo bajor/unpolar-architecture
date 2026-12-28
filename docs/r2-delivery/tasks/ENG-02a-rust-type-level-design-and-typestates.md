@@ -130,7 +130,7 @@ at compile time with zero runtime overhead
        section 34.5 lead 7's 37-token system prefix — gated fail-closed by
        per-profile `allow_system_prefix_slot: bool` [default `false`; `true` on
        `macos-decision`, `false` on `ios-decision` and `macos-cpu-ref`, and
-       declaratively opt-in for R3 desktop profiles in
+       declaratively opt-in for R4 desktop profiles in
        `engine-build-config.yaml` without changing
        `unpolar-core`/`unpolar-admission`] — and
        R5 slot `SingleSlotKvTruncate` for non-hybrid BYOM models). `EngineSession`

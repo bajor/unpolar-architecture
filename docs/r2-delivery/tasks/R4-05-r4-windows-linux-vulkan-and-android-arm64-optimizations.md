@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar-inference
 depends_on: ["R4-02", "R4-06"]
 owner_gate: false
+execution_host: "any_with_bridge"
 required_devices: ["linux-opt-host", "floor-windows", "floor-linux", "floor-android", "floor-mac", "floor-mobile"]
 status: Deferred
 ---
@@ -23,10 +24,16 @@ promoted via `promote/r4-<YYYY-MM-DD> -> main` after physical `DEV-REACH-01` +
 (if admitted), and zero-regression Apple guard (`floor-mac`, `floor-mobile`),
 with full 3-repo documentation.
 
-**Non-blocking Android deferral rule:** if the owner explicitly deferred
-Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on` (and
-removes `floor-android` from `R4-05`'s active device set), so `R4-05` executes
-the Windows 11 & Linux Vulkan optimization pass cleanly without delay.
+**Host split & non-blocking Android deferral rule:** Vulkan trial screening runs
+on `linux-opt-host` (`RTX 2060` under `vulkan-lock` onto `opt/linux-frontier`),
+while authoritative promotion (`promote/r4-<YYYY-MM-DD> -> main`) runs across
+`floor-windows`, `floor-linux`, admitted `floor-android`, and Apple
+`floor-mac` + `floor-mobile` (`execution_host: "any_with_bridge"` via
+`DEV-REACH-01`). If the owner explicitly deferred Android in `R4-01`, `R4-01`
+removes `"R4-06"` from `R4-05`'s `depends_on` AND removes `"floor-android"`
+from `R4-05`'s `required_devices` (with `DEV-REACH-01` additionally honoring
+`optional_if_r4_01_deferred: true`), so `R4-05` executes the Windows 11 & Linux
+Vulkan optimization pass cleanly without delay.
 
 ## Read first
 

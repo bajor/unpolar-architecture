@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar
 depends_on: ["R4-04", "R4-05", "R4-07"]
 owner_gate: true
+execution_host: "any_with_bridge"
 required_devices: ["floor-mac", "floor-mobile", "floor-linux", "floor-windows", "floor-android"]
 status: Deferred
 ---
@@ -24,7 +25,9 @@ ANE, imported sites).
 
 **Non-blocking Android deferral rule [user requirement, 2026-12-27 UTC]:** if
 the owner deferred Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s
-`depends_on` and `"R4-07"` from `R4-08`'s `depends_on` and leaves
+`depends_on`, `"R4-07"` from `R4-08`'s `depends_on`, AND `"floor-android"` from
+`R4-05` and `R4-08`'s `required_devices` (with `DEV-REACH-01` additionally
+honoring `optional_if_r4_01_deferred: true`) and leaves
 `R4-06`/`R4-07` `Deferred` (with a dated deferral note referencing `R4-01`,
 never falsely marked `Done`), so Android deferral **never blocks `R4-05`,
 `R4-08`, desktop Chrome + Firefox release closure, or R5 unlock**. `R4-08`

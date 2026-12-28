@@ -6,6 +6,8 @@ release: R4
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["R3-08"]
 owner_gate: true
+execution_host: "any_with_bridge"
+required_devices: ["floor-mac", "floor-windows", "floor-linux", "floor-android"]
 status: Deferred
 ---
 # R4-01. Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R4 build matrix gate
@@ -26,8 +28,10 @@ and Flatpak/Snap Linux Chrome remain explicitly excluded.
 `fetch`, store, or latency constraints and the owner explicitly defers Android
 in `R4-01`, **that deferral MUST NOT block `R4-05`, `R4-08`, or desktop Chrome
 + Firefox delivery**: `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`
-list and `"R4-07"` from `R4-08`'s `depends_on` list and records a dated
-deferral note on `R4-06`/`R4-07` (keeping them `Deferred` outside R4 closure —
+list, removes `"R4-07"` from `R4-08`'s `depends_on` list, AND removes
+`"floor-android"` from `R4-05` and `R4-08`'s `required_devices` (with
+`DEV-REACH-01` additionally honoring `optional_if_r4_01_deferred: true`), and
+records a dated deferral note on `R4-06`/`R4-07` (keeping them `Deferred` outside R4 closure —
 never falsely marked `Done` — so `next_ticket.py` stays truthful).
 
 ## Read first
@@ -175,10 +179,11 @@ never falsely marked `Done` — so `next_ticket.py` stays truthful).
      `docs/measurements/` (never inventing numbers), record explicit
      owner-approved exclusions or deferrals for any OS lacking owned floor
      hardware or failing feasibility — **explicitly removing `"R4-06"` from
-     `R4-05`'s `depends_on` and `"R4-07"` from `R4-08`'s `depends_on` and
-     recording dated deferral notes on `R4-06`/`R4-07` if Android is
-     owner-deferred so `R4-05`, `R4-08`, and desktop Chrome + Firefox are never
-     blocked and no card is falsely marked `Done`** — and update
+     `R4-05`'s `depends_on`, `"R4-07"` from `R4-08`'s `depends_on`, and
+     `"floor-android"` from their `required_devices` and recording dated
+     deferral notes on `R4-06`/`R4-07` if Android is owner-deferred so `R4-05`,
+     `R4-08`, and desktop Chrome + Firefox are never blocked and no card is
+     falsely marked `Done`** — and update
      [section 37](../../37-cross-platform-and-browser-limits.md),
      `docs/32-secure-training-model-delivery.md` (`bundled-default` profile
      list), `docs/specs/secure-delivery.schema.json` (profile & `min_os_versions`

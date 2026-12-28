@@ -92,7 +92,7 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
      OS `mmap` syscalls. Runtime loading in `SafariWebExtensionHandler` maps
      `.uvocab` read-only via a thin OS-scoped file-mapping module
      (`[design choice]`: `#[cfg(unix)]` `mmap` + `MADV_RANDOM` in R2, leaving a
-     clean `#[cfg(windows)]` seam for R3 `CreateFileMappingW`/`MapViewOfFile`
+     clean `#[cfg(windows)]` seam for R4 `CreateFileMappingW`/`MapViewOfFile`
      without leaking POSIX `libc` into `UvocabView`) with zero `serde_json` DOM
      allocation and zero per-token heap strings.
    - **1-file Pass 0/1/2 disk-backed streaming `.uvocab` compiler

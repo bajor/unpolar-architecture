@@ -238,13 +238,24 @@ reachability_matrix:
       requires_bridge: null
       fallback_bridges: ["floor-mac", "linux-opt-host", "floor-linux"]
 
+# Allowed values for card frontmatter `execution_host` verified by DEV-REACH-01:
+execution_host_modes:
+  exact_host_id:
+    description: "Any device_id with `can_execute_agents: true` (`floor-mac`, `linux-opt-host`, `floor-linux`, `floor-windows`). Requires exact match with the current executing host (fails closed with `wrong_execution_host` otherwise)."
+  any_with_bridge:
+    description: "Permits execution from any host with `can_execute_agents: true` provided EVERY device in `required_devices` resolves to `reachable_local` or `reachable_via_bridge:<host>`."
+
 # Ticket declaration contract: any delivery card requiring physical hardware lists
-# `required_devices` (or inherits from its release stage). Preflight resolves every
-# entry against `reachability_matrix[executing_host][device]` and fails closed if any
-# required device is not reachable_local or reachable_via_bridge:<host>.
+# `execution_host` and `required_devices` (or inherits from its release stage). Preflight
+# resolves every entry against `reachability_matrix[executing_host][device]` and fails
+# closed if any required device is not reachable_local or reachable_via_bridge:<host>.
+# Android deferral consistency (ADR-0095): when R4-01 records an owner-approved Android
+# deferral, R4-01 removes `floor-android` from R4-05/R4-08 `required_devices` AND the
+# checker honors `optional_if_r4_01_deferred: true` against R4-01's recorded deferral.
 ticket_preflight_policy:
   fail_closed_before_agent_dispatch: true
   verify_execution_host_match: true  # explicitly checks whether ticket runs on Mac (floor-mac) vs Linux (linux-opt-host) before starting optimization/verification work
+  honor_r4_01_android_deferral_flag: true
   allow_partial_device_run: false
   emit_structured_json_report: true
   required_report_fields:

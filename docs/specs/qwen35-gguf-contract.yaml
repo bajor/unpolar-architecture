@@ -369,7 +369,7 @@ debug_tap:
 hybrid_state_slots:
   r2_default_total_gdn_slots: 2
   optional_total_gdn_slots: 3  # seq_sys + seq0 + seq1 under PrefixReuseStrategy::SystemPrefix3Slot (section 34.5 lead 7: 37-token system prefix; allowed iff profile declares allow_system_prefix_slot: true)
-  allow_system_prefix_slot_default: false  # fail-closed: ios-decision and macos-cpu-ref default false; macos-decision and opt-in R3 desktop profiles set true in engine-build-config.yaml
+  allow_system_prefix_slot_default: false  # fail-closed: ios-decision and macos-cpu-ref default false; macos-decision and opt-in R4 desktop profiles set true in engine-build-config.yaml
   kv_unified_buffer: true
   slots:
     seq_sys:

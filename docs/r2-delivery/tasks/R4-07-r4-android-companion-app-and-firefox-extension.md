@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar
 depends_on: ["R4-03", "R4-06"]
 owner_gate: false
+execution_host: "any_with_bridge"
 required_devices: ["floor-android"]
 status: Deferred
 ---
@@ -19,8 +20,9 @@ target (reusing `R4-03`'s pure TypeScript filtering core and bundled
 `@unpolar/sites` plugins) on the owner's physical `floor-android` phone.
 
 **Non-blocking Android deferral rule:** if the owner explicitly deferred
-Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on` and
-`"R4-07"` from `R4-08`'s `depends_on` and leaves `R4-06`/`R4-07` `Deferred`
+Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`,
+`"R4-07"` from `R4-08`'s `depends_on`, and `"floor-android"` from their
+`required_devices` and leaves `R4-06`/`R4-07` `Deferred`
 with a dated deferral note referencing `R4-01` (never falsely marked `Done`) so
 `R4-08` proceeds with desktop Chrome + Firefox release without delay.
 

@@ -169,14 +169,19 @@ Legend: `->` release/gate ordering; `x-plat` = cross-platform compatibility.
     unlock**, `depends_on: ["R4-04", "R4-05", "R4-07"]`, `owner_gate: true`).
   - **Non-blocking Android deferral rule preserved intact:** if the owner
     explicitly defers Android in `R4-01`, `R4-01` removes `"R4-06"` from
-    `R4-05`'s `depends_on` and `"R4-07"` from `R4-08`'s `depends_on`, leaving
-    `R4-06`/`R4-07` `Deferred` with dated deferral notes referencing `R4-01`
-    (never falsely marked `Done`), so Android deferral never blocks `R4-05`,
-    `R4-08`, desktop Chrome + Firefox delivery, or R5 unlock.
-- **Stable chapter filenames:** `docs/37-cross-platform-and-browser-limits.md`
-  (now Release R4) and `docs/38-r4-engine-optimization.md` (now Release R3
-  Apple-first + R4 Vulkan/Android pass) keep their existing file paths so
-  historical ADR links and external `unpolar-performance` citations never break.
+    `R4-05`'s `depends_on`, removes `"R4-07"` from `R4-08`'s `depends_on`, AND
+    removes `"floor-android"` from `R4-05` and `R4-08`'s `required_devices`
+    (with `DEV-REACH-01` additionally honoring `optional_if_r4_01_deferred:
+    true`), leaving `R4-06`/`R4-07` `Deferred` with dated deferral notes
+    referencing `R4-01` (never falsely marked `Done`), so Android deferral
+    never blocks `R4-05`, `R4-08`, desktop Chrome + Firefox delivery, or R5
+    unlock.
+- **Stable chapter and ADR filenames:** `docs/37-cross-platform-and-browser-limits.md`
+  (now Release R4), `docs/38-r4-engine-optimization.md` (now Release R3
+  Apple-first + R4 Vulkan/Android pass), and historical ADR filenames such as
+  `0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md`
+  keep their existing file paths so historical ADR links and external
+  `unpolar-performance` citations never break.
 
 ### 2. Dedicated R2 ruleset & cgroups ticket (`RULESET-R2-01`)
 
@@ -188,7 +193,10 @@ Add `RULESET-R2-01` (`release: R2`, `trail: R2`, `owner_gate: true`,
      `ci-gate`, `policy-approval` on `protected-paths`, and guard workflow
      pinned to trusted `main`;
    - `opt/**`: forbid force-push AND restrict branch deletions (while keeping
-     pre-Tier-4 manifest pushes unblocked by required status checks).
+     pre-Tier-4 manifest pushes unblocked by required status checks);
+   - `promote/**`: restrict branch creation and push strictly to repository
+     owner/maintainers AND forbid force-push + branch deletions (preventing
+     agents from spoofing `promote/r3-YYYY-MM-DD` / `promote/r4-YYYY-MM-DD`).
 2. Add an automated read-only audit script (`tools/check_rulesets.py`, wired
    into `next-ticket-r3 --doctor` and `REL-R2-01`) querying GitHub Rulesets
    via `gh api` so silent ruleset drift fails closed before any autonomous
