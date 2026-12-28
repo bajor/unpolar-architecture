@@ -150,7 +150,7 @@ YouTube deferred to R5 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-h
 
 On 2026-12-10 UTC [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)
 scoped R1 completion to an authorized **Apple TestFlight external beta** release
-and form-free testing invitations on the project website (`https://bajor.github.io/unpolar-website/`),
+and form-free testing invitations on the project website (`https://unpolar.app/`),
 updating `061a`–`061d`, `062`, `062a`, `P17`, `063`, `064`, and `065` without
 changing any `depends_on` edges or card IDs; public App Store publication moves
 after R1.
