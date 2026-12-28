@@ -1,0 +1,59 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MAWZZKJNAWFKYGB4AGCJREQR",
+  "session_id": "f3a45d0f-9f96-4ca3-aa7c-51d6d9efeffc",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T00:14:39.513094Z",
+  "branch": "feat/adr-0095-r3-r4-swap-and-device-reachability",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/06-plugin-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/25-roadmap.md",
+    "docs/34-inference-optimization.md",
+    "docs/37-cross-platform-and-browser-limits.md",
+    "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+    "docs/r2-delivery/tasks/DEV-REACH-R2-01-cross-host-device-reachability-preflight.md",
+    "docs/r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md",
+    "docs/r2-delivery/tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md",
+    "docs/r2-delivery/tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md",
+    "docs/r2-delivery/tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md",
+    "docs/r2-delivery/tasks/R4-02-r4-windows-linux-native-engine-builds.md",
+    "docs/r2-delivery/tasks/R4-03-r4-chrome-mv3-extension-and-native-messaging-host.md",
+    "docs/r2-delivery/tasks/R4-04-r4-windows-linux-macos-desktop-builds-and-e2e.md",
+    "docs/r2-delivery/tasks/R4-05-r4-windows-linux-vulkan-and-android-arm64-optimizations.md",
+    "docs/r2-delivery/tasks/R4-06-r4-android-arm64-engine-profile.md",
+    "docs/r2-delivery/tasks/R4-07-r4-android-companion-app-and-firefox-extension.md",
+    "docs/r2-delivery/tasks/R4-08-r4-release-signoff-multi-platform-closure-and-r5-unlock.md",
+    "docs/r2-delivery/tasks/RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md",
+    "docs/specs/device-reachability.example.yaml",
+    "docs/specs/inference-ci.example.yml",
+    "docs/specs/opt-trial-guard.example.yaml",
+    "docs/specs/qwen35-gguf-contract.yaml",
+    "docs/specs/unpolar-ffi-abi.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "e1eabd8b3ead",
+  "checkpoint_transcript_start": 493,
+  "transcript_lines_at_start": 493,
+  "redaction": {
+    "replacements": 38,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 38,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
