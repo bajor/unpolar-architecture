@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAZ5X106DCKX1TAMPCZCM3JS",
+  "session_id": "01a2be4e-6017-72b0-86f9-44f341adb19c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T20:36:35.947667555Z",
+  "branch": "docs/store-website",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/tasks/062a-store-metadata-and-review-notes.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "812cd3ce41b7",
+  "checkpoint_transcript_start": 205,
+  "transcript_lines_at_start": 205,
+  "compact_transcript_start": 42,
+  "token_usage": {
+    "input_tokens": 37007,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4034992,
+    "output_tokens": 8698,
+    "api_call_count": 54
+  },
+  "session_token_usage": {
+    "input_tokens": 94169,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5189079,
+    "output_tokens": 13971,
+    "api_call_count": 83
+  },
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

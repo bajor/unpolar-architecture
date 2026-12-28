@@ -1,0 +1,13 @@
+kupilem strone unpolar.app, ustaw to wszedzie gdzie nalezy w tym repo i innych unpolar, jesli to gdzies mamy miec ustawione. to jest glowna strona skad bedzie przekierowywalo do app store i innych pozniej, commi tto main push merge bez precommit i prepush hookow
+
+---
+
+zaloz ze bedie dziala https dpopier co go ustawilem wiec moze zajc hwile propacja
+
+---
+
+nie rloby review skip
+
+---
+
+ale czy gdzies w tych aplikacjah to powinno byc? czy gdzies przy unplar beta na app storze czy w przyszlosci w innych ?
