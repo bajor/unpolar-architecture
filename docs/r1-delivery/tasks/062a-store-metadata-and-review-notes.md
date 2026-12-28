@@ -26,8 +26,8 @@ TestFlight Beta metadata, localized EN/PL `What to Test` notes and step-by-step
 1. Author versioned **TestFlight External Beta** metadata in English and Polish
    under `platform/apple/shared/store/`: Beta App Description, `What to Test`
    testing instructions (X, Instagram, and `"Try it"`), owner-controlled beta
-   feedback email/URL, localized privacy policy URLs (English `/` from task
-   `061a`/`061b` for EN metadata; Polish `/pl/` from task `061d` for PL
+   feedback email, Marketing URL and localized privacy policy URLs
+   (English `/` from task `061a`/`061b` for EN metadata; Polish `/pl/` from task `061d` for PL
    metadata) and R1 beta release notes, matching the shipped R1 inference-only
    scope (zero mention of model import or training). The Beta App Description
    states that this R1 release collects no user data and has no paid features,
@@ -64,6 +64,16 @@ TestFlight Beta metadata, localized EN/PL `What to Test` notes and step-by-step
    - note that no iCloud sync, data collection, analytics, tracking,
      subscriptions, or in-app purchases exist in this R1 release.
 
+## Website links
+
+**[design choice]** Use <https://unpolar.app/> as the Marketing URL for
+[TestFlight](https://developer.apple.com/documentation/appstoreconnectapi/betaapplocalization/attributes-data.dictionary)
+and future store listings. Keep `/beta/` and `/pl/beta/` for invitations.
+Use the localized policy URLs in the app and metadata only once the pages
+display the shipped policy ([Apple guideline 5.1.1](https://developer.apple.com/app-store/review/guidelines/#privacy)).
+After R1, choose a [Support URL](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+that shows actual contact details before submitting to the App Store.
+
 ## Verification and evidence
 
 Native check (`@task-062a`, `@REQ-INFORMED-CONSENT`, `@REQ-FREE`,
@@ -72,8 +82,9 @@ match the shipped R1 scope, link the live EN (`/`, task `061a`/`061b`) and PL
 (`/pl/`, task `061d`) Privacy Policy URLs, contain zero forbidden R2,
 collection or paid-feature claims and use only synthetic screenshot fixtures:
 - **B1.** Given EN/PL TestFlight beta metadata under `platform/apple/shared/store/`,
-  when scanned, then EN metadata links `/` (`061a`/`061b`), PL metadata links
-  `/pl/` (`061d`), each Beta App Description states that this R1 release
+  when scanned, then both Marketing URLs match the project homepage and
+  the privacy links resolve on that domain to the EN policy at `/` and the
+  PL policy at `/pl/`. Each Beta App Description states that this R1 release
   collects no user data and has no paid features (and zero subscriptions or
   iCloud sync), and neither mentions model import or training nor presents
   collection, iCloud sync, or paid features as shipped in R1.
