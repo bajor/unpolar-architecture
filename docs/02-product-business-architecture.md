@@ -65,9 +65,13 @@ stay their intent, and
 [section 25.4](25-roadmap.md#254-releases-after-bootstrap) schedules each one
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
 
+**[user requirement, 2026-12-28 UTC]** <https://unpolar.app/> is the main
+entry point for downloads. Link to the App Store once the app is published
+there and add other stores as their listings become available.
+
 **[user requirement, 2026-12-10 UTC]** R1 ends with an authorized **external
 TestFlight beta release** and **testing invitations published on the project
-website** (`https://bajor.github.io/unpolar-website/` via static Apple TestFlight
+website** (`https://unpolar.app/` via static Apple TestFlight
 invitation links without signup forms or email collection), rather than public
 App Store submission; public App Store publication moves after R1
 ([ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)).

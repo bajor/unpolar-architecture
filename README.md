@@ -96,7 +96,7 @@ trains on rented RunPod GPUs and tests the models it releases on a
 Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md));
 since 2026-12-21 that training is R6 ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 Since 2026-12-01 the project website is live (moved to
-<https://bajor.github.io/unpolar-website/> in `github.com/bajor/unpolar-website`
+<https://unpolar.app/> in `github.com/bajor/unpolar-website`
 by [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) so
 `github.com/bajor/unpolar` hosts the product monorepo,
 [section 5.1](docs/05-monorepo.md#51-repository-set)), and R1 card
@@ -145,7 +145,7 @@ documents, `documents/`, and YouTube deferred to R2+.
 And [ADR-0069](docs/adr/0069-r1-testflight-beta-and-website-invitations.md)
 scoped R1 completion to an authorized **Apple TestFlight external beta**
 release and static testing invitations on the project website
-(<https://bajor.github.io/unpolar-website/>), deferring public App Store publication
+(<https://unpolar.app/>), deferring public App Store publication
 until after R1.
 On 2026-12-11 [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md)
 removed Buildkite completely, moved every project repository to canonical GitHub
