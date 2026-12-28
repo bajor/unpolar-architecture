@@ -4,7 +4,7 @@ id: "REL-R2-01"
 trail: R2-REL
 release: R2
 repository: github.com/bajor/unpolar
-depends_on: ["ENG-05b", "O15", "OPT-GUARD-R2-01"]
+depends_on: ["ENG-05b", "O15", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"]
 owner_gate: true
 status: Deferred
 ---
@@ -19,8 +19,10 @@ and the post-cutover R2 optimization sequence (`O12` -> `O14` -> `O15`,
 [section 34](../../34-inference-optimization.md)) satisfy every mandatory R2
 exit gate, freezes the 3-device R2 baseline on `unpolar-performance`, records
 the owner's R2 distribution-channel decision, and unlocks R3 delivery
-([R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md),
-[ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
+([R3-00a](R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md) /
+[R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md),
+[ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
 
 ## Read first
 
@@ -52,7 +54,7 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
    `unpolar-post-training` (if created; otherwise record the `065a(a)`
    contingency) for every mandatory R2 exit gate:
    - `REL-01` (live R2 closure: zero `LlamaRuntime` / `LlamaReference` /
-     `BasalRuntime`, zero R3 cross-platform/non-Safari build dependencies,
+     `BasalRuntime`, zero R4 cross-platform/non-Safari build dependencies,
      zero R5 BYOM or imported-site paths, zero training, billing, collection,
      or sync code);
    - `REL-02` (immutable `DecisionKit` MAJOR/MINOR release tag from green
@@ -80,10 +82,14 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
    - `TOK-02` (3-tier deterministic tokenizer compatibility, Single Vocab
      Ownership, `.uvocab` v1 read-only `mmap` + `<= 16 MiB` streaming compiler,
      and EN+PL prompt-fit checks green);
-   - `OPT-GUARD-01` (`OPT-GUARD-R2-01` autonomous hill-climbing guardrails:
-     `cargo xtask opt-trial`, serialized `tools/bench-lock`, pre-commit/
-     pre-push anti-tamper checks, `verify-opt-trial-guard` CI job, and
-     protected `opt-hillclimb` skill green);
+   - `OPT-GUARD-01` (`OPT-GUARD-R2-01` + `RULESET-R2-01` autonomous
+     hill-climbing guardrails: `cargo xtask opt-trial`, serialized
+     `tools/bench-lock`, pre-commit/pre-push anti-tamper checks,
+     `verify-opt-trial-guard` CI job, live GitHub Branch Rulesets audited via
+     `tools/check_rulesets.py`, and protected `opt-hillclimb` skill green);
+   - `DEV-REACH-01` (`DEV-REACH-R2-01` cross-host physical device reachability
+     preflight verified across all `(executing_host -> target_device)` matrix
+     combinations and green on owned Apple floor devices before sign-off);
    - `DEAD-01` (`verify-dead-code` green across all active repositories,
      including `unpolar-post-training` when created or recorded `065a(a)`
      contingency);
@@ -107,17 +113,20 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 4. **Owner sign-off and R3 unlock:** record explicit owner sign-off, release
    tags (`unpolar`, `unpolar-inference`, `unpolar-sites`), distribution channel
    artifact / build ID, and the 3-device R2 baseline URLs in
-   [../HANDOFF.md](../HANDOFF.md), unlocking R3 design & limits gate
-   [R3-01](R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
-   ([ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)).
+   [../HANDOFF.md](../HANDOFF.md), unlocking R3 Apple-first engine
+   optimization
+   ([R3-00a](R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md) /
+   [R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md),
+   [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
 
 ## Verification and acceptance
 
 - Every mandatory R2 exit gate (`REL-01`, `REL-02`, `CFG-01`, `MOD-01`,
   `PERF-09` with `engine-cutover` disabled, `PERF-13`, `TCB-01`, `FORM-01`,
-  `FORM-02`, `BUILD-01`, `TOK-02`, `DEAD-01`, `ARCH-SYNC-01`, and `078p` with
-  `0` Jetsam kills) is verified green on the final R2 release commits with
-  recorded evidence links.
+  `FORM-02`, `BUILD-01`, `TOK-02`, `OPT-GUARD-01` + `RULESET-R2-01` ruleset
+  audit, `DEV-REACH-01`, `DEAD-01`, `ARCH-SYNC-01`, and `078p` with `0` Jetsam
+  kills) is verified green on the final R2 release commits with recorded
+  evidence links.
 - The R2 baseline (`floor-mac`, `floor-ipad`, and `floor-iphone` — or
   owner-approved 2-device `POL-01` waiver if `floor-iphone` is unpaired) is
   published and frozen on `github.com/bajor/unpolar-performance` with strict

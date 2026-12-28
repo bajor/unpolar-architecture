@@ -37,7 +37,7 @@ so two runs with different settings are two commits, never a flag.
    adapter and exports the fused GGUF (`--outtype q8_0` or recipe quant); and
    fits temperature calibration on the held-out quarter against raw option
    logits emitted by `unpolar-inference`'s pinned `decisions eval --raw-logits`
-   CLI (`macos-decision` on macOS; `R3-02` `linux-decision` / `ENG-R6-01`
+   CLI (`macos-decision` on macOS; `R4-02` `linux-decision` / `ENG-R6-01`
    `linux-cuda` CLI on Linux; zero second inference implementation per
    `TOOL-01`).
    It writes the fused Mac GGUF, the calibration file and the training record:

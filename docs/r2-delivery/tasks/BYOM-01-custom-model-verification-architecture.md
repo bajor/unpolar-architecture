@@ -20,7 +20,7 @@ Per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
 and [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 neither **R2 engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`,
 `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`,
-`PERF-R2-02`) nor **R3 Chrome & Firefox cards** (`R3-01`..`R3-07`) nor **R4 engine optimization cards** (`R4-01`..`R4-08`)
+`PERF-R2-02`, `OPT-GUARD-R2-01`, `RULESET-R2-01`, `DEV-REACH-R2-01`) nor **R3 Apple-first engine optimization cards** (`R3-00a`..`R3-08`) nor **R4 Chrome & Firefox multi-platform cards** (`R4-01`..`R4-08`)
 wait for `BYOM-01`; R2 starts immediately after R1 releases and freezes its
 Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
 `REL-R2-01`.

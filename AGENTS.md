@@ -34,38 +34,47 @@ permanently live and is never archived; after each architecture update,
    [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)):
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
    `R3-01`, and `R4-01`, shipping the Rust engine, pragmatic type-level design, Static
-   Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, and autonomous
-   performance hill-climbing guardrails (`OPT-GUARD-01`, `OPT-GUARD-R2-01`)
+   Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, autonomous
+   performance hill-climbing guardrails (`OPT-GUARD-01`, `OPT-GUARD-R2-01`,
+   `RULESET-R2-01`), and cross-host physical device reachability preflight
+   (`DEV-REACH-01`, `DEV-REACH-R2-01`)
    ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
-   [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+   [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+   [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)),
    decoupled from `basal` as an architectural/tooling dependency from R2
    onward (`basal-omni-pico`/`pico-t` remain initial bundled defaults only,
    [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)).
-   **R3** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
-   [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-   [section 37](docs/37-cross-platform-and-browser-limits.md), gated by
-   `R3-01`) focuses solely on researching and measuring limits and building
-   native versions for desktop Google Chrome (`Windows 11 x64`, `macOS Apple
-   Silicon`, `Linux x86_64`) and Firefox on every platform where Firefox
-   supports extensions (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
-   x86_64`, and `Android arm64` via companion app + authenticated `127.0.0.1`
-   loopback; alongside R1/R2's `iOS/iPadOS × Safari` and `macOS × Safari`;
-   `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, other
-   browsers, and Flatpak/Snap Linux Chrome are excluded; an owner deferral of
-   Android in `R3-01` never blocks `R3-05` or desktop delivery) — after the
-   talk, or immediately if R2 finishes ahead of schedule.
-   **R4** ([ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-   [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+   **R3** ([ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
    [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
-   [section 38](docs/38-r4-engine-optimization.md), gated by `R4-01`, after
-   `R3-05`) dedicates an entire release exclusively to systematic,
-   measurement-driven optimization of `github.com/bajor/unpolar-inference`
-   across all shipped R1–R3 platforms (`iOS/iPadOS` ARM64 CPU, `Android`
-   `arm64` CPU when admitted by `R3-05`, `macOS` Metal/CPU, `Windows 11 x64`
-   CPU/Vulkan, `Linux x86_64` CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU`
-   excluded) based on techniques cataloged in
-   `github.com/bajor/open-source-inference-engines` (`R4-00a`..`R4-08`, `OPT-01`,
-   `OPT-GUARD-01`).
+   [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+   [section 38](docs/38-r4-engine-optimization.md), gated by `R3-01`, after
+   `REL-R2-01`) dedicates an entire Apple-first release exclusively to
+   systematic, measurement-driven optimization of
+   `github.com/bajor/unpolar-inference` based on techniques cataloged in
+   `github.com/bajor/open-source-inference-engines` (`R3-00a`..`R3-08`,
+   `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`) — developed and screened in
+   parallel on `linux-opt-host` (`execution_host: linux-opt-host`, `R3-00a`,
+   `R3-00b`, `R3-02`..`R3-05`), and authoritatively verified and shipped **only
+   on Mac (`floor-mac` Metal/CPU) and iPad (`floor-mobile` `iPad Air M3` ARM64
+   CPU + `078p`)** (`execution_host: floor-mac`, `R3-01`, `R3-06`, `R3-07b`,
+   `R3-08`) with zero Windows/Android variants tested in R3 while preserving
+   `MOD-01` and `x86_64-unknown-linux-gnu` architectural portability (producing
+   measured Apple optimization evidence for DSS 2027).
+   **R4** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+   [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+   [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+   [section 37](docs/37-cross-platform-and-browser-limits.md), gated by `R4-01`,
+   after `R3-08`) researches and measures limits, builds native versions
+   inheriting R3's optimized engine for desktop Google Chrome (`Windows 11
+   x64`, `macOS Apple Silicon`, `Linux x86_64`) and Firefox on every platform
+   where Firefox supports extensions (`Windows 11 x64`, `macOS Apple Silicon`,
+   `Linux x86_64`, and `Android arm64` via companion app + authenticated
+   `127.0.0.1` loopback; alongside R1–R3's `iOS/iPadOS × Safari` and `macOS ×
+   Safari`; `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`,
+   other browsers, and Flatpak/Snap Linux Chrome are excluded; an owner
+   deferral of Android in `R4-01` never blocks `R4-05`, `R4-08`, or desktop
+   delivery), and executes the Windows/Linux Vulkan (`coopmat`) + Android
+   `arm64` CPU optimization pass (`R4-05`), closing in `R4-08`.
    **R5** adds custom model import of any compliant dense non-basal or basal
    model after the hard R5 pre-implementation design blocker `BYOM-01` in
    `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and

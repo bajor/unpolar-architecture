@@ -894,7 +894,7 @@ Python package under Apache-2.0 in its own public repository,
 external `basal` CLI tools: it trains any `LIC-01`-approved dense starting
 model using a pinned open-source (`LIC-01`-approved permissive OSI)
 LoRA/GGUF/calibration toolchain and evaluates exported GGUFs through
-`unpolar-inference`'s own `decisions` CLI (`macos-decision` on macOS, `R3-02`
+`unpolar-inference`'s own `decisions` CLI (`macos-decision` on macOS, `R4-02`
 `linux-decision` / `ENG-R6-01` `linux-cuda` CLI on Linux). The
 project builds its releases with it, so there is one pipeline and it
 is public. The framework starts in R6

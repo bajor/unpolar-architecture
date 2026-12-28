@@ -1,4 +1,4 @@
-# R2, R3, R4, R5, R6, R7 and R8: own Rust engine, cross-platform/browsers, engine optimization, BYOM, open model tuning, local opt-in collection, and R8 paid automation
+# R2, R3, R4, R5, R6, R7 and R8: own Rust engine, Apple-first engine optimization, cross-platform/browsers, BYOM, open model tuning, local opt-in collection, and R8 paid automation
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
 2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)),
@@ -9,15 +9,18 @@
 [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
 [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
 [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)),
-and 2026-12-27 ([ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-[ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)).**
+2026-12-27 ([ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+[ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+and 2026-12-28 ([ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).**
 Post-R1 delivery is split into seven clean releases
 ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
 [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
 [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-[ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)):
+[ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+[ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)):
 - **R2 (Engine-first, before the June 2027 talk):** R2 start gates
   (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
@@ -27,7 +30,9 @@ Post-R1 delivery is split into seven clean releases
   parity verification, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
   verification (`FV-01`..`FV-03`, correctness-first CI + split `ASan`/`UBSan`/`TSan`),
   `PERF-R2-02`, autonomous hill-climbing guardrails (`OPT-GUARD-R2-01`,
-  `OPT-GUARD-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+  `RULESET-R2-01`, `OPT-GUARD-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
+  cross-host physical device reachability preflight (`DEV-REACH-R2-01`,
+  `DEV-REACH-01`, [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)),
   engine optimizations (`O12`, `O14`, `O15`), and R2 release
   closure (`REL-R2-01`; [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
   **Unblocked from `BYOM-01`:** starts immediately after R1 releases
@@ -35,39 +40,39 @@ Post-R1 delivery is split into seven clean releases
   (`B0-R1-065a`) on `unpolar-performance` (`065a`). Governed by
   [`r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml) and
   [`HANDOFF.md`](HANDOFF.md).
-- **R3 (Chrome & Firefox Desktop + Android Cross-Platform Limits and Native
-  Builds — after `REL-R2-01`, scheduled after the June 2027 talk or earlier if
-  R2 finishes ahead of schedule):** gated by the hard owner design & limits gate
-  [R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)
-  ([section 37](../37-cross-platform-and-browser-limits.md),
-  [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
-  [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)),
-  focusing on researching limits and building native versions for desktop
-  Google Chrome (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`) and
-  Firefox across every platform where Firefox supports extensions (`Windows 11
-  x64`, `macOS Apple Silicon`, `Linux x86_64`, and `Android arm64` companion
-  app + authenticated `127.0.0.1` loopback; alongside R1/R2 `iOS/iPadOS ×
-  Safari` and `macOS × Safari`; `Android × Chrome`, `iOS/iPadOS × Firefox`,
-  `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome excluded; `R3-01`..`R3-07`,
-  `PLAT-01`; an owner deferral of Android in `R3-01` never blocks `R3-05` or
-  desktop delivery). Zero BYOM, imported sites, training, collection, or paid
-  code.
-- **R4 (Engine Optimization from `open-source-inference-engines` — after
-  `R3-05`, gated by `R4-01`):** dedicated exclusively to systematically
-  optimizing `github.com/bajor/unpolar-inference` across all shipped R1–R3
-  platforms (`iOS/iPadOS` ARM64 CPU, `Android` `arm64` CPU when admitted by
-  `R3-05`, `macOS` Metal/CPU, `Windows 11 x64` CPU/Vulkan, `Linux x86_64`
-  CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU` excluded) based on techniques
-  cataloged in `github.com/bajor/open-source-inference-engines`
-  (`R4-00a` Linux multi-track supervisor `next-ticket-r4`, `R4-00b` pre-triage
-  & `N = 4` OSIE completion, `R4-01`..`R4-07`, `R4-07b` multi-OS physical
-  `PERF-13` frontier promotion `Apple + Linux + Windows + Android` + 3-repo
-  docs, `R4-08`, `OPT-01`,
-  `OPT-GUARD-01`, [section 38](../38-r4-engine-optimization.md),
+- **R3 (Apple-First Engine Optimization from `open-source-inference-engines` —
+  after `REL-R2-01`, gated by `R3-01`):** dedicated exclusively to
+  systematically optimizing `github.com/bajor/unpolar-inference` based on
+  techniques cataloged in `github.com/bajor/open-source-inference-engines` —
+  developed and screened in parallel on `linux-opt-host` (`execution_host:
+  linux-opt-host`, `R3-00a` `next-ticket-r3`, `R3-00b` pre-triage & `N = 4`
+  OSIE completion, `R3-02`..`R3-05`), and authoritatively verified and shipped
+  **strictly on Apple Mac (`floor-mac` Metal/CPU) and iPad (`floor-mobile`
+  `iPad Air M3` ARM64 CPU + `078p`)** (`execution_host: floor-mac`, `R3-01`,
+  `R3-06` Metal, `R3-07b` Apple `PERF-13` promotion + `git bisect` + 3-repo
+  docs, `R3-08` DSS showcase release sign-off & R4 unlock; `OPT-01`,
+  `OPT-GUARD-01`, `DEV-REACH-01`, [section 38](../38-r4-engine-optimization.md),
   [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-  [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-  [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
-  Zero BYOM, Core ML ANE, imported sites, training, collection, or paid code.
+  [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+  [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
+  Zero Windows/Android variants tested in R3 (preserving `MOD-01` and
+  `x86_64-unknown-linux-gnu` hygiene); zero BYOM, Core ML ANE, imported sites,
+  training, collection, or paid code.
+- **R4 (Chrome & Firefox Desktop + Android Cross-Platform Limits, Native
+  Builds, and Vulkan/Android Optimization — after `R3-08`, gated by `R4-01`):**
+  inherits R3's already-optimized engine to research limits, build native
+  versions for desktop Google Chrome (`Windows 11 x64`, `macOS Apple Silicon`,
+  `Linux x86_64`) and Firefox across every platform where Firefox supports
+  extensions (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`, and
+  `Android arm64` companion app + authenticated `127.0.0.1` loopback;
+  alongside R1–R3 `iOS/iPadOS × Safari` and `macOS × Safari`; `Android ×
+  Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux
+  Chrome excluded; `R4-01`..`R4-08`, `PLAT-01`, `OPT-01`, `DEV-REACH-01`), and
+  executes the Windows/Linux Vulkan (`coopmat`) + Android `arm64` CPU
+  optimization pass (`R4-05`), closing in `R4-08` (unlocking R5). An owner
+  deferral of Android in `R4-01` removes `"R4-06"` from `R4-05` and `"R4-07"`
+  from `R4-08`, never blocking desktop delivery or R5 unlock. Zero BYOM,
+  imported sites, training, collection, or paid code.
 - **R5 (BYOM, Core ML ANE, imported sites — after R4 `R4-08`):** gated by the hard R5
   pre-implementation design blocker
   [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)
@@ -256,22 +261,27 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   (Qwen3.5 hybrid graph + sliced `lm_head` + `GraphProvider` + `DebugTap`),
   `ENG-04c` (layer-by-layer `DebugTap` switchover parity), `ENG-05`, `ENG-05b`
   (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`,
-  `OPT-GUARD-R2-01` (`OPT-GUARD-01` hill-climbing guardrails), optimization cards
-  `O12`, `O14`, `O15`, and R2 release closure (`REL-R2-01`).
-- **R3 tracks** wait for R2 release closure (`REL-R2-01`) and owner approval of
-  **[R3-01](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md)**
-  (the hard pre-implementation design & limits gate for R3), running after the
-  June 2027 talk (or earlier if R2 finishes ahead of schedule):
-  `R3-02`..`R3-07` (`PLAT-01`; an owner deferral of Android in `R3-01` removes
-  `"R3-07"` from `R3-05`'s `depends_on` and leaves `R3-06`/`R3-07` `Deferred`
-  outside R3 closure without blocking `R3-05` or desktop).
-- **R4 tracks** wait for R3 closure (`R3-05`): Linux supervisor `R4-00a` ->
-  pre-triaged parallel OSIE completion `R4-00b` -> owner approval of
-  **[R4-01](tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)**
-  (the hard pre-implementation catalog & profiling gate for R4):
-  `R4-02`..`R4-07` (`OPT-01`, `OPT-GUARD-01`) -> `R4-07b` (multi-OS `PERF-13`
-  frontier promotion `Apple + Linux + Windows + Android` + 3-repo docs) ->
-  `R4-08`.
+  `OPT-GUARD-R2-01` (`OPT-GUARD-01` hill-climbing guardrails), `RULESET-R2-01`
+  (GitHub Branch Rulesets & Linux cgroups v2), `DEV-REACH-R2-01` (`DEV-REACH-01`
+  cross-host physical device reachability preflight), optimization cards `O12`,
+  `O14`, `O15`, and R2 release closure (`REL-R2-01`).
+- **R3 tracks** wait for R2 closure (`REL-R2-01`, `RULESET-R2-01`,
+  `DEV-REACH-R2-01`): Linux supervisor `R3-00a` -> pre-triaged parallel OSIE
+  completion `R3-00b` -> owner approval of
+  **[R3-01](tasks/R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)**
+  (the hard pre-implementation catalog & Apple profiling gate for R3):
+  Linux-screened `R3-02`..`R3-05` + Mac-only `R3-06` (`OPT-01`, `OPT-GUARD-01`,
+  `DEV-REACH-01`) -> `R3-07b` (authoritative Apple `Mac` + `iPad` `PERF-13`
+  frontier promotion + 3-repo docs; zero Windows/Android variants in R3) ->
+  `R3-08` (DSS showcase release sign-off & R4 unlock).
+- **R4 tracks** wait for R3 closure (`R3-08`) and owner approval of
+  **[R4-01](tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md)**
+  (the hard pre-implementation design & limits gate for R4):
+  `R4-02`..`R4-07` (`PLAT-01`, including `R4-05` Windows/Linux Vulkan & Android
+  `arm64` CPU optimization pass) -> `R4-08` (unlocking R5). An owner deferral
+  of Android in `R4-01` removes `"R4-06"` from `R4-05` and `"R4-07"` from
+  `R4-08`, leaving `R4-06`/`R4-07` `Deferred` outside R4 closure without
+  blocking desktop delivery or R5 unlock.
 - **R5 tracks** wait for R4 closure (`R4-08`) and owner approval of
   **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)** (the
   hard pre-implementation gate for R5):
@@ -299,14 +309,21 @@ differences:
    without waiting for `BYOM-01` ([ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)).
    Track progress in [`docs/r2-delivery/HANDOFF.md`](HANDOFF.md) under
    [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml).
-   No R3 implementation card (`R3-02`..`R3-07`) starts before `REL-R2-01`
-   closes and `R3-01` is owner-approved ([ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
-   [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md)).
-   Deferring Android in `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on`
-   and leaves `R3-06`/`R3-07` `Deferred` outside R3 closure (never falsely
-   marked `Done`), so it never blocks `R3-05` or desktop delivery.
-   No R4 implementation card (`R4-02`..`R4-08`) starts before `R3-05` closes
-   and `R4-01` is owner-approved ([ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)).
+   No R3 implementation card (`R3-02`..`R3-08`) starts before `REL-R2-01`
+   closes and `R3-01` is owner-approved ([ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+   [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
+   Every R3 optimization card enforces `DEV-REACH-01` (`execution_host:
+   linux-opt-host` for `R3-00a`/`R3-00b`/`R3-02`..`R3-05` vs `floor-mac` for
+   `R3-01`/`R3-06`/`R3-07b`/`R3-08`; Apple Mac + iPad verification only, zero
+   Windows/Android variants in R3).
+   No R4 implementation card (`R4-02`..`R4-08`) starts before `R3-08` closes
+   and `R4-01` is owner-approved ([ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+   [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+   [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
+   Deferring Android in `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`
+   and `"R4-07"` from `R4-08`'s `depends_on` and leaves `R4-06`/`R4-07`
+   `Deferred` outside R4 closure (never falsely marked `Done`), so it never
+   blocks `R4-05`, `R4-08`, or desktop delivery.
    Design-only card `BYOM-01` (`unpolar-architecture`, `depends_on: ["065a"]`)
    may be drafted and owner-approved early, while no R5 implementation card
    (`BYOM-02`..`BYOM-07`, `077`, `ANE-01`, `FV-04`, `080`..`082a`, `BMB-R5-01`)
@@ -354,14 +371,14 @@ product-side measurement records live under `performance/measurements/` (not
 | Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference`, `unpolar-sites` and `unpolar-post-training`); runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02` / `ENG-05` (`ENG-01` does not wait on it) |
 | Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065a` and gates `ENG-02a` / `ENG-05` (`ENG-01` does not wait on it; `ADR-0084`, `ADR-0085`, gate `ARCH-SYNC-01`) |
 | Bombadil (R2 and R5, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R5-01 (the same check again at the start of R5 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R5-01 at the beginning of R5 after R2 ships; no card waits for either |
-| Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, milestone `cumulative_anchor` slow-creep guard, `PhaseTimingsUs` breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) and OPT-GUARD-R2-01 (autonomous hill-climbing guardrails `OPT-GUARD-01`, `cargo xtask opt-trial`, serialized `bench-lock`, anti-tamper hooks/CI, `opt-hillclimb` skill) | `github.com/bajor/unpolar-inference`; PERF-R2-02 after ENG-04b and PERF-R2-01, before ENG-05; OPT-GUARD-R2-01 after PERF-R2-02 and FV-03, gating O12 and REL-R2-01 (`ADR-0076`, `ADR-0084`, `ADR-0085`, `ADR-0094`) |
+| Perf Gate (R2, engine & guardrails) | PERF-R2-02 (engine configuration matrix, `PERF-13`), OPT-GUARD-R2-01 (autonomous hill-climbing guardrails `OPT-GUARD-01`), RULESET-R2-01 (GitHub Branch Rulesets on `main`/`opt/**`, `tools/check_rulesets.py`, Linux cgroups v2 `MemoryMax=10G`, owner gate), and DEV-REACH-R2-01 (cross-host physical device reachability & Mac-vs-Linux `execution_host` preflight `DEV-REACH-01`) | `github.com/bajor/unpolar-inference` (`PERF-R2-02`, `OPT-GUARD-R2-01`) and `github.com/bajor/unpolar-architecture` (`RULESET-R2-01`, `DEV-REACH-R2-01`); gating `REL-R2-01` and `R3-00a` (`ADR-0076`, `ADR-0084`, `ADR-0085`, `ADR-0094`, `ADR-0095`) |
 | ENG (R2, own engine; R6 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R6: ENG-R6-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R5 product) | FV-01 to FV-03 (R2 engine); FV-04 (R5 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
-| R3-PLAT (R3, limits & engine) | R3-01 (hard R3 design & limits gate, owner approval), R3-02 (Windows/Linux native engine builds & `PERF-13`), R3-06 (Android `arm64` CPU `16 KiB` engine profile & `floor-android` `PERF-13`), R3-05 (R3 release sign-off, CWS/AMO/desktop/Android distribution & `unpolar-performance` limits publication, owner gate) | `github.com/bajor/unpolar-architecture` (R3-01), `github.com/bajor/unpolar-inference` (R3-02, R3-06), `github.com/bajor/unpolar` (R3-05) |
-| R3-EXT (R3, Chrome/Firefox & Android) | R3-03 (desktop Chrome & Firefox MV3 extensions, `unpolar-host` & `PLAT-01`), R3-04 (Windows/Linux/macOS desktop Chrome & Firefox installers & E2E), R3-07 (Android companion app, authenticated `127.0.0.1` loopback, Firefox for Android MV3 extension & `floor-android` E2E) | `github.com/bajor/unpolar` (reusing bundled `@unpolar/sites` from `github.com/bajor/unpolar-sites`) |
-| R4-CORE (R4, engine optimization core) | R4-00a (Linux supervisor `next-ticket-r4` & host provisioning), R4-00b (OSIE pre-triage & `N=4` parallel analysis completion), R4-01 (hard R4 catalog freeze, `unpolar` filtering & profiling gate, owner approval), R4-02 (CPU GEMM / panel dequant / ISA dispatch), R4-03 (18-layer Gated DeltaNet CPU prefill & fusions), R4-04 (memory footprint / zero-init / KV & GDN compression), R4-05 (P-core threadpool / prefix reuse / prefetch), R4-07b (multi-OS physical `PERF-13` frontier promotion `Apple + Linux + Windows + Android` + bisect + 3-repo docs, owner gate), R4-08 (R4 release sign-off, `unpolar-performance` publication & R5 unlock, owner gate) | `github.com/bajor/unpolar-architecture` (R4-00a, R4-01), `github.com/bajor/open-source-inference-engines` (R4-00b), `github.com/bajor/unpolar-inference` (R4-02..R4-05, R4-07b), `github.com/bajor/unpolar` (R4-08) |
-| R4-BACKENDS (R4, GPU backend opt) | R4-06 (macOS Apple Metal GDN fusions, command pipelining & shader cache), R4-07 (Windows/Linux Vulkan pipeline cache, host overhead & `coopmat`) | `github.com/bajor/unpolar-inference` (R4-06, R4-07) |
+| R3-CORE (R3, Apple-first engine opt core) | R3-00a (Linux supervisor `next-ticket-r3` & host provisioning, `[L]`), R3-00b (OSIE pre-triage & `N=4` parallel analysis completion, `[L]`), R3-01 (hard R3 catalog freeze & Apple profiling gate, `[M]`, owner approval), R3-02..R3-05 (CPU GEMM/ISA, 18-layer GDN/fusions, memory/zero-init/KV-GDN, P-core threadpool/prefix/prefetch screened on Linux, `[L]`), R3-07b (authoritative Apple Mac + iPad physical `PERF-13` + `078p` frontier promotion, bisect & 3-repo docs, `[M]`, owner gate), R3-08 (R3 Apple release sign-off, DSS showcase, `unpolar-performance` & R4 unlock, `[M]`, owner gate) | `github.com/bajor/unpolar-architecture` (R3-00a, R3-01), `github.com/bajor/open-source-inference-engines` (R3-00b), `github.com/bajor/unpolar-inference` (R3-02..R3-05, R3-07b), `github.com/bajor/unpolar` (R3-08) |
+| R3-BACKENDS (R3, Apple Metal opt) | R3-06 (macOS Apple Metal GDN fusions, command pipelining & shader cache on `floor-mac`, `[M]`) | `github.com/bajor/unpolar-inference` (R3-06) |
+| R4-PLAT (R4, limits, engine & Vulkan/Android opt) | R4-01 (hard R4 Chrome/Firefox/Android limits & floor gate, owner approval), R4-02 (Windows/Linux native engine builds inheriting R3 engine), R4-06 (Android `arm64` CPU `16 KiB` engine profile), R4-05 (Windows/Linux Vulkan `coopmat`/cache & Android `arm64` CPU optimization pass), R4-08 (R4 release sign-off, CWS/AMO/desktop/Android distribution, `unpolar-performance` & R5 unlock, owner gate) | `github.com/bajor/unpolar-architecture` (R4-01), `github.com/bajor/unpolar-inference` (R4-02, R4-05, R4-06), `github.com/bajor/unpolar` (R4-08) |
+| R4-EXT (R4, Chrome/Firefox & Android apps) | R4-03 (desktop Chrome & Firefox MV3 extensions, `unpolar-host` & `PLAT-01`), R4-04 (Windows/Linux/macOS desktop Chrome & Firefox installers & E2E), R4-07 (Android companion app, authenticated `127.0.0.1` loopback, Firefox for Android MV3 extension & `floor-android` E2E) | `github.com/bajor/unpolar` (reusing bundled `@unpolar/sites` from `github.com/bajor/unpolar-sites`) |
 | BYOM (R5, blocker first) | BYOM-01 (hard R5 blocker), BYOM-02 to BYOM-07 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05/07, 077) |
 | ANE & Imported Sites (R5) | ANE-01 (Core ML ANE fallback), 080..082a and SITE-R5-01 (imported site documents + AI prompt & `URL-01`) | `github.com/bajor/unpolar-inference` (ANE-01), `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` (080..082a, SITE-R5-01) |
 | L0 (R6) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
@@ -403,49 +420,53 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                          v     v
       [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/ENG-06] -> [ENG-05]
       [PERF-R2-02] + [FV-03] ------------------------> [OPT-GUARD-R2-01]
+      [OPT-GUARD-R2-01] -----------------------------> [RULESET-R2-01] (owner)
+      [PERF-R2-02] ----------------------------------> [DEV-REACH-R2-01]
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
                     [ENG-05] + [OPT-GUARD-R2-01] --------> [O12] (O09 optional)
                     [O12] + [ENG-05b] + [078c] -> [O14] -> [O15]
-                    [ENG-05b] + [O15] + [OPT-GUARD-R2-01] -> [REL-R2-01]
+                    [ENG-05b]+[O15]+[OPT-GUARD]+[RULESET]+[DEV-REACH]
+                                                       --> [REL-R2-01]
    |
-   +--> R3 (Chrome + Firefox desktop & Android limits + builds, ADR-0089/0093):
-        [REL-R2-01] -> [R3-01] (HARD R3 LIMITS & DESIGN GATE, owner approval)
-                          |
-                          +--> [R3-02] (Windows/Linux native engine + PERF-13)
-                          +--> [R3-03] (Chrome+Firefox MV3 + unpolar-host)
-                          +--> [R3-06] (Android arm64 CPU 16KB engine)
-                                  |
-                  [R3-02]+[R3-03] +--> [R3-04] (Win/Lin/Mac desktop builds/E2E)
-                  [R3-03]+[R3-06] +--> [R3-07] (Android app + loopback + FF E2E)
-                                          |
-                  [R3-04]+[R3-07] --------+--> [R3-05] (R3 closure, owner gate;
-                                                        R3-01 Android deferral
-                                                        never blocks R3-05)
-   |
-   +--> R4 (engine opt from open-source-inference-engines, ADR-0091/0094):
-        [R3-05] -> [R4-00a] (Linux supervisor next-ticket-r4 & host locks)
-                      |
-                      v
-                   [R4-00b] (OSIE pre-triage & N=4 parallel analyses)
-                      |
-                      v
-                   [R4-01] (HARD R4 CATALOG & PROFILING GATE, owner approval)
-                      |
-                      +--> [R4-02] (CPU GEMM, panel dequant, ISA dispatch)
-                      +--> [R4-03] (18-layer GDN CPU prefill & fusions)
-                      +--> [R4-04] (memory, zero-init, KV/GDN compression)
-                      +--> [R4-05] (P-core pool, prefix reuse, prefetch)
-                      +--> [R4-06] (macOS Metal GDN & command pipelining)
-                      +--> [R4-07] (Win/Linux Vulkan cache & coopmat)
+   +--> R3 (Apple-first engine opt from OSIE, ADR-0091/0094/0095;
+        [L]=linux-opt-host, [M]=floor-mac; zero Win/Android variants in R3):
+        [REL-R2-01]+[RULESET]+[DEV-REACH] -> [L R3-00a] (next-ticket-r3)
+                                                |
+                                                v
+                                             [L R3-00b] (OSIE N=4 completion)
+                                                |
+                                                v
+                                             [M R3-01] (HARD R3 CATALOG GATE)
+                                                |
+                      +--> [L R3-02] (CPU GEMM, panel dequant, ISA dispatch)
+                      +--> [L R3-03] (18-layer GDN CPU prefill & fusions)
+                      +--> [L R3-04] (memory, zero-init, KV/GDN compression)
+                      +--> [L R3-05] (P-core pool, prefix reuse, prefetch)
+                      +--> [M R3-06] (macOS Metal GDN & command pipelining)
                                 |
-           [R4-02..R4-07] ------+--> [R4-07b] (Multi-OS PERF-13
-                                               Apple+Lin+Win+And
-                                               frontier->main, bisect
-                                               & 3-repo docs, owner)
+           [R3-02..R3-06] ------+--> [M R3-07b] (Apple Mac+iPad ONLY PERF-13
+                                                 + 078p, promote/r3-*->main,
+                                                 bisect & 3-repo docs, owner)
                                         |
                                         v
-                                     [R4-08] (R4 closure, owner gate)
+                                     [M R3-08] (R3 Apple closure, DSS showcase,
+                                                owner gate -> unlocks R4)
+   |
+   +--> R4 (Chrome + Firefox desktop & Android + Vulkan/Android opt, ADR-0095):
+        [R3-08] -> [R4-01] (HARD R4 LIMITS & DESIGN GATE, owner approval)
+                      |
+                      +--> [R4-02] (Windows/Linux native engine + PERF-13)
+                      +--> [R4-03] (Chrome+Firefox MV3 + unpolar-host)
+                      +--> [R4-06] (Android arm64 CPU 16KB engine)
+                              |
+              [R4-02]+[R4-03] +--> [R4-04] (Win/Lin/Mac desktop builds/E2E)
+              [R4-02]+[R4-06] +--> [R4-05] (Win/Lin Vulkan + Android opt pass)
+              [R4-03]+[R4-06] +--> [R4-07] (Android app + loopback + FF E2E)
+                                      |
+         [R4-04]+[R4-05]+[R4-07] -----+--> [R4-08] (R4 closure, owner gate ->
+                                                    unlocks R5; R4-01 Android
+                                                    deferral never blocks R4)
    |
    +--> R5 (BYOM, Core ML ANE, imported sites, after R4 ships):
         [BYOM-01] (HARD R5 DESIGN BLOCKER, owner approval) + [R4-08]
@@ -521,8 +542,19 @@ of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-pe
   **[user requirement, 2026-12-27 UTC]**: equips `unpolar-inference` in R2 with
   worktree-isolated 4-tier trial verification, anti-tamper pre-commit/pre-push
   hooks and CI checks, exclusive serialized `bench-lock`, Pareto
-  non-degradation, and the protected `opt-hillclimb` skill before `O12` and R4
-  ([ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
+  non-degradation, and the protected `opt-hillclimb` skill before `O12`, R3,
+  and R4 ([ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
+- [RULESET-R2-01 Configure GitHub Branch Rulesets for `OPT-GUARD-01` on `unpolar-inference`, add automated ruleset drift audit, and verify Linux cgroups v2 delegation](tasks/RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md) **(owner gate)**
+  **[user requirement, 2026-12-28 UTC]**: configures `main` (`verify-opt-trial-guard`
+  by exact name) and `opt/**` (non-force-push + restrict branch deletions)
+  GitHub Branch Rulesets, adds `tools/check_rulesets.py`, and verifies Linux
+  cgroups v2 `MemoryMax=10G` delegation ([ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
+- [DEV-REACH-R2-01 Cross-host physical device reachability preflight gate (`DEV-REACH-01`) across all `(executing_host -> target_device)` combinations](tasks/DEV-REACH-R2-01-cross-host-device-reachability-preflight.md)
+  **[user requirement, 2026-12-28 UTC]**: verifies Mac-vs-Linux
+  `execution_host` match and physical device availability (local or via
+  SSH/Rex bridge, e.g., `iPad Air M3` from `floor-mac`) across every
+  host/device combination before dispatching any device-requiring ticket
+  ([ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)).
 
 ### POL-R2. Protected-paths manual approval gate (start of R2)
 
@@ -641,56 +673,60 @@ exit gates (including `MOD-01`), frozen R2 device baseline, and unlocking R3.
 
 - [REL-R2-01 R2 release sign-off, distribution channel and cutover closure](tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md) **(owner gate)**
 
-### R3. Chrome & Firefox (desktop + Android) cross-platform limits research and native builds (R3 Free — Limits gate first)
+### R3. Apple-first systematic engine optimization from `open-source-inference-engines` (R3 Free — Catalog gate first)
 
-**[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md); [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [section 37](../37-cross-platform-and-browser-limits.md)]**
-Focuses exclusively on measuring limits, optimizing performance on worst-case
-no-dGPU floor laptops (`ggml-cpu` / `ggml-vulkan` + MV3 extension & IPC
-overhead) and owner-owned `floor-android` (`arm64` CPU, `16 KiB` pages), and
-building native versions for desktop Google Chrome (`Windows 11 x64`, `macOS
-Apple Silicon`, `Linux x86_64` `.deb`/`.rpm` only) and Firefox across every
-platform where Firefox supports extensions (`Windows 11 x64`, `macOS Apple
-Silicon`, `Linux x86_64` with `R3-01`-measured Snap/Flatpak portal support,
-and `Android arm64` companion app + authenticated `127.0.0.1` loopback),
-alongside R1/R2 `iOS/iPadOS × Safari` and `macOS × Safari` (`Android × Chrome`,
-`iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome
-excluded). An owner deferral of Android in `R3-01` removes `"R3-07"` from
-`R3-05`'s `depends_on` and keeps `R3-06`/`R3-07` `Deferred` outside R3 closure
-(never falsely marked `Done`), so it never blocks `R3-05` or desktop shipping. 100% Free & Open
-Source (Apache-2.0); zero BYOM, imported sites, training, collection, or paid
-features.
-
-- [R3-01 Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R3 build matrix gate](tasks/R3-01-r3-cross-platform-browser-limits-and-hardware-floor-study.md) **(HARD R3 BLOCKER, owner gate)**
-- [R3-02 Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows and Linux](tasks/R3-02-r3-windows-linux-native-engine-builds.md)
-- [R3-03 Desktop Chrome and Firefox MV3 WebExtensions, Rust Native Messaging host (`unpolar-host`), and `PLAT-01` gate](tasks/R3-03-r3-chrome-mv3-extension-and-native-messaging-host.md)
-- [R3-04 Windows, Linux, and macOS Chrome & Firefox desktop builds, installers, and E2E qualification](tasks/R3-04-r3-windows-linux-macos-desktop-builds-and-e2e.md)
-- [R3-06 Android `arm64` Rust engine profile (`android-decision`), 16 KiB page alignment, and `floor-android` `PERF-13` baseline](tasks/R3-06-r3-android-arm64-engine-profile.md)
-- [R3-07 Android companion app, authenticated `127.0.0.1` loopback transport, Firefox for Android MV3 extension, and `floor-android` E2E](tasks/R3-07-r3-android-companion-app-and-firefox-extension.md)
-- [R3-05 R3 Chrome & Firefox release sign-off, store & app distribution (CWS, AMO, desktop, Android), limits publication, and R4 unlock](tasks/R3-05-r3-release-signoff-and-chrome-desktop-closure.md) **(owner gate)**
-
-### R4. Systematic engine optimization from `open-source-inference-engines` (R4 Free — Catalog gate first)
-
-**[user requirement, 2026-12-27 UTC; [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md), [section 38](../38-r4-engine-optimization.md)]**
-Dedicates Release **R4** exclusively to systematic, measurement-driven
-optimization of `github.com/bajor/unpolar-inference` across all shipped R1–R3
-platforms (`iOS/iPadOS` ARM64 CPU, `Android` `arm64` CPU when admitted by
-`R3-05`, `macOS` Metal/CPU, `Windows 11 x64` CPU/Vulkan, `Linux x86_64`
-CPU/Vulkan; `Hexagon`, `OpenCL`, and `WebGPU` excluded) based on the techniques
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md), [section 38](../38-r4-engine-optimization.md)]**
+Dedicates Release **R3** exclusively to systematic, measurement-driven
+optimization of `github.com/bajor/unpolar-inference` based on the techniques
 curated in `github.com/bajor/open-source-inference-engines` (`analyses/unpolar.toml`,
-gate `OPT-01`). 100% Free & Open Source (Apache-2.0); zero BYOM, Core ML ANE,
+gates `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`): developed and screened in
+parallel on `linux-opt-host` (`execution_host: linux-opt-host`) and
+authoritatively verified and shipped **only on Apple Mac (`floor-mac`) and iPad
+(`floor-mobile` `iPad Air M3`)** (`execution_host: floor-mac`; zero Windows or
+Android variants tested in R3 while preserving `MOD-01` and
+`x86_64-unknown-linux-gnu` hygiene; producing measured Apple optimization
+evidence for DSS 2027). 100% Free & Open Source (Apache-2.0); zero R4
+multi-platform Chrome/Firefox/Android packaging, zero BYOM, Core ML ANE,
 imported sites, training, collection, or paid features.
 
-- [R4-00a Linux multi-track optimization supervisor (`next-ticket-r4`) and host provisioning on Ryzen 5 2600X / RTX 2060 server](tasks/R4-00a-r4-linux-multitrack-supervisor-and-host-provisioning.md)
-- [R4-00b Pre-triage and parallel completion of all relevant remaining `open-source-inference-engines` analyses (`N = 4` tracks on Linux)](tasks/R4-00b-r4-osie-pre-triage-and-parallel-analysis-completion.md)
-- [R4-01 R4 engine optimization catalog freeze, post-R3 profiling, and `OPT-01` prioritization gate](tasks/R4-01-r4-engine-optimization-catalog-and-profiling-gate.md) **(HARD R4 BLOCKER, owner gate)**
-- [R4-02 CPU quantized GEMM, panel dequantization, runtime ISA dispatch, and packed weight cache studies](tasks/R4-02-r4-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md)
-- [R4-03 18-layer Gated DeltaNet CPU prefill, streaming `conv1d`, operator fusions, and tiled CPU FlashAttention](tasks/R4-03-r4-gated-deltanet-prefill-and-cpu-operator-fusions.md)
-- [R4-04 Memory footprint, zero-init elimination, tight logit bounds, and drift-bounded KV/GDN state compression](tasks/R4-04-r4-memory-footprint-zero-init-kv-and-state-compression.md)
-- [R4-05 P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup](tasks/R4-05-r4-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md)
-- [R4-06 macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache](tasks/R4-06-r4-macos-metal-gdn-fusions-and-command-pipelining.md)
-- [R4-07 Windows 11 x64 and Linux x86_64 Vulkan backend optimizations: pipeline cache, host overhead, and `coopmat`](tasks/R4-07-r4-windows-linux-vulkan-pipeline-cache-and-coopmat.md)
-- [R4-07b Authoritative multi-OS physical `PERF-13` promotion (`Apple`, `Linux`, `Windows`, `Android`: `opt/linux-frontier -> main`), bisect guard, and 3-repo documentation closure](tasks/R4-07b-r4-apple-perf13-frontier-promotion-and-three-repo-docs.md) **(owner gate)**
-- [R4-08 R4 engine optimization release sign-off, cross-platform `PERF-13` qualification, `unpolar-performance` publication, and R5 unlock](tasks/R4-08-r4-engine-optimization-release-signoff-and-r5-unlock.md) **(owner gate)**
+- [R3-00a Linux multi-track optimization supervisor (`next-ticket-r3`) and host provisioning on Ryzen 5 2600X / RTX 2060 server](tasks/R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md) (`linux-opt-host`)
+- [R3-00b Pre-triage and parallel completion of all relevant remaining `open-source-inference-engines` analyses (`N = 4` tracks on Linux)](tasks/R3-00b-r3-osie-pre-triage-and-parallel-analysis-completion.md) (`linux-opt-host`)
+- [R3-01 R3 Apple-first engine optimization catalog freeze, post-R2 profiling, future cross-platform compatibility rules, and `OPT-01` prioritization gate](tasks/R3-01-r3-engine-optimization-catalog-and-profiling-gate.md) **(HARD R3 BLOCKER, owner gate, `floor-mac`)**
+- [R3-02 CPU quantized GEMM, panel dequantization, runtime ISA dispatch, and packed weight cache studies (Linux screening -> Apple Mac/iPad promotion)](tasks/R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md) (`linux-opt-host`)
+- [R3-03 18-layer Gated DeltaNet CPU prefill, streaming `conv1d`, operator fusions, and tiled CPU FlashAttention (Linux screening -> Apple Mac/iPad promotion)](tasks/R3-03-r3-gated-deltanet-prefill-and-cpu-operator-fusions.md) (`linux-opt-host`)
+- [R3-04 Memory footprint, zero-init elimination, tight logit bounds, and drift-bounded KV/GDN state compression (iOS `078p` primary + portable `Page16K`/`Page4K` arena)](tasks/R3-04-r3-memory-footprint-zero-init-kv-and-state-compression.md) (`linux-opt-host`)
+- [R3-05 P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup (Apple primary + portable OS hooks)](tasks/R3-05-r3-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md) (`linux-opt-host`)
+- [R3-06 macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache](tasks/R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md) (`floor-mac`)
+- [R3-07b Authoritative Apple (`Mac` + `iPad`) physical `PERF-13` promotion (`opt/linux-frontier -> main`), bisect guard, and 3-repo documentation closure](tasks/R3-07b-r3-apple-perf13-frontier-promotion-and-three-repo-docs.md) **(owner gate, `floor-mac` + `floor-mobile`)**
+- [R3-08 R3 Apple-first engine optimization release sign-off (`Mac` + `iPad`), `unpolar-performance` publication (DSS showcase), and R4 unlock](tasks/R3-08-r3-engine-optimization-release-signoff-and-r4-unlock.md) **(owner gate, `floor-mac` + `floor-mobile`)**
+
+### R4. Chrome & Firefox (desktop + Android) cross-platform limits, native builds, and Vulkan/Android optimization (R4 Free — Limits gate first)
+
+**[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md) and swapped to R4 by [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); [ADR-0089](../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [section 37](../37-cross-platform-and-browser-limits.md)]**
+Inherits R3's optimized Rust engine to measure limits, build native versions
+for desktop Google Chrome (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
+x86_64` `.deb`/`.rpm` only) and Firefox across every platform where Firefox
+supports extensions (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`
+with `R4-01`-measured Snap/Flatpak portal support, and `Android arm64`
+companion app + authenticated `127.0.0.1` loopback), alongside R1–R3
+`iOS/iPadOS × Safari` and `macOS × Safari` (`Android × Chrome`, `iOS/iPadOS ×
+Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome excluded), and
+executes the Windows/Linux Vulkan (`coopmat`) + Android `arm64` CPU
+optimization pass (`R4-05`), closing in `R4-08` (unlocking R5). An owner
+deferral of Android in `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`
+and `"R4-07"` from `R4-08`'s `depends_on` and keeps `R4-06`/`R4-07` `Deferred`
+outside R4 closure (never falsely marked `Done`), so it never blocks desktop
+shipping or R5 unlock. 100% Free & Open Source (Apache-2.0); zero BYOM,
+imported sites, training, collection, or paid features.
+
+- [R4-01 Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R4 build matrix gate](tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md) **(HARD R4 BLOCKER, owner gate)**
+- [R4-02 Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows 11 and Linux (inheriting R3 optimized engine)](tasks/R4-02-r4-windows-linux-native-engine-builds.md)
+- [R4-03 Desktop Chrome and Firefox MV3 WebExtensions, Rust Native Messaging host (`unpolar-host`), and `PLAT-01` gate](tasks/R4-03-r4-chrome-mv3-extension-and-native-messaging-host.md)
+- [R4-04 Windows 11, Linux, and macOS Chrome & Firefox desktop builds, installers, and E2E qualification](tasks/R4-04-r4-windows-linux-macos-desktop-builds-and-e2e.md)
+- [R4-06 Android `arm64` Rust engine profile (`android-decision`), 16 KiB page alignment, and `floor-android` `PERF-13` baseline](tasks/R4-06-r4-android-arm64-engine-profile.md)
+- [R4-05 Windows 11 & Linux Vulkan backend optimizations (`coopmat`, pipeline cache) and Android `arm64` CPU optimization pass](tasks/R4-05-r4-windows-linux-vulkan-and-android-arm64-optimizations.md)
+- [R4-07 Android companion app, authenticated `127.0.0.1` loopback transport, Firefox for Android MV3 extension, and `floor-android` E2E](tasks/R4-07-r4-android-companion-app-and-firefox-extension.md)
+- [R4-08 R4 Chrome & Firefox release sign-off, store & app distribution (CWS, AMO, desktop, Android), limits publication, and R5 unlock](tasks/R4-08-r4-release-signoff-multi-platform-closure-and-r5-unlock.md) **(owner gate)**
 
 ### BYOM. Custom non-basal model verification and import (R5 Free — Blocker first)
 

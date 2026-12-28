@@ -1,6 +1,6 @@
 ---
 name: opt-hillclimb
-description: Use for every autonomous or manual performance optimization trial in unpolar-inference (R2 O12+ and R4 R4-02..R4-07). Enforces OPT-GUARD-01: isolated git worktree, pre-run hypothesis manifest, anti-tamper guard over baselines/budgets/tests, full MOD-01/BUILD-01/MODEL-05/FORM-01/FORM-02 checks, exclusive serialized bench-lock with Pareto non-degradation, automatic rollback of rejected code with archived record, and 3-repo documentation on merge.
+description: Use for every autonomous or manual performance optimization trial in unpolar-inference (R2 O12+, R3 R3-02..R3-06 Apple-first with Linux screening, and R4 R4-05 Vulkan/Android pass). Enforces OPT-GUARD-01 and DEV-REACH-01: Mac-vs-Linux execution_host and physical device reachability check, isolated git worktree, pre-run hypothesis manifest, anti-tamper guard over baselines/budgets/tests, full MOD-01/BUILD-01/MODEL-05/FORM-01/FORM-02 checks, exclusive serialized bench-lock with Pareto non-degradation, automatic rollback of rejected code with archived record, and 3-repo documentation on merge.
 ---
 
 # opt-hillclimb (draft)
@@ -13,9 +13,14 @@ report each unavailable command explicitly and never fabricate trial evidence.
 
 ## Invariants (never violate)
 
-1. **One isolated optimization per trial:** work strictly inside a dedicated
-   `git worktree` on branch `opt/<trial-id>` branched from the current
-   `opt/linux-frontier` (R4 Linux tracks) or `main` (R2 Apple tracks).
+1. **Verify execution host & device reachability (`DEV-REACH-01`) + one isolated optimization per trial:**
+   run `cargo xtask opt-trial --check-reachability` first to confirm whether
+   this ticket runs on `linux-opt-host` (`R3-02`..`R3-05` CPU/GDN/memory/
+   threadpool screening onto `opt/linux-frontier`) or `floor-mac` (`R3-06`
+   macOS Metal, `R3-07b` authoritative Mac + iPad `floor-mobile` promotion, or
+   R2 `O12`), then work strictly inside a dedicated `git worktree` on branch
+   `opt/<trial-id>` branched from the current `opt/linux-frontier` (Linux
+   tracks) or `main` (Apple tracks).
 2. **Prediction before measurement:** commit `perf/trials/<trial-id>.yaml`
    (matching `perf/opt-trial-guard.yaml`) BEFORE running benchmarks, naming the
    exact `open-source-inference-engines` 40-char SHA + technique `T<n>` (or R2
@@ -46,9 +51,11 @@ report each unavailable command explicitly and never fabricate trial evidence.
 
 ## Steps
 
-1. **Create isolated worktree & read baseline:**
-   - Branch `opt/<trial-id>` from the latest `opt/linux-frontier` (Linux R4) or
-     `main` (Apple R2) inside a fresh `git worktree`.
+1. **Check `DEV-REACH-01`, create isolated worktree & read baseline:**
+   - Run `cargo xtask opt-trial --check-reachability` (confirming Mac vs Linux
+     `execution_host` match and physical device availability).
+   - Branch `opt/<trial-id>` from the latest `opt/linux-frontier` (Linux R3/R4)
+     or `main` (Apple R2/R3 Metal) inside a fresh `git worktree`.
    - Read the latest `PhaseTimingsUs` profile and `perf/opt-trial-guard.yaml`.
 2. **Write & push pre-run hypothesis manifest (before implementation):**
    - Write `perf/trials/<trial-id>.yaml` with all required fields from
@@ -81,28 +88,33 @@ report each unavailable command explicitly and never fabricate trial evidence.
      cooperatively pauses sibling Linux compile jobs (never `SIGSTOP`ing active
      `Kani`/`TSan`), verifies `±5%` thermal/load canary, runs serialized
      `perf-matrix run` + `compare --enforce-tcb01` (plus `OPT-01` when
-     `UNPOLAR_RELEASE >= R4`, and `vulkan-lock` for Vulkan trials with `< 4.5
-     GiB` VRAM cap on RTX 2060), and emits a post-run raw record/verdict bound
-     to `prediction_manifest_sha256` and deterministic `code_tree_hash`.
+     `UNPOLAR_RELEASE >= R3`, and `vulkan-lock` for R4 `R4-05` Vulkan trials
+     with `< 4.5 GiB` VRAM cap on RTX 2060), and emits a post-run raw record/
+     verdict bound to `prediction_manifest_sha256` and deterministic
+     `code_tree_hash`.
 5. **Decide, integrate, and document:**
    - **If `rejected`:** commit the dated trial record append-only under
-     `docs/measurements/rejected/` on `opt/rejected-trials` (R2/R4) or
-     `opt/linux-frontier` (R4), revert code changes, remove the worktree, and
-     exit cleanly without merging.
+     `docs/measurements/rejected/` on `opt/rejected-trials` (R2/R3/R4) or
+     `opt/linux-frontier` (R3/R4) before worktree cleanup, revert code changes,
+     remove the worktree, and exit cleanly without merging.
    - **If `adopted` in R2 (`O12`):** push `opt/<trial-id>`, open a PR to `main`
      with green `ci-gate` + `verify-opt-trial-guard` and local physical Apple
      `PERF-13` + `TCB-01` + `078p` (`< 115 MiB`) evidence, and merge via
      `gh pr merge --rebase` after owner sign-off.
-   - **If `adopted` on Linux R4 (`R4-02`..`R4-05`, `R4-07`):** acquire
+   - **If `adopted` on Linux R3 (`R3-02`..`R3-05`):** acquire
      `frontier-merge-lock`, rebase onto `opt/linux-frontier` (re-running
      `cargo xtask opt-trial` if frontier moved in the meantime), merge to
      `opt/linux-frontier`, push (triggering `opt/**` CI), and queue for
-     authoritative multi-OS physical `PERF-13` promotion on owner promotion
-     branch `promote/r4-<YYYY-MM-DD>` (`R4-07b`: Apple `floor-mobile`/`floor-mac`,
-     `floor-linux` no-dGPU, `floor-windows`, and `floor-android` when admitted
-     by `R3-05`). (`R4-06` Metal branches `opt/metal-*` run locally on
-     `floor-mac` and join `R4-07b` directly.)
-   - **On merge to `main` (multi-OS `PERF-13` + `TCB-01` + `078p` verified):**
+     authoritative **Apple-only (`floor-mac` + `floor-mobile` `iPad Air M3`)**
+     physical `PERF-13` + `078p` promotion on owner promotion branch
+     `promote/r3-<YYYY-MM-DD>` (`R3-07b`; zero Windows/Android variants tested
+     in R3; `R3-06` Metal branches `opt/metal-*` run locally on `floor-mac` and
+     join `R3-07b` directly).
+   - **If `adopted` in R4 (`R4-05` Vulkan / Android pass):** promote via
+     `promote/r4-<YYYY-MM-DD>` after physical `PERF-13` verification across
+     `floor-windows`, `floor-linux`, `floor-android` (when admitted by `R4-01`),
+     and Apple zero-regression guard (`floor-mac`, `floor-mobile` + `078p`).
+   - **On merge to `main` (`DEV-REACH-01` + `PERF-13` + `TCB-01` + `078p` verified):**
      update all three repositories before closing the trial:
      1. `unpolar-inference`: dated record in `docs/measurements/`, `HIST-01`
         entry, regenerated `HIST-02` SVG charts, and `verify-engine-arch-sync`
@@ -118,8 +130,9 @@ report each unavailable command explicitly and never fabricate trial evidence.
   (Apple), or while sibling compilation jobs are saturating RAM bandwidth.
 - Chain `MODEL-05` numerical drift against a previous trial instead of the
   frozen reference.
-- Merge an optimization onto `main` without passing physical `PERF-13` across
-  all admitted OS families (`Apple` + `078p` `< 115 MiB`, `floor-linux`,
-  `floor-windows`, and `floor-android` when admitted).
+- Merge an optimization onto `main` without passing `DEV-REACH-01` and physical
+  `PERF-13` on every authoritative target for the active release (Apple
+  `floor-mac` + `floor-mobile` `078p` `< 115 MiB` in R2/R3; plus admitted
+  `floor-linux`, `floor-windows`, and `floor-android` in R4).
 - Silence a failing check by modifying baselines, tolerances, TCB caps, or
   removing tests.

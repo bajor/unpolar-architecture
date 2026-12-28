@@ -261,15 +261,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Run OPT-GUARD-01 from a detached trusted merge-base worktree on opt/* and promote/r4-*
+      - name: Run OPT-GUARD-01 from a detached trusted merge-base worktree on opt/*, promote/r3-*, and promote/r4-*
         run: |
           set -euo pipefail
           HEAD_REF="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
           EXTRA_ARGS=()
-          if [[ "${HEAD_REF}" == promote/r4-* ]]; then
+          if [[ "${HEAD_REF}" == promote/r3-* ]] || [[ "${HEAD_REF}" == promote/r4-* ]]; then
             EXTRA_ARGS+=(--allow-pol01-profile-scoping)
           elif [[ "${HEAD_REF}" != opt/* ]]; then
-            echo "OPT-GUARD-01 skipped: ref '${HEAD_REF}' is not an opt/* or promote/r4-* branch."
+            echo "OPT-GUARD-01 skipped: ref '${HEAD_REF}' is not an opt/*, promote/r3-*, or promote/r4-* branch."
             exit 0
           fi
           BASE_REF="${GITHUB_BASE_REF:-main}"

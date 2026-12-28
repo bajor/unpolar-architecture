@@ -170,7 +170,7 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
     ] + [
         p
         for p in sorted((root / "docs" / "r2-delivery" / "tasks").glob("*.md"))
-        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "OPT-GUARD-R2-", "REL-R2-"))
+        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "OPT-GUARD-R2-", "RULESET-R2-", "DEV-REACH-R2-", "REL-R2-"))
     ]
     drift_patterns = [
         (re.compile(r"contract/hardware-tcb\.yaml"), "stale `contract/hardware-tcb.yaml` (canonical path is `formal/hardware-tcb.yaml`)"),
@@ -346,6 +346,35 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                 errors.append(f"docs/specs/opt-trial-guard.example.yaml: forbidden_paths_on_opt_branches missing `{req_path}`")
         if (og.get("linux_opt_host") or {}).get("role") != "screening_host_never_deciding":
             errors.append("docs/specs/opt-trial-guard.example.yaml: linux_opt_host.role must be `screening_host_never_deciding`")
+
+    reach_path = specs_dir / "device-reachability.example.yaml"
+    if not reach_path.exists():
+        errors.append("docs/specs/device-reachability.example.yaml: missing required DEV-REACH-01 cross-host reachability spec (ADR-0095)")
+    else:
+        dr = load_yaml(reach_path)
+        if dr.get("gate") != "DEV-REACH-01":
+            errors.append(f"docs/specs/device-reachability.example.yaml: gate must be `DEV-REACH-01`, got {dr.get('gate')!r}")
+        if dr.get("forbid_simulator_or_emulator_substitution") is not True:
+            errors.append("docs/specs/device-reachability.example.yaml: forbid_simulator_or_emulator_substitution must be true")
+        codes = {s.get("code") for s in (dr.get("status_codes") or []) if isinstance(s, dict)}
+        for req_code in ("reachable_local", "reachable_via_bridge", "locked_busy", "unreachable_offline", "wrong_execution_host", "host_cannot_drive_target"):
+            if req_code not in codes:
+                errors.append(f"docs/specs/device-reachability.example.yaml: status_codes missing `{req_code}`")
+        devices = dr.get("devices") or {}
+        matrix = dr.get("reachability_matrix") or {}
+        exec_hosts = [did for did, dinfo in devices.items() if isinstance(dinfo, dict) and dinfo.get("can_execute_agents") is True]
+        for host in exec_hosts:
+            row = matrix.get(host)
+            if not isinstance(row, dict):
+                errors.append(f"docs/specs/device-reachability.example.yaml: reachability_matrix missing executing host `{host}`")
+                continue
+            missing_targets = sorted(set(devices.keys()) - set(row.keys()))
+            if missing_targets:
+                errors.append(
+                    f"docs/specs/device-reachability.example.yaml: reachability_matrix[{host}] missing targets {missing_targets}"
+                )
+        if (dr.get("ticket_preflight_policy") or {}).get("verify_execution_host_match") is not True:
+            errors.append("docs/specs/device-reachability.example.yaml: ticket_preflight_policy.verify_execution_host_match must be true")
 
     errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors

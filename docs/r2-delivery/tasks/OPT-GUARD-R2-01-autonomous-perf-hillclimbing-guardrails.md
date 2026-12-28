@@ -13,8 +13,8 @@ status: Deferred
 **[user requirement, 2026-12-27 UTC; Deferred to R2 after `PERF-R2-02` and `FV-03`, gating `O12` and `REL-R2-01`; [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)]**
 Install the complete autonomous performance hill-climbing safety harness in
 `github.com/bajor/unpolar-inference` during R2 so coding agents (starting with
-R2's own `O12` Rust-engine optimizations and scaling into R4's parallel Linux
-factory) can freely climb performance metrics (`M1` latency, `M2` peak memory,
+R2's own `O12` Rust-engine optimizations and scaling into R3's parallel Linux
+Apple-first factory and R4's Vulkan/Android pass) can freely climb performance metrics (`M1` latency, `M2` peak memory,
 `M5` energy) without ever breaking functionality, weakening formal/memory
 guarantees, accumulating numerical drift, tampering with tests/baselines, or
 degrading another platform or language (`en` vs `pl`).
@@ -79,14 +79,14 @@ degrading another platform or language (`en` vs `pl`).
        `Kani`/`TSan` timers, or `tools/device-lock` on Apple), checks `±5%`
        thermal/load canary, executes `cargo xtask perf-matrix run` + `compare
        --enforce-tcb01` (`PERF-13` + `TCB-01`, plus `OPT-01` when
-       `UNPOLAR_RELEASE >= R4`), enforces strict Pareto non-degradation, binds
+       `UNPOLAR_RELEASE >= R3`), enforces strict Pareto non-degradation, binds
        the verdict (`adopted`/`rejected`) in the raw record/verdict to
        `prediction_manifest_sha256` and deterministic `code_tree_hash`
        (`sha256` of sorted `git ls-tree -r --full-tree HEAD` excluding
        `docs/measurements/` and `perf/trials/`; NOT required in the
        pre-implementation manifest), and archives dated rejection records
        append-only under `docs/measurements/rejected/` on `opt/rejected-trials`
-       (R2/R4) or `opt/linux-frontier` (R4) before worktree cleanup.
+       (R2/R3/R4) or `opt/linux-frontier` (R3/R4) before worktree cleanup.
 3. **Local verification skill `opt-hillclimb` (`SKL-02` / `POL-01`):**
    - Copy and qualify `.agents/skills/opt-hillclimb/SKILL.md` from the draft
      under `POL-01` protection, wired to `cargo xtask opt-trial`.
@@ -101,13 +101,12 @@ degrading another platform or language (`en` vs `pl`).
    - `.github/workflows/ci.yml` (`inference-ci.example.yml`) + GitHub Branch
      Rulesets: add `"opt/**"` to `on.push.branches`, add
      `verify-opt-trial-guard` (`name: "verify-opt-trial-guard"`) on
-     `ubuntu-latest` executing from `cd "${TRUSTED_WT}"` on `opt/*` and
-     `promote/r4-*` (with `--allow-pol01-profile-scoping` on `promote/r4-*`);
-     on `main`, require `verify-opt-trial-guard` **by exact name** (alongside
-     `ci-gate`, `policy-approval` on `protected-paths`, and workflow pinned to
-     trusted `main` where supported); on `opt/**`, forbid **force-push AND
-     branch deletions** (without requiring status checks on push so pre-Tier-4
-     manifest pushes succeed).
+     `ubuntu-latest` executing from `cd "${TRUSTED_WT}"` on `opt/*`,
+     `promote/r3-*`, and `promote/r4-*` (with `--allow-pol01-profile-scoping`
+     on `promote/r3-*` and `promote/r4-*`); live GitHub Branch Rulesets
+     enforcing `verify-opt-trial-guard` on `main` and non-force-push +
+     restrict-deletions on `opt/**` are operationalized and audited in
+     [RULESET-R2-01](RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md).
 5. **Seeded negative verification (`@task-OPT-GUARD-R2-01`):**
    - Prove that each seeded violation fails closed: (a) editing a baseline,
      `xtask/**`, `engine-build-config.yaml`, or `max_regression_pct` on

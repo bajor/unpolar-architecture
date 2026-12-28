@@ -226,16 +226,19 @@ measures it.
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
-After R2 ships the modular Rust engine before the June 2027 talk and R3 ships
-Chrome & Firefox (desktop + Android) native builds, **Release R4**
-([section 38](38-r4-engine-optimization.md),
+Immediately after R2 ships the modular Rust engine before the June 2027 talk,
+**Release R3** ([section 38](38-r4-engine-optimization.md),
 [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-cards `R4-01`..`R4-08`, gate `OPT-01`) dedicates an entire release exclusively
-to systematically implementing and measuring the prioritized techniques from
-that catalog across all shipped operating systems (`iOS/iPadOS`, `Android
-arm64 CPU` when admitted by `R3-05`, `macOS`, `Windows 11 x64`, and `Linux
-x86_64`).
+[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+cards `R3-00a`..`R3-08`, gates `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`)
+dedicates an entire Apple-first release exclusively to systematically
+implementing and measuring the prioritized techniques from that catalog
+(developed/screened on `linux-opt-host`, authoritatively verified and shipped
+on **Apple Mac + iPad only**, zero Windows/Android variants in R3, producing
+DSS 2027 evidence), before **Release R4** adds multi-platform Chrome & Firefox
+builds and runs the Windows/Linux Vulkan + Android `arm64` CPU optimization
+pass (`R4-05`).
 
 **Offline-packed weights [design choice, experiment candidate].** Compare
 the existing Q8_0 file with a file whose tensor blocks are arranged for one
