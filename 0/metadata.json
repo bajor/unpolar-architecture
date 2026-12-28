@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAZ544B8H2WAE4QRGX7JAYKZ",
+  "session_id": "01a2be4e-6017-72b0-86f9-44f341adb19c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T20:22:59.950756047Z",
+  "branch": "docs/unpolar-app",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/05-monorepo.md",
+    "docs/adr/0070-github-hosting-and-github-actions-cicd.md",
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/061a-project-website.md",
+    "docs/r1-delivery/tasks/065-authorized-release.md",
+    "docs/r1-delivery/tasks/065-bdd-authorized-release.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "e23652fe0971",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 57162,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1154087,
+    "output_tokens": 5273,
+    "api_call_count": 29
+  },
+  "session_token_usage": {
+    "input_tokens": 57162,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1154087,
+    "output_tokens": 5273,
+    "api_call_count": 29
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
