@@ -271,7 +271,7 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("missing targets" in e and "floor-android" in e for e in errs), errs)
 
-        # 4. R3 card with invalid execution_host or forbidden Windows/Android device fails
+        # 4. R3 card with floor-windows execution_host or forbidden Windows/Android device fails
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
@@ -279,13 +279,14 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             _set_card_frontmatter(
                 r3_02,
                 {
-                    "execution_host": '"invalid-host"',
+                    "execution_host": '"floor-windows"',
                     "required_devices": '["linux-opt-host", "floor-windows"]',
                 },
             )
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("R3-02" in e and "execution_host" in e for e in errs), errs)
-            self.assertTrue(any("R3-02" in e and "floor-windows" in e for e in errs), errs)
+            self.assertTrue(any("R3-02" in e and "floor-windows" in e and "required_devices" not in e for e in errs), errs)
+            self.assertTrue(any("R3-02" in e and "must not require Windows/Android device" in e for e in errs), errs)
 
     def test_seeded_ci_regressions_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:

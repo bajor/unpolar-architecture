@@ -268,6 +268,9 @@ jobs:
           EXTRA_ARGS=()
           if [[ "${HEAD_REF}" =~ ^promote/r[34]-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
             EXTRA_ARGS+=(--allow-pol01-profile-scoping)
+          elif [[ "${HEAD_REF}" == promote/* ]]; then
+            echo "OPT-GUARD-01 failed: '${HEAD_REF}' does not match ^promote/r[34]-YYYY-MM-DD$." >&2
+            exit 1
           elif [[ "${HEAD_REF}" != opt/* ]]; then
             echo "OPT-GUARD-01 skipped: ref '${HEAD_REF}' is not an opt/* or dated promote/r<3|4>-YYYY-MM-DD branch."
             exit 0
