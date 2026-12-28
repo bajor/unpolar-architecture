@@ -81,8 +81,8 @@ report each unavailable command explicitly and never fabricate trial evidence.
    - **Tier 2 (`~3 min` warm-`sccache` target):** `cargo test --workspace`,
      `trybuild`, `strict-alloc-audit` (`0 B` Rust heap alloc in `eval_item`),
      `TOK-02`, `DEC-01`, `DEAD-01`, `MODEL-05` non-chaining parity check, and
-     `CLASS-01` (`cargo xtask verify-classification --mode linux-screening` on
-     Linux screening tracks or `--mode full-models` on Apple).
+     `CLASS-01` fast canary (`cargo xtask verify-classification --mode
+     fast-canary`).
    - **Tier 3 (acquires `formal-lock` max `2` slots, `MemoryMax=10G` + `>= 10 GiB`
      free-RAM admission):** `FORM-01` (`EngineSessionIsolation.tla`) and
      `FORM-02` (`Kani`, `Miri`, `cargo-fuzz` replay, split `ASan`/`UBSan` +
@@ -93,9 +93,11 @@ report each unavailable command explicitly and never fabricate trial evidence.
      records `prediction_manifest_sha256` into the raw record BEFORE measuring,
      cooperatively pauses sibling Linux compile jobs (never `SIGSTOP`ing active
      `Kani`/`TSan`), verifies `±5%` thermal/load canary, runs serialized
-     `perf-matrix run` + `compare --enforce-tcb01` (plus `OPT-01` when
-     `UNPOLAR_RELEASE >= R3`, and `vulkan-lock` for R4 `R4-05` Vulkan trials
-     with `< 4.5 GiB` VRAM cap on RTX 2060), and emits a post-run raw record/
+     `perf-matrix run` + `compare --enforce-tcb01` plus full `CLASS-01`
+     (`--mode linux-screening` on Linux or `--mode full-models` on Apple, plus
+     `OPT-01` when `UNPOLAR_RELEASE >= R3`, and `vulkan-lock` for R4 `R4-05`
+     Vulkan trials with `< 4.5 GiB` VRAM cap on RTX 2060), and emits a post-run
+     raw record/
      verdict bound to `prediction_manifest_sha256` and deterministic
      `code_tree_hash`.
 5. **Decide, integrate, and document:**

@@ -266,6 +266,9 @@ ticket_preflight_policy:
     - checked_at_utc
     - devices  # list of {device_id, required, status, bridge_host, lock_state, next_owner_actions}
   example_ticket_device_profiles:
+    r2_class_parity_qualification:
+      execution_host: "floor-mac"
+      required_devices: ["floor-mac", "floor-mobile"]
     r2_apple_perf_and_release:
       execution_host: "floor-mac"
       required_devices: ["floor-mac", "floor-mobile"]

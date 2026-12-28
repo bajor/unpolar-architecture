@@ -107,6 +107,10 @@ using zero self-hosted GitHub Actions runners
      sibling checkouts (`unpolar-architecture`, `unpolar-inference`,
      `unpolar-performance`, `open-source-inference-engines`) on
      `linux-opt-host`.
+   - Run a `CLASS-01` calibration check (`cargo xtask verify-classification --mode
+     linux-screening`) of the `REL-R2-01` Rust engine on `linux-opt-host`
+     against `perf/parity-ref-b12110-linux-x86_64.jsonl` before `R3-02` starts
+     so Linux screening parity is verified green from day one.
    - Run a 3-track dry-run smoke test proving: (a) two tracks requesting
      `bench-lock` serialize cleanly with sibling compile pause, (b) `N = 3`
      drops to `N = 2` under a simulated low-RAM threshold, (c) `DEV-REACH-01`

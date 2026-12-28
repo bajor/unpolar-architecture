@@ -101,11 +101,12 @@ trial_verdict_required_fields:
 
 # Four-tier fail-fast verification pipeline executed inside an isolated git worktree.
 # Strict lock acquisition order (deadlock-free):
-#   frontier-merge-lock -> formal-lock -> bench-lock -> vulkan-lock
+#   frontier-merge-lock -> formal-lock -> bench-lock (or Apple tools/device-lock) -> vulkan-lock
 lock_acquisition_order:
   - frontier-merge-lock
   - formal-lock
   - bench-lock
+  - device-lock
   - vulkan-lock
 
 verification_tiers:
@@ -115,13 +116,9 @@ verification_tiers:
   tier2_functional_and_parity:
     warm_cache_target_seconds: 180
     gates: [TEST-01, TOK-02, DEC-01, DEAD-01, MODEL-05, CLASS-01]
-    model05_bounds:
-      max_abs_prob_diff: 0.01
-      max_abs_centered_option_logit_diff: 0.01
-      corpus_071b_max_flip_rate_pct: 0.5
-      corpus_071b_max_delta_ece: 0.005
+    # Single source of truth for CLASS-01 / MODEL-05 parity bounds (no duplicated numbers):
     class01_contract: "formal/engine-classification-parity.yaml"
-    class01_command_linux_screening: "cargo xtask verify-classification --mode linux-screening"
+    class01_command_tier2_fast: "cargo xtask verify-classification --mode fast-canary"
     require_zero_rust_hot_path_alloc: true  # strict-alloc-audit
   tier3_formal_and_sanitizers:
     semaphore_slots: 2  # formal-lock prevents CBMC/TSan OOM on 32 GiB RAM
@@ -138,8 +135,10 @@ verification_tiers:
       - "crates/ggml-sys/**"
       - "crates/backend-ggml-*/**"
   tier4_serialized_benchmark:
-    concurrency: 1  # exclusive bench-lock
-    gates: [PERF-13, TCB-01, DEV-REACH-01]
+    concurrency: 1  # exclusive bench-lock (Linux) / tools/device-lock (Apple)
+    gates: [PERF-13, TCB-01, CLASS-01, DEV-REACH-01]
+    class01_command_linux_full: "cargo xtask verify-classification --mode linux-screening"
+    class01_command_apple_full: "cargo xtask verify-classification --mode full-models --device <floor-mac|floor-mobile>"
     r3_additional_gates: [OPT-01]  # activated strictly when UNPOLAR_RELEASE >= R3 (swapped from R4 by ADR-0095)
     pareto_acceptance_rule:
       require_targeted_improvement_beyond_noise_band: true

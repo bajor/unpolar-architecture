@@ -193,12 +193,16 @@ engine (`CLASS-R2-01`, gating `ENG-05` and `OPT-GUARD-R2-01`) and across every
 R3 optimization (`R3-02`..`R3-08`), verifying end-to-end functional sanity,
 exact post-NFC `.uvocab` v1 tokenization, non-chaining per-model and
 per-language (`en`/`pl`) classification parity & quality non-inferiority
-(`Flip Rate <= 0.5%`, `Delta Accuracy >= -0.005`, `Delta F1 >= -0.005`,
-`Delta Brier <= +0.005`, `Delta ECE <= 0.005`, centered option-logit `<= 1e-2`),
-1/3/9-question `seq_copy` and sequential order-invariance (zero cross-post
-bleed) on the exact same R1 bundled models (`basal-omni-pico` and `pico-t`)
-against frozen R1 `llama.cpp b12110` references, plus 7 seeded negative proofs
-and automatic `DebugTap` layer fault localization on failure (card
+(`Flip Rate`: `0` outside the `0.01` threshold band, `<= 0.5%` raw same-device;
+`Delta Accuracy >= -0.01`, `Delta F1 >= -0.01`, `0` additional outside-band
+ground-truth errors, `Delta Brier <= +0.005`, `Delta ECE <= 0.005`, centered
+option-logit `<= 1e-2`), 1/3/9-question `seq_copy` and sequential
+order-invariance (zero cross-post bleed) on the exact same R1 bundled models
+(`basal-omni-pico` and `pico-t`) against frozen `llama.cpp b12110` references
+(`floor-mac`, `floor-mobile`, `linux-x86_64`), archiving `code_tree_hash`-bound
+append-only reports under `docs/measurements/classification-parity/` (never
+mutating `SKILL.md` on `opt/*`), plus 7 seeded negative proofs and automatic
+`DebugTap` fault localization on frozen probes & `DEC-01` prompts on failure (card
 [CLASS-R2-01](r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md),
 [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md);
 draft at

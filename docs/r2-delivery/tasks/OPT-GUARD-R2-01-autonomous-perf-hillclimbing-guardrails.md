@@ -62,10 +62,9 @@ degrading another platform or language (`en` vs `pl`).
        `trybuild`, `strict-alloc-audit` (`0 B` Rust heap alloc in `eval_item`),
        `TOK-02`, `DEC-01`, `DEAD-01` fast scan, non-chaining `MODEL-05`
        parity against frozen references (`<= 0.01` calibrated prob diff,
-       `<= 1e-2` centered option-logit diff, `071b` EN+PL flip rate `<= 0.5%`,
-       `Delta ECE <= 0.005`), and blocking `CLASS-01` (`cargo xtask
-       verify-classification --mode linux-screening` on Linux screening hosts
-       or `--mode full-models` on Apple, [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)).
+       `<= 1e-2` centered option-logit diff), and `CLASS-01` fast canary
+       (`cargo xtask verify-classification --mode fast-canary`,
+       [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)).
      - **Tier 3 (`tools/formal-lock`, max `2` slots on Linux, `MemoryMax=10G`
        cgroup + `>= 10 GiB` free-RAM admission check):** `FORM-01`
        (`EngineSessionIsolation.tla`) and `FORM-02` (`Kani`, `Miri`,
@@ -80,8 +79,9 @@ degrading another platform or language (`en` vs `pl`).
        pausing sibling compile jobs on Linux without ever `SIGSTOP`ing active
        `Kani`/`TSan` timers, or `tools/device-lock` on Apple), checks `±5%`
        thermal/load canary, executes `cargo xtask perf-matrix run` + `compare
-       --enforce-tcb01` (`PERF-13` + `TCB-01`, plus `OPT-01` when
-       `UNPOLAR_RELEASE >= R3`), enforces strict Pareto non-degradation, binds
+       --enforce-tcb01` (`PERF-13` + `TCB-01`, plus full `CLASS-01`
+       `--mode linux-screening` on Linux or `--mode full-models` on Apple, and
+       `OPT-01` when `UNPOLAR_RELEASE >= R3`), enforces strict Pareto non-degradation, binds
        the verdict (`adopted`/`rejected`) in the raw record/verdict to
        `prediction_manifest_sha256` and deterministic `code_tree_hash`
        (`sha256` of sorted `git ls-tree -r --full-tree HEAD` excluding

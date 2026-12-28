@@ -44,7 +44,7 @@ Vulkan optimization pass cleanly without delay.
   [Section 37](../../37-cross-platform-and-browser-limits.md)
 - [`opt-trial-guard.example.yaml`](../../specs/opt-trial-guard.example.yaml)
   and [`device-reachability.example.yaml`](../../specs/device-reachability.example.yaml)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-13`, `PLAT-01`, `MODEL-05`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-13`, `PLAT-01`, `MODEL-05`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -86,7 +86,9 @@ Vulkan optimization pass cleanly without delay.
 ## Verification and acceptance
 
 - Every adopted Vulkan and Android optimization passes `DEV-REACH-01`,
-  `OPT-01`, `OPT-GUARD-01`, `PERF-13` across all `R4-01`-admitted Windows,
+  `OPT-01`, `OPT-GUARD-01`, `CLASS-01` (`cross_backend` parity with `0` flips
+  outside the `0.01` threshold band on declared R1 models against frozen
+  `b12110` references), `PERF-13` across all `R4-01`-admitted Windows,
   Linux, Android, and Apple floor devices (zero Apple regressions), `MODEL-05`
   (`<= 0.01` drift), `MOD-01`, `BUILD-01`, and `PLAT-01`.
 - Rejected candidates retain dated measurement records.

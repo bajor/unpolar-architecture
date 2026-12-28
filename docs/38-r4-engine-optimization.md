@@ -176,16 +176,20 @@ adds release-level enforcement via blocking gate **`OPT-01`**
 5. **Hard correctness, memory, and modularity boundaries:**
    - **Numerical drift & same-model classification parity (`MODEL-05`, `CLASS-01`):**
      `<= 0.01` max probability delta and `<= 1e-2` centered option-logit delta
-     against the immutable frozen R1 `llama.cpp b12110` reference (never
-     chaining drift across steps), plus blocking `CLASS-01` (`cargo xtask
+     against the immutable frozen `llama.cpp b12110` reference (never chaining
+     drift across steps), plus blocking `CLASS-01` (`cargo xtask
      verify-classification` / `verify-engine-classification`,
      [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md))
      proving exact post-NFC `.uvocab` v1 tokenization, non-degenerate finite
-     sanity + `100%` unambiguous EN/PL probes, per-model (`basal-omni-pico`,
-     `pico-t`) and per-language (`en`/`pl`) `FilterGate.covers` Flip Rate
-     `<= 0.5%` and ground-truth non-inferiority (`Delta Accuracy >= -0.005`,
-     `Delta F1 >= -0.005`, `Delta Brier <= +0.005`, `Delta ECE <= 0.005`),
-     1/3/9-question `seq_copy` parity, and sequential order invariance.
+     sanity + `100%` accuracy on reference-admitted EN+PL probes
+     (`bench/fixtures/class-probes-pl-en.jsonl`), per-model (`basal-omni-pico`,
+     `pico-t`) and per-language (`overall`, `en`, `pl`) `0` `FilterGate.covers`
+     flips outside the `0.01` threshold band (`<= 0.5%` raw same-device) and
+     ground-truth non-inferiority (`0` additional outside-band errors,
+     `Delta Accuracy >= -0.01`, `Delta F1 >= -0.01`, `Delta Brier <= +0.005`,
+     `Delta ECE <= 0.005`), 1/3/9-question `seq_copy` parity, and sequential
+     order invariance (with Tier 2 running `--mode fast-canary` and Tier 4
+     running full `--mode linux-screening` / `--mode full-models`).
    - **Static Arena & TCB (`TCB-01`, `FORM-02`):** `0 B` Rust heap allocation
      and bounded native `libmalloc` delta during `eval_item`, verified under
      `Kani`, `Miri`, `cargo-fuzz`, and split `ASan`/`UBSan`/`TSan`; read-only
@@ -259,7 +263,7 @@ formal-lock -> bench-lock -> vulkan-lock`):
 1. **Stage 1 (`opt/linux-frontier`, `execution_host: linux-opt-host`):**
    passing Linux-screened trials (`OPT-GUARD-01` Tiers 1–4 green, Pareto
    improvement beyond noise band on Linux CPU, zero Linux EN/PL regressions,
-   `MODEL-05` + `CLASS-01` (`--mode linux-screening`) + `MOD-01` + `FORM-01` + `FORM-02` green) are auto-merged by
+   `MODEL-05` + `CLASS-01` (`--mode fast-canary` in Tier 2, `--mode linux-screening` in Tier 4 against frozen `perf/parity-ref-b12110-linux-x86_64.jsonl`) + `MOD-01` + `FORM-01` + `FORM-02` green) are auto-merged by
    `next-ticket-r3` onto `opt/linux-frontier` under `frontier-merge-lock = 1`
    (rebasing and re-verifying if another track moved `opt/linux-frontier`
    first) with Linear sync + git push (triggering CI on `opt/**`).

@@ -187,6 +187,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
             self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine (DSS 2027)")
         self.assertIn("CLASS-R2-01", issues["ENG-05"]["blocked_by"])
         self.assertIn("CLASS-R2-01", issues["OPT-GUARD-R2-01"]["blocked_by"])
+        self.assertIn("DEV-REACH-R2-01", issues["CLASS-R2-01"]["blocked_by"])
         for r3id in ("R3-00a", "R3-00b", "R3-01", "R3-06", "R3-07b", "R3-08"):
             self.assertIn(r3id, issues, f"Missing {r3id} in linear_plan.py output")
             self.assertEqual(issues[r3id]["project"], "R3 — engine optimization (Apple-first, open-source catalog)")
@@ -290,7 +291,48 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             self.assertTrue(any("R3-02" in e and "floor-windows" in e and "required_devices" not in e for e in errs), errs)
             self.assertTrue(any("R3-02" in e and "must not require Windows/Android device" in e for e in errs), errs)
 
-    def test_seeded_classification_parity_invariants_fail(self) -> None:
+    def test_seeded_classification_parity_missing_spec_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            (root / "docs/specs/engine-classification-parity.example.yaml").unlink()
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("missing required CLASS-01" in e for e in errs), errs)
+
+    def test_seeded_classification_parity_bounds_and_null_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cp = root / "docs/specs/engine-classification-parity.example.yaml"
+            txt = cp.read_text(encoding="utf-8")
+            txt = txt.replace("max_flip_rate_pct_same_device: 0.5", "max_flip_rate_pct_same_device: 0.6")
+            txt = txt.replace("max_abs_calibrated_prob_diff: 0.01", "max_abs_calibrated_prob_diff: null")
+            txt = txt.replace("min_delta_f1_vs_r1_ref: -0.01", "min_delta_f1_vs_r1_ref: -0.05")
+            cp.write_text(txt, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("parity bounds invalid" in e for e in errs), errs)
+            self.assertTrue(any("ground_truth_non_inferiority" in e for e in errs), errs)
+
+    def test_seeded_classification_parity_ci_gate_and_opt_guard_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            ci = root / "docs/specs/inference-ci.example.yml"
+            ci.write_text(
+                ci.read_text(encoding="utf-8").replace('              "linux-classification-parity",\n', ""),
+                encoding="utf-8",
+            )
+            og = root / "docs/specs/opt-trial-guard.example.yaml"
+            og_txt = og.read_text(encoding="utf-8")
+            og_txt = og_txt.replace('    - "formal/engine-classification-parity.yaml"\n', "")
+            og_txt = og_txt.replace("gates: [TEST-01, TOK-02, DEC-01, DEAD-01, MODEL-05, CLASS-01]", "gates: [TEST-01, TOK-02, DEC-01, DEAD-01, MODEL-05]")
+            og.write_text(og_txt, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("ci-gate" in e and "linux-classification-parity" in e for e in errs), errs)
+            self.assertTrue(any("formal/engine-classification-parity.yaml" in e for e in errs), errs)
+            self.assertTrue(any("tier2_functional_and_parity.gates missing `CLASS-01`" in e for e in errs), errs)
+
+    def test_seeded_classification_parity_invariants_and_dag_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
@@ -300,10 +342,16 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             txt = txt.replace("require_per_language_pass: true", "require_per_language_pass: false")
             txt = txt.replace('id: "SEED-CLASS-07"', 'id: "SEED-BOGUS"')
             cp.write_text(txt, encoding="utf-8")
+            cls_card = root / "docs/r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md"
+            cls_card.write_text(
+                cls_card.read_text(encoding="utf-8").replace(', "DEV-REACH-R2-01"', ""),
+                encoding="utf-8",
+            )
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("reference_anchor" in e for e in errs), errs)
             self.assertTrue(any("per-language" in e for e in errs), errs)
             self.assertTrue(any("SEED-CLASS-07" in e for e in errs), errs)
+            self.assertTrue(any("DEV-REACH-R2-01" in e for e in errs), errs)
 
     def test_seeded_ci_regressions_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:

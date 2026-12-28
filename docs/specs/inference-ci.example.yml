@@ -164,7 +164,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run CLASS-01 ci-synthetic harness, 7 seeded negative proofs, module_tree_sha256 drift & committed physical evidence audit
+        with:
+          fetch-depth: 0
+      - name: Run CLASS-01 ci-synthetic harness, 7 seeded negative proofs & branch-aware code_tree_hash evidence audit
         run: |
           cargo xtask verify-classification --mode ci-synthetic
 

@@ -96,16 +96,20 @@ examples unchanged into R1 or R2.
   (kept under `formal/` with `POL-01` protection outside `contract/`), defining
   blocking gate `CLASS-01` (`cargo xtask verify-classification` and local skill
   `verify-engine-classification`, card `CLASS-R2-01`): non-chaining comparison
-  of the R2/R3 Rust engine against frozen R1 `llama.cpp b12110` references on
-  the exact same bundled models (`basal-omni-pico`, `pico-t`), `100%` exact
-  post-NFC `.uvocab` v1 tokenization, non-degenerate finite sanity + unambiguous
-  EN/PL discrimination probes, per-model and per-language (`en`/`pl`)
-  `FilterGate.covers` Flip Rate `<= 0.5%` and ground-truth non-inferiority
-  (`Delta Accuracy`, `Delta F1`, `Delta Brier`, `Delta ECE`), 1/3/9-question
-  `seq_copy` and sequential order invariance, `DebugTap` fault localization on
-  breach, and 7 seeded negative proofs (`SEED-CLASS-01`..`SEED-CLASS-07`,
+  of R2/R3/R4 Rust engine builds against frozen `llama.cpp b12110` references
+  (`floor-mac`, `floor-mobile`, `linux-x86_64`) on the exact same declared R1
+  models (`basal-omni-pico`, `pico-t`), `100%` exact post-NFC `.uvocab` v1
+  tokenization, non-degenerate finite sanity + reference-admitted EN/PL probes
+  (`bench/fixtures/class-probes-pl-en.jsonl`), per-model and per-language
+  (`overall`/`en`/`pl`) `0` `FilterGate.covers` flips outside the `0.01`
+  threshold band + ground-truth non-inferiority (`Delta Accuracy`, `Delta F1`,
+  `Delta Brier`, `Delta ECE`), 1/3/9-question `seq_copy` and sequential order
+  invariance, `DebugTap` fault localization on frozen probes & `DEC-01`
+  prompts, `code_tree_hash`-bound append-only reports under
+  `docs/measurements/classification-parity/`, and 7 seeded negative proofs
+  (`SEED-CLASS-01`..`SEED-CLASS-07`,
   [ADR-0096](../adr/0096-r2-r3-formal-engine-classification-parity-verification.md);
-  R2 and R3+, not used in R1).
+  R2–R4 declared models, not used in R1).
 - [R2 Qwen3.5 GGUF and hybrid-graph contract](qwen35-gguf-contract.yaml):
   normative per-tensor `QuantFormat` (`Q6_K`, `BF16`, `Q8_0`, `Q5_K`, `Q4_K`, `F16`, `F32`) vs `FileQuantRecipe`, GGUF metadata (`qwen35.full_attention_interval`, `qwen35.rope.dimension_sections`) & 24-layer tensor catalog (18 GDN + 6 GQA), tied `token_embd.weight` fallback, verified Qwen3.5 operator sequence (unified 1-slot KV + 2-slot GDN, `NEOX` RoPE, pre-transformed `ssm_a`), `GDN dtype = F32` lock, centered-logit parity rule, and Metal `ggml_backend_synchronize` before `ggml_backend_tensor_copy` barrier (`ENG-04`, `ENG-04b`).
 - [R2 `.uvocab` v1 binary format specification](uvocab-v1-format.md):
