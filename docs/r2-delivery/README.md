@@ -419,14 +419,13 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                         /       \
                                        v         v
         [PERF-R2-02] (owner gate) -> [FV-03]  [ENG-04c] (DebugTap parity)
-                                        \       /
-                                         v     v
-                                      [CLASS-R2-01] (CLASS-01 parity skill)
-                                         /     \
+        [PERF-R2-02] -> [DEV-REACH-R2-01]    \       /
+                                    \         v     v
+                                     +---> [CLASS-R2-01] (CLASS-01 parity)
+                                              /     \
       [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/CLASS-R2-01/ENG-06] -> [ENG-05]
       [PERF-R2-02] + [FV-03] + [CLASS-R2-01] ---------> [OPT-GUARD-R2-01]
       [OPT-GUARD-R2-01] -----------------------------> [RULESET-R2-01] (owner)
-      [PERF-R2-02] ----------------------------------> [DEV-REACH-R2-01]
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
                     [ENG-05] + [OPT-GUARD-R2-01] --------> [O12] (O09 optional)

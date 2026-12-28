@@ -154,12 +154,16 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
 6. **A rejected change keeps its record [guidance].** Why a technique did not
    help is a result the talk can show.
 
-Gates that guard every step, with no new gate: PERF-11 (`main`, `perf/*`,
+Gates that guard every step, with no new R1 gate: PERF-11 (`main`, `perf/*`,
 `bump/*`, nightly and release device-lab runs of the inference repository
 measured on the floor devices against its contract; host-safe local `pre-push`),
 PERF-08 (the envelope), PERF-03 (the ledger), MODEL-05 (drift against the
 reference), BUDGET-03 (values cite records) and PERF-12 (advisory/weekly
-reports). Rules 2 and 6 are guidance only.
+reports). From R2 (`CLASS-R2-01`, [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md)),
+`O12` and R3 optimization steps additionally enforce blocking `CLASS-01`
+(`verify-engine-classification`, non-chaining against frozen `b12110`
+references with `0` flips outside the `0.01` threshold band). Rules 2 and 6 are
+guidance only.
 
 ## 34.5 Leads
 

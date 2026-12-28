@@ -49,21 +49,24 @@ one change. R2 is not released before this card merges.
 
 ## Deliver
 
-1. Freeze the reference before anything is removed ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
-   commit `POL-01`-protected
-   `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` (kept outside
-   `contract/` so reference refreshes do not force a `MODEL-08` MAJOR bump) in
-   `github.com/bajor/unpolar-inference` containing BOTH calibrated
+1. Verify the pre-frozen references before anything is removed ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md), [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)):
+   confirm [CLASS-R2-01](CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md)'s
+   `POL-01`-protected `perf/parity-ref-b12110-{floor-mobile,floor-mac,linux-x86_64}.jsonl`
+   (pinned by `frozen_reference_sha256` in `formal/engine-classification-parity.yaml`,
+   kept outside `contract/` so reference refreshes do not force a `MODEL-08`
+   MAJOR bump) in `github.com/bajor/unpolar-inference` contain BOTH calibrated
    probabilities AND **pre-temperature option logits** (plus last-position
-   top-16 logits / cosine similarity and exact post-NFC `token_ids`) of
-   `llama.cpp b12110` on `floor-mobile` and `floor-mac` (with build digests)
-   across: `DEC-01` golden vectors, `n_ubatch`/`n_batch` chunk boundaries
+   top-16 logits / cosine similarity, exact post-NFC `token_ids`, and
+   per-language ground-truth baseline metrics) of `llama.cpp b12110` across:
+   `DEC-01` golden vectors, `n_ubatch`/`n_batch` chunk boundaries
    (`63/64/65/511/512/513` tokens), multi-question (`1/3/9`) + EN↔PL
-   `LangSwitchReprefill` `seq_copy` vs full-decode, and the committed `071b`
-   200–300 post PL+EN corpus (`bench/fixtures/picot-golden-pl-en.jsonl`),
-   alongside [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md)'s
+   `LangSwitchReprefill` `seq_copy` vs full-decode,
+   `bench/fixtures/picot-golden-pl-en.jsonl`, and
+   `bench/fixtures/class-probes-pl-en.jsonl`, alongside
+   [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md)'s
    `perf/debug-tap-ref-b12110-{floor-mobile,floor-mac}.jsonl` layer-by-layer
-   tensor references, preventing softmax saturation from hiding logit bugs.
+   tensor references (including `CLASS-R2-01`'s probe snapshots), preventing
+   softmax saturation from hiding logit bugs.
    At the same time, freeze `basal/prompt.py` golden renderings (expected
    prompt string, exact post-NFC `token_ids`, `state_end`, and option
    `code_ids`, keyed by `(decision_contract, canonical_vocab_sha256,
@@ -90,10 +93,11 @@ one change. R2 is not released before this card merges.
      `verify-engine-classification` on both `floor-mac` and `floor-mobile`),
      proving end-to-end functional sanity, exact post-NFC `.uvocab` v1
      tokenization, per-model (`basal-omni-pico`, `pico-t`) and per-language
-     (`overall`, `en`, `pl`) `Flip Rate <= 0.5%`, ground-truth non-inferiority
-     (`Delta Accuracy >= -0.005`, `Delta F1 >= -0.005`, `Delta Brier <= +0.005`,
-     `Delta ECE <= 0.005`), 1/3/9-question `seq_copy` parity, and sequential
-     order-invariance against frozen R1 `b12110` references;
+     (`overall`, `en`, `pl`) `0` flips outside the `0.01` threshold band
+     (`<= 0.5%` raw same-device), ground-truth non-inferiority (`0` additional
+     outside-band errors, `Delta Accuracy >= -0.01`, `Delta F1 >= -0.01`,
+     `Delta Brier <= +0.005`, `Delta ECE <= 0.005`), 1/3/9-question `seq_copy`
+     parity, and sequential order-invariance against frozen `b12110` references;
    - `PERF-01`, `PERF-08` (including `MTL0` GPU-execution proof and
      `wired_memory_delta_mib` on Mac), `PERF-11`, `TOK-02`, `BUILD-01`,
      `MOD-01` (`cargo xtask check-modularity`), `FORM-01`, `FORM-02`

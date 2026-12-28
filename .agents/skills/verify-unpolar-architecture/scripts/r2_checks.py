@@ -155,9 +155,21 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
         if tla_job.get("runs-on") != "ubuntu-latest":
             errors.append("docs/specs/inference-ci.example.yml: `linux-tla` (FORM-01) must run on `ubuntu-latest`")
         cls_job = jobs.get("linux-classification-parity") or {}
-        if cls_job.get("runs-on") != "ubuntu-latest" or "cargo xtask verify-classification --mode ci-synthetic" not in ci_txt:
+        cls_steps = cls_job.get("steps") or []
+        has_cls_cmd = any(
+            isinstance(s, dict) and "cargo xtask verify-classification --mode ci-synthetic" in str(s.get("run") or "")
+            for s in cls_steps
+        )
+        if cls_job.get("runs-on") != "ubuntu-latest" or not has_cls_cmd:
             errors.append(
-                "docs/specs/inference-ci.example.yml: missing `linux-classification-parity` (CLASS-01) running `cargo xtask verify-classification --mode ci-synthetic` on `ubuntu-latest`"
+                "docs/specs/inference-ci.example.yml: `linux-classification-parity` (CLASS-01) must run `cargo xtask verify-classification --mode ci-synthetic` in its steps on `ubuntu-latest`"
+            )
+        ci_gate = jobs.get("ci-gate") or {}
+        ci_gate_needs = set(ci_gate.get("needs") or [])
+        ci_gate_runs = "\n".join(str(s.get("run") or "") for s in (ci_gate.get("steps") or []) if isinstance(s, dict))
+        if "linux-classification-parity" not in ci_gate_needs or '"linux-classification-parity"' not in ci_gate_runs:
+            errors.append(
+                "docs/specs/inference-ci.example.yml: `ci-gate` must require `linux-classification-parity` in both `needs` and required_job list (CLASS-01)"
             )
 
     # 6. Active R2 docs/cards/draft-skills anti-drift scan
@@ -448,24 +460,103 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
         anchor = cp.get("reference_anchor") or {}
         if anchor.get("forbid_chaining_against_previous_step") is not True or anchor.get("protected_under_pol01") is not True:
             errors.append("docs/specs/engine-classification-parity.example.yaml: reference_anchor must enforce non-chaining and POL-01 protection")
-        model_ids = {m.get("model_id") for m in (cp.get("same_models_under_test") or []) if isinstance(m, dict)}
+        if not anchor.get("probes_fixture_path"):
+            errors.append("docs/specs/engine-classification-parity.example.yaml: reference_anchor missing `probes_fixture_path`")
+        frozen_refs = anchor.get("frozen_reference_files") or {}
+        for req_ref in ("floor_mac", "floor_mobile", "linux_x86_64"):
+            if not isinstance(frozen_refs.get(req_ref), dict) or not (frozen_refs[req_ref]).get("path"):
+                errors.append(f"docs/specs/engine-classification-parity.example.yaml: frozen_reference_files missing `{req_ref}.path`")
+        models_list = [m for m in (cp.get("same_models_under_test") or []) if isinstance(m, dict)]
+        model_ids = {m.get("model_id") for m in models_list}
         if not {"basal-omni-pico", "pico-t"}.issubset(model_ids):
             errors.append(f"docs/specs/engine-classification-parity.example.yaml: same_models_under_test must include basal-omni-pico and pico-t, got {sorted(model_ids)}")
+        for m in models_list:
+            for be in m.get("required_backends_r2_r3") or []:
+                if not isinstance(be, dict) or not be.get("reference_file"):
+                    errors.append(f"docs/specs/engine-classification-parity.example.yaml: backend entry under `{m.get('model_id')}` missing `reference_file`")
         langs = cp.get("languages") or {}
         if not {"overall", "en", "pl"}.issubset(set(langs.get("required_slices") or [])) or langs.get("require_per_language_pass") is not True or langs.get("require_per_model_pass") is not True:
             errors.append("docs/specs/engine-classification-parity.example.yaml: languages must require overall/en/pl per-language and per-model pass")
         inv = cp.get("invariants") or {}
-        if (inv.get("tokenization_identity") or {}).get("require_exact_post_nfc_token_ids") is not True:
-            errors.append("docs/specs/engine-classification-parity.example.yaml: tokenization_identity.require_exact_post_nfc_token_ids must be true")
+        tok_inv = inv.get("tokenization_identity") or {}
+        if tok_inv.get("require_exact_post_nfc_token_ids") is not True or tok_inv.get("require_exact_state_end") is not True or tok_inv.get("require_exact_option_code_ids") is not True:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: tokenization_identity must enforce exact post-NFC token_ids, state_end, and option code_ids")
+        sanity_inv = inv.get("functional_sanity") or {}
+        if sanity_inv.get("require_reference_passes_all_probes_at_freeze") is not True or not sanity_inv.get("probes_fixture_path"):
+            errors.append("docs/specs/engine-classification-parity.example.yaml: functional_sanity must pin probes_fixture_path and reference admission check at freeze")
         if (inv.get("multi_question_and_state_isolation") or {}).get("require_zero_unexpected_order_flips") is not True:
             errors.append("docs/specs/engine-classification-parity.example.yaml: multi_question_and_state_isolation.require_zero_unexpected_order_flips must be true")
+
+        def _num(val: Any) -> float | None:
+            return float(val) if isinstance(val, (int, float)) and not isinstance(val, bool) else None
+
         parity_cfg = inv.get("classification_parity_and_non_inferiority") or {}
-        if float(parity_cfg.get("max_flip_rate_pct_per_slice", 99.0)) > 0.5 or float(parity_cfg.get("max_abs_calibrated_prob_diff", 99.0)) > 0.01 or float(parity_cfg.get("max_abs_centered_option_logit_diff", 99.0)) > 0.01:
-            errors.append("docs/specs/engine-classification-parity.example.yaml: parity bounds exceeded (must be <= 0.5% flip, <= 0.01 prob/logit)")
+        if parity_cfg.get("decision_thresholds") != [0.5, 0.7, 0.85]:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: decision_thresholds must be [0.5, 0.7, 0.85]")
+        band = _num(parity_cfg.get("threshold_band_abs_margin"))
+        out_flips = _num(parity_cfg.get("max_flips_outside_threshold_band"))
+        sd_flip = _num(parity_cfg.get("max_flip_rate_pct_same_device"))
+        prob_diff = _num(parity_cfg.get("max_abs_calibrated_prob_diff"))
+        logit_diff = _num(parity_cfg.get("max_abs_centered_option_logit_diff"))
+        cos_sd = _num(parity_cfg.get("min_top16_logit_cosine_same_device"))
+        cos_cb = _num(parity_cfg.get("min_top16_logit_cosine_cross_backend"))
+        if (
+            band is None or not (0.0 < band <= 0.01)
+            or out_flips is None or out_flips != 0.0
+            or sd_flip is None or not (0.0 <= sd_flip <= 0.5)
+            or prob_diff is None or not (0.0 < prob_diff <= 0.01)
+            or logit_diff is None or not (0.0 < logit_diff <= 0.01)
+            or cos_sd is None or not (0.9999 <= cos_sd <= 1.0)
+            or cos_cb is None or not (0.999 <= cos_cb <= 1.0)
+        ):
+            errors.append("docs/specs/engine-classification-parity.example.yaml: parity bounds invalid or exceeded (require 0 outside-band flips, <= 0.5% same-device raw flip, <= 0.01 prob/logit, cosine >= 0.9999/0.999)")
+        gt = parity_cfg.get("ground_truth_non_inferiority") or {}
+        min_lbl = _num(gt.get("min_labeled_items_per_slice"))
+        gt_err = _num(gt.get("max_additional_errors_outside_threshold_band"))
+        d_acc = _num(gt.get("min_delta_accuracy_vs_r1_ref"))
+        d_f1 = _num(gt.get("min_delta_f1_vs_r1_ref"))
+        d_brier = _num(gt.get("max_delta_brier_vs_r1_ref"))
+        d_ece = _num(gt.get("max_delta_ece_10_bin_vs_r1_ref"))
+        if (
+            min_lbl is None or min_lbl < 1
+            or gt_err is None or gt_err != 0.0
+            or d_acc is None or not (-0.01 <= d_acc <= 0.0)
+            or d_f1 is None or not (-0.01 <= d_f1 <= 0.0)
+            or d_brier is None or not (0.0 <= d_brier <= 0.005)
+            or d_ece is None or not (0.0 <= d_ece <= 0.005)
+        ):
+            errors.append("docs/specs/engine-classification-parity.example.yaml: ground_truth_non_inferiority bounds invalid or exceeded")
+        modes = cp.get("execution_modes") or {}
+        if (modes.get("ci_synthetic") or {}).get("runs_on") != "ubuntu-latest":
+            errors.append("docs/specs/engine-classification-parity.example.yaml: execution_modes.ci_synthetic.runs_on must be `ubuntu-latest`")
+        if (modes.get("linux_screening") or {}).get("runs_on") != "linux-opt-host":
+            errors.append("docs/specs/engine-classification-parity.example.yaml: execution_modes.linux_screening.runs_on must be `linux-opt-host`")
+        if set((modes.get("full_models_physical") or {}).get("runs_on") or []) != {"floor-mac", "floor-mobile"}:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: execution_modes.full_models_physical.runs_on must be [floor-mac, floor-mobile]")
         seeded_ids = {s.get("id") for s in (cp.get("seeded_negative_defects") or []) if isinstance(s, dict)}
         req_seeded = {f"SEED-CLASS-0{i}" for i in range(1, 8)}
         if not req_seeded.issubset(seeded_ids):
             errors.append(f"docs/specs/engine-classification-parity.example.yaml: missing seeded negative defects {sorted(req_seeded - seeded_ids)}")
+
+    # Verify CLASS-R2-01 DAG wiring directly in r2_checks (not only in unit tests).
+    r2_tasks_dir = root / "docs" / "r2-delivery" / "tasks"
+    if r2_tasks_dir.is_dir():
+        def _card_deps(glob_pat: str) -> set[str]:
+            matches = sorted(r2_tasks_dir.glob(glob_pat))
+            if not matches:
+                return set()
+            m_dep = re.search(r"^depends_on:\s*\[([^\]]*)\]", matches[0].read_text(encoding="utf-8"), flags=re.M)
+            if not m_dep:
+                return set()
+            return {x.strip().strip("\"'") for x in m_dep.group(1).split(",") if x.strip()}
+
+        cls_deps = _card_deps("CLASS-R2-01-*.md")
+        if not {"ENG-04b", "ENG-04c", "FV-03", "DEV-REACH-R2-01"}.issubset(cls_deps):
+            errors.append(f"CLASS-R2-01 must depend on ENG-04b, ENG-04c, FV-03, and DEV-REACH-R2-01 (got {sorted(cls_deps)})")
+        if "CLASS-R2-01" not in _card_deps("ENG-05-*.md"):
+            errors.append("ENG-05 must depend on CLASS-R2-01 (CLASS-01 gates llama.cpp removal)")
+        if "CLASS-R2-01" not in _card_deps("OPT-GUARD-R2-01-*.md"):
+            errors.append("OPT-GUARD-R2-01 must depend on CLASS-R2-01 (CLASS-01 wired into opt-trial)")
 
     errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors

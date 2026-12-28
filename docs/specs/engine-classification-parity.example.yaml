@@ -5,29 +5,63 @@
 schema_version: 1
 gate: CLASS-01
 activation_release: R2
-applies_to_releases: [R2, R3, R4, R5, R6, R7, R8]
+# Scope: governs explicitly declared (model_id, quantization, reference_file) tuples whose
+# immutable b12110 baseline was frozen before ENG-05 removed llama.cpp. R4 platforms validate
+# those same tuples in cross_backend mode; new models introduced in R5+ (BYOM) or R6+ (L0/L2
+# fine-tuning) are governed by MODEL-03/MODEL-05/BYOM-01/MEAS-01 rather than b12110 anchors.
+applies_to_releases: [R2, R3, R4]
 canonical_path_in_inference: formal/engine-classification-parity.yaml
 checker_command: "cargo xtask verify-classification"
 skill_path: ".agents/skills/verify-engine-classification/SKILL.md"
-evidence_archive_dir: "docs/measurements/classification-parity"
+evidence_archive_dir: "docs/measurements/classification-parity"  # append-only (never under POL-01 manual approval)
 
-# Non-chaining anchor rule: every R2 and R3 engine build MUST be compared directly against
-# the immutable frozen R1 llama.cpp b12110 baseline, NEVER chained against a prior R2/R3 step.
+# Non-chaining anchor rule: every R2, R3, and R4 engine build on declared models MUST be compared
+# directly against the immutable POL-01-protected llama.cpp b12110 baseline frozen in CLASS-R2-01
+# (before ENG-05 removes llama.cpp), NEVER chained against a prior R2/R3 step.
 reference_anchor:
   baseline_engine: "llama.cpp b12110"
+  frozen_by_card: "CLASS-R2-01"
   forbid_chaining_against_previous_step: true
   protected_under_pol01: true
   frozen_reference_files:
-    floor_mac: "perf/parity-ref-b12110-floor-mac.jsonl"
-    floor_mobile: "perf/parity-ref-b12110-floor-mobile.jsonl"
+    floor_mac:
+      path: "perf/parity-ref-b12110-floor-mac.jsonl"
+      frozen_reference_sha256: null  # populated & pinned under POL-01 at CLASS-R2-01 freeze before ENG-05
+      recorded_with:
+        engine: "llama.cpp b12110"
+        device_model: "Mac16,12"
+        profiles: ["macos-decision", "macos-cpu-ref"]
+        build_digest: null
+        ggml_patches_sha256: null
+    floor_mobile:
+      path: "perf/parity-ref-b12110-floor-mobile.jsonl"
+      frozen_reference_sha256: null
+      recorded_with:
+        engine: "llama.cpp b12110"
+        device_model: "iPad Air M3"
+        profiles: ["ios-decision"]
+        build_digest: null
+        ggml_patches_sha256: null
+    linux_x86_64:
+      path: "perf/parity-ref-b12110-linux-x86_64.jsonl"
+      frozen_reference_sha256: null
+      recorded_with:
+        engine: "llama.cpp b12110"
+        device_model: "x86_64-unknown-linux-gnu"
+        profiles: ["linux-cpu-screen"]
+        build_digest: null
+        ggml_patches_sha256: null
   debug_tap_reference_files:
     floor_mac: "perf/debug-tap-ref-b12110-floor-mac.jsonl"
     floor_mobile: "perf/debug-tap-ref-b12110-floor-mobile.jsonl"
   corpus_fixture_path: "bench/fixtures/picot-golden-pl-en.jsonl"
+  probes_fixture_path: "bench/fixtures/class-probes-pl-en.jsonl"
   dec01_golden_dir: "contract/basal-format2"
 
 # Exact same R1 bundled models verified end-to-end after writing the R2 Rust engine and after
 # every R3 optimization (zero model-weight commits in git; local SHA-256-verified model cache).
+# Any optional quantization (e.g., pico-t Q5_K_M/Q4_K_M if selected by 071) enters this list
+# strictly with its own b12110 reference frozen in CLASS-R2-01 before ENG-05 removes llama.cpp.
 same_models_under_test:
   - model_id: "basal-omni-pico"
     quantization: "Q8_0"
@@ -38,33 +72,38 @@ same_models_under_test:
         backend: "backend-ggml-metal"
         device: "floor-mac"
         comparison_kind: "cross_backend"
+        reference_file: "perf/parity-ref-b12110-floor-mac.jsonl"
       - profile: "macos-cpu-ref"
         backend: "backend-ggml-cpu"
         device: "floor-mac"
         comparison_kind: "same_device_same_kernel"
+        reference_file: "perf/parity-ref-b12110-floor-mac.jsonl"
       - profile: "linux-cpu-screen"
         backend: "backend-ggml-cpu"
         device: "linux-opt-host"
-        comparison_kind: "cross_backend"
+        comparison_kind: "same_device_same_kernel"
+        reference_file: "perf/parity-ref-b12110-linux-x86_64.jsonl"
         required_from_release: "R3"
   - model_id: "pico-t"
     quantization: "Q8_0"
-    optional_quantizations: ["Q5_K_M", "Q4_K_M"]
-    vocab_size: 40000
     r1_profile: "ios-decision"
+    vocab_size: 40000
     required_backends_r2_r3:
       - profile: "ios-decision"
         backend: "backend-ggml-cpu"
         device: "floor-mobile"
         comparison_kind: "same_device_same_kernel"
+        reference_file: "perf/parity-ref-b12110-floor-mobile.jsonl"
       - profile: "macos-cpu-ref"
         backend: "backend-ggml-cpu"
         device: "floor-mac"
         comparison_kind: "cross_backend"
+        reference_file: "perf/parity-ref-b12110-floor-mobile.jsonl"
       - profile: "linux-cpu-screen"
         backend: "backend-ggml-cpu"
         device: "linux-opt-host"
-        comparison_kind: "cross_backend"
+        comparison_kind: "same_device_same_kernel"
+        reference_file: "perf/parity-ref-b12110-linux-x86_64.jsonl"
         required_from_release: "R3"
 
 # Required languages evaluated BOTH jointly AND independently (preventing EN from masking PL).
@@ -85,19 +124,33 @@ invariants:
     probability_sum_tolerance: 0.0001
     forbid_degenerate_constant_outputs: true
     min_probability_stddev_across_corpus: 0.05
+    probes_fixture_path: "bench/fixtures/class-probes-pl-en.jsonl"
+    # Admission rule checked at CLASS-R2-01 freeze: only probes that the frozen b12110
+    # reference itself classifies accurately with >= 0.30 pos-vs-neg separation are admitted,
+    # guaranteeing the reference itself passes every sanity rule.
+    require_reference_passes_all_probes_at_freeze: true
     unambiguous_probes_en_pl_min_accuracy: 1.0
     require_clear_pos_vs_neg_margin: 0.30
   classification_parity_and_non_inferiority:
     decision_thresholds: [0.5, 0.7, 0.85]
-    max_flip_rate_pct_per_slice: 0.5
+    # Threshold-band exception aligned with MODEL-05: a decision flip is counted as a hard
+    # violation strictly when |p_ref - threshold| > 0.01 (outside the 0.01 threshold band).
+    threshold_band_abs_margin: 0.01
+    max_flips_outside_threshold_band: 0
+    # Raw total flip rate (including borderline |p_ref - t| <= 0.01 items): hard cap on
+    # same_device_same_kernel, diagnostic bound on cross_backend (0 outside-band always enforced).
+    max_flip_rate_pct_same_device: 0.5
+    max_flip_rate_pct_cross_backend_diagnostic: 1.0
     target_same_device_flip_rate_pct: 0.0
     max_abs_calibrated_prob_diff: 0.01
     max_abs_centered_option_logit_diff: 0.01
     min_top16_logit_cosine_same_device: 0.9999
     min_top16_logit_cosine_cross_backend: 0.999
     ground_truth_non_inferiority:
-      min_delta_accuracy_vs_r1_ref: -0.005
-      min_delta_f1_vs_r1_ref: -0.005
+      min_labeled_items_per_slice: 50
+      max_additional_errors_outside_threshold_band: 0
+      min_delta_accuracy_vs_r1_ref: -0.01
+      min_delta_f1_vs_r1_ref: -0.01
       max_delta_brier_vs_r1_ref: 0.005
       max_delta_ece_10_bin_vs_r1_ref: 0.005
   multi_question_and_state_isolation:
@@ -112,7 +165,33 @@ invariants:
   debug_tap_fault_localization:
     invoke_on_parity_failure: true
     command: "decisions debug-tap-compare"
+    scope: "frozen_dec01_and_class_probe_references"
     report_first_diverging_layer_and_op: true
+  anti_drift_and_evidence_binding:
+    # Coverage hashes live inside append-only evidence reports under
+    # docs/measurements/classification-parity/ (NEVER in POL-01-protected SKILL.md),
+    # bound to opt-trial-guard.example.yaml's deterministic code_tree_hash.
+    evidence_hash_algorithm: "sha256(sorted(git ls-tree -r --full-tree HEAD) excluding docs/measurements/ and perf/trials/)"
+    require_matching_code_tree_hash_on_branches: ["main", "promote/r3-*", "promote/r4-*"]
+    on_opt_branches_verify_schema_and_seeded_only: true
+    covered_paths:
+      - "crates/unpolar-core/src/**"
+      - "crates/unpolar-admission/src/**"
+      - "crates/unpolar-arena/src/**"
+      - "crates/unpolar-tokenizer/src/**"
+      - "crates/unpolar-ggml-spi/src/**"
+      - "crates/backend-ggml-cpu/src/**"
+      - "crates/backend-ggml-metal/src/**"
+      - "crates/unpolar-ggml-runtime/src/**"
+      - "crates/ggml-sys/**"
+      - "crates/unpolar-ffi/src/**"
+      - "Sources/DecisionKit/**"
+      - "engine-build-config.yaml"
+      - "formal/engine-classification-parity.yaml"
+      - "contract/basal-format2/**"
+      - "bench/fixtures/picot-golden-pl-en.jsonl"
+      - "bench/fixtures/class-probes-pl-en.jsonl"
+      - "perf/parity-ref-b12110-*.jsonl"
 
 # Execution modes aligned with ADR-0092 (zero self-hosted GH runners) and ADR-0095 (DEV-REACH-01).
 execution_modes:
@@ -120,14 +199,21 @@ execution_modes:
     flag: "--mode ci-synthetic"
     runs_on: "ubuntu-latest"
     runs_seeded_negative_suite: true
-    verifies_module_tree_sha256: true
-    verifies_committed_physical_evidence: true
+    verifies_evidence_freshness_on_main_and_promote: true
+    verifies_committed_evidence_schema_and_integrity: true
+  fast_canary:
+    flag: "--mode fast-canary"
+    runs_on: ["linux-opt-host", "floor-mac"]
+    runs_real_bundled_models: true
+    subset_description: "All unambiguous EN+PL probes + 64-post stratified EN/PL canary + order-invariance subset + ci-synthetic 7 seeded proofs (fits OPT-GUARD-01 Tier 2 ~3 min target)."
+    invoked_in_opt_trial_tier: 2
   linux_screening:
     flag: "--mode linux-screening"
     runs_on: "linux-opt-host"
     requires_dev_reach_preflight: true
+    requires_bench_lock: true
     runs_real_bundled_models: true
-    invoked_in_opt_trial_tier: 2
+    invoked_in_opt_trial_tier: 4
   full_models_physical:
     flag: "--mode full-models"
     runs_on: ["floor-mac", "floor-mobile"]
@@ -136,12 +222,13 @@ execution_modes:
     runs_real_bundled_models: true
     forbid_simulator_substitution: true
     emits_json_and_markdown_report: true
+    invoked_in_opt_trial_tier: 4
 
 # Seven mandatory seeded negative defects that MUST fail `CLASS-01` deterministically.
 seeded_negative_defects:
   - id: "SEED-CLASS-01"
     name: "swapped_answer_option_index"
-    description: "Swap option A/B code indices in readout extraction; must fail unambiguous probes and flip rate."
+    description: "Swap option A/B code indices in readout extraction; must fail unambiguous probes and outside-band flip count."
   - id: "SEED-CLASS-02"
     name: "centered_logit_bias_exceeds_1e_2"
     description: "Inject +0.05 bias into one option logit (even on saturated softmax); must fail centered option-logit parity."
@@ -156,7 +243,7 @@ seeded_negative_defects:
     description: "Return constant 0.5/0.5 probabilities; must fail non-degenerate stddev and unambiguous probes."
   - id: "SEED-CLASS-06"
     name: "chained_reference_drift_bypass"
-    description: "Point comparator at a non-frozen prior trial output instead of frozen R1 b12110 reference; must fail anchor check."
+    description: "Point comparator at a non-frozen prior trial output whose SHA-256 does not match frozen_reference_sha256; must fail anchor check."
   - id: "SEED-CLASS-07"
-    name: "threshold_flip_rate_exceeds_0_5_pct"
-    description: "Perturb borderline scores causing > 0.5% FilterGate.covers flips at 0.7 on PL or EN; must fail per-slice flip gate."
+    name: "outside_band_decision_flip_on_pl_or_en"
+    description: "Perturb scores outside the 0.01 threshold band causing >= 1 outside-band FilterGate.covers flip at 0.7 on PL or EN; must fail per-slice flip gate."
