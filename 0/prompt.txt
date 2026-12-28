@@ -1,0 +1,7 @@
+to didaj ticjet zeby to didac i tez hakus chech czy dany ticket (jesli ma testiwac na kazdtm urzadzeniu) ma te urzadzenu distepne lub jest to urzadzenie dostepne z niego (np ipad z maca) doa wszystkich kombinacji - ale zamuenmy miejscami r3 i r4 i najpierw optymslizujmy pod mac os i ios zachowujac kompatybilbosc przyszka z innymi pkatfodmami (i checki ood to) a nastrpjie w r4 to ci bylo na r3 czyli multi platform
+
+---
+
+update linear methe to main push
+bo to bedzue cirs ba dss
+no i w r3 beziy testowali  na macu i ipadzie tylko a silnik rozwijali na linuxie wiec jakisnpodzial na tickety - insprawdzenienczy dajy tocket jest odpalony na macu czy na linuxie (w tej sciezce ktora juz imolementuje lubsprawdza potencjalnie dobre optymalizacjie). nie sprawdzamy warisntow dla windowsa czy androida w r3 jednak
