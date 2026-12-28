@@ -94,14 +94,34 @@ property test checks the code.
    against `POL-01`-protected [`formal/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 
+4. **`CLASS-01` (blocking same-model engine classification parity verification, card `CLASS-R2-01`, R2 and R3+, [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md)):**
+   bridges memory/session safety (`FORM-01`/`FORM-02`/`TCB-01`) to end-to-end
+   real-model classification correctness on the exact same R1 bundled models
+   (`basal-omni-pico` and `pico-t`), comparing every post-engine R2 and R3
+   build directly against immutable frozen R1 `llama.cpp b12110` references
+   (`perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl`, never chaining
+   across steps) under `POL-01`-protected
+   [`formal/engine-classification-parity.yaml`](specs/engine-classification-parity.example.yaml):
+   `100%` exact post-NFC `.uvocab` v1 `token_ids`/`state_end`/`code_ids`,
+   non-degenerate finite probabilities and `100%` unambiguous EN+PL probe
+   accuracy, per-model and per-language (`en` and `pl` separately)
+   `FilterGate.covers` Flip Rate `<= 0.5%` at `0.5`/`0.7`/`0.85` plus
+   ground-truth non-inferiority (`Delta Accuracy >= -0.005`, `Delta F1 >= -0.005`,
+   `Delta Brier <= +0.005`, `Delta ECE <= 0.005`), centered option-logit
+   `<= 1e-2`, 1/3/9-question `seq_copy` and sequential order-invariance (zero
+   cross-post bleed), automatic `DebugTap` layer localization on failure, and
+   7 deterministic seeded negative proofs (`SEED-CLASS-01`..`SEED-CLASS-07`).
+
 **Anti-drift upkeep:** repo-local skills `verify-engine-formal`
-(`unpolar-inference`) and `verify-product-formal` (`unpolar`) are generated
+(`unpolar-inference`), `verify-engine-classification` (`unpolar-inference`,
+card `CLASS-R2-01`), and `verify-product-formal` (`unpolar`) are generated
 with `create-formal-verification-skill` and kept synchronized via
-`maintain-formal-verification-skill` (rebase-invariant `covered_tree_sha256`
-tracking and mandatory seeded-break checks whenever a harness or model is
-added or edited).
+`maintain-formal-verification-skill` (rebase-invariant `covered_tree_sha256` /
+`module_tree_sha256` tracking and mandatory seeded-break checks whenever a
+harness, parity contract, or model is added or edited).
 
 **Acceptance:** an untested REQ ID, an unknown REQ tag, a removed guard in the
 activation or probe-marker transition, a removed bounds check in `.uvocab` v1
-or `BoundedArenaBackend`, an allocation in `eval_item`, and a residual exceeding
-`formal/hardware-tcb.yaml` each fail their respective gate.
+or `BoundedArenaBackend`, an allocation in `eval_item`, a residual exceeding
+`formal/hardware-tcb.yaml`, and any seeded classification parity defect
+(`SEED-CLASS-01`..`SEED-CLASS-07`) each fail their respective gate.

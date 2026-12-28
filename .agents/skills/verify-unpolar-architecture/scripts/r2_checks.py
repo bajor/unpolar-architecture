@@ -154,6 +154,11 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
         tla_job = jobs.get("linux-tla") or {}
         if tla_job.get("runs-on") != "ubuntu-latest":
             errors.append("docs/specs/inference-ci.example.yml: `linux-tla` (FORM-01) must run on `ubuntu-latest`")
+        cls_job = jobs.get("linux-classification-parity") or {}
+        if cls_job.get("runs-on") != "ubuntu-latest" or "cargo xtask verify-classification --mode ci-synthetic" not in ci_txt:
+            errors.append(
+                "docs/specs/inference-ci.example.yml: missing `linux-classification-parity` (CLASS-01) running `cargo xtask verify-classification --mode ci-synthetic` on `ubuntu-latest`"
+            )
 
     # 6. Active R2 docs/cards/draft-skills anti-drift scan
     drift_targets = [
@@ -164,13 +169,14 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
         root / "docs" / "36-custom-model-verification-and-import.md",
         root / "docs" / "r2-delivery" / "README.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-formal" / "SKILL.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-classification" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-arch-sync" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "engine-perf-matrix" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "opt-hillclimb" / "SKILL.md",
     ] + [
         p
         for p in sorted((root / "docs" / "r2-delivery" / "tasks").glob("*.md"))
-        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "OPT-GUARD-R2-", "RULESET-R2-", "DEV-REACH-R2-", "REL-R2-"))
+        if any(p.name.startswith(pref) for pref in ("ENG-", "FV-", "CLASS-R2-", "PERF-R2-", "POL-R2-", "CI-R2-", "DEAD-R2-", "ARCH-SYNC-R2-", "OPT-GUARD-R2-", "RULESET-R2-", "DEV-REACH-R2-", "REL-R2-"))
     ]
     drift_patterns = [
         (re.compile(r"contract/hardware-tcb\.yaml"), "stale `contract/hardware-tcb.yaml` (canonical path is `formal/hardware-tcb.yaml`)"),
@@ -313,6 +319,8 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
         r2_gates_introduced = set((contract.get("r2_gates") or {}).get("introduced_or_promoted") or [])
         if "MOD-01" not in r2_gates_introduced:
             errors.append("docs/specs/r2-delivery-contract.yaml: `MOD-01` must be listed in `r2_gates.introduced_or_promoted`")
+        if "CLASS-01" not in r2_gates_introduced:
+            errors.append("docs/specs/r2-delivery-contract.yaml: `CLASS-01` must be listed in `r2_gates.introduced_or_promoted`")
         enf_path = root / "docs" / "20-enforcement.md"
         if enf_path.exists():
             enf_txt = enf_path.read_text(encoding="utf-8")
@@ -341,9 +349,12 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
         if at.get("execute_checker_from_trusted_base") is not True or at.get("execute_checker_working_dir_is_trusted_worktree") is not True:
             errors.append("docs/specs/opt-trial-guard.example.yaml: trusted-base checker execution and working-dir isolation must both be true")
         forbid = set(at.get("forbidden_paths_on_opt_branches") or [])
-        for req_path in ("xtask/**", "tools/**", ".cargo/**", "rust-toolchain*", "engine-build-config.yaml", ".github/**", "bench/fixtures/**"):
+        for req_path in ("xtask/**", "tools/**", ".cargo/**", "rust-toolchain*", "engine-build-config.yaml", "formal/engine-classification-parity.yaml", ".github/**", "bench/fixtures/**"):
             if req_path not in forbid:
                 errors.append(f"docs/specs/opt-trial-guard.example.yaml: forbidden_paths_on_opt_branches missing `{req_path}`")
+        tier2_gates = set(((og.get("verification_tiers") or {}).get("tier2_functional_and_parity") or {}).get("gates") or [])
+        if "CLASS-01" not in tier2_gates:
+            errors.append("docs/specs/opt-trial-guard.example.yaml: tier2_functional_and_parity.gates missing `CLASS-01`")
         if (og.get("linux_opt_host") or {}).get("role") != "screening_host_never_deciding":
             errors.append("docs/specs/opt-trial-guard.example.yaml: linux_opt_host.role must be `screening_host_never_deciding`")
 
@@ -422,6 +433,39 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                             errors.append(
                                 f"docs/r2-delivery/tasks/{p.name} ({cid}): R3 card must not require Windows/Android device `{dev}` (ADR-0095)"
                             )
+
+    cls_path = specs_dir / "engine-classification-parity.example.yaml"
+    if not cls_path.exists():
+        errors.append("docs/specs/engine-classification-parity.example.yaml: missing required CLASS-01 classification parity spec (ADR-0096)")
+    else:
+        cp = load_yaml(cls_path)
+        if cp.get("gate") != "CLASS-01":
+            errors.append(f"docs/specs/engine-classification-parity.example.yaml: gate must be `CLASS-01`, got {cp.get('gate')!r}")
+        if cp.get("canonical_path_in_inference") != "formal/engine-classification-parity.yaml":
+            errors.append("docs/specs/engine-classification-parity.example.yaml: canonical_path_in_inference must be `formal/engine-classification-parity.yaml`")
+        if cp.get("checker_command") != "cargo xtask verify-classification":
+            errors.append("docs/specs/engine-classification-parity.example.yaml: checker_command must be `cargo xtask verify-classification`")
+        anchor = cp.get("reference_anchor") or {}
+        if anchor.get("forbid_chaining_against_previous_step") is not True or anchor.get("protected_under_pol01") is not True:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: reference_anchor must enforce non-chaining and POL-01 protection")
+        model_ids = {m.get("model_id") for m in (cp.get("same_models_under_test") or []) if isinstance(m, dict)}
+        if not {"basal-omni-pico", "pico-t"}.issubset(model_ids):
+            errors.append(f"docs/specs/engine-classification-parity.example.yaml: same_models_under_test must include basal-omni-pico and pico-t, got {sorted(model_ids)}")
+        langs = cp.get("languages") or {}
+        if not {"overall", "en", "pl"}.issubset(set(langs.get("required_slices") or [])) or langs.get("require_per_language_pass") is not True or langs.get("require_per_model_pass") is not True:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: languages must require overall/en/pl per-language and per-model pass")
+        inv = cp.get("invariants") or {}
+        if (inv.get("tokenization_identity") or {}).get("require_exact_post_nfc_token_ids") is not True:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: tokenization_identity.require_exact_post_nfc_token_ids must be true")
+        if (inv.get("multi_question_and_state_isolation") or {}).get("require_zero_unexpected_order_flips") is not True:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: multi_question_and_state_isolation.require_zero_unexpected_order_flips must be true")
+        parity_cfg = inv.get("classification_parity_and_non_inferiority") or {}
+        if float(parity_cfg.get("max_flip_rate_pct_per_slice", 99.0)) > 0.5 or float(parity_cfg.get("max_abs_calibrated_prob_diff", 99.0)) > 0.01 or float(parity_cfg.get("max_abs_centered_option_logit_diff", 99.0)) > 0.01:
+            errors.append("docs/specs/engine-classification-parity.example.yaml: parity bounds exceeded (must be <= 0.5% flip, <= 0.01 prob/logit)")
+        seeded_ids = {s.get("id") for s in (cp.get("seeded_negative_defects") or []) if isinstance(s, dict)}
+        req_seeded = {f"SEED-CLASS-0{i}" for i in range(1, 8)}
+        if not req_seeded.issubset(seeded_ids):
+            errors.append(f"docs/specs/engine-classification-parity.example.yaml: missing seeded negative defects {sorted(req_seeded - seeded_ids)}")
 
     errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors

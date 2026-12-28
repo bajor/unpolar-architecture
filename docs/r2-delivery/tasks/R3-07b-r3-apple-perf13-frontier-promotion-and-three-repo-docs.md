@@ -38,7 +38,7 @@ and `unpolar-performance`.
   and [`device-reachability.example.yaml`](../../specs/device-reachability.example.yaml)
 - [Task R3-02](R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md)
   through [Task R3-06](R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md)
-- Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-13`, `TCB-01`,
+- Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-13`, `TCB-01`,
   `MODEL-05`, `MOD-01`, `BUILD-01`, `FORM-01`, `FORM-02`, `ARCH-SYNC-01`)
 
 ## Deliver
@@ -51,6 +51,11 @@ and `unpolar-performance`.
 2. **Authoritative Apple (`Mac` + `iPad`) physical `PERF-13` qualification of
    `opt/linux-frontier` + `R3-06` Metal:**
    - Execute full `cargo xtask perf-matrix run` + `compare --enforce-tcb01`,
+     `CLASS-01` (`cargo xtask verify-classification --mode full-models` via
+     `verify-engine-classification` on both `floor-mac` and `floor-mobile`
+     against immutable frozen R1 `llama.cpp b12110` references across
+     `basal-omni-pico` and `pico-t`, archiving reports under
+     `docs/measurements/classification-parity/`),
      `MODEL-05` against frozen references (`<= 0.01` calibrated prob / `<= 1e-2`
      centered option-logit diff), `TCB-01`, `MOD-01` (verifying zero Apple-only
      leakage into core/arena/tokenizer/runtime/FFI and clean
@@ -109,7 +114,8 @@ and `unpolar-performance`.
 - `DEV-REACH-01` confirmed `executing_host == floor-mac` with both `floor-mac`
   and `floor-mobile` (`iPad Air M3`) `reachable_local`.
 - Every promoted commit on `unpolar-inference` `main` passes `OPT-01`,
-  `OPT-GUARD-01`, `PERF-13` (all active Apple `(configuration × language)` rows
+  `OPT-GUARD-01`, `CLASS-01` (`--mode full-models` on `floor-mac` and
+  `floor-mobile`), `PERF-13` (all active Apple `(configuration × language)` rows
   on owned `floor-mobile` and `floor-mac`), `TCB-01`, `078p` (`< 115 MiB`),
   `MODEL-05`, `MOD-01`, `BUILD-01`, `FORM-01`, `FORM-02`, and
   `x86_64-unknown-linux-gnu` CI hygiene.

@@ -32,7 +32,7 @@ as measured evidence for the owner's DSS 2027 talk), and unlocking Release R4
   [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
   and [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)
 - [Section 38](../../38-r4-engine-optimization.md)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-09`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `REL-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-09`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `REL-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -41,7 +41,9 @@ as measured evidence for the owner's DSS 2027 talk), and unlocking Release R4
      `floor-mobile` (`iPad Air M3`) are `reachable_local`.
    - Bump the pinned `DecisionKit` / `unpolar-inference` release across Apple
      apps (`iOS/iPadOS`, `macOS` XPC).
-   - Verify green `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-09`,
+   - Verify green `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`
+     (`verify-engine-classification --mode full-models` archived for `floor-mac`
+     and `floor-mobile` on `basal-omni-pico` and `pico-t`), `PERF-09`,
      `PERF-13`, `MODEL-05`, `TCB-01`, `FORM-01`, `FORM-02`, `MOD-01`,
      `BUILD-01`, `TOK-02`, `078p` mobile real-load `< 115 MiB` pressure,
      `FREE-01`, `OSS-01`, and `REL-01` across owned Apple floor devices,
@@ -76,4 +78,4 @@ as measured evidence for the owner's DSS 2027 talk), and unlocking Release R4
 
 Do not start before `R3-07b` is `Done`. Never publish builds without explicit
 owner authorization or bypass `OPT-01` / `OPT-GUARD-01` / `DEV-REACH-01` /
-`PERF-13` / `MODEL-05`.
+`CLASS-01` / `PERF-13` / `MODEL-05`.

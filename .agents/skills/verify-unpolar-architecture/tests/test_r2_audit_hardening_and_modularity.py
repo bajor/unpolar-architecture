@@ -182,9 +182,11 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         self.assertIn("RULESET-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("DEV-REACH-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
-        for r2id in ("OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
+        for r2id in ("CLASS-R2-01", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
             self.assertIn(r2id, issues)
             self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine (DSS 2027)")
+        self.assertIn("CLASS-R2-01", issues["ENG-05"]["blocked_by"])
+        self.assertIn("CLASS-R2-01", issues["OPT-GUARD-R2-01"]["blocked_by"])
         for r3id in ("R3-00a", "R3-00b", "R3-01", "R3-06", "R3-07b", "R3-08"):
             self.assertIn(r3id, issues, f"Missing {r3id} in linear_plan.py output")
             self.assertEqual(issues[r3id]["project"], "R3 — engine optimization (Apple-first, open-source catalog)")
@@ -287,6 +289,21 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             self.assertTrue(any("R3-02" in e and "execution_host" in e for e in errs), errs)
             self.assertTrue(any("R3-02" in e and "floor-windows" in e and "required_devices" not in e for e in errs), errs)
             self.assertTrue(any("R3-02" in e and "must not require Windows/Android device" in e for e in errs), errs)
+
+    def test_seeded_classification_parity_invariants_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cp = root / "docs/specs/engine-classification-parity.example.yaml"
+            txt = cp.read_text(encoding="utf-8")
+            txt = txt.replace("forbid_chaining_against_previous_step: true", "forbid_chaining_against_previous_step: false")
+            txt = txt.replace("require_per_language_pass: true", "require_per_language_pass: false")
+            txt = txt.replace('id: "SEED-CLASS-07"', 'id: "SEED-BOGUS"')
+            cp.write_text(txt, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("reference_anchor" in e for e in errs), errs)
+            self.assertTrue(any("per-language" in e for e in errs), errs)
+            self.assertTrue(any("SEED-CLASS-07" in e for e in errs), errs)
 
     def test_seeded_ci_regressions_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:

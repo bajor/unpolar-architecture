@@ -29,7 +29,7 @@ product owner.
   and [`device-reachability.example.yaml`](../../specs/device-reachability.example.yaml)
 - [Section 38: R3 Apple-First Engine Optimization Program](../../38-r4-engine-optimization.md)
 - [Section 34: Inference optimization program](../../34-inference-optimization.md)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `LIC-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `LIC-01`)](../../20-enforcement.md#203-gate-catalog)
 - [`github.com/bajor/open-source-inference-engines`](https://github.com/bajor/open-source-inference-engines) (`analyses/unpolar.toml`, `analyses/README.md`)
 
 ## Deliver
@@ -86,7 +86,8 @@ product owner.
    - Rank active candidates for `R3-02`..`R3-06` by expected Amdahl speedup
      (`Σ share × (1 − 1 / speedup)`), iOS `124 MiB` / `< 115 MiB` `078p`
      memory headroom impact (`M2`/`TCB-01`), and numerical drift risk
-     (`MODEL-05 <= 0.01`).
+     (`MODEL-05 <= 0.01`, `CLASS-01` same-model EN+PL parity via
+     `verify-engine-classification`).
    - Record an explicit owner decision (and ADR amendment if needed) on whether
      R3 stays within `BUILD-01`'s `max_active_patches: 5` cap on `ggml` or
      raises the cap / admits MIT/Apache-2.0 kernel implementations inside

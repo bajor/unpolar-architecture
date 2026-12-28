@@ -174,9 +174,18 @@ adds release-level enforcement via blocking gate **`OPT-01`**
    is rejected or scoped cleanly via declarative profile flags in
    `engine-build-config.yaml` (`BUILD-01` + `POL-01`).
 5. **Hard correctness, memory, and modularity boundaries:**
-   - **Numerical drift (`MODEL-05`):** `<= 0.01` max probability delta and
-     `<= 1e-2` centered option-logit delta against the frozen reference
-     (never chaining drift across steps).
+   - **Numerical drift & same-model classification parity (`MODEL-05`, `CLASS-01`):**
+     `<= 0.01` max probability delta and `<= 1e-2` centered option-logit delta
+     against the immutable frozen R1 `llama.cpp b12110` reference (never
+     chaining drift across steps), plus blocking `CLASS-01` (`cargo xtask
+     verify-classification` / `verify-engine-classification`,
+     [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md))
+     proving exact post-NFC `.uvocab` v1 tokenization, non-degenerate finite
+     sanity + `100%` unambiguous EN/PL probes, per-model (`basal-omni-pico`,
+     `pico-t`) and per-language (`en`/`pl`) `FilterGate.covers` Flip Rate
+     `<= 0.5%` and ground-truth non-inferiority (`Delta Accuracy >= -0.005`,
+     `Delta F1 >= -0.005`, `Delta Brier <= +0.005`, `Delta ECE <= 0.005`),
+     1/3/9-question `seq_copy` parity, and sequential order invariance.
    - **Static Arena & TCB (`TCB-01`, `FORM-02`):** `0 B` Rust heap allocation
      and bounded native `libmalloc` delta during `eval_item`, verified under
      `Kani`, `Miri`, `cargo-fuzz`, and split `ASan`/`UBSan`/`TSan`; read-only
@@ -250,7 +259,7 @@ formal-lock -> bench-lock -> vulkan-lock`):
 1. **Stage 1 (`opt/linux-frontier`, `execution_host: linux-opt-host`):**
    passing Linux-screened trials (`OPT-GUARD-01` Tiers 1–4 green, Pareto
    improvement beyond noise band on Linux CPU, zero Linux EN/PL regressions,
-   `MODEL-05` + `MOD-01` + `FORM-01` + `FORM-02` green) are auto-merged by
+   `MODEL-05` + `CLASS-01` (`--mode linux-screening`) + `MOD-01` + `FORM-01` + `FORM-02` green) are auto-merged by
    `next-ticket-r3` onto `opt/linux-frontier` under `frontier-merge-lock = 1`
    (rebasing and re-verifying if another track moved `opt/linux-frontier`
    first) with Linear sync + git push (triggering CI on `opt/**`).
@@ -261,7 +270,7 @@ formal-lock -> bench-lock -> vulkan-lock`):
    `engine-build-config.yaml` is permitted) to `unpolar-inference` `main`
    strictly after `DEV-REACH-01` confirms `floor-mac` + `floor-mobile` (`iPad
    Air M3`) are reachable and authoritative local physical `PERF-13` + `TCB-01`
-   + `078p` (`< 115 MiB` real-load) + `MODEL-05` + `FORM-01` + `FORM-02` pass
+   + `078p` (`< 115 MiB` real-load) + `MODEL-05` + `CLASS-01` (`--mode full-models` on `floor-mac` and `floor-mobile`) + `FORM-01` + `FORM-02` pass
    on **Mac + iPad only**. Any win from the Ryzen 2600X Linux screening server
    that regresses `ios-decision`, `macos-decision`, `macos-cpu-ref`, `078p`, or
    either language (`pl` vs `en`) is isolated by automated `git bisect` into an

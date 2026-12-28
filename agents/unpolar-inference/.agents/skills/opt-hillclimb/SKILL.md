@@ -31,6 +31,7 @@ report each unavailable command explicitly and never fabricate trial evidence.
    `.cargo/**`, `rust-toolchain*`, `engine-build-config.yaml`,
    `engine-perf-matrix.yaml`,
    `perf/perf-matrix-baselines/**`, `formal/hardware-tcb.yaml`,
+   `formal/engine-classification-parity.yaml`,
    `perf/parity-ref-*.jsonl`, `perf/debug-tap-ref-*.jsonl`,
    `perf/opt-trial-guard.yaml`, `formal/kani/**`, `formal/tla/**`,
    `contract/**`, `bench/fixtures/**`, `clippy.toml`, `deny.toml`,
@@ -43,7 +44,10 @@ report each unavailable command explicitly and never fabricate trial evidence.
    rows (`en` and `pl`, 1/3/9 questions, worst-case `3×313` PL p99, cold/warm
    load, `ru_majflt`, `TCB-01`, `native_alloc_stability`) regress, (c) `MODEL-05`
    stays `<= 0.01` calibrated prob diff and `<= 1e-2` centered option-logit
-   diff against the frozen reference (never chaining drift from a prior trial),
+   diff against the frozen R1 reference AND **`CLASS-01`**
+   (`verify-engine-classification`) passes per-model (`basal-omni-pico`,
+   `pico-t`) and per-language (`en`/`pl`) classification parity &
+   non-inferiority without chaining drift from a prior trial,
    and (d) `MOD-01`, `BUILD-01`, `FORM-01`, and `FORM-02` stay green.
 5. **Every rejected trial keeps its record:** if a trial fails any tier or
    falls inside noise, discard the code patch cleanly and archive its dated
@@ -76,7 +80,9 @@ report each unavailable command explicitly and never fabricate trial evidence.
      audit, `FMT-01`, `LINT-01`, `PURE-01`, `MOD-01`, `BUILD-01`, `TINV-01`.
    - **Tier 2 (`~3 min` warm-`sccache` target):** `cargo test --workspace`,
      `trybuild`, `strict-alloc-audit` (`0 B` Rust heap alloc in `eval_item`),
-     `TOK-02`, `DEC-01`, `DEAD-01`, and `MODEL-05` non-chaining parity check.
+     `TOK-02`, `DEC-01`, `DEAD-01`, `MODEL-05` non-chaining parity check, and
+     `CLASS-01` (`cargo xtask verify-classification --mode linux-screening` on
+     Linux screening tracks or `--mode full-models` on Apple).
    - **Tier 3 (acquires `formal-lock` max `2` slots, `MemoryMax=10G` + `>= 10 GiB`
      free-RAM admission):** `FORM-01` (`EngineSessionIsolation.tla`) and
      `FORM-02` (`Kani`, `Miri`, `cargo-fuzz` replay, split `ASan`/`UBSan` +
@@ -114,7 +120,7 @@ report each unavailable command explicitly and never fabricate trial evidence.
      `promote/r4-<YYYY-MM-DD>` after physical `PERF-13` verification across
      `floor-windows`, `floor-linux`, `floor-android` (when admitted by `R4-01`),
      and Apple zero-regression guard (`floor-mac`, `floor-mobile` + `078p`).
-   - **On merge to `main` (`DEV-REACH-01` + `PERF-13` + `TCB-01` + `078p` verified):**
+   - **On merge to `main` (`DEV-REACH-01` + `PERF-13` + `TCB-01` + `CLASS-01` + `078p` verified):**
      update all three repositories before closing the trial:
      1. `unpolar-inference`: dated record in `docs/measurements/`, `HIST-01`
         entry, regenerated `HIST-02` SVG charts, and `verify-engine-arch-sync`

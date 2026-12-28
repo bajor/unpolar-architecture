@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-05"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04b", "ENG-04c", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
+depends_on: ["ENG-04b", "ENG-04c", "CLASS-R2-01", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
 owner_gate: true
 status: Deferred
 release: R2
@@ -40,7 +40,11 @@ one change. R2 is not released before this card merges.
   [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
   which deliver Static Arena `verify_plan`, `FORM-01`, `FORM-02`, and blocking
   `TCB-01`
-- MODEL-05, PERF-08, TOK-01, REL-01, REL-02, BUILD-01, PERF-13, FORM-01,
+- [CLASS-R2-01](CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md)
+  and [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md),
+  which deliver blocking `CLASS-01` and `verify-engine-classification` proving
+  same-model EN+PL classification parity before `llama.cpp` is removed
+- MODEL-05, CLASS-01, PERF-08, TOK-01, REL-01, REL-02, BUILD-01, PERF-13, FORM-01,
   FORM-02, and TCB-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
@@ -82,6 +86,14 @@ one change. R2 is not released before this card merges.
      last-position logit cosine similarity), `MODEL-05` calibrated prob diff
      `<= 0.01`, `071b` corpus Flip Rate `<= 0.5%` (target `0%`) and `Delta ECE
      <= 0.005`;
+   - `CLASS-01` (`cargo xtask verify-classification --mode full-models` via
+     `verify-engine-classification` on both `floor-mac` and `floor-mobile`),
+     proving end-to-end functional sanity, exact post-NFC `.uvocab` v1
+     tokenization, per-model (`basal-omni-pico`, `pico-t`) and per-language
+     (`overall`, `en`, `pl`) `Flip Rate <= 0.5%`, ground-truth non-inferiority
+     (`Delta Accuracy >= -0.005`, `Delta F1 >= -0.005`, `Delta Brier <= +0.005`,
+     `Delta ECE <= 0.005`), 1/3/9-question `seq_copy` parity, and sequential
+     order-invariance against frozen R1 `b12110` references;
    - `PERF-01`, `PERF-08` (including `MTL0` GPU-execution proof and
      `wired_memory_delta_mib` on Mac), `PERF-11`, `TOK-02`, `BUILD-01`,
      `MOD-01` (`cargo xtask check-modularity`), `FORM-01`, `FORM-02`
@@ -147,7 +159,8 @@ one change. R2 is not released before this card merges.
 
 ## Verification and acceptance
 
-- Both profiles pass `decisions check-parity` against frozen
+- Both profiles pass `decisions check-parity` and `CLASS-01` (`cargo xtask
+  verify-classification --mode full-models`) against frozen
   `perf/parity-ref-b12110-{floor-mobile,floor-mac}.jsonl` (centered
   option-logit `|(z_i - mean(z))_rust - (z_i - mean(z))_ref| <= 1e-2`
   same-device/same-kernel with cross-backend delta and top-16 cosine similarity

@@ -186,7 +186,23 @@ change (never as a heavy local `pre-push` hook, card
 [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
 [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md);
 draft at
-[`agents/unpolar-inference/.agents/skills/verify-engine-formal/`](../agents/unpolar-inference/.agents/skills/verify-engine-formal/SKILL.md)); the
+[`agents/unpolar-inference/.agents/skills/verify-engine-formal/`](../agents/unpolar-inference/.agents/skills/verify-engine-formal/SKILL.md)),
+and a `verify-engine-classification` skill that runs blocking gate `CLASS-01`
+(`cargo xtask verify-classification`) immediately after writing the R2 Rust
+engine (`CLASS-R2-01`, gating `ENG-05` and `OPT-GUARD-R2-01`) and across every
+R3 optimization (`R3-02`..`R3-08`), verifying end-to-end functional sanity,
+exact post-NFC `.uvocab` v1 tokenization, non-chaining per-model and
+per-language (`en`/`pl`) classification parity & quality non-inferiority
+(`Flip Rate <= 0.5%`, `Delta Accuracy >= -0.005`, `Delta F1 >= -0.005`,
+`Delta Brier <= +0.005`, `Delta ECE <= 0.005`, centered option-logit `<= 1e-2`),
+1/3/9-question `seq_copy` and sequential order-invariance (zero cross-post
+bleed) on the exact same R1 bundled models (`basal-omni-pico` and `pico-t`)
+against frozen R1 `llama.cpp b12110` references, plus 7 seeded negative proofs
+and automatic `DebugTap` layer fault localization on failure (card
+[CLASS-R2-01](r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md),
+[ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md);
+draft at
+[`agents/unpolar-inference/.agents/skills/verify-engine-classification/`](../agents/unpolar-inference/.agents/skills/verify-engine-classification/SKILL.md)); the
 sites repository has no `metrics-history` or `perf-report` (`P01a`), because it
 has no performance source and plugins are measured inside `unpolar`. No local skill
 is shared between repositories: each is application-specific to the repository

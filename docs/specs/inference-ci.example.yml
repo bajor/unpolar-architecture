@@ -157,6 +157,17 @@ jobs:
         run: |
           cargo xtask check-formal --suite tla --spec formal/tla/EngineSessionIsolation.tla
 
+  linux-classification-parity:
+    name: "Linux CLASS-01 same-model classification parity contract, 7 seeded proofs & committed evidence"
+    needs: [linux-check-and-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run CLASS-01 ci-synthetic harness, 7 seeded negative proofs, module_tree_sha256 drift & committed physical evidence audit
+        run: |
+          cargo xtask verify-classification --mode ci-synthetic
+
   linux-asan-ubsan:
     name: "Linux FORM-02 ASan (Rust+C) + UBSan (C++ harness) without global-tracking-alloc"
     needs: [linux-check-and-unit]
@@ -345,6 +356,7 @@ jobs:
       - linux-miri
       - linux-fuzz-corpus
       - linux-tla
+      - linux-classification-parity
       - linux-asan-ubsan
       - linux-tsan
       - verify-opt-trial-guard
@@ -373,6 +385,7 @@ jobs:
               "linux-miri",
               "linux-fuzz-corpus",
               "linux-tla",
+              "linux-classification-parity",
               "linux-asan-ubsan",
               "linux-tsan",
               "verify-opt-trial-guard",

@@ -25,7 +25,7 @@ R3) — using the highest-impact GDN and fusion techniques cataloged in
 - [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [docs/specs/qwen35-gguf-contract.yaml](../../specs/qwen35-gguf-contract.yaml)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `CLASS-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -65,7 +65,8 @@ R3) — using the highest-impact GDN and fusion techniques cataloged in
 
 ## Verification and acceptance
 
-- Every adopted GDN/fusion/attention optimization passes `OPT-01`, `PERF-13`,
+- Every adopted GDN/fusion/attention optimization passes `OPT-01`, `CLASS-01`
+  (`--mode linux-screening` -> `--mode full-models` in `R3-07b`), `PERF-13`,
   `MODEL-05` (`<= 0.01` drift), `TCB-01`, `MOD-01` (zero Apple-only leakage
   into `unpolar-ggml-runtime`), `BUILD-01`, `x86_64-unknown-linux-gnu`
   compile/test parity, and `FORM-02`.

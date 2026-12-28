@@ -29,6 +29,9 @@ Post-R1 delivery is split into seven clean releases
   `lm_head` + `GraphProvider` + `DebugTap`, `ENG-04c` layer-by-layer `DebugTap`
   parity verification, `ENG-05`, `ENG-05b` `unpolar` cutover, `ENG-06`), engine formal
   verification (`FV-01`..`FV-03`, correctness-first CI + split `ASan`/`UBSan`/`TSan`),
+  formal same-model classification parity (`CLASS-R2-01`, gate `CLASS-01` +
+  `verify-engine-classification` skill,
+  [ADR-0096](../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)),
   `PERF-R2-02`, autonomous hill-climbing guardrails (`OPT-GUARD-R2-01`,
   `RULESET-R2-01`, `OPT-GUARD-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
   cross-host physical device reachability preflight (`DEV-REACH-R2-01`,
@@ -373,7 +376,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Bombadil (R2 and R5, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R5-01 (the same check again at the start of R5 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065a`, BMB-R5-01 at the beginning of R5 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine & guardrails) | PERF-R2-02 (engine configuration matrix, `PERF-13`), OPT-GUARD-R2-01 (autonomous hill-climbing guardrails `OPT-GUARD-01`), RULESET-R2-01 (GitHub Branch Rulesets on `main`/`opt/**`, `tools/check_rulesets.py`, Linux cgroups v2 `MemoryMax=10G`, owner gate), and DEV-REACH-R2-01 (cross-host physical device reachability & Mac-vs-Linux `execution_host` preflight `DEV-REACH-01`) | `github.com/bajor/unpolar-inference` (`PERF-R2-02`, `OPT-GUARD-R2-01`) and `github.com/bajor/unpolar-architecture` (`RULESET-R2-01`, `DEV-REACH-R2-01`); gating `REL-R2-01` and `R3-00a` (`ADR-0076`, `ADR-0084`, `ADR-0085`, `ADR-0094`, `ADR-0095`) |
 | ENG (R2, own engine; R6 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R6: ENG-R6-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
-| FV (R2 engine; R5 product) | FV-01 to FV-03 (R2 engine); FV-04 (R5 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`) |
+| FV (R2 engine; R5 product) | FV-01 to FV-03 and CLASS-R2-01 (R2 engine); FV-04 (R5 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, `CLASS-R2-01`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), formal same-model classification parity (`CLASS-01` + `verify-engine-classification`, [ADR-0096](../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`, `ADR-0096`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
 | R3-CORE (R3, Apple-first engine opt core) | R3-00a (Linux supervisor `next-ticket-r3` & host provisioning, `[L]`), R3-00b (OSIE pre-triage & `N=4` parallel analysis completion, `[L]`), R3-01 (hard R3 catalog freeze & Apple profiling gate, `[M]`, owner approval), R3-02..R3-05 (CPU GEMM/ISA, 18-layer GDN/fusions, memory/zero-init/KV-GDN, P-core threadpool/prefix/prefetch screened on Linux, `[L]`), R3-07b (authoritative Apple Mac + iPad physical `PERF-13` + `078p` frontier promotion, bisect & 3-repo docs, `[M]`, owner gate), R3-08 (R3 Apple release sign-off, DSS showcase, `unpolar-performance` & R4 unlock, `[M]`, owner gate) | `github.com/bajor/unpolar-architecture` (R3-00a, R3-01), `github.com/bajor/open-source-inference-engines` (R3-00b), `github.com/bajor/unpolar-inference` (R3-02..R3-05, R3-07b), `github.com/bajor/unpolar` (R3-08) |
 | R3-BACKENDS (R3, Apple Metal opt) | R3-06 (macOS Apple Metal GDN fusions, command pipelining & shader cache on `floor-mac`, `[M]`) | `github.com/bajor/unpolar-inference` (R3-06) |
@@ -418,8 +421,10 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
         [PERF-R2-02] (owner gate) -> [FV-03]  [ENG-04c] (DebugTap parity)
                                         \       /
                                          v     v
-      [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/ENG-06] -> [ENG-05]
-      [PERF-R2-02] + [FV-03] ------------------------> [OPT-GUARD-R2-01]
+                                      [CLASS-R2-01] (CLASS-01 parity skill)
+                                         /     \
+      [DEAD/ARCH-SYNC/PERF-R2-02/FV-03/ENG-04c/CLASS-R2-01/ENG-06] -> [ENG-05]
+      [PERF-R2-02] + [FV-03] + [CLASS-R2-01] ---------> [OPT-GUARD-R2-01]
       [OPT-GUARD-R2-01] -----------------------------> [RULESET-R2-01] (owner)
       [PERF-R2-02] ----------------------------------> [DEV-REACH-R2-01]
                                                             |
@@ -651,6 +656,7 @@ verification (`FORM-02`), 3-model TLA+ state-machine checking via `/statechart`
 - [FV-01 Pin formal verification skills, `formal/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md) (R2)
 - [FV-02 Static Arena `verify_plan`, `unpolar-arena`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md) (R2)
 - [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md) (R2)
+- [CLASS-R2-01 Formal same-model engine classification parity gate (`CLASS-01`) and `verify-engine-classification` skill for R2 and R3](tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md) (R2)
 - [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md) (R5)
 
 ### OPT-R2. Post-cutover R2 optimization and final R2 run (R2 Free)

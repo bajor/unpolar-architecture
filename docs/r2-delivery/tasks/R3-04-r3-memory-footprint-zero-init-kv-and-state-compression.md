@@ -25,7 +25,7 @@ memory and precision techniques cataloged in
 - [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [docs/specs/hardware-tcb.example.yaml](../../specs/hardware-tcb.example.yaml)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `TCB-01`, `PERF-13`, `MODEL-05`, `FORM-01`, `FORM-02`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `CLASS-01`, `TCB-01`, `PERF-13`, `MODEL-05`, `FORM-01`, `FORM-02`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -71,7 +71,8 @@ memory and precision techniques cataloged in
 
 ## Verification and acceptance
 
-- Every adopted memory optimization passes `OPT-01`, `TCB-01`, `FORM-01`,
+- Every adopted memory optimization passes `OPT-01`, `CLASS-01` (`--mode
+  linux-screening` -> `--mode full-models` in `R3-07b`), `TCB-01`, `FORM-01`,
   `FORM-02`, `MODEL-05` (`<= 0.01` drift), `PERF-13`, `078p` real-load
   pressure on `floor-mobile`, and `x86_64-unknown-linux-gnu` arena/page-alignment
   portability tests (`Alignment::Page16K` and `Alignment::Page4K`).
