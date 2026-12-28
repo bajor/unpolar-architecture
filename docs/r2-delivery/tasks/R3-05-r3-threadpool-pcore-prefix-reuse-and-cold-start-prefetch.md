@@ -25,7 +25,7 @@ cataloged in `github.com/bajor/open-source-inference-engines`.
 - [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [Section 34.5 Leads](../../34-inference-optimization.md#345-leads)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `FORM-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `CLASS-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `FORM-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -68,6 +68,7 @@ cataloged in `github.com/bajor/open-source-inference-engines`.
 ## Verification and acceptance
 
 - Every adopted scheduling/prefix/warmup optimization passes `OPT-01`,
+  `CLASS-01` (`--mode linux-screening` -> `--mode full-models` in `R3-07b`),
   `PERF-13`, `MODEL-05` (`<= 0.01` drift), `TCB-01`, `FORM-01`, `FORM-02`, and
   `x86_64-unknown-linux-gnu` compile/test portability with verified `M5`
   non-regression.

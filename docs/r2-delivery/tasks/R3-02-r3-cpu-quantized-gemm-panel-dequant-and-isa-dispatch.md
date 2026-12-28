@@ -25,7 +25,7 @@ while keeping `x86_64-unknown-linux-gnu` clean (`MOD-01`, `BUILD-01`,
 - [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [Section 34](../../34-inference-optimization.md)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `LIC-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-13`, `MODEL-05`, `TCB-01`, `MOD-01`, `BUILD-01`, `LIC-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -69,7 +69,8 @@ while keeping `x86_64-unknown-linux-gnu` clean (`MOD-01`, `BUILD-01`,
 
 ## Verification and acceptance
 
-- Every adopted technique passes `OPT-01`, `PERF-13` (zero regressions across
+- Every adopted technique passes `OPT-01`, `CLASS-01` (`--mode linux-screening`
+  during screening, `--mode full-models` in `R3-07b`), `PERF-13` (zero regressions across
   all active Apple `(configuration × language)` rows plus `x86_64-unknown-linux-gnu`
   portability & `MODEL-05 <= 0.01` drift), `TCB-01`, `MOD-01`, `BUILD-01`, and
   `FORM-02`.

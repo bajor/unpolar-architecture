@@ -54,6 +54,7 @@ anti_tamper:
     - "perf/debug-tap-ref-*.jsonl"
     - "perf/opt-trial-guard.yaml"
     - "formal/hardware-tcb.yaml"
+    - "formal/engine-classification-parity.yaml"
     - "formal/kani/**"
     - "formal/tla/**"
     - "contract/**"
@@ -113,12 +114,14 @@ verification_tiers:
     gates: [FMT-01, LINT-01, PURE-01, MOD-01, BUILD-01, TINV-01, OPT-GUARD-01]
   tier2_functional_and_parity:
     warm_cache_target_seconds: 180
-    gates: [TEST-01, TOK-02, DEC-01, DEAD-01, MODEL-05]
+    gates: [TEST-01, TOK-02, DEC-01, DEAD-01, MODEL-05, CLASS-01]
     model05_bounds:
       max_abs_prob_diff: 0.01
       max_abs_centered_option_logit_diff: 0.01
       corpus_071b_max_flip_rate_pct: 0.5
       corpus_071b_max_delta_ece: 0.005
+    class01_contract: "formal/engine-classification-parity.yaml"
+    class01_command_linux_screening: "cargo xtask verify-classification --mode linux-screening"
     require_zero_rust_hot_path_alloc: true  # strict-alloc-audit
   tier3_formal_and_sanitizers:
     semaphore_slots: 2  # formal-lock prevents CBMC/TSan OOM on 32 GiB RAM
@@ -199,7 +202,7 @@ promotion_and_documentation:
       - "floor-mobile (iPad Air M3, iOS/iPadOS ARM64 CPU + iOS-only 078p < 115 MiB)"
       - "floor-mac (Mac16,12, macOS Metal + macos-cpu-ref)"
     runner_policy: "local-only physical devices (ADR-0092: zero self-hosted GH runners)"
-    required_gates: [PERF-13, TCB-01, MODEL-05, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, DEV-REACH-01]
+    required_gates: [PERF-13, TCB-01, MODEL-05, CLASS-01, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, DEV-REACH-01]
     ios_only_real_load_gate: "078p"  # applies to ios-decision (floor-mobile): < 115 MiB peak phys_footprint, 0 Jetsam kills
     auto_bisect_on_any_apple_regression: true
   stage2_r4_multi_os_authoritative_promotion:
@@ -212,7 +215,7 @@ promotion_and_documentation:
       - "floor-windows (no-dGPU Windows 11 x64 laptop)"
       - "floor-android (Android arm64 CPU 16 KiB pages, when admitted by R4-01)"
     runner_policy: "local-only physical devices (ADR-0092: zero self-hosted GH runners)"
-    required_gates: [PERF-13, TCB-01, MODEL-05, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, PLAT-01, DEV-REACH-01]
+    required_gates: [PERF-13, TCB-01, MODEL-05, CLASS-01, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, PLAT-01, DEV-REACH-01]
     auto_bisect_on_any_os_regression: true
   required_three_repo_documentation_on_merge:
     - repository: "github.com/bajor/unpolar-inference"

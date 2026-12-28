@@ -73,10 +73,15 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
      `tcb_headroom_mib >= 0`, `0 B` Rust hot-path allocations, and split
      `malloc_zones` / `phys_footprint` `native_alloc_stability` within
      calibrated jitter bounds);
-   - `FORM-01` (`EngineSessionIsolation.tla` on `ubuntu-latest` via `/statechart`)
-     and `FORM-02` (parametric small-`N` `Kani`, `Miri`, `trybuild`, split
+   - `FORM-01` (`EngineSessionIsolation.tla` on `ubuntu-latest` via `/statechart`),
+     `FORM-02` (parametric small-`N` `Kani`, `Miri`, `trybuild`, split
      `ASan+UBSan` / `TSan` / CPU-only Swift sanitizer CI matrix, and committed
-     `cargo-fuzz` + pinned Hugging Face `tokenizers` differential corpus);
+     `cargo-fuzz` + pinned Hugging Face `tokenizers` differential corpus), and
+     `CLASS-01` (`cargo xtask verify-classification --mode full-models` on
+     `floor-mac` and `floor-mobile` proving same-model EN+PL classification
+     parity and non-inferiority on `basal-omni-pico` and `pico-t` against
+     frozen R1 `b12110` references, with reports archived under
+     `docs/measurements/classification-parity/`);
    - `BUILD-01` (all active R2 profiles built and verified via `nm` /
      `otool -L`, zero Metal on iOS, zero `llama.cpp` symbols);
    - `TOK-02` (3-tier deterministic tokenizer compatibility, Single Vocab
@@ -123,7 +128,7 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
 
 - Every mandatory R2 exit gate (`REL-01`, `REL-02`, `CFG-01`, `MOD-01`,
   `PERF-09` with `engine-cutover` disabled, `PERF-13`, `TCB-01`, `FORM-01`,
-  `FORM-02`, `BUILD-01`, `TOK-02`, `OPT-GUARD-01` + `RULESET-R2-01` ruleset
+  `FORM-02`, `CLASS-01`, `BUILD-01`, `TOK-02`, `OPT-GUARD-01` + `RULESET-R2-01` ruleset
   audit, `DEV-REACH-01`, `DEAD-01`, `ARCH-SYNC-01`, and `078p` with `0` Jetsam
   kills) is verified green on the final R2 release commits with recorded
   evidence links.

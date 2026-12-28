@@ -34,13 +34,15 @@ permanently live and is never archived; after each architecture update,
    [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)):
    **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
    `R3-01`, and `R4-01`, shipping the Rust engine, pragmatic type-level design, Static
-   Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, autonomous
+   Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, formal same-model
+   classification parity (`CLASS-01`, `CLASS-R2-01`), autonomous
    performance hill-climbing guardrails (`OPT-GUARD-01`, `OPT-GUARD-R2-01`,
    `RULESET-R2-01`), and cross-host physical device reachability preflight
    (`DEV-REACH-01`, `DEV-REACH-R2-01`)
    ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
    [ADR-0094](docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
-   [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)),
+   [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+   [ADR-0096](docs/adr/0096-r2-r3-formal-engine-classification-parity-verification.md)),
    decoupled from `basal` as an architectural/tooling dependency from R2
    onward (`basal-omni-pico`/`pico-t` remain initial bundled defaults only,
    [ADR-0090](docs/adr/0090-decouple-from-basal-from-r2-onward.md)).
@@ -52,7 +54,7 @@ permanently live and is never archived; after each architecture update,
    systematic, measurement-driven optimization of
    `github.com/bajor/unpolar-inference` based on techniques cataloged in
    `github.com/bajor/open-source-inference-engines` (`R3-00a`..`R3-08`,
-   `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`) — developed and screened in
+   `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`) — developed and screened in
    parallel on `linux-opt-host` (`execution_host: linux-opt-host`, `R3-00a`,
    `R3-00b`, `R3-02`..`R3-05`), and authoritatively verified and shipped **only
    on Mac (`floor-mac` Metal/CPU) and iPad (`floor-mobile` `iPad Air M3` ARM64

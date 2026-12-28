@@ -4,7 +4,7 @@ id: "OPT-GUARD-R2-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PERF-R2-02", "FV-03"]
+depends_on: ["PERF-R2-02", "FV-03", "CLASS-R2-01"]
 owner_gate: false
 status: Deferred
 ---
@@ -49,7 +49,7 @@ degrading another platform or language (`en` vs `pl`).
        `.agents/skills/**`, `.cargo/**`, `rust-toolchain*`,
        `engine-build-config.yaml`, `engine-perf-matrix.yaml`, `perf/perf-matrix-baselines/**`,
        `perf/parity-ref-*`, `perf/debug-tap-ref-*`, `perf/opt-trial-guard.yaml`,
-       `formal/hardware-tcb.yaml`, `formal/kani/**`, `formal/tla/**`,
+       `formal/hardware-tcb.yaml`, `formal/engine-classification-parity.yaml`, `formal/kani/**`, `formal/tla/**`,
        `contract/**`, `bench/fixtures/**`, `clippy.toml`, `deny.toml`,
        `[workspace.lints]` in `Cargo.toml`, `.githooks/**`, `.github/**`,
        non-append-only edits to `perf/trials/**` or `docs/measurements/**`, or
@@ -60,10 +60,12 @@ degrading another platform or language (`en` vs `pl`).
        patch cap).
      - **Tier 2 (`~3 min` warm-`sccache` target):** full `cargo test --workspace`,
        `trybuild`, `strict-alloc-audit` (`0 B` Rust heap alloc in `eval_item`),
-       `TOK-02`, `DEC-01`, `DEAD-01` fast scan, and non-chaining `MODEL-05`
+       `TOK-02`, `DEC-01`, `DEAD-01` fast scan, non-chaining `MODEL-05`
        parity against frozen references (`<= 0.01` calibrated prob diff,
        `<= 1e-2` centered option-logit diff, `071b` EN+PL flip rate `<= 0.5%`,
-       `Delta ECE <= 0.005`).
+       `Delta ECE <= 0.005`), and blocking `CLASS-01` (`cargo xtask
+       verify-classification --mode linux-screening` on Linux screening hosts
+       or `--mode full-models` on Apple, [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)).
      - **Tier 3 (`tools/formal-lock`, max `2` slots on Linux, `MemoryMax=10G`
        cgroup + `>= 10 GiB` free-RAM admission check):** `FORM-01`
        (`EngineSessionIsolation.tla`) and `FORM-02` (`Kani`, `Miri`,
@@ -129,5 +131,5 @@ degrading another platform or language (`en` vs `pl`).
 
 ## Stop conditions
 
-Do not start before `PERF-R2-02` and `FV-03` are `Done`. Never allow
+Do not start before `PERF-R2-02`, `FV-03`, and `CLASS-R2-01` are `Done`. Never allow
 `opt/*` branches to auto-relax budgets, tolerances, TCB caps, or test counts.

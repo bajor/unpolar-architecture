@@ -25,7 +25,7 @@ any Metal dependency outside `crates/backend-ggml-metal` (`MOD-01`, `BUILD-01`).
 - [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [Section 30.4 macOS Metal profile](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
-- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `PERF-13`, `MODEL-05`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`, `PERF-13`, `MODEL-05`, `MOD-01`, `BUILD-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -63,7 +63,8 @@ any Metal dependency outside `crates/backend-ggml-metal` (`MOD-01`, `BUILD-01`).
 
 ## Verification and acceptance
 
-- Every adopted Metal optimization passes `OPT-01`, `DEV-REACH-01`, `PERF-13`
+- Every adopted Metal optimization passes `OPT-01`, `DEV-REACH-01`, `CLASS-01`
+  (`cargo xtask verify-classification --mode full-models --device floor-mac`), `PERF-13`
   on `floor-mac` (staying within `730 MiB` XPC cap and
   `wired_memory_delta_mib` bounds), `MODEL-05` vs `macos-cpu-ref`, `MOD-01`
   (zero Metal symbols leaking into `ios-decision` or non-Apple crates via
