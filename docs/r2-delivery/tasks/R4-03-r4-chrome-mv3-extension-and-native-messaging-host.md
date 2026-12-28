@@ -6,6 +6,8 @@ release: R4
 repository: github.com/bajor/unpolar
 depends_on: ["R4-01"]
 owner_gate: false
+execution_host: "any_with_bridge"
+required_devices: []
 status: Deferred
 ---
 # R4-03. Desktop Chrome and Firefox MV3 WebExtensions, Rust Native Messaging host (`unpolar-host`), and `PLAT-01` gate

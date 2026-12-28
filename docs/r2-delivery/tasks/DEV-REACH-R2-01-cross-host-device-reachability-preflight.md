@@ -65,6 +65,17 @@ produces incomplete evidence.
        to `<bridge_host>` AND execute the target's `local_probe` on
        `<bridge_host>`, returning `reachable_via_bridge:<bridge_host>` ONLY
        when both hops succeed;
+     - **Android deferral compatibility (`R4-01`):** honor
+       `optional_if_r4_01_deferred: true` on `floor-android` (reading `R4-01`'s
+       recorded deferral state in addition to `R4-01` removing `floor-android`
+       from `R4-05`/`R4-08` `required_devices`) so an owner-deferred Android
+       never blocks `R4-05`, `R4-08`, or desktop R4 closure;
+     - **`execution_host: "any_with_bridge"` mode:** accept any executing host
+       with `can_execute_agents: true` provided every device in
+       `required_devices` resolves to `reachable_local` or
+       `reachable_via_bridge:<host>`, while exact host IDs (`floor-mac`,
+       `linux-opt-host`, etc.) enforce strict host matching
+       (`wrong_execution_host` otherwise);
      - **Lock check:** inspect the target's exclusive lock (`tools/device-lock`
        or `tools/bench-lock`) and report `locked_busy` cleanly without stealing
        locks.
@@ -99,6 +110,12 @@ produces incomplete evidence.
        accurately and reject simulators/emulators (`emulator-5554`,
        `iOS Simulator`);
      - `locked_busy` exits non-zero with retryable status when a lock is held;
+     - Android deferral regression test: when `R4-01` records Android as
+       owner-deferred, `floor-android` (`optional_if_r4_01_deferred: true`) is
+       skipped cleanly rather than blocking `R4-05` or `R4-08`;
+     - `execution_host: "any_with_bridge"` allows any capable host when all
+       `required_devices` are reachable via local/bridge probes and fails
+       closed when any required bridge is offline;
      - privacy check confirms zero UDIDs, IP addresses, or credentials leak
        into JSON reports or git-tracked files.
 

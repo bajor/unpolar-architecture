@@ -375,6 +375,51 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                 )
         if (dr.get("ticket_preflight_policy") or {}).get("verify_execution_host_match") is not True:
             errors.append("docs/specs/device-reachability.example.yaml: ticket_preflight_policy.verify_execution_host_match must be true")
+        if (dr.get("ticket_preflight_policy") or {}).get("honor_r4_01_android_deferral_flag") is not True:
+            errors.append("docs/specs/device-reachability.example.yaml: ticket_preflight_policy.honor_r4_01_android_deferral_flag must be true")
+
+        # Machine-check every R3/R4 task card's execution_host and required_devices against DEV-REACH-01.
+        valid_devices = set(devices.keys())
+        valid_exec_hosts = set(exec_hosts)
+        r3_forbidden_devices = {"floor-windows", "floor-android"}
+        tasks_dir = root / "docs" / "r2-delivery" / "tasks"
+        if tasks_dir.is_dir():
+            for p in sorted(tasks_dir.glob("R[34]-*.md")):
+                raw = p.read_text(encoding="utf-8")
+                m_fm = re.match(r"^---\n(.*?)\n---\n", raw, flags=re.S)
+                if not m_fm:
+                    continue
+                fm_txt = m_fm.group(1)
+                m_id = re.search(r'^id:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
+                m_rel = re.search(r'^release:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
+                m_host = re.search(r'^execution_host:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
+                m_devs = re.search(r'^required_devices:\s*\[([^\]]*)\]', fm_txt, flags=re.M)
+                cid = m_id.group(1).strip() if m_id else p.name
+                rel = m_rel.group(1).strip() if m_rel else ""
+                ehost = m_host.group(1).strip() if m_host else ""
+                if rel == "R3":
+                    if ehost not in valid_exec_hosts:
+                        errors.append(
+                            f"docs/r2-delivery/tasks/{p.name} ({cid}): R3 card must declare execution_host in {sorted(valid_exec_hosts)}, got {ehost!r}"
+                        )
+                elif rel == "R4":
+                    if ehost not in (valid_exec_hosts | {"any_with_bridge"}):
+                        errors.append(
+                            f"docs/r2-delivery/tasks/{p.name} ({cid}): R4 card must declare execution_host in {sorted(valid_exec_hosts | {'any_with_bridge'})}, got {ehost!r}"
+                        )
+                if m_devs is None:
+                    errors.append(f"docs/r2-delivery/tasks/{p.name} ({cid}): missing required_devices list (DEV-REACH-01)")
+                else:
+                    raw_items = [x.strip().strip("\"'") for x in m_devs.group(1).split(",") if x.strip()]
+                    for dev in raw_items:
+                        if dev not in valid_devices:
+                            errors.append(
+                                f"docs/r2-delivery/tasks/{p.name} ({cid}): unknown required_devices entry `{dev}` (not in device-reachability.example.yaml)"
+                            )
+                        if rel == "R3" and dev in r3_forbidden_devices:
+                            errors.append(
+                                f"docs/r2-delivery/tasks/{p.name} ({cid}): R3 card must not require Windows/Android device `{dev}` (ADR-0095)"
+                            )
 
     errors.extend(_check_r2_anti_regression_specs(root=root, load_yaml=load_yaml))
     return errors

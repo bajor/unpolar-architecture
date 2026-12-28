@@ -13,28 +13,34 @@ remain planned behind the R1 release (`065`) and frozen baseline (`065a`).
 
 **[user requirement, 2026-12-06; amended 2026-12-11 by ADR-0071, 2026-12-21
 by ADR-0081, 2026-12-24 by ADR-0084, 2026-12-26 by ADR-0087, ADR-0088,
-and ADR-0089, and 2026-12-27 by ADR-0091]**
+and ADR-0089, 2026-12-27 by ADR-0091, ADR-0093, and ADR-0094, and 2026-12-28 by ADR-0095]**
 R1 is inference only and the [optimization program](34-inference-optimization.md)
 follows it; R2 ships the project's own Rust engine before the June 2027 talk;
-R3 focuses strictly on researching limits and building native versions for
+R3 dedicates an entire Apple-first release exclusively to systematic,
+measurement-driven optimization of the Rust inference engine
+(`unpolar-inference`) using techniques cataloged in
+`github.com/bajor/open-source-inference-engines` — developed and screened on
+`linux-opt-host` and authoritatively verified and shipped **only on Apple Mac
++ iPad** (zero Windows/Android variants in R3, producing DSS 2027 evidence;
+gated by `R3-01`,
+[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+[section 38](38-r4-engine-optimization.md), `OPT-01`, `OPT-GUARD-01`,
+`DEV-REACH-01`);
+R4 inherits R3's optimized engine to research limits, build native versions for
 desktop Google Chrome (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
 x86_64`) and Firefox on every platform where Firefox supports extensions
 (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`, and `Android arm64`
-companion app; alongside R1/R2 `iOS/iPadOS × Safari` and `macOS × Safari`;
+companion app; alongside R1–R3 `iOS/iPadOS × Safari` and `macOS × Safari`;
 `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and
-Flatpak/Snap Linux Chrome excluded, gated by `R3-01` with non-blocking Android
-deferral,
+Flatpak/Snap Linux Chrome excluded, gated by `R4-01` with non-blocking Android
+deferral), and execute the Windows/Linux Vulkan (`coopmat`) + Android `arm64`
+CPU optimization pass (`R4-05`,
 [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
 [section 37](37-cross-platform-and-browser-limits.md));
-R4 dedicates an entire release exclusively to systematic, measurement-driven
-optimization of the Rust inference engine (`unpolar-inference`) across all
-shipped R1–R3 platforms (including `Android arm64 CPU` when admitted by
-`R3-05`; `Hexagon`, `OpenCL`, and `WebGPU` excluded) using techniques cataloged
-in `github.com/bajor/open-source-inference-engines` (gated by `R4-01`,
-[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-[section 38](38-r4-engine-optimization.md), `OPT-01`);
 imported sites, Core ML ANE, and custom model import (BYOM) wait for R5; the
 project's open model tuning and full CUDA builds wait for R6; opt-in
 local-only user pair collection, user self-export, strictly local off-app AI
@@ -215,27 +221,32 @@ lowered (ADR-0023).
 
 **[user requirement, 2026-11-17; amended 2026-12-11 by ADR-0071, 2026-12-21
 by ADR-0081, 2026-12-24 by ADR-0083 and ADR-0084, 2026-12-26 by ADR-0087,
-ADR-0088, and ADR-0089, and 2026-12-27 by ADR-0091]**
+ADR-0088, ADR-0089, 2026-12-27 by ADR-0091/ADR-0093/ADR-0094, and 2026-12-28 by ADR-0095]**
 This is the authoritative delivery order. All core and R1–R7 releases are
 100% free and open source. R1 is inference only; R2 ships the project's own
 Rust engine before the June 2027 talk (unblocked from `BYOM-01`, `R3-01`, and
 `R4-01`);
-R3 focuses strictly on researching limits and building native versions for
+R3 dedicates an entire Apple-first release strictly to optimizing the project's
+Rust inference engine using techniques cataloged in
+`github.com/bajor/open-source-inference-engines` (developed/screened on
+`linux-opt-host`, authoritatively verified and shipped **only on Apple Mac +
+iPad**, zero Windows/Android variants in R3, `R3-00a`..`R3-08`, `OPT-01`,
+`OPT-GUARD-01`, `DEV-REACH-01`,
+[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+[section 38](38-r4-engine-optimization.md));
+R4 inherits R3's optimized engine to research limits, build native versions for
 desktop Google Chrome (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
 x86_64`) and Firefox on every platform where Firefox supports extensions
 (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`, and `Android arm64`
-companion app; alongside R1/R2 Apple+Safari; `Android × Chrome`, `iOS/iPadOS ×
-Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome excluded,
-[ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
-[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md));
-R4 dedicates an entire release strictly to optimizing the project's Rust
-inference engine across all shipped R1–R3 platforms (including `Android arm64
-CPU` when admitted by `R3-05`; `Hexagon`, `OpenCL`, and `WebGPU` excluded)
-using techniques cataloged in `github.com/bajor/open-source-inference-engines`
-(`R4-01`..`R4-08`, `OPT-01`,
-[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+companion app; alongside R1–R3 Apple+Safari; `Android × Chrome`, `iOS/iPadOS ×
+Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome excluded), and
+execute the Windows/Linux Vulkan (`coopmat`) + Android `arm64` CPU optimization
+pass (`R4-05`), closing in `R4-08`
+([ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-[section 38](38-r4-engine-optimization.md));
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md));
 R5 adds BYOM after `BYOM-01` and `R4-08`, Core ML ANE, and imported sites
 (deterministic inference is withdrawn by [ADR-0083](adr/0083-withdraw-deterministic-inference.md));
 R6 is full CUDA engine builds and the project's open model tuning and publication of

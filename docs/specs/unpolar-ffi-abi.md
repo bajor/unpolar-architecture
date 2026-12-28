@@ -307,7 +307,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
   `BasalFormat2` prompt rendering, `\u{200B}` neutralization on untrusted post
   bytes (`DEC-01`), and `OptionLogits::into_probs` calibration live
   authoritatively in `crates/unpolar-core` (not duplicated in Swift
-  `DecisionKit`, so R3's Rust `unpolar-host` reuses the exact same logic).
+  `DecisionKit`, so R4's Rust `unpolar-host` reuses the exact same logic).
   Tokenization splits strictly at trusted special-token boundaries
   (`<|im_start|>`, `<|im_end|>`, `<think>`, `</think>` — which never BPE-merge
   across boundaries in Hugging Face `tokenizers`), running NFC + `qwen2` BPE
@@ -340,7 +340,7 @@ default in R2; `gdn_slot_count = 3` only for
 `UnpolarEngineConfig.prefix_reuse_strategy = 1`, which `verify_profile_policy`
 rejects fail-closed unless the profile declares `allow_system_prefix_slot: true`
 — `false` on `ios-decision` and `macos-cpu-ref`, `true` on `macos-decision` and
-opt-in R3 desktop profiles), while the GQA layers use **1 unified KV
+opt-in R4 desktop profiles), while the GQA layers use **1 unified KV
 buffer** (`12.00 MiB` on `ios-decision` at `n_ctx = 1024`, `24.00 MiB` on
 `macos-decision` at `n_ctx = 2048`):
 

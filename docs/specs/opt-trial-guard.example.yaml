@@ -38,6 +38,9 @@ anti_tamper:
   pin_guard_workflow_to_trusted_main_in_ruleset: true
   forbid_force_push_on_opt_branches_in_ruleset: true
   forbid_branch_deletion_on_opt_branches_in_ruleset: true
+  restrict_promote_branches_to_owner_in_ruleset: true
+  forbid_force_push_and_deletion_on_promote_branches_in_ruleset: true
+  promotion_branch_regex: "^promote/r[34]-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
   forbidden_paths_on_opt_branches:
     - "xtask/**"
     - "tools/**"

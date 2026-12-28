@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar-inference
 depends_on: ["R4-01"]
 owner_gate: false
+execution_host: "any_with_bridge"
 required_devices: ["floor-android"]
 status: Deferred
 ---
@@ -23,8 +24,9 @@ Builds, qualifies, and locks per-configuration `PERF-13` baselines in
 without regressing any Apple, Windows, or Linux profile.
 
 **Non-blocking Android deferral rule:** if the owner explicitly deferred
-Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on` and
-`"R4-07"` from `R4-08`'s `depends_on` and records a dated deferral note on
+Android in `R4-01`, `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`,
+`"R4-07"` from `R4-08`'s `depends_on`, and `"floor-android"` from their
+`required_devices` and records a dated deferral note on
 `R4-06` and `R4-07` (keeping them `Deferred` outside R4 closure — never falsely
 marked `Done` — with `android-decision` `build-only` or deferred) so `R4-05`,
 `R4-08`, and desktop Chrome + Firefox ship without delay.

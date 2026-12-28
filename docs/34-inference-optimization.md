@@ -211,7 +211,7 @@ measures it.
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
    keeping their immutable prefix state between items is gated fail-closed by
    per-profile `allow_system_prefix_slot: bool` (default `false`; `true` on
-   `macos-decision` with `505 MiB` headroom and opt-in for R3 desktop profiles,
+   `macos-decision` with `505 MiB` headroom and opt-in for R4 desktop profiles,
    modeled in R2 as optional `PrefixReuseStrategy::SystemPrefix3Slot` where a
    single language-bound GDN `seq_sys` slot plus KV prefix `[0..37)` survive
    inter-item `reset_or_cancel()` while post slots `seq0`/`seq1` and KV

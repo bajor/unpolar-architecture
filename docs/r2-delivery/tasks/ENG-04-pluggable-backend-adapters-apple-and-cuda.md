@@ -55,7 +55,7 @@ hybrid forward graph and sliced `lm_head` sit in
    - **No whole-file `MADV_WILLNEED` on `ios-decision` & OS-scoped `mmap` seam:**
      isolate `mmap` / `madvise` behind a thin OS-scoped file-mapping module
      (`[design choice]`: `#[cfg(unix)]` in R2, keeping `unpolar-ggml-runtime`
-     ready for R3 Windows `CreateFileMappingW`/`MapViewOfFile` and
+     ready for R4 Windows `CreateFileMappingW`/`MapViewOfFile` and
      `Win32Handle`), forbid whole-file
      `MADV_WILLNEED` during `Warmup` on `ios-decision` (which faults the entire
      weight file into Jetsam-visible memory), and allow only `MADV_SEQUENTIAL`
@@ -95,7 +95,7 @@ hybrid forward graph and sliced `lm_head` sit in
    `#ifdef __APPLE__` so `crates/ggml-sys` continues to compile on Linux in the
    `ubuntu-latest` `FORM-02` `ASan`/`TSan` CI jobs of
    [`inference-ci.example.yml`](../../specs/inference-ci.example.yml) and stays
-   ready for R3 Windows) for Apple Silicon
+   ready for R4 Windows) for Apple Silicon
    QoS (`pthread_set_qos_class_self_np`) and `ggml-alloc.c` capacity retention
    (`n_nodes_cap`/`n_leafs_cap` preventing graph-capacity shrink reallocs),
    plus C++ `try/catch` and ObjC++ `.mm` `@try/@catch (NSException *)` shims

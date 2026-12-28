@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar-inference
 depends_on: ["R4-01"]
 owner_gate: false
+execution_host: "any_with_bridge"
 required_devices: ["floor-windows", "floor-linux"]
 status: Deferred
 ---

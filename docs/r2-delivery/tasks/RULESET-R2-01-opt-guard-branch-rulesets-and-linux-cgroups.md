@@ -49,14 +49,23 @@ or exhausting host RAM during parallel formal verification.
      - do NOT require PR status checks on direct pushes to `opt/<trial-id>` so
        agents can push the pre-Tier-4 prediction manifest before running
        Tier 4 benchmarks.
+   - **`promote/**` ruleset (owner-only promotion branches):**
+     - restrict branch creation and push on `promote/**` strictly to the
+       repository owner / maintainers (so autonomous agents cannot forge a
+       `promote/r3-*` or `promote/r4-*` branch name to obtain
+       `--allow-pol01-profile-scoping`);
+     - block **force-push** (`non_fast_forward`) AND **restrict branch
+       deletions** on `promote/**`.
 2. **Automated ruleset drift auditor (`tools/check_rulesets.py`):**
    - Implement a read-only `gh api` audit script verifying live GitHub
      rulesets on `github.com/bajor/unpolar-inference` against
      `perf/opt-trial-guard.yaml` (`require_ci_job_in_main_branch_ruleset`,
      `forbid_force_push_on_opt_branches_in_ruleset`,
-     `forbid_branch_deletion_on_opt_branches_in_ruleset`), failing closed with
-     an explicit diff if any required check or non-force-push/deletion rule is
-     missing or weakened.
+     `forbid_branch_deletion_on_opt_branches_in_ruleset`,
+     `restrict_promote_branches_to_owner_in_ruleset`, and
+     `forbid_force_push_and_deletion_on_promote_branches_in_ruleset`), failing
+     closed with an explicit diff if any required check, owner-only promotion
+     restriction, or non-force-push/deletion rule is missing or weakened.
    - Wire `tools/check_rulesets.py` into `REL-R2-01` release sign-off and
      `next-ticket-r3 --doctor` (`R3-00a`).
 3. **Linux user-session cgroups v2 delegation verification (`MemoryMax=10G`):**
@@ -71,8 +80,9 @@ or exhausting host RAM during parallel formal verification.
 ## Verification and acceptance
 
 - Live `tools/check_rulesets.py --repo bajor/unpolar-inference --json` passes
-  with `status: ok`, confirming both `main` (`verify-opt-trial-guard`,
-  `ci-gate`, `protected-paths`) and `opt/**` (block force-push + restrict
+  with `status: ok`, confirming `main` (`verify-opt-trial-guard`, `ci-gate`,
+  `protected-paths`), `opt/**` (block force-push + restrict deletions), and
+  `promote/**` (owner-only creation/push + block force-push + restrict
   deletions) rulesets are active.
 - Negative test: a seeded force-push attempt to a disposable `opt/ruleset-canary`
   branch and a seeded branch deletion attempt are both rejected by GitHub

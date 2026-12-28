@@ -6,6 +6,7 @@ release: R4
 repository: github.com/bajor/unpolar
 depends_on: ["R4-02", "R4-03"]
 owner_gate: false
+execution_host: "any_with_bridge"
 required_devices: ["floor-windows", "floor-linux", "floor-mac"]
 status: Deferred
 ---
