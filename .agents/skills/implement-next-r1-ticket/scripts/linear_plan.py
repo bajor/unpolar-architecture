@@ -17,8 +17,8 @@ BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
 R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
-R3_PROJECT = "R3 — Chrome & Firefox (desktop + Android) limits and builds"
-R4_PROJECT = "R4 — engine optimization (open-source catalog)"
+R3_PROJECT = "R3 — engine optimization (Apple-first, open-source catalog)"
+R4_PROJECT = "R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization"
 R5_PROJECT = "R5 — BYOM, ANE and imported sites"
 R6_PROJECT = "R6 — open model tuning and CUDA"
 R7_PROJECT = "R7 — local opt-in collection, AI attribution and fine-tuning"
@@ -54,12 +54,12 @@ R2_MILESTONES = {
     "R2-REL": "REL · R2 release sign-off",
 }
 R3_MILESTONES = {
-    "R3-PLAT": "R3-PLAT · Chrome & Firefox limits study, desktop/Android engine and closure",
-    "R3-EXT": "R3-EXT · Chrome & Firefox MV3 extensions, unpolar-host, Android app and E2E",
+    "R3-CORE": "R3-CORE · Optimization catalog gate, Linux CPU/GDN/memory/threading and Apple closure",
+    "R3-BACKENDS": "R3-BACKENDS · macOS Metal optimizations",
 }
 R4_MILESTONES = {
-    "R4-CORE": "R4-CORE · Optimization catalog gate, CPU/GDN/memory/threading and closure",
-    "R4-BACKENDS": "R4-BACKENDS · macOS Metal and Windows/Linux Vulkan optimizations",
+    "R4-PLAT": "R4-PLAT · Chrome & Firefox limits study, desktop/Android engine, Vulkan/Android opt and closure",
+    "R4-EXT": "R4-EXT · Chrome & Firefox MV3 extensions, unpolar-host, Android app and E2E",
 }
 R5_MILESTONES = {
     "BYOM": "BYOM · Custom model import",

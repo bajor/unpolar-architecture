@@ -2,7 +2,7 @@
 type: ADR
 status: Accepted
 amends: "0052, 0064, 0065, 0067, 0069, 0070, 0072, 0073, 0076, 0084, 0085"
-amended_by: "0094 (confirms local Linux optimization server runs local next-ticket-r4 supervisor and serialized bench-lock with zero self-hosted GitHub Actions runners; Apple physical devices remain local-only merge authority for main)"
+amended_by: "0094 (confirms local Linux optimization server runs local next-ticket-r4 supervisor and serialized bench-lock with zero self-hosted GitHub Actions runners; Apple physical devices remain local-only merge authority for main), 0095 (renames supervisor to next-ticket-r3 in R3 and adds DEV-REACH-01 cross-host physical reachability preflight across local and SSH/Rex-bridged devices with zero self-hosted runners)"
 ---
 # ADR-0092: Local-only physical device testing and release signing (withdraw self-hosted GitHub Actions runners)
 

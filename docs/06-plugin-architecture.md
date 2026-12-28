@@ -76,7 +76,7 @@ decoupled from the inference engine, `platform/web-extension` separates logical
   fixed `browser_specific_settings.gecko.id` + `browser.runtime.connectNative`
   to the same `unpolar-host` (`allowed_extensions`, with explicit ungranted
   `host_permissions` handling);
-- Firefox for Android (R3, `R3-07`): MV3 `"background": { "scripts": [...] }`
+- Firefox for Android (R4, `R4-07`): MV3 `"background": { "scripts": [...] }`
   (`gecko_android`) issuing background-only `fetch()` calls (never from content
   scripts; zero WebSocket assumption) to the paired local Android companion app
   on `127.0.0.1:<port>` with mutual HMAC authentication before transmitting any

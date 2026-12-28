@@ -1,7 +1,7 @@
 # Machine-readable autonomous optimization hill-climbing guardrail (OPT-GUARD-01, R2+)
-# and R4 Linux multi-track optimization host contract (ADR-0094).
+# and R3/R4 Linux multi-track optimization host contract (ADR-0094, ADR-0095).
 # Copy and pin into github.com/bajor/unpolar-inference as `perf/opt-trial-guard.yaml`
-# under POL-01 protection in R2 card OPT-GUARD-R2-01.
+# under POL-01 protection in R2 card OPT-GUARD-R2-01 (rulesets operationalized in RULESET-R2-01).
 schema_version: 1
 gate: OPT-GUARD-01
 activation_release: R2
@@ -10,7 +10,7 @@ trial_runner_command: "cargo xtask opt-trial"
 skill_path: ".agents/skills/opt-hillclimb/SKILL.md"
 frontier_branch: "opt/linux-frontier"
 rejected_archive_branch: "opt/rejected-trials"
-promotion_branch_pattern: "promote/r4-<YYYY-MM-DD>"  # outside opt/* so R4-07b POL-01 profile-scoping flags work cleanly
+promotion_branch_pattern: "promote/r<3|4>-<YYYY-MM-DD>"  # outside opt/* so R3-07b / R4-05 POL-01 profile-scoping flags work cleanly
 authoritative_branch: "main"
 
 # Anti-tamper policy enforced strictly on `opt/*` branches (never interfering with
@@ -27,7 +27,8 @@ anti_tamper:
   branch_prefixes:
     - "opt/"
   promotion_branch_prefixes:
-    - "promote/r4-"  # runs trusted-base anti-tamper vs main with POL-01 allowlist strictly for engine-build-config.yaml
+    - "promote/r3-"  # R3-07b Apple Mac+iPad promotion with POL-01 allowlist strictly for engine-build-config.yaml
+    - "promote/r4-"  # R4-05 multi-OS Vulkan/Android promotion with POL-01 allowlist strictly for engine-build-config.yaml
   integration_and_archive_branches:
     - "opt/linux-frontier"
     - "opt/rejected-trials"
@@ -132,17 +133,17 @@ verification_tiers:
       - "crates/backend-ggml-*/**"
   tier4_serialized_benchmark:
     concurrency: 1  # exclusive bench-lock
-    gates: [PERF-13, TCB-01]
-    r4_additional_gates: [OPT-01]  # activated strictly when UNPOLAR_RELEASE >= R4
+    gates: [PERF-13, TCB-01, DEV-REACH-01]
+    r3_additional_gates: [OPT-01]  # activated strictly when UNPOLAR_RELEASE >= R3 (swapped from R4 by ADR-0095)
     pareto_acceptance_rule:
       require_targeted_improvement_beyond_noise_band: true
       allow_any_required_row_regression: false
       allow_language_regression: false  # en and pl both non-regressing
       allow_cumulative_anchor_breach: false
       archive_rejected_record_always: true
-      rejected_record_archive_path: "docs/measurements/rejected/"  # committed append-only on opt/rejected-trials (R2/R4) or opt/linux-frontier (R4) before worktree cleanup
+      rejected_record_archive_path: "docs/measurements/rejected/"  # committed append-only on opt/rejected-trials (R2/R3/R4) or opt/linux-frontier (R3/R4) before worktree cleanup
 
-# Dedicated Linux optimization server sizing (ADR-0094, R4-00a).
+# Dedicated Linux optimization server sizing (ADR-0094, ADR-0095, R3-00a).
 # Distinct from no-dGPU `floor-linux` laptop (section 37): screening only, never sole merge authority.
 linux_opt_host:
   host_id: "linux-opt-host"
@@ -159,11 +160,11 @@ linux_opt_host:
     shared_cargo_home: true
     per_worktree_target_dir: true
   phase_concurrency:
-    osie_analysis_r4_00b:
+    osie_analysis_r3_00b:
       max_parallel_tracks: 4
       git_merge_lock_slots: 1
       estimated_ram_per_track_gib: 1.5
-    opt_implementation_r4:
+    opt_implementation_r3_r4:
       default_parallel_tracks: 3
       ram_guarded_fallback_tracks: 2
       fallback_trigger_avail_ram_gib_lt: 8.0
@@ -179,25 +180,36 @@ linux_opt_host:
       cpu_bench_affinity_discovery: "physical_cores_from_sysfs_thread_siblings_list_and_single_ccx_option"
       thermal_canary_band_pct: 5.0
 
-# Two-stage promotion and mandatory 3-repo documentation closure (ADR-0094).
+# Two-stage promotion and mandatory 3-repo documentation closure (ADR-0094, ADR-0095).
 promotion_and_documentation:
   stage1_linux_frontier_auto_merge:
     target_branch: "opt/linux-frontier"
+    execution_host: "linux-opt-host"  # verified via DEV-REACH-01 (Mac-only Metal/iPad tickets never run here)
     require_rebase_and_reverify_on_move: true
     sync_linear_and_push: true
-    metal_r4_06_path: "opt/metal-* branches run locally on floor-mac under tools/device-lock and join promotion directly in R4-07b"
-  stage2_multi_os_authoritative_promotion:
-    promotion_branch: "promote/r4-<YYYY-MM-DD>"  # outside opt/* so POL-01 owner-approved engine-build-config.yaml scoping flags work
+    metal_r3_06_path: "opt/metal-* branches run locally on floor-mac under DEV-REACH-01 + tools/device-lock and join promotion directly in R3-07b"
+  stage2_r3_apple_authoritative_promotion:
+    promotion_branch: "promote/r3-<YYYY-MM-DD>"  # outside opt/* so POL-01 owner-approved engine-build-config.yaml scoping flags work
+    target_branch: "main"
+    execution_host: "floor-mac"  # verified via DEV-REACH-01 (Mac + iPad only in R3; zero Windows/Android variants tested in R3)
+    execution_hosts:
+      - "floor-mobile (iPad Air M3, iOS/iPadOS ARM64 CPU + iOS-only 078p < 115 MiB)"
+      - "floor-mac (Mac16,12, macOS Metal + macos-cpu-ref)"
+    runner_policy: "local-only physical devices (ADR-0092: zero self-hosted GH runners)"
+    required_gates: [PERF-13, TCB-01, MODEL-05, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, DEV-REACH-01]
+    ios_only_real_load_gate: "078p"  # applies to ios-decision (floor-mobile): < 115 MiB peak phys_footprint, 0 Jetsam kills
+    auto_bisect_on_any_apple_regression: true
+  stage2_r4_multi_os_authoritative_promotion:
+    promotion_branch: "promote/r4-<YYYY-MM-DD>"  # R4-05 Vulkan/Android optimization pass
     target_branch: "main"
     execution_hosts:
       - "floor-mobile (iPad Air M3, iOS/iPadOS ARM64 CPU + iOS-only 078p < 115 MiB)"
       - "floor-mac (Mac16,12, macOS Metal + macos-cpu-ref)"
       - "floor-linux (no-dGPU Linux x86_64 laptop, distinct from RTX 2060 screening server)"
       - "floor-windows (no-dGPU Windows 11 x64 laptop)"
-      - "floor-android (Android arm64 CPU 16 KiB pages, when admitted by R3-05)"
+      - "floor-android (Android arm64 CPU 16 KiB pages, when admitted by R4-01)"
     runner_policy: "local-only physical devices (ADR-0092: zero self-hosted GH runners)"
-    required_gates: [PERF-13, TCB-01, MODEL-05, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01]
-    ios_only_real_load_gate: "078p"  # applies to ios-decision (floor-mobile): < 115 MiB peak phys_footprint, 0 Jetsam kills
+    required_gates: [PERF-13, TCB-01, MODEL-05, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, PLAT-01, DEV-REACH-01]
     auto_bisect_on_any_os_regression: true
   required_three_repo_documentation_on_merge:
     - repository: "github.com/bajor/unpolar-inference"

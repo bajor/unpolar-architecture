@@ -27,7 +27,7 @@ retention suite come in L1-02, on the same functions.
 1. In the framework's measurement module, the answering adapter: serve one
    tuple, the GGUF with its calibration file, through `unpolar-inference`'s
    pinned `decisions` CLI (`macos-decision` on macOS for release `measure` per
-   `RUN-01`; `R3-02` `linux-decision` / `ENG-R6-01` `linux-cuda` CLI on Linux
+   `RUN-01`; `R4-02` `linux-decision` / `ENG-R6-01` `linux-cuda` CLI on Linux
    pods/CI; zero `basal-serve` dependency per
    [ADR-0090](../../adr/0090-decouple-from-basal-from-r2-onward.md)), ask it
    every test decision and keep each item's hide probability, which is what a

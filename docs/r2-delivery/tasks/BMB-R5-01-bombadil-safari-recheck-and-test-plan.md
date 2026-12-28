@@ -23,7 +23,7 @@ imported site documents (`080`–`082a`).
 
 - [BMB-R2-01](BMB-R2-01-bombadil-safari-check-and-test-plan.md) and its
   recorded result
-- [R4-08](R4-08-r4-engine-optimization-release-signoff-and-r5-unlock.md) (R4 release
+- [R4-08](R4-08-r4-release-signoff-multi-platform-closure-and-r5-unlock.md) (R4 release
   closure unlocking R5)
 - [R2 delivery README](../README.md) (R5 section and track J)
 - [080](../../r1-delivery/tasks/080-site-document-contract.md) and

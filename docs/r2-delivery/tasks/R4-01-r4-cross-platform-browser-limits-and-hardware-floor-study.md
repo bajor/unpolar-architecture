@@ -1,65 +1,71 @@
 ---
 type: Issue
-id: "R3-01"
-trail: R3-PLAT
-release: R3
+id: "R4-01"
+trail: R4-PLAT
+release: R4
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["REL-R2-01"]
+depends_on: ["R3-08"]
 owner_gate: true
 status: Deferred
 ---
-# R3-01. Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R3 build matrix gate
+# R4-01. Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R4 build matrix gate
 
-**[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md); HARD R3 PRE-IMPLEMENTATION DESIGN & LIMITS GATE; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
-No R3 implementation card (`R3-02`..`R3-07`) may start until this research and
-design gate is completed with empirical measurements and explicitly approved by
-the product owner. Scope covers **desktop Google Chrome (`Windows 11 x64`,
-`macOS Apple Silicon`, `Linux x86_64`)** and **Firefox across every platform
-where Firefox supports extensions (`Windows 11 x64`, `macOS Apple Silicon`,
-`Linux x86_64`, and `Android arm64`)** alongside R1/R2 Apple+Safari. `Android ×
+**[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md) and swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); HARD R4 PRE-IMPLEMENTATION DESIGN & LIMITS GATE; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
+No R4 implementation card (`R4-02`..`R4-08`) may start until this research and
+design gate is completed with empirical measurements (starting from R3's
+already-optimized `unpolar-inference` engine) and explicitly approved by the
+product owner. Scope covers **desktop Google Chrome (`Windows 11 x64`, `macOS
+Apple Silicon`, `Linux x86_64`)** and **Firefox across every platform where
+Firefox supports extensions (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
+x86_64`, and `Android arm64`)** alongside R1–R3 Apple+Safari. `Android ×
 Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10` (EOL), other browsers,
 and Flatpak/Snap Linux Chrome remain explicitly excluded.
 
 **Non-blocking Android deferral rule [user requirement, 2026-12-27 UTC]:** if
-`R3-01` finds that Android cannot meet feasibility, hardware-floor, loopback
+`R4-01` finds that Android cannot meet feasibility, hardware-floor, loopback
 `fetch`, store, or latency constraints and the owner explicitly defers Android
-in `R3-01`, **that deferral MUST NOT block `R3-05` or desktop Chrome + Firefox
-delivery**: `R3-01` removes `"R3-07"` from `R3-05`'s `depends_on` list and
-records a dated deferral note on `R3-06`/`R3-07` (keeping them `Deferred`
-outside R3 closure — never falsely marked `Done` — so `next_ticket.py` stays
-truthful).
+in `R4-01`, **that deferral MUST NOT block `R4-05`, `R4-08`, or desktop Chrome
++ Firefox delivery**: `R4-01` removes `"R4-06"` from `R4-05`'s `depends_on`
+list and `"R4-07"` from `R4-08`'s `depends_on` list and records a dated
+deferral note on `R4-06`/`R4-07` (keeping them `Deferred` outside R4 closure —
+never falsely marked `Done` — so `next_ticket.py` stays truthful).
 
 ## Read first
 
-- [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)
-  and [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)
-- [Section 37: Cross-Platform Chrome and Firefox Limits and Native Builds (R3)](../../37-cross-platform-and-browser-limits.md)
+- [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
+  [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+  and [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)
+- [Section 37: Cross-Platform Chrome and Firefox Limits and Native Builds (R4)](../../37-cross-platform-and-browser-limits.md)
 - [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
   [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md),
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md), and
   [ADR-0057](../../adr/0057-five-seconds-per-post.md)
 - [Section 32: Model delivery constraints](../../32-secure-training-model-delivery.md)
-- [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml) and
-  [engine-perf-matrix.example.yaml](../../specs/engine-perf-matrix.example.yaml)
-- [Gate catalog (`PLAT-01`, `SEC-01`, `PERF-13`, `BUILD-01`, `REL-01`)](../../20-enforcement.md#203-gate-catalog)
+- [`device-reachability.example.yaml`](../../specs/device-reachability.example.yaml),
+  [`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml), and
+  [`engine-perf-matrix.example.yaml`](../../specs/engine-perf-matrix.example.yaml)
+- [Gate catalog (`PLAT-01`, `DEV-REACH-01`, `SEC-01`, `PERF-13`, `BUILD-01`, `REL-01`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. **Owned floor device pool selection (`ADR-0050`, `ADR-0076`):**
-   - Identify and register owned floor hardware in `device_pool` for R3
-     (alongside existing `floor-mac`), explicitly covering worst-case common
-     hardware:
+1. **Owned floor device pool selection & `DEV-REACH-01` multi-OS reachability map (`ADR-0050`, `ADR-0076`, `ADR-0095`):**
+   - Identify and register owned floor hardware in `device_pool` and
+     `device-reachability.example.yaml` for R4 (alongside existing `floor-mac`
+     and `floor-mobile`), explicitly covering worst-case common hardware:
      - `floor-windows` (Windows 11 x64 floor laptop **without a dedicated GPU**
        — CPU-only / integrated GPU; recording RAM, CPU ISA AVX2/AVX-512, iGPU
        Vulkan support, plus optional dGPU comparison row);
      - `floor-linux` (Linux x86_64 floor laptop **without a dedicated GPU** or
-       dual-boot partition; recording distro, kernel, native `.deb`/`.rpm`
-       Chrome package, Firefox native/Snap/Flatpak packages, CPU ISA, and Mesa
-       Vulkan iGPU support); and
+       dual-boot partition, distinct from `linux-opt-host` Ryzen 5 2600X + RTX
+       2060; recording distro, kernel, native `.deb`/`.rpm` Chrome package,
+       Firefox native/Snap/Flatpak packages, CPU ISA, and Mesa Vulkan iGPU
+       support); and
      - **`floor-android` (owner-owned physical Android `arm64` phone)** —
        recording SoC/CPU ISA (`armv8.2-a+dotprod`), RAM, Android version,
        kernel page size (`4 KB` vs `16 KB`), and installed **release** Firefox
        for Android build.
+   - Verify live `DEV-REACH-01` probes across every active `(executing_host ->
+     target_device)` combination used by `R4-02`..`R4-08`.
 2. **Desktop Chrome & Desktop Firefox MV3, Native Messaging, Snap/Flatpak, and AMO limits (`REQ-CROSS-PLATFORM-LIMITS`, `REQ-MULTI-BROWSER-EXTENSION`):**
    - **Chrome MV3:** measure and document Chrome Native Messaging lifecycle
      (open `chrome.runtime.connectNative()` port keepalive since Chrome 105,
@@ -69,7 +75,7 @@ truthful).
      `<= 1,000,000`-byte host-to-extension framing (`PLAT-01`), and Chrome Web
      Store policy requirements for `nativeMessaging` and exact host permissions
      (`x.com`, `instagram.com`; zero `<all_urls>` or `optional_host_permissions`
-     in R3).
+     in R4).
    - **Desktop Firefox MV3:** verify `background.scripts` (event page)
      lifecycle, fixed `browser_specific_settings.gecko.id`, host manifest
      `allowed_extensions` allowlisting, OS registration paths
@@ -143,19 +149,19 @@ truthful).
        minimum `gecko_android` version.
 4. **Desktop OS performance baseline, signing, packaging, and hardware-floor decisions (`REQ-PLATFORM-FLOOR`):**
    - **No-dGPU worst-case latency measurement (`[assumption]` -> `[measured]`):**
-     measure `backend-ggml-cpu` (AVX2/AVX-512) and `backend-ggml-vulkan`
-     (iGPU and optional dGPU) latency, memory, cold-load overhead (including
-     Windows Defender scan cost), and end-to-end **Chrome & Firefox MV3
-     extension + Native Messaging IPC** overhead on `floor-windows` (Windows 11
-     x64; EOL Windows 10 excluded) and `floor-linux` no-dGPU laptops at the
-     EN+PL `1,200`-char worst-case workload (`ADR-0057`). Produce an explicit
-     **R3 optimization plan** for `R3-02`/`R3-06` and `R3-03`/`R3-07` whenever
-     measured p95 approaches or exceeds `5 s`. Dedicated CUDA remains in R6
-     (`ENG-R6-01`).
+     measure R3-optimized `backend-ggml-cpu` (AVX2/AVX-512) and
+     `backend-ggml-vulkan` (iGPU and optional dGPU) latency, memory, cold-load
+     overhead (including Windows Defender scan cost), and end-to-end **Chrome &
+     Firefox MV3 extension + Native Messaging IPC** overhead on `floor-windows`
+     (Windows 11 x64; EOL Windows 10 excluded) and `floor-linux` no-dGPU
+     laptops at the EN+PL `1,200`-char worst-case workload (`ADR-0057`). Lock
+     the R4 Vulkan/Android optimization candidate queue for `R4-05` from
+     `R3-01`'s deferred Vulkan/Android OSIE entries. Dedicated CUDA remains in
+     R6 (`ENG-R6-01`).
    - **Windows Authenticode digital signing & SmartScreen plan:** lock the
      Authenticode pipeline (`signtool verify /pa`) for the Windows 11 installer
      (registering both Chrome and Mozilla Native Messaging keys) and
-     `unpolar-host.exe` (`R3-04`, `R3-05`), observing SmartScreen reputation on
+     `unpolar-host.exe` (`R4-04`, `R4-08`), observing SmartScreen reputation on
      `floor-windows`.
    - **Linux packaging & manifest paths:** lock `.deb` and `.rpm` packages
      installing Chrome's `/etc/opt/chrome/native-messaging-hosts/` (Flatpak/Snap
@@ -168,33 +174,34 @@ truthful).
    - Record all measured limits and pinned market-share snapshots under
      `docs/measurements/` (never inventing numbers), record explicit
      owner-approved exclusions or deferrals for any OS lacking owned floor
-     hardware or failing feasibility — **explicitly removing `"R3-07"` from
-     `R3-05`'s `depends_on` and recording dated deferral notes on
-     `R3-06`/`R3-07` if Android is owner-deferred so `R3-05` and desktop Chrome
-     + Firefox are never blocked and no card is falsely marked `Done`** — and
-     update [section 37](../../37-cross-platform-and-browser-limits.md),
+     hardware or failing feasibility — **explicitly removing `"R4-06"` from
+     `R4-05`'s `depends_on` and `"R4-07"` from `R4-08`'s `depends_on` and
+     recording dated deferral notes on `R4-06`/`R4-07` if Android is
+     owner-deferred so `R4-05`, `R4-08`, and desktop Chrome + Firefox are never
+     blocked and no card is falsely marked `Done`** — and update
+     [section 37](../../37-cross-platform-and-browser-limits.md),
      `docs/32-secure-training-model-delivery.md` (`bundled-default` profile
      list), `docs/specs/secure-delivery.schema.json` (profile & `min_os_versions`
      enums), `docs/specs/perf-matrix-record.schema.json` (profile/backend
      enums), `docs/specs/engine-build-config.example.yaml`, and
-     `docs/specs/engine-perf-matrix.example.yaml` with the owner-approved R3
+     `docs/specs/engine-perf-matrix.example.yaml` with the owner-approved R4
      profiles (`windows-decision`, `linux-decision`, `android-decision`) and
      device-pool entries.
 
 ## Verification and acceptance
 
-- Every R3 target (`Windows`, `Linux`, `macOS` × Chrome/Firefox, plus
+- Every R4 target (`Windows`, `Linux`, `macOS` × Chrome/Firefox, plus
   `Android arm64 × Firefox`) has empirical measurement records under
   `docs/measurements/` or an explicit evidence-backed owner deferral.
 - Desktop and Android hardware floors, refusal behavior, backend choices,
   Snap/Flatpak Firefox decision, AMO `data_collection_permissions` decision,
-  Android loopback security & model delivery design, and macOS Developer ID
-  helper design are owner-approved.
+  Android loopback security & model delivery design, macOS Developer ID helper
+  design, and `R4-05` Vulkan/Android candidate list are owner-approved.
 - `verify_architecture.py all` and `verify_performance_sync.py all` pass.
 
 ## Stop conditions
 
-Do not start before R2 release closure (`REL-R2-01`) is `Done`. Do not start
-`R3-02`..`R3-07` without explicit owner sign-off on `R3-01`. Zero `Android ×
+Do not start before R3 release closure (`R3-08`) is `Done`. Do not start
+`R4-02`..`R4-08` without explicit owner sign-off on `R4-01`. Zero `Android ×
 Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, BYOM, imported sites,
-training, collection, or paid-feature scope may enter R3.
+training, collection, or paid-feature scope may enter R4.

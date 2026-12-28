@@ -179,12 +179,18 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
             self.assertEqual(issues[oid]["project"], "R2 — own Rust engine (DSS 2027)")
         self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("OPT-GUARD-R2-01", issues["REL-R2-01"]["blocked_by"])
+        self.assertIn("RULESET-R2-01", issues["REL-R2-01"]["blocked_by"])
+        self.assertIn("DEV-REACH-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
-        self.assertIn("OPT-GUARD-R2-01", issues)
-        self.assertEqual(issues["OPT-GUARD-R2-01"]["project"], "R2 — own Rust engine (DSS 2027)")
-        for r4id in ("R4-00a", "R4-00b", "R4-01", "R4-07b", "R4-08"):
+        for r2id in ("OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
+            self.assertIn(r2id, issues)
+            self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine (DSS 2027)")
+        for r3id in ("R3-00a", "R3-00b", "R3-01", "R3-06", "R3-07b", "R3-08"):
+            self.assertIn(r3id, issues, f"Missing {r3id} in linear_plan.py output")
+            self.assertEqual(issues[r3id]["project"], "R3 — engine optimization (Apple-first, open-source catalog)")
+        for r4id in ("R4-01", "R4-02", "R4-03", "R4-04", "R4-05", "R4-06", "R4-07", "R4-08"):
             self.assertIn(r4id, issues, f"Missing {r4id} in linear_plan.py output")
-            self.assertEqual(issues[r4id]["project"], "R4 — engine optimization (open-source catalog)")
+            self.assertEqual(issues[r4id]["project"], "R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization")
 
 
 class R2ModularityAndAntiRegressionTests(unittest.TestCase):
@@ -219,6 +225,18 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("contract/hardware-tcb.yaml" in e for e in errs), errs)
             self.assertTrue(any("sync_commit" in e for e in errs), errs)
+
+    def test_seeded_device_reachability_incomplete_matrix_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            dr = root / "docs/specs/device-reachability.example.yaml"
+            txt = dr.read_text(encoding="utf-8")
+            mutated = txt.replace("forbid_simulator_or_emulator_substitution: true", "forbid_simulator_or_emulator_substitution: false")
+            self.assertNotEqual(mutated, txt)
+            dr.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("forbid_simulator_or_emulator_substitution" in e for e in errs), errs)
 
     def test_seeded_ci_regressions_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:

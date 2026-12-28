@@ -1,27 +1,31 @@
 ---
 type: Issue
-id: "R4-04"
-trail: R4-CORE
-release: R4
+id: "R3-04"
+trail: R3-CORE
+release: R3
 repository: github.com/bajor/unpolar-inference
-depends_on: ["R4-01"]
+depends_on: ["R3-01"]
+owner_gate: false
+execution_host: "linux-opt-host"
+required_devices: ["linux-opt-host"]
 status: Deferred
 ---
-# R4-04. Memory footprint, zero-init elimination, tight logit bounds, and drift-bounded KV/GDN state compression
+# R3-04. Memory footprint, zero-init elimination, tight logit bounds, and drift-bounded KV/GDN state compression (iOS `078p` primary + portable `Page16K`/`Page4K` arena)
 
-**[user requirement, 2026-12-27 UTC; Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Reduce peak memory (`M2`, expanding iOS `cap_headroom_mib` under `124 MiB` /
-`< 115 MiB` real-load gate `078p` and lowering `Android` `arm64` and desktop
-RSS) and reinvest freed
-headroom into faster micro-batching (`n_ubatch`) using the memory and
-precision techniques cataloged in `github.com/bajor/open-source-inference-engines`.
+`< 115 MiB` real-load gate `078p` while keeping `Alignment::Page16K` and
+`Alignment::Page4K` parameterized for future R4 Android/Windows/Linux targets)
+and reinvest freed headroom into faster micro-batching (`n_ubatch`) using the
+memory and precision techniques cataloged in
+`github.com/bajor/open-source-inference-engines`.
 
 ## Read first
 
-- [Task R4-01](R4-01-r4-engine-optimization-catalog-and-profiling-gate.md)
+- [Task R3-01](R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
 - [Section 38](../../38-r4-engine-optimization.md)
 - [docs/specs/hardware-tcb.example.yaml](../../specs/hardware-tcb.example.yaml)
-- [Gate catalog (`OPT-01`, `TCB-01`, `PERF-13`, `MODEL-05`, `FORM-02`)](../../20-enforcement.md#203-gate-catalog)
+- [Gate catalog (`OPT-01`, `OPT-GUARD-01`, `TCB-01`, `PERF-13`, `MODEL-05`, `FORM-01`, `FORM-02`)](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -50,16 +54,17 @@ precision techniques cataloged in `github.com/bajor/open-source-inference-engine
 4. **Single-question `n_seq_max = 1` fast path / partial state snapshots:**
    - Benchmark avoiding the second GDN sequence slot (`~19.27 MiB`) when a
      domain filter has exactly 1 active question (`llama.cpp T44`, `MLC LLM
-     T30`, `LiteRT-LM T11`), verifying Static Arena plan selection and
-     `TCB-01` compliance.
-5. **Parallel trial execution (`next-ticket-r4` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
-   - Execute each `OPT-R4-<nnn>` candidate in an isolated `git worktree` via
+     T30`, `LiteRT-LM T11`), verifying Static Arena plan selection, `TCB-01`
+     compliance, and preserved `Alignment::Page16K` / `Alignment::Page4K`
+     parameterization (zero hardcoded `4096`/`16384` constants).
+5. **Parallel trial execution (`next-ticket-r3` / `OPT-GUARD-01`), `opt/linux-frontier` integration & 3-repo docs:**
+   - Execute each `OPT-R3-<nnn>` candidate in an isolated `git worktree` via
      `opt-hillclimb` and `cargo xtask opt-trial` (primary crate scope:
      `crates/unpolar-arena`, `crates/unpolar-core`, `crates/unpolar-ggml-runtime`
      state layout; `FORM-01` + `FORM-02` under `formal-lock`, serialized bench
      under `bench-lock`), auto-merging Linux-verified Pareto winners onto
      `opt/linux-frontier` for authoritative Apple `TCB-01` / `078p` promotion
-     in `R4-07b`, updating `formal/hardware-tcb.yaml` citations (`BUDGET-03`),
+     in `R3-07b`, updating `formal/hardware-tcb.yaml` citations (`BUDGET-03`),
      archiving dated rejection records, and documenting every merged winner
      across `unpolar-inference`, `unpolar-architecture`, and
      `unpolar-performance` ([ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)).
@@ -67,11 +72,12 @@ precision techniques cataloged in `github.com/bajor/open-source-inference-engine
 ## Verification and acceptance
 
 - Every adopted memory optimization passes `OPT-01`, `TCB-01`, `FORM-01`,
-  `FORM-02`, `MODEL-05` (`<= 0.01` drift), `PERF-13`, and `078p` real-load
-  pressure on `floor-mobile`.
+  `FORM-02`, `MODEL-05` (`<= 0.01` drift), `PERF-13`, `078p` real-load
+  pressure on `floor-mobile`, and `x86_64-unknown-linux-gnu` arena/page-alignment
+  portability tests (`Alignment::Page16K` and `Alignment::Page4K`).
 - Rejected candidates retain dated measurement records.
 
 ## Stop conditions
 
-Do not start before `R4-01` is owner-approved. Never relax `MODEL-05` (`0.01`)
+Do not start before `R3-01` is owner-approved. Never relax `MODEL-05` (`0.01`)
 or `124 MiB` / `< 115 MiB` real-load caps to force an optimization through.

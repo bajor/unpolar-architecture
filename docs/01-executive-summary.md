@@ -11,21 +11,26 @@ universal censor. Inference runs on the device. R1 is inference only
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)); R2 ships the
 project's own modular Rust engine before the June 2027 talk
 ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); R3 focuses
-solely on researching limits and building native versions for desktop Google
-Chrome (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`) and Firefox
-across every platform where Firefox supports extensions (`Windows 11 x64`,
-`macOS Apple Silicon`, `Linux x86_64`, and `Android arm64` companion app;
-alongside R1/R2 `iOS/iPadOS × Safari` and `macOS × Safari`; `Android × Chrome`,
-`iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome
-are excluded, gated by `R3-01` with non-blocking Android deferral,
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); R3
+dedicates an entire Apple-first release to catalog-driven engine optimization
+from `github.com/bajor/open-source-inference-engines` (developed/screened on
+Linux, verified and shipped on Apple Mac + iPad only, zero Windows/Android
+variants in R3, giving measured optimization material for DSS 2027, gated by
+`R3-01`, [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
+[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
+[section 38](38-r4-engine-optimization.md)); R4 inherits that optimized engine
+to research limits, build native versions for desktop Google Chrome (`Windows
+11 x64`, `macOS Apple Silicon`, `Linux x86_64`) and Firefox across every
+platform where Firefox supports extensions (`Windows 11 x64`, `macOS Apple
+Silicon`, `Linux x86_64`, and `Android arm64` companion app; alongside R1–R3
+`iOS/iPadOS × Safari` and `macOS × Safari`; `Android × Chrome`, `iOS/iPadOS ×
+Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome are excluded,
+gated by `R4-01` with non-blocking Android deferral,
 [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
 [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
-[section 37](37-cross-platform-and-browser-limits.md)); R4 dedicates an entire
-release to catalog-driven engine optimization across all shipped R1–R3
-platforms (including `Android arm64 CPU` when admitted by `R3-05`,
-[ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
-[section 38](38-r4-engine-optimization.md)); R5 adds
+[section 37](37-cross-platform-and-browser-limits.md)), and run the Windows/
+Linux Vulkan + Android `arm64` CPU optimization pass (`R4-05`); R5 adds
 custom dense non-basal/basal model import gated by hard design blocker
 `BYOM-01`, Core ML ANE, and imported site documents; R6 adds full CUDA engine
 builds and the project's open tuning of models on public datasets in
@@ -53,13 +58,17 @@ limits and steered by measurement
 inference only ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)); R2
 ships the project's own Rust engine after R1 and before the talk
 ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md));
-desktop Chrome and Firefox (desktop & Android) cross-platform limits research
-and native builds (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64` ×
-Chrome/Firefox, plus `Android arm64 × Firefox` companion app; excluding
-`Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and
-Flatpak/Snap Linux Chrome, gated by `R3-01`) ship in R3
+Apple-first catalog-driven engine optimization (developed/screened on Linux,
+verified on Mac + iPad only, gated by `R3-01`, [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md))
+ships in R3; desktop Chrome and Firefox (desktop & Android) cross-platform
+limits research, native builds (`Windows 11 x64`, `macOS Apple Silicon`, `Linux
+x86_64` × Chrome/Firefox, plus `Android arm64 × Firefox` companion app;
+excluding `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and
+Flatpak/Snap Linux Chrome, gated by `R4-01`), and Windows/Linux Vulkan +
+Android `arm64` CPU optimization (`R4-05`) ship in R4
 ([ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
-[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md));
+[ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md),
+[ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md));
 imported sites, Core ML ANE, and custom dense model import (gated by `BYOM-01`)
 wait for R5; full CUDA builds and open model tuning in
 `github.com/bajor/unpolar-post-training` wait for R6
