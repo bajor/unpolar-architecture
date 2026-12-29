@@ -1,0 +1,23 @@
+czytam w unpolar-architecture ze https://bajor.github.io/unpolar-performance/fizyka-optymalizacji.html    usk to sie ma do optymalizacji silnika w r2? useless to bedzie. na czym sie najlepiej skupic?
+
+---
+
+ok dodaj zeby zrobic te wszystkie rzeczy s telemetria tylko dla dewelopmentu nie chce zadnego uzytkownika sledzic    zaplanuj jakie tickety ingrzie dodac i zaplanuj te rzeczy mocno i z odpowiednia dbaloscia  1. Darmowych wygranych wbudowanych w ENG-03 i ENG-04b:
+      • .uvocab v1 przez mmap (ENG-03) — zdejmuje ~14 MiB słownika z RAM-u iOS (zwiększa
+      headroom pod < 115 MiB),
+      • PrefillGraph bez lm_head + wycinek lm_head 2–5 wierszy (ENG-04b),
+      • trwała pula wątków + vbuffer_realloc_count == 0 w Statycznej Arenie.
+  2. Dobrej telemetrii PhaseTimingsUs (ENG-04b / PERF-R2-02): bez rozbicia na 7 faz (tokenize,
+  graph_bind, prefill_compute, state_copy, question_compute, readout, sync) każda optymalizacja
+  to zgadywanie.
+  3. W O12 (jedyna karta optymalizacyjna R2 na silniku Rust,
+  docs/optimization-delivery/tasks/O12-branch-work.md) — tylko 3–4 dźwignie o wysokim zwrocie:
+      • O06 + O07 (flagi ARM + usunięcie 25,6 MiB bufora BLAS przez slice dequant albo direct
+      int8 w ggml.patches[]) — to jedyny naprawdę duży lewar na iPadzie (zarówno czas, jak i
+      uwolnienie ~25 MiB pamięci, co dopiero otwiera O10 / większy n_ubatch).
+      • BucketedGraphCacheProvider (cache grafów na szwie GraphProvider) — jeśli
+      phase_timings_us.graph_bind_us okaże się istotny.
+      • SystemPrefix3Slot dla 37 tokenów prefiksu na Macu (gdzie jest 505 MiB zapasu; na iOS
+      świadomie zablokowany, bo 3. slot GDN kosztuje +19,27 MiB).
+      • unpolar_engine_warmup / madvise (O13 w wersji Rust) — domknięcie luki 14% na starcie
+      handlera.     jak i rozszerz r3 i wskaz na czy  sie glownie skupic, wyznacz glowny kierunek i czego glownie szukac (mozesz filtrowac rozwiazania z open inference engines ood to (tepo ktore orzygptpwuje))

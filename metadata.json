@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB13PFK43E2BV2Z3ADMV9MNR",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/20-enforcement.md",
+    "docs/38-r4-engine-optimization.md",
+    "docs/optimization-delivery/README.md",
+    "docs/optimization-delivery/tasks/O12-branch-work.md",
+    "docs/optimization-delivery/tasks/O12a-arm-isa-and-blas-scratch-elimination.md",
+    "docs/optimization-delivery/tasks/O12b-bucketed-graph-cache-provider.md",
+    "docs/optimization-delivery/tasks/O12c-macos-system-prefix-3slot.md",
+    "docs/optimization-delivery/tasks/O12d-rust-cold-start-warmup-and-prefetch.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/ENG-02-rust-core-and-declarative-build-configurator.md",
+    "docs/r2-delivery/tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md",
+    "docs/r2-delivery/tasks/ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md",
+    "docs/r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md",
+    "docs/r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md",
+    "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md",
+    "docs/r2-delivery/tasks/R3-00b-r3-osie-pre-triage-and-parallel-analysis-completion.md",
+    "docs/r2-delivery/tasks/R3-01-r3-engine-optimization-catalog-and-profiling-gate.md",
+    "docs/r2-delivery/tasks/R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md",
+    "docs/r2-delivery/tasks/R3-03-r3-gated-deltanet-prefill-and-cpu-operator-fusions.md",
+    "docs/r2-delivery/tasks/R3-04-r3-memory-footprint-zero-init-kv-and-state-compression.md",
+    "docs/r2-delivery/tasks/R3-05-r3-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md",
+    "docs/r2-delivery/tasks/R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md",
+    "docs/specs/engine-build-config.example.yaml",
+    "docs/specs/r2-delivery-contract.yaml",
+    "docs/specs/unpolar-ffi-abi.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 90485,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 185285,
+    "output_tokens": 1573,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 7,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
