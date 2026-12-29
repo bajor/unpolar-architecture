@@ -361,8 +361,8 @@ at a blocker so the next fresh session starts cleanly:
 Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3, R4, R5, R6, R7,
 and R8 implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
 specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
-live in project `R1 — inference (DSS 2027)`; `release: R2` engine-first cards
-plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine (DSS 2027)`;
+live in project `R1 — inference`; `release: R2` engine-first cards
+plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine`;
 `release: R3` Chrome & Firefox (desktop + Android) limits and build cards live in
 `R3 — Chrome & Firefox (desktop + Android) limits and builds`;
 `release: R4` catalog-driven engine optimization cards live in

@@ -163,7 +163,7 @@ delaying `ENG-01`..`ENG-05`) in `github.com/bajor/unpolar-inference`:
 ### 2. R4 Linux multi-track optimization factory & workload-aware track sizing
 
 Keep catalog-driven engine optimization in **Release R4** (protecting R2's
-June 2027 DSS deadline per [ADR-0091](0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)),
+mid-2027 deadline per [ADR-0091](0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)),
 and structure R4 around the dedicated Linux server (`linux-opt-host`: Ryzen 5
 2600X `6C/12T`, MSI B450 Tomahawk `MS-7C02`, `32 GiB` DDR4-2666, RTX 2060
 `6 GiB` VRAM, Crucial P3 Plus `4 TB` NVMe) using workload-aware concurrency
@@ -251,7 +251,7 @@ locked in [`docs/specs/opt-trial-guard.example.yaml`](../specs/opt-trial-guard.e
 
 - R2 gains zero-regression autonomous hill-climbing guardrails
   (`OPT-GUARD-01`, `OPT-GUARD-R2-01`) right before `O12` without delaying
-  `ENG-01`..`ENG-05` or threatening the June 2027 DSS deadline.
+  `ENG-01`..`ENG-05` or threatening the mid-2027 deadline.
 - R4 gains full parallel throughput on the owner's Ryzen 5 2600X / 32 GiB /
   RTX 2060 / 4 TB NVMe Linux server (`N = 4` OSIE analysis, `N = 3` opt
   implementation, `bench-lock = 1` clean measurements, autonomous

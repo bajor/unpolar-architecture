@@ -5,7 +5,7 @@ repository: github.com/bajor/unpolar
 depends_on: ["O12", "ENG-05b", "078c"]
 # Soft optional pre-cutoff inputs (paused if R2 ENG-04 has not started by 2027-03-01, ADR-0085): O10, O11, O13
 status: Planned
-week: "after O12, before the talk; the owner sets the week (ADR-0075)"
+week: "after O12, before the mid-2027 milestone; the owner sets the week (ADR-0075)"
 ---
 # O14. Measure what the user sees
 

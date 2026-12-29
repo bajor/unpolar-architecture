@@ -9,7 +9,7 @@ week: "T13, 2027-03-01"
 ---
 # O09. Gate G1: patch llama.cpp or write an engine
 
-**Decided by [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)
+**Decided by [ADR-0075](../../adr/0075-r2-rust-engine.md)
 [design choice, derived from the user requirement of 2026-12-18 UTC].**
 The program's engine is the project's own Rust core of track ENG on
 existing ggml kernels, and card ENG-05 removes llama.cpp in R2. This card
@@ -23,7 +23,7 @@ the Rust core can save it without writing a kernel?
 ## Read first
 
 - [Section 34.6](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine): the decision and the three conditions as inputs
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md) and
+- [ADR-0075](../../adr/0075-r2-rust-engine.md) and
   [ENG-05](../../r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md)
 - The records of O01 to O08
 

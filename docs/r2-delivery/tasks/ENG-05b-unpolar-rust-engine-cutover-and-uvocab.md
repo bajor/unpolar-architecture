@@ -20,7 +20,7 @@ the MAJOR pin bump (`PIN-01`), `model-management` fails to compile on removed
 
 ## Read first
 
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md) and
+- [ADR-0075](../../adr/0075-r2-rust-engine.md) and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ENG-05](ENG-05-replace-llama-cpp-with-the-rust-engine.md),
   [ENG-06](ENG-06-r2-release-holds-no-llama-cpp.md), and

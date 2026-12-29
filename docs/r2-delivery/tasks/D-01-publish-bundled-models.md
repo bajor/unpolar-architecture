@@ -16,7 +16,7 @@ Releases (`github.com/bajor/unpolar-inference`) host R1 `pico-t` and
 engine releases, upstream stock models (`Remek/basal-omni-pico-GGUF`) are used
 read-only from Hugging Face, and **no models are published to Hugging Face in
 R1** because the project trains no own models in R1
-([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+([ADR-0055](../../adr/0055-inference-only.md),
 [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
 **amended on 2026-12-19 UTC by [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md):**
 late-R1 card [071f](../../r1-delivery/tasks/071f-publish-r1-picot-q4-huggingface.md)

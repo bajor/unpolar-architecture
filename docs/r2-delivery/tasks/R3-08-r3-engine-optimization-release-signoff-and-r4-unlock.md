@@ -10,7 +10,7 @@ execution_host: "floor-mac"
 required_devices: ["floor-mac", "floor-mobile"]
 status: Deferred
 ---
-# R3-08. R3 Apple-first engine optimization release sign-off (`Mac` + `iPad`), `unpolar-performance` publication (DSS showcase), and R4 unlock
+# R3-08. R3 Apple-first engine optimization release sign-off (`Mac` + `iPad`), `unpolar-performance` publication (performance report), and R4 unlock
 
 **[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 Formal R3 release closure and owner sign-off gate integrating the optimized R3
@@ -19,7 +19,7 @@ Formal R3 release closure and owner sign-off gate integrating the optimized R3
 verifying full Apple `PERF-13`, `078p`, `DEV-REACH-01`, and `OPT-01`
 qualification, publishing the complete adopted/rejected OSIE optimization
 ledger and `B0-R1-065a -> R2 -> R3` trajectory on `unpolar-performance` (ready
-as measured evidence for the owner's DSS 2027 talk), and unlocking Release R4
+as measured evidence for the engine evaluation), and unlocking Release R4
 (multi-platform Chrome & Firefox + Vulkan/Android optimization, `R4-01`..`R4-08`).
 
 ## Read first
@@ -50,7 +50,7 @@ as measured evidence for the owner's DSS 2027 talk), and unlocking Release R4
      confirming zero R4 multi-platform browser/Android code, zero R5
      BYOM/ANE/imported-site code, zero training code, zero collection, and zero
      paid code entered R3.
-2. **Adopted & rejected catalog publication (`unpolar-performance` & DSS 2027 evidence):**
+2. **Adopted & rejected catalog publication (`unpolar-performance` & benchmark evidence):**
    - Publish frozen R3 Apple baselines, cumulative trajectory charts
      (`B0-R1-065a -> R2 -> R3`), and the full table of adopted and rejected
      techniques from `github.com/bajor/open-source-inference-engines` (with

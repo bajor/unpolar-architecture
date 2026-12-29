@@ -6,7 +6,7 @@ status: Proposed
 
 **[design choice]** V1 provides user-controlled, reversible filtering on supported
 Apple devices. Inference stays local. R1 is inference only
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)); R2 ships the project's
+([ADR-0055](adr/0055-inference-only.md)); R2 ships the project's
 own Rust engine (unblocked from `BYOM-01`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md));
 R5 adds BYOM custom dense model import gated by `BYOM-01`, Core ML ANE, and
 imported sites; R6 adds full CUDA engine builds and the project's openly tuned

@@ -55,7 +55,7 @@ examples unchanged into R1 or R2.
   the machine-readable format, validator, engine, `documents/`, and conformance
   fixtures are added to `github.com/bajor/unpolar-sites`
   ([ADR-0038](../adr/0038-site-plugins-repository.md),
-  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md),
+  [ADR-0055](../adr/0055-inference-only.md),
   [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3; the

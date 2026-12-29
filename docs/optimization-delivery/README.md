@@ -1,14 +1,14 @@
-# Optimization backlog: from B0 to the talk
+# Optimization backlog: from B0 to the mid-2027 milestone
 
 **[user requirement, 2026-12-06; design choice]** The cards of the
 [inference optimization program](../34-inference-optimization.md), in the
-order the owner works through them from January 2027 to the talk
-([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+order the owner works through them from January 2027 to the mid-2027 milestone
+([ADR-0055](../adr/0055-inference-only.md)).
 **[design choice, derived from the user requirement of 2026-12-18 UTC]**
 Gate G1 is decided: the program's engine is the project's own Rust core of
 track ENG on existing ggml kernels, which replaces llama.cpp in R2, before
-the talk
-([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). O01 to
+the mid-2027 milestone
+([ADR-0075](../adr/0075-r2-rust-engine.md)). O01 to
 O09 keep their weeks and measure R1's engine; O10, O11, and O13 are subject to
 the `2027-03-01` calendar cutoff below
 ([ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
@@ -24,7 +24,7 @@ and focuses strictly on post-cutover optimizations above the mandatory
 `ENG-04`/`ENG-04b` baseline (graph caching/reuse, `O05`–`O11` carryover
 tuning, `POL-01`-protected `ggml.patches[]`, and bounded `madvise`/prefetch);
 O12, O14 and O15 run after `ENG-05`/`ENG-05b`, in weeks the owner sets before
-the talk and before
+the mid-2027 milestone and before
 [REL-R2-01](../r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md). Section 34 owns
 the limits, the metrics M1 to M6, the baseline B0, the rules for an
 experiment and gate G1; a card names only its question, its prediction, what
@@ -84,7 +84,7 @@ Optional inputs to O12/O14 when run: [O09], [O10], [O11], [O13].
 Calendar cutoff `2027-03-01` (`O09`): if R2 `ENG-04` has not started by
 `2027-03-01`, pause `llama.cpp`-only R1 experiments (`O05`, `O08`, `O10`,
 `O11`, `O13`) and focus strictly on transferable `ggml`/hardware findings
-(`O06`, `O07`) so R2 lands cleanly before the June 2027 DSS talk. `O01`..`O11`
+(`O06`, `O07`) so R2 lands cleanly before the mid-2027 milestone. `O01`..`O11`
 and `O13` are runnable independently via `next_ticket.py --release OPT` and
 never deadlock R2 (`O12` depends strictly on `ENG-05`, consuming `O09`/`O10`/
 `O11` as optional inputs when recorded). After `2027-03-01`, `O10`, `O11`, and
@@ -106,7 +106,7 @@ never deadlock R2 (`O12` depends strictly on `ENG-05`, consuming `O09`/`O10`/
 | [O09](tasks/O09-gate-g1.md) | Gate G1, decided: how much item time lies above the kernels? | T13, 2027-03-01 |
 | [O10](tasks/O10-spend-the-margin.md) | What should the freed memory buy: a larger micro-batch or a longer state? | T14, 2027-03-08 (Rust-engine post-`ENG-04b`/`ENG-05` if cutoff fires) |
 | [O11](tasks/O11-state-precision.md) | Can a smaller state or cache stay inside the drift budget? | T15, 2027-03-15 (Rust-engine post-`ENG-04b`/`ENG-05` if cutoff fires) |
-| [O12](tasks/O12-branch-work.md) | Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b` | after ENG-05, before the talk |
+| [O12](tasks/O12-branch-work.md) | Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b` | after ENG-05, before the mid-2027 milestone |
 | [O13](tasks/O13-fresh-and-warm.md) | Can the first item after a handler starts cost what a warm one costs? | T19, 2027-04-12 (Rust-engine post-`ENG-04`/`ENG-05`) |
-| [O14](tasks/O14-user-view.md) | What does the user see: arrival rate, latency budget, energy, the Mac? | after O12 + ENG-05b, before the talk |
-| [O15](tasks/O15-final-run.md) | The final 3-device `PERF-13` run against `B0-R1-065a`, and the evidence for the talk | after O14, before REL-R2-01 and the talk |
+| [O14](tasks/O14-user-view.md) | What does the user see: arrival rate, latency budget, energy, the Mac? | after O12 + ENG-05b, before the mid-2027 milestone |
+| [O15](tasks/O15-final-run.md) | The final 3-device `PERF-13` run against `B0-R1-065a`, and the evidence for the mid-2027 milestone | after O14, before REL-R2-01 and the mid-2027 milestone |

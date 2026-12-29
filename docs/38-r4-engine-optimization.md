@@ -18,7 +18,7 @@ downstream **R4 Vulkan & Android `arm64` CPU optimization pass**
 ([`R4-05`](r2-delivery/tasks/R4-05-r4-windows-linux-vulkan-and-android-arm64-optimizations.md)).
 
 R3 runs **immediately after `REL-R2-01`** (producing strong measured Apple
-optimization evidence for the DSS 2027 talk) and **before R4** (multi-platform
+optimization evidence for the mid-2027 milestone) and **before R4** (multi-platform
 Chrome & Firefox desktop + Android builds, which inherit R3's already-fast
 engine on day one). It is **100% Free & Open Source (Apache-2.0)** and adds
 zero multi-platform Chrome/Firefox/Android packaging, zero BYOM, zero Core ML
@@ -104,7 +104,7 @@ before dispatching any ticket or running any trial:
 | [`R3-05`](r2-delivery/tasks/R3-05-r3-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md) | `R3-CORE` | `linux-opt-host` (screen) -> `R3-07b` | **Threadpool P-core scheduling, 37-token prefix reuse & cold-start prefetch/warmup** | Persistent P-core-only threadpool, spin/pause power saving, grain threshold & `userInteractive` QoS (`CTranslate2 T8`, `llama.cpp T17` #32378, `ExecuTorch T10/T11`, `MLC LLM T27`); 37-token system prefix reuse (`SystemPrefix3Slot` on desktop & headroom-gated mobile study: `llama.cpp T34`, `CTranslate2 T17`, `ExLlamaV2 T9`, `ExLlamaV3 T19`, `candle-vllm T18`, `Cactus T15/T16`, `uzu T24`, `MLC LLM T60`); selective `madvise(MADV_WILLNEED)` / `F_RDADVISE`, startup warmup & artifact cache (`llama.cpp T5/T12`, `ExecuTorch T13/T31`, `LiteRT-LM T5`) | M1 (cold + warm item ms), M5 (battery/thermal), `cold_to_warm_ratio`, `ru_majflt` |
 | [`R3-06`](r2-delivery/tasks/R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md) | `R3-BACKENDS` | `floor-mac` (Mac-only) | **macOS Apple Metal backend optimizations** (`macos-decision`) | Fused/chunked GDN & `SSM_CONV+SiLU` on Metal (`llama.cpp T46/T53/T58`, `MNN T19`, `uzu T5/T22`, `Crane T2`); async command buffers / `commitAndContinue`, concurrent dispatches & shader pipeline precompilation at load (`llama.cpp T50/T51/T52/T56`, `ExecuTorch T41`); Metal Q8_0 GEMM, Split-K & causal-triangle FlashAttention skipping (`MNN T17/T18`, `uzu T6/T33`); FP32 accumulation guarding `0.01` parity vs `macos-cpu-ref` (`MLC LLM T52`) | M1 (3- and 9-question Mac ms), `model_load_cold_ms`, `wired_memory_delta_mib`, M3 |
 | [`R3-07b`](r2-delivery/tasks/R3-07b-r3-apple-perf13-frontier-promotion-and-three-repo-docs.md) | `R3-CORE` | `floor-mac` (+ `floor-mobile` iPad) | **Authoritative Apple (`Mac` + `iPad`) physical `PERF-13` promotion, bisect & 3-repo docs** (owner gate) | Local physical qualification of `opt/linux-frontier` + `R3-06` Metal on `floor-mobile` (`iPad Air M3` + `078p` `< 115 MiB`) and `floor-mac` (`Mac16,12`), automated `git bisect` for Apple regressions, `promote/r3-<YYYY-MM-DD> -> main` merge, 3-repo doc parity (zero Windows/Android variants in R3) | Full M1–M6 on Apple Mac + iPad, `TCB-01`, `078p` `< 115 MiB` |
-| [`R3-08`](r2-delivery/tasks/R3-08-r3-engine-optimization-release-signoff-and-r4-unlock.md) | `R3-CORE` | `floor-mac` (+ `floor-mobile` iPad) | **R3 Apple release sign-off (DSS showcase) & R4 unlock** (owner gate) | Integrated Apple engine cutover in `unpolar`, full Mac + iPad `PERF-13` + `OPT-01` + `DEV-REACH-01` audit, adopted/rejected ledger + `R1->R2->R3` trajectory on `unpolar-performance`, owner release sign-off, R4 unlock | Full M1–M6 across Apple floor devices |
+| [`R3-08`](r2-delivery/tasks/R3-08-r3-engine-optimization-release-signoff-and-r4-unlock.md) | `R3-CORE` | `floor-mac` (+ `floor-mobile` iPad) | **R3 Apple release sign-off (performance report) & R4 unlock** (owner gate) | Integrated Apple engine cutover in `unpolar`, full Mac + iPad `PERF-13` + `OPT-01` + `DEV-REACH-01` audit, adopted/rejected ledger + `R1->R2->R3` trajectory on `unpolar-performance`, owner release sign-off, R4 unlock | Full M1–M6 across Apple floor devices |
 | *(R4)* [`R4-05`](r2-delivery/tasks/R4-05-r4-windows-linux-vulkan-and-android-arm64-optimizations.md) | `R4-PLAT` | `linux-opt-host` + R4 floor devices | **Windows 11 & Linux Vulkan (`coopmat`, pipeline cache) + Android `arm64` CPU optimization pass** | Persistent Vulkan pipeline cache, push constants, timeline semaphores, `coopmat1`/`coopmat2` (`llama.cpp T59/T60`, `ExecuTorch T47`, `uzu T59`, `crabml T15`, `MNN T21`) + Android `arm64` CPU pass (`16 KiB` pages), promoted via `promote/r4-<YYYY-MM-DD> -> main` | M1 (Windows/Linux iGPU & Android ms), cold first-item ms, M2 RSS, M3 (`<= 0.01`) |
 
 ```text
@@ -135,8 +135,8 @@ Legend: --> must finish before; [L] linux-opt-host; [M] floor-mac.
                                                         bisect & 3-repo docs)
                                                           |
                                                           v
-                                            [M R3-08] (R3 Apple closure, DSS
-                                                       showcase, owner gate)
+                                            [M R3-08] (Apple sign-off,
+                                                      report and owner gate)
                                                           |
                                                           v
                                            [R4: Chrome/Firefox + Android +

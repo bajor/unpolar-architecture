@@ -13,11 +13,11 @@ release: R2
 **[design choice, 2026-12-18 UTC]** ADR-0075 decision 4 says R2 is not
 released before card ENG-05 removes llama.cpp. This card gives that rule its
 gate where releases are checked, in `github.com/bajor/unpolar`, at the start
-of R2 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+of R2 ([ADR-0075](../../adr/0075-r2-rust-engine.md)).
 
 ## Read first
 
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md) and
+- [ADR-0075](../../adr/0075-r2-rust-engine.md) and
   [ENG-05](ENG-05-replace-llama-cpp-with-the-rust-engine.md)
 - [Declarative build config example](../../specs/engine-build-config.example.yaml)
 - `REL-01`, `BUILD-01`, and `CFG-01` in the [gate catalog](../../20-enforcement.md#203-gate-catalog)

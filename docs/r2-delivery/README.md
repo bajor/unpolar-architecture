@@ -1,7 +1,7 @@
 # R2, R3, R4, R5, R6, R7 and R8: own Rust engine, Apple-first engine optimization, cross-platform/browsers, BYOM, open model tuning, local opt-in collection, and R8 paid automation
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
-2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)),
+2026-12-18 ([ADR-0075](../adr/0075-r2-rust-engine.md)),
 2026-12-21 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
 2026-12-24 ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md),
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)),
@@ -21,7 +21,7 @@ Post-R1 delivery is split into seven clean releases
 [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
 [ADR-0093](../adr/0093-r3-add-firefox-desktop-and-android-companion.md),
 [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)):
-- **R2 (Engine-first, before the June 2027 talk):** R2 start gates
+- **R2 (Engine-first, before the mid-2027 milestone):** R2 start gates
   (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
   `ENG-02a`, `ENG-03` with `tok-bpe-bytelevel`, `ENG-04` GGUF loader + Apple
@@ -53,7 +53,7 @@ Post-R1 delivery is split into seven clean releases
   **strictly on Apple Mac (`floor-mac` Metal/CPU) and iPad (`floor-mobile`
   `iPad Air M3` ARM64 CPU + `078p`)** (`execution_host: floor-mac`, `R3-01`,
   `R3-06` Metal, `R3-07b` Apple `PERF-13` promotion + `git bisect` + 3-repo
-  docs, `R3-08` DSS showcase release sign-off & R4 unlock; `OPT-01`,
+  docs, `R3-08` release sign-off and performance report & R4 unlock; `OPT-01`,
   `OPT-GUARD-01`, `DEV-REACH-01`, [section 38](../38-r4-engine-optimization.md),
   [ADR-0091](../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
   [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
@@ -111,8 +111,7 @@ Post-R1 delivery is split into seven clean releases
   `PAID-01`, `EPH-01`,
   [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 Until R1's release no card here runs
-([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). The talk's subject
-is the project's own Rust engine of track ENG **[user requirement,
+([ADR-0055](../adr/0055-inference-only.md)). R2 focuses on the project's own Rust engine of track ENG **[user requirement,
 2026-12-18]**.
 
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
@@ -123,7 +122,7 @@ and [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-trai
 (Apache-2.0)**, and R8 sketches only an optional one-time paid automation of
 the identical R7 DIY workflow (zero subscriptions):
 - **R2 — Track ENG (`ENG-01`..`ENG-06`, `ENG-02a`, `ENG-04b`, `ENG-04c`, `ENG-05b`):** the project's own engine, which replaces
-  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary + `unpolar_engine_diagnostics`/`unpolar_engine_warmup`, thin contract crate `crates/unpolar-ggml-spi` [`GgmlBackendProvider`], dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor` with `GraphProvider` and feature-gated `DebugTap`, dev-only `crates/unpolar-testkit` + `cargo xtask dev-check --module`, plus one shared `crates/ggml-sys` parameterized by Cargo features with `<= 5` `ggml.patches[]` + mandatory `verify_test`, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
+  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-arena` decoupled from `ggml-sys` for `Kani`/`Miri`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + ObjC++ `@try/@catch` + OOM boundary + `unpolar_engine_diagnostics`/`unpolar_engine_warmup`, thin contract crate `crates/unpolar-ggml-spi` [`GgmlBackendProvider`], dedicated `crates/unpolar-ggml-runtime` behind `ModelExecutor` with `GraphProvider` and feature-gated `DebugTap`, dev-only `crates/unpolar-testkit` + `cargo xtask dev-check --module`, plus one shared `crates/ggml-sys` parameterized by Cargo features with `<= 5` `ggml.patches[]` + mandatory `verify_test`, all enforced by blocking crate-DAG gate **`MOD-01`** `cargo xtask check-modularity`), pluggable backend
   adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, plus `backend-ggml-cuda` in R6 and `backend-coreml-ane` slot in R5 — existing kernels only, none of the project's own), independent
   selectable tokenizer engines (`tok-bpe-bytelevel` in R2) with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler + pre-compiled `.uvocab` release provisioning, and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
@@ -256,8 +255,8 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
 - **R2 tracks** start immediately after R1's authorized release (`065`)
   and mandatory full Mac + iPad + iPhone R1 performance baseline publication on
   `unpolar-performance` ([065a](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)),
-  **without waiting for `BYOM-01`**, and ship before the June 2027 talk
-  ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): R2 start
+  **without waiting for `BYOM-01`**, and ship before the mid-2027 milestone
+  ([ADR-0075](../adr/0075-r2-rust-engine.md)): R2 start
   gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
   `BMB-R2-01`), `ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03` (`tok-bpe-bytelevel`),
   `ENG-04` (GGUF loader + Apple adapters + Linux `cargo check`), `ENG-04b`
@@ -276,7 +275,7 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   Linux-screened `R3-02`..`R3-05` + Mac-only `R3-06` (`OPT-01`, `OPT-GUARD-01`,
   `DEV-REACH-01`) -> `R3-07b` (authoritative Apple `Mac` + `iPad` `PERF-13`
   frontier promotion + 3-repo docs; zero Windows/Android variants in R3) ->
-  `R3-08` (DSS showcase release sign-off & R4 unlock).
+  `R3-08` (release sign-off and performance report & R4 unlock).
 - **R4 tracks** wait for R3 closure (`R3-08`) and owner approval of
   **[R4-01](tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md)**
   (the hard pre-implementation design & limits gate for R4):
@@ -378,7 +377,7 @@ product-side measurement records live under `performance/measurements/` (not
 | ENG (R2, own engine; R6 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05b (`unpolar` cutover), ENG-02a (Rust type-level design & typestates), ENG-04b (Qwen3.5 hybrid graph, sliced `lm_head`, `GraphProvider` & `DebugTap`), ENG-04c (layer-by-layer `DebugTap` switchover parity), ENG-06 (REL-01 fixture); R6: ENG-R6-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-05b, ENG-06: `github.com/bajor/unpolar`); two-level `ModelExecutor` + `unpolar-ggml-spi` + `unpolar-ggml-runtime` on existing kernels, pragmatic type-level design (`ENG-02a`), two-domain Static Arena + dual-threshold integer `verify_plan` + TLS fail-open `TrackingSystemAlloc` + backend-aware `libmalloc` guard (`ADR-0080`, `ADR-0084`, `ADR-0085`), versioned cross-platform `unpolar-ffi` C ABI, declarative build configurator with `ggml.patches[]` (`<= 5` + `verify_test`, `BUILD-01`), dev-only `unpolar-testkit` + `dev-check`, independent `tok-bpe-bytelevel` tokenizer with 256 B `.uvocab` v1 + Single Vocab Ownership (`TOK-02`), and Apple backend adapters + Linux portability check |
 | FV (R2 engine; R5 product) | FV-01 to FV-03 and CLASS-R2-01 (R2 engine); FV-04 (R5 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, `CLASS-R2-01`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); two-domain Static Arena `verify_plan` + `unpolar-arena`, TLS fail-open `TrackingSystemAlloc` + bounded-delta `libmalloc` guard, `formal/hardware-tcb.yaml` + blocking `TCB-01`, parametric small-`N` `Kani`/`Miri`/split `ASan`/`UBSan`/`TSan`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), formal same-model classification parity (`CLASS-01` + `verify-engine-classification`, [ADR-0096](../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)), and anti-drift skills (`ADR-0080`, `ADR-0084`, `ADR-0085`, `ADR-0096`) |
 | Release Closure (R2) | REL-R2-01 (R2 sign-off, distribution channel, exit gates, R3 unlock) | `github.com/bajor/unpolar`; runs after `ENG-05b` and `O15` (`owner_gate: true`) |
-| R3-CORE (R3, Apple-first engine opt core) | R3-00a (Linux supervisor `next-ticket-r3` & host provisioning, `[L]`), R3-00b (OSIE pre-triage & `N=4` parallel analysis completion, `[L]`), R3-01 (hard R3 catalog freeze & Apple profiling gate, `[M]`, owner approval), R3-02..R3-05 (CPU GEMM/ISA, 18-layer GDN/fusions, memory/zero-init/KV-GDN, P-core threadpool/prefix/prefetch screened on Linux, `[L]`), R3-07b (authoritative Apple Mac + iPad physical `PERF-13` + `078p` frontier promotion, bisect & 3-repo docs, `[M]`, owner gate), R3-08 (R3 Apple release sign-off, DSS showcase, `unpolar-performance` & R4 unlock, `[M]`, owner gate) | `github.com/bajor/unpolar-architecture` (R3-00a, R3-01), `github.com/bajor/open-source-inference-engines` (R3-00b), `github.com/bajor/unpolar-inference` (R3-02..R3-05, R3-07b), `github.com/bajor/unpolar` (R3-08) |
+| R3-CORE (R3, Apple-first engine opt core) | R3-00a (Linux supervisor `next-ticket-r3` & host provisioning, `[L]`), R3-00b (OSIE pre-triage & `N=4` parallel analysis completion, `[L]`), R3-01 (hard R3 catalog freeze & Apple profiling gate, `[M]`, owner approval), R3-02..R3-05 (CPU GEMM/ISA, 18-layer GDN/fusions, memory/zero-init/KV-GDN, P-core threadpool/prefix/prefetch screened on Linux, `[L]`), R3-07b (authoritative Apple Mac + iPad physical `PERF-13` + `078p` frontier promotion, bisect & 3-repo docs, `[M]`, owner gate), R3-08 (R3 Apple release sign-off, performance report, `unpolar-performance` & R4 unlock, `[M]`, owner gate) | `github.com/bajor/unpolar-architecture` (R3-00a, R3-01), `github.com/bajor/open-source-inference-engines` (R3-00b), `github.com/bajor/unpolar-inference` (R3-02..R3-05, R3-07b), `github.com/bajor/unpolar` (R3-08) |
 | R3-BACKENDS (R3, Apple Metal opt) | R3-06 (macOS Apple Metal GDN fusions, command pipelining & shader cache on `floor-mac`, `[M]`) | `github.com/bajor/unpolar-inference` (R3-06) |
 | R4-PLAT (R4, limits, engine & Vulkan/Android opt) | R4-01 (hard R4 Chrome/Firefox/Android limits & floor gate, owner approval), R4-02 (Windows/Linux native engine builds inheriting R3 engine), R4-06 (Android `arm64` CPU `16 KiB` engine profile), R4-05 (Windows/Linux Vulkan `coopmat`/cache & Android `arm64` CPU optimization pass), R4-08 (R4 release sign-off, CWS/AMO/desktop/Android distribution, `unpolar-performance` & R5 unlock, owner gate) | `github.com/bajor/unpolar-architecture` (R4-01), `github.com/bajor/unpolar-inference` (R4-02, R4-05, R4-06), `github.com/bajor/unpolar` (R4-08) |
 | R4-EXT (R4, Chrome/Firefox & Android apps) | R4-03 (desktop Chrome & Firefox MV3 extensions, `unpolar-host` & `PLAT-01`), R4-04 (Windows/Linux/macOS desktop Chrome & Firefox installers & E2E), R4-07 (Android companion app, authenticated `127.0.0.1` loopback, Firefox for Android MV3 extension & `floor-android` E2E) | `github.com/bajor/unpolar` (reusing bundled `@unpolar/sites` from `github.com/bajor/unpolar-sites`) |
@@ -397,7 +396,7 @@ product-side measurement records live under `performance/measurements/` (not
 ```text
 Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
-R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
+R2 (Engine-first before mid-2027 -- unblocked from BYOM-01, ADR-0084/0085):
 [065] (R1 released) -> [065a] (full R1 Mac+iPad+iPhone B0-R1-065a baseline)
    |
    +--> [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] --> [ENG-01] --> [FV-01]
@@ -454,7 +453,7 @@ R2 (Engine-first before DSS 2027 -- unblocked from BYOM-01, ADR-0084/0085):
                                                  bisect & 3-repo docs, owner)
                                         |
                                         v
-                                     [M R3-08] (R3 Apple closure, DSS showcase,
+                                     [M R3-08] (Apple sign-off and report,
                                                 owner gate -> unlocks R4)
    |
    +--> R4 (Chrome + Firefox desktop & Android + Vulkan/Android opt, ADR-0095):
@@ -623,10 +622,10 @@ physical `floor-ipad` Safari handler memory spike
 ([ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
 [research 2026-12-18](../research/2026-12-18-r2-modular-rust-engine-and-configurator.md)).
 **[user requirement, 2026-12-18 UTC]** The core is the project's own engine
-on existing kernels and the talk's subject: it links ggml's backends, not
+on existing kernels and the focus of the evaluation: it links ggml's backends, not
 llama.cpp's model layer, the project writes no kernel, and ENG-05 removes
-llama.cpp and `BasalRuntime` in R2, before the talk
-([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+llama.cpp and `BasalRuntime` in R2, before the mid-2027 milestone
+([ADR-0075](../adr/0075-r2-rust-engine.md)).
 
 - [ENG-01 Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership](tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md) **(owner gate)**
 - [ENG-02 Shared Rust core workspace, declarative build configurator and `BUILD-01` checks](tasks/ENG-02-rust-core-and-declarative-build-configurator.md)
@@ -667,11 +666,11 @@ scheduled into the R2 delivery sequence (`next_ticket.py --release R2` and
 
 - [O12 Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`, `O09`..`O11` optional)
 - [O14 User view: arrival rate, latency budget, energy, and the Mac](../optimization-delivery/tasks/O14-user-view.md) (`depends_on: [078c, ENG-05b, O12]`)
-- [O15 Final R2 `PERF-13` run against `B0-R1-065a` and DSS 2027 evidence](../optimization-delivery/tasks/O15-final-run.md) (`depends_on: [O14]`)
+- [O15 Final R2 `PERF-13` run against `B0-R1-065a` and benchmark evidence](../optimization-delivery/tasks/O15-final-run.md) (`depends_on: [O14]`)
 
 ### REL-R2. R2 release sign-off and closure (R2 Free)
 
-Formal exit gate closing R2 (`ENG-05b` + `O15`) before the June 2027 DSS talk,
+Formal exit gate closing R2 (`ENG-05b` + `O15`) before the mid-2027 milestone,
 confirming the distribution channel (TestFlight beta vs App Store per
 [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)), green
 exit gates (including `MOD-01`), frozen R2 device baseline, and unlocking R3.
@@ -690,7 +689,7 @@ authoritatively verified and shipped **only on Apple Mac (`floor-mac`) and iPad
 (`floor-mobile` `iPad Air M3`)** (`execution_host: floor-mac`; zero Windows or
 Android variants tested in R3 while preserving `MOD-01` and
 `x86_64-unknown-linux-gnu` hygiene; producing measured Apple optimization
-evidence for DSS 2027). 100% Free & Open Source (Apache-2.0); zero R4
+evidence for the performance report). 100% Free & Open Source (Apache-2.0); zero R4
 multi-platform Chrome/Firefox/Android packaging, zero BYOM, Core ML ANE,
 imported sites, training, collection, or paid features.
 
@@ -703,7 +702,7 @@ imported sites, training, collection, or paid features.
 - [R3-05 P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup (Apple primary + portable OS hooks)](tasks/R3-05-r3-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md) (`linux-opt-host`)
 - [R3-06 macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache](tasks/R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md) (`floor-mac`)
 - [R3-07b Authoritative Apple (`Mac` + `iPad`) physical `PERF-13` promotion (`opt/linux-frontier -> main`), bisect guard, and 3-repo documentation closure](tasks/R3-07b-r3-apple-perf13-frontier-promotion-and-three-repo-docs.md) **(owner gate, `floor-mac` + `floor-mobile`)**
-- [R3-08 R3 Apple-first engine optimization release sign-off (`Mac` + `iPad`), `unpolar-performance` publication (DSS showcase), and R4 unlock](tasks/R3-08-r3-engine-optimization-release-signoff-and-r4-unlock.md) **(owner gate, `floor-mac` + `floor-mobile`)**
+- [R3-08 R3 Apple-first engine optimization release sign-off (`Mac` + `iPad`), `unpolar-performance` publication (performance report), and R4 unlock](tasks/R3-08-r3-engine-optimization-release-signoff-and-r4-unlock.md) **(owner gate, `floor-mac` + `floor-mobile`)**
 
 ### R4. Chrome & Firefox (desktop + Android) cross-platform limits, native builds, and Vulkan/Android optimization (R4 Free — Limits gate first)
 

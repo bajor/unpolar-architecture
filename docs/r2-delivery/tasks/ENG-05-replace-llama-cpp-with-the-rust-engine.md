@@ -12,14 +12,14 @@ release: R2
 
 **[user requirement, 2026-12-18 UTC]** In R2 the project's own Rust engine
 replaces llama.cpp, and the project writes no kernel
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). This
+([ADR-0075](../../adr/0075-r2-rust-engine.md)). This
 card freezes llama.cpp's readouts, qualifies the Rust core of `ENG-04b` on both
 floor devices, then removes llama.cpp's model layer and `BasalRuntime` in
 one change. R2 is not released before this card merges.
 
 ## Read first
 
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+- [ADR-0075](../../adr/0075-r2-rust-engine.md),
   [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md),

@@ -16,10 +16,10 @@ personalized-training run may upload a previewed `r6-local-export.schema.json`
 bundle after fresh per-run GDPR Art. 9 consent over TLS 1.3 and retrieve the
 resulting qualified dense model bundle into `ModelArtifactSource` with
 immediate zero-retention purge (`PAID-01`, `EPH-01`). R1 has no import path;
-R2 is engine-first before the June 2027 talk, and custom model import ships in
+R2 is engine-first before the mid-2027 milestone, and custom model import ships in
 R5 (after `BYOM-01`) **[user requirement, 2026-12-17; amended 2026-12-24]**
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-[ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+([ADR-0055](adr/0055-inference-only.md),
+[ADR-0075](adr/0075-r2-rust-engine.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
 [release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
@@ -290,7 +290,7 @@ the boundary between bundled model assets and app updates:
   local bundled inference only (`bundled-default`), working Beta App Review
   instructions without login, and zero mention of collection, model
   download/import/rollback, training, iCloud sync, or Premium
-  ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+  ([ADR-0055](adr/0055-inference-only.md),
   [ADR-0064](adr/0064-architecture-review-hardening.md),
   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 - **R5–R7 additions:** review notes showing model import, switch and rollback,

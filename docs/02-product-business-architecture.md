@@ -14,16 +14,14 @@ consider polarizing or unwanted and what to limit in their own browsing. Their
 choices affect their own view, not other people's access to the same content.
 Reducing polarization is a personal goal, not a universal editorial rule.
 
-**[user requirement, 2026-12-06]** Until the owner's talk at Data Science
-Summit AI Edition in June 2027, unpolar ships R1 and then R2, and the talk
-shows the project's own engine **[user requirement, 2026-12-17]**
-([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)). R1 ships
+**[user requirement, 2026-12-06]** R1 ships first. R2 delivers the project's own engine **[user requirement, 2026-12-17]**
+([ADR-0075](adr/0075-r2-rust-engine.md)). R1 ships
 filtering: the user's filters asked on the device, with dim and reveal.
 Apple-first systematic, measurement-driven optimization of the project's Rust
 engine using the techniques cataloged in
 `github.com/bajor/open-source-inference-engines` (developed/screened on
 `linux-opt-host`, authoritatively verified and shipped **only on Apple Mac +
-iPad**, zero Windows/Android variants in R3, producing DSS 2027 evidence; gated
+iPad**, zero Windows/Android variants in R3, producing benchmark evidence; gated
 by `R3-01`, after `REL-R2-01`,
 [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
 [ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
@@ -63,7 +61,7 @@ sync, or in-app training
 [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)); the requirements below that describe deferred features
 stay their intent, and
 [section 25.4](25-roadmap.md#254-releases-after-bootstrap) schedules each one
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+([ADR-0055](adr/0055-inference-only.md)).
 
 **[user requirement, 2026-12-28 UTC]** <https://unpolar.app/> is the main
 entry point for downloads. Link to the App Store once the app is published
@@ -201,7 +199,7 @@ DIY capability stays permanently free and open source; no release has
 subscriptions, background developer collection/telemetry, iCloud sync, or
 in-app training.
 From R5 (after `BYOM-01` closes and `ENG-05` replaces llama.cpp; scheduled after
-the June 2027 talk, or earlier if R2 finishes ahead of schedule per
+the mid-2027 milestone, or earlier if R2 finishes ahead of schedule per
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)), any user can
 also plug in **any custom dense model** (not only `basal`) on iOS/iPadOS and
 macOS provided it passes the device, memory, file-size, context, latency, safety
@@ -299,7 +297,7 @@ Safari returns to the foreground **[amended 2026-11-14, accepted by the
 owner: the app cannot push to the extension]**. Design: [section 6](06-plugin-architecture.md#choosing-sites).
 
 **[user requirement, 2026-11-25; deferred to R2, 2026-12-06,
-[ADR-0055](adr/0055-inference-only-until-dss-2027.md); moved to R3, 2026-12-24,
+[ADR-0055](adr/0055-inference-only.md); moved to R3, 2026-12-24,
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md); R5 since
 2026-12-26, [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]** Besides the sites
 unpolar ships a plugin for, the user can add a site themselves. unpolar shows a link to where site
@@ -357,7 +355,7 @@ Nothing syncs in any release, and no release uses iCloud sync
 
 **[2026-12-06]** In R1 only the first criterion and the mandatory agreement
 apply; the rest are deferred with the scope they describe
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+([ADR-0055](adr/0055-inference-only.md)).
 
 - Let the user write, edit, replace, switch on or off and delete one filter
   for each domain, refuse a second one for that domain, edit each filter's
@@ -463,7 +461,7 @@ any ID below.
 The core unpolar app is free and Apache-2.0, built from
 `github.com/bajor/unpolar` and its pinned public open-source dependencies. R1
 filters on the device with the user's own filters. R2 ships the project's own
-Rust engine (replacing llama.cpp before the June 2027 talk; deterministic
+Rust engine (replacing llama.cpp before the mid-2027 milestone; deterministic
 inference is withdrawn by [ADR-0083](adr/0083-withdraw-deterministic-inference.md)).
 R3 dedicates an entire Apple-first release to systematic, measurement-driven
 optimization of `github.com/bajor/unpolar-inference` (developed/screened on
@@ -546,8 +544,8 @@ names the product elements.
 | Element | Release |
 |---|---|
 | Local inference, user filters, dim/reveal, bundled sites and `basal` defaults | R1 |
-| Project's own modular Rust engine (`ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`, `PERF-13`, `OPT-GUARD-R2-01`, `RULESET-R2-01`, `DEV-REACH-R2-01`; unblocked from `BYOM-01`, removing llama.cpp) | R2 (before the talk) |
-| Apple-first systematic, catalog-driven optimization of `github.com/bajor/unpolar-inference` based on `github.com/bajor/open-source-inference-engines` (developed/screened on `linux-opt-host`, authoritatively verified and shipped **only on Apple Mac `floor-mac` + iPad `floor-mobile`**, zero Windows/Android variants in R3, `R3-00a`..`R3-08`, `REQ-ENGINE-OPT-CATALOG`, `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md), [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md), [section 38](38-r4-engine-optimization.md)) | R3 (after R2; DSS showcase) |
+| Project's own modular Rust engine (`ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`, `PERF-13`, `OPT-GUARD-R2-01`, `RULESET-R2-01`, `DEV-REACH-R2-01`; unblocked from `BYOM-01`, removing llama.cpp) | R2 (before the mid-2027 milestone) |
+| Apple-first systematic, catalog-driven optimization of `github.com/bajor/unpolar-inference` based on `github.com/bajor/open-source-inference-engines` (developed/screened on `linux-opt-host`, authoritatively verified and shipped **only on Apple Mac `floor-mac` + iPad `floor-mobile`**, zero Windows/Android variants in R3, `R3-00a`..`R3-08`, `REQ-ENGINE-OPT-CATALOG`, `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md), [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md), [section 38](38-r4-engine-optimization.md)) | R3 (after R2; performance report) |
 | Desktop Chrome and Firefox (desktop & Android) cross-platform limits research (`R4-01`), native builds inheriting R3's optimized engine for `Windows 11 x64 × Chrome/Firefox`, `macOS (Apple Silicon) × Chrome/Firefox`, `Linux x86_64 × Chrome/Firefox`, and `Android arm64 × Firefox` companion app (alongside R1–R3 `iOS/iPadOS × Safari` and `macOS × Safari`; `Android × Chrome`, `iOS/iPadOS × Firefox`, `Edge`, `Windows 10`, and Flatpak/Snap Linux Chrome excluded; non-blocking Android deferral allowed in `R4-01`), and Windows/Linux Vulkan + Android `arm64` CPU optimization pass (`R4-05`, `R4-01`..`R4-08`, `REQ-CROSS-PLATFORM-LIMITS`, `REQ-PLATFORM-FLOOR`, `REQ-MULTI-BROWSER-EXTENSION`, `PLAT-01`, [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md), [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md), [section 37](37-cross-platform-and-browser-limits.md)) | R4 (after R3) |
 | Custom dense model verification and import (any compliant basal or non-basal dense model, after `BYOM-01` and `R4-08`), model choice and rollback, Core ML ANE (`ANE-01`), and imported site documents | R5 (after R4) |
 | Full `windows-cuda`/`linux-cuda` engine builds (`ENG-R6-01`) and models the project tunes on openly licensed public datasets with the public framework, published with their run report, measurement record, datasheet and model card, and imported by the user (REQ-OPEN-TRAINING) | R6 |

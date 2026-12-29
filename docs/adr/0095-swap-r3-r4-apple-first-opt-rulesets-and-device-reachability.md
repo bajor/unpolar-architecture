@@ -24,7 +24,7 @@ the owner raised three concrete operational and sequencing requirements
    - **R3** runs **Apple-only physical verification (`floor-mac` Mac +
      `floor-mobile` iPad Air M3)** while developing and screening engine
      optimizations on **Linux (`linux-opt-host`)**, giving strong, measured
-     Apple optimization material for the DSS 2027 talk.
+     Apple optimization material for the mid-2027 milestone.
    - **Zero Windows or Android variants are built or tested in R3:** because
      R3 already compiles and tests every portable crate on
      `x86_64-unknown-linux-gnu` (`linux-opt-host`) and enforces `MOD-01` crate

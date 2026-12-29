@@ -42,7 +42,7 @@ already holds for the release, so it cannot state something the app does not.
      match a release to its source commits.
    - **How it works:** models run on the device, the user writes their own
      filters, and unpolar stores nothing the user browses and syncs nothing
-     through iCloud, in any release ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+     through iCloud, in any release ([ADR-0055](../../adr/0055-inference-only.md),
      [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), with
      links to `docs/architecture/` (and to task `061`'s user guide once `062`
      rebuilds and republishes the site after `061` lands).

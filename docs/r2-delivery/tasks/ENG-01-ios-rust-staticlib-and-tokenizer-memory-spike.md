@@ -55,7 +55,7 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
      `llama_model_params`; Case B uses a one-off, isolated spike-branch patch
      solely to measure physical headroom in `ENG-01` (never merged into R1
      `main`; in R2 `ENG-05` removes `llama.cpp` and `llama_vocab` completely per
-     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+     [ADR-0075](../../adr/0075-r2-rust-engine.md)).
 3. Verify fail-open flat C-ABI (`extern "C"`) FFI resilience per
    [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md): C++ shim wrappers
    catch all exceptions (`try/catch` -> `UNPOLAR_STATUS_OOM` /

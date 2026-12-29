@@ -25,7 +25,7 @@ status: Planned
    `decisions derive` wrapping versioned `trim_vocab.py` with typed
    `DerivationRecord` validated by `TYPE-01`, moved from the training
    repository on 2026-12-06 by
-   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and defined in
+   [ADR-0055](../../adr/0055-inference-only.md) and defined in
    [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
    keep all 256 byte tokens, 33 control tokens, 255 format-2 codes, Polish-diacritic
    tokens (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) restricted to tokens whose letters belong

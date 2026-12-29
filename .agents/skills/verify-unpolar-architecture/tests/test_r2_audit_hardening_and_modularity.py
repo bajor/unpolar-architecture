@@ -176,7 +176,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         issues: dict[str, dict[str, Any]] = {item["id"]: item for item in json.loads(proc.stdout)}
         for oid in ("O12", "O14", "O15"):
             self.assertIn(oid, issues, f"Missing {oid} in linear_plan.py output")
-            self.assertEqual(issues[oid]["project"], "R2 — own Rust engine (DSS 2027)")
+            self.assertEqual(issues[oid]["project"], "R2 — own Rust engine")
         self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("OPT-GUARD-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("RULESET-R2-01", issues["REL-R2-01"]["blocked_by"])
@@ -184,7 +184,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
         for r2id in ("CLASS-R2-01", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
             self.assertIn(r2id, issues)
-            self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine (DSS 2027)")
+            self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine")
         self.assertIn("CLASS-R2-01", issues["ENG-05"]["blocked_by"])
         self.assertIn("CLASS-R2-01", issues["OPT-GUARD-R2-01"]["blocked_by"])
         self.assertIn("DEV-REACH-R2-01", issues["CLASS-R2-01"]["blocked_by"])

@@ -28,7 +28,7 @@ and [section 37](../../37-cross-platform-and-browser-limits.md)).
 During R2 (`ENG-04`), Rust core portability is guarded cheaply via
 `cargo check --target x86_64-unknown-linux-gnu` (and optionally
 `x86_64-pc-windows-msvc` without CUDA SDK) without maintaining CUDA runner
-toolchains before the June 2027 talk.
+toolchains before the mid-2027 milestone.
 
 ## Read first
 

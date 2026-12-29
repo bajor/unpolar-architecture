@@ -9,14 +9,14 @@ status: Deferred
 ---
 # ANE-01. Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine` (R5)
 
-**[design choice, Deferred to R5 (after R2 and the June 2027 talk, or earlier if R2 finishes ahead of schedule, ADR-0084)
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md))]** Keep R1 strictly on
+**[design choice, Deferred to R5 (after R2 and the mid-2027 milestone, or earlier if R2 finishes ahead of schedule, ADR-0084)
+([ADR-0075](../../adr/0075-r2-rust-engine.md))]** Keep R1 strictly on
 `llama.cpp` (`BasalRuntime`) and scope Core ML / Apple Neural Engine
 (`MLState`) fallback execution to R5 as a pluggable backend adapter crate
 (`backend-coreml-ane`) selected in `engine-build-config.yaml` behind
 `unpolar-core` / `DecisionEngine` / `InferencePort`
 ([ADR-0037](../../adr/0037-inference-repository.md),
-[ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0055](../../adr/0055-inference-only.md),
 [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0072](../../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md),
 [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)).
@@ -49,8 +49,8 @@ status: Deferred
 
 ## Stop conditions
 
-Do not start before R2 completes (`ENG-05`) and owner approval closes `BYOM-01` (R5 ships after the June 2027 DSS talk, or earlier if R2 finishes ahead of schedule; ADR-0084)
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Never link Metal into iOS `.appex` slices (`PERF-08`)
+Do not start before R2 completes (`ENG-05`) and owner approval closes `BYOM-01` (R5 ships after the mid-2027 milestone, or earlier if R2 finishes ahead of schedule; ADR-0084)
+([ADR-0075](../../adr/0075-r2-rust-engine.md)). Never link Metal into iOS `.appex` slices (`PERF-08`)
 or break `InferencePort` / `DecisionEngine`.
 
 ## Acceptance

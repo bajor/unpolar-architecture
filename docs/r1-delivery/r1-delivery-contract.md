@@ -22,9 +22,8 @@ policy-gated foundation merge in `github.com/bajor/unpolar`.
 
 ## Scope and boundaries
 
-**[user requirement]** Until the owner's talk at Data Science Summit AI Edition
-in June 2027, R1 is free, local, on-device inference only
-([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)), concluding with an
+**[user requirement]** Until the mid-2027 milestone, R1 is free, local, on-device inference only
+([ADR-0055](../adr/0055-inference-only.md)), concluding with an
 owner-authorized Apple TestFlight external beta release and static website
 testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)).
 
@@ -54,7 +53,7 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
   choice, minus/undo, OK samples, capture storage, on-device redaction,
   retention), iCloud sync, export and personal training
   ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). R1 stays as scoped
-  ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)); `REL-01`,
+  ([ADR-0055](../adr/0055-inference-only.md)); `REL-01`,
   `CFG-01` and `FREE-01` keep these out of every later release closure too.
 - **Excluded R6 scope:** the project's open model tuning
   (`REQ-OPEN-TRAINING`, `OPEN-01`), its training, measurement and

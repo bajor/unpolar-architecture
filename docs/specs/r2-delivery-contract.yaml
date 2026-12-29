@@ -1,8 +1,8 @@
 # Executable R2 delivery contract (ADR-0074..0076, ADR-0080, ADR-0084, ADR-0085).
-# Governs post-065a R2 engine-first execution before the June 2027 DSS talk.
+# Governs post-065a R2 engine-first execution before the mid-2027 milestone.
 schema_version: 1
 release: R2
-release_name: "R2 — own Rust engine (DSS 2027)"
+release_name: "R2 — own Rust engine"
 entry_prerequisites:
   r1_release_card: "065"
   r1_frozen_baseline_card: "065a"

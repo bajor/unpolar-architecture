@@ -23,7 +23,7 @@ and [ENG-03](ENG-03-independent-tokenizer-and-deterministic-checks.md).
   [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md), and
   [REL-R2-01](REL-R2-01-r2-release-signoff-and-cutover-closure.md): BYOM
   qualifies on the shipped R2 Rust engine, not llama.cpp
-  ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md))
+  ([ADR-0075](../../adr/0075-r2-rust-engine.md))
 - [Task BYOM-01](BYOM-01-custom-model-verification-architecture.md) and its
   approved specs in [section 36](../../36-custom-model-verification-and-import.md)
   and `github.com/bajor/unpolar-inference` (`docs/r2-model-requirements.md`)

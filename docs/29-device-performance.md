@@ -107,7 +107,7 @@ the engine's ledger entries and its measured engine peak
 that owns its value; the product reads the inference file at the tag it pins.
 Inference budgets and model checks are due before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md),
-[ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+[ADR-0055](adr/0055-inference-only.md),
 [scope](20-enforcement.md#203-gate-catalog)). R1–R6 have no collection budgets, and no release has an on-device redactor
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
 R7 opt-in local pair storage bounds are sized in `R7-01`,
@@ -246,7 +246,7 @@ memory growth is caught immediately rather than silently eroding headroom.
 
 Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
 and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
-M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06, [ADR-0055](adr/0055-inference-only-until-dss-2027.md), and no release has a redactor, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The `ios-decision` entries that were `null` until the
+M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06, [ADR-0055](adr/0055-inference-only.md), and no release has a redactor, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
 named now, so those `engine_ledger` detail rows no longer block a release on a
 `null` (`engine_peak_mib` and `decision-engine.max_bytes` remain `null` until

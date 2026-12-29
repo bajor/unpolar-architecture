@@ -12,7 +12,7 @@ updated_at: 2026-12-26T00:30:00Z
 
 ## Current state
 
-R2 (Engine-first before the June 2027 Data Science Summit talk,
+R2 (Engine-first before mid-2027,
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
 is **ready to activate immediately after R1 finishes** (`065` release +

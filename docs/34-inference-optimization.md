@@ -4,24 +4,23 @@ status: Proposed
 ---
 # 34. Inference optimization program
 
-**[user requirement, 2026-12-06]** After R1 the project has one job until the
-Data Science Summit AI Edition talk in June 2027: understand the decision
+**[user requirement, 2026-12-06]** After R1 the project has one job until the mid-2027 milestone: understand the decision
 inference and make it faster and leaner on `floor-mobile` (and optional
 `floor-iphone`), inside the device limits, with every step decided by a
 measurement
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)). This section owns the
+([ADR-0055](adr/0055-inference-only.md)). This section owns the
 program: the limits, the metrics, the baseline, the rules for an experiment,
 the leads, the decision between patching llama.cpp and writing an engine, and
-what the talk shows. The experiments themselves are cards in the
+the engine evaluation. The experiments themselves are cards in the
 [optimization backlog](optimization-delivery/README.md). The owner's weekly
 plan that walks through them is published at
 <https://bajor.github.io/unpolar-performance/plan.html>, and the measured
 trajectory at <https://bajor.github.io/unpolar-performance/postep.html>.
 
 **[user requirement, 2026-12-18 UTC]** The program measures the project's
-own engine: R2 ships before the talk, the Rust core of track ENG on existing
+own engine: R2 ships before the mid-2027 milestone, the Rust core of track ENG on existing
 ggml kernels replaces llama.cpp in R2, and gate G1 is decided for it
-([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)). B0, the profile and the memory map of llama.cpp (O01 to
+([ADR-0075](adr/0075-r2-rust-engine.md)). B0, the profile and the memory map of llama.cpp (O01 to
 O04, O13) stay the trajectory's start. O05 to O08, O10 and O11 measure
 settings of R1's engine; a result carries over to the Rust engine only where
 its core reproduces it, and O12 re-measures it there **[assumption]**. O12,
@@ -152,7 +151,7 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
    `unpolar-performance` (PERF-12), and the progress page lists the
    step with its M1, M2 and M3.
 6. **A rejected change keeps its record [guidance].** Why a technique did not
-   help is a result the talk can show.
+   help is a result worth reporting.
 
 Gates that guard every step, with no new R1 gate: PERF-11 (`main`, `perf/*`,
 `bump/*`, nightly and release device-lab runs of the inference repository
@@ -230,7 +229,7 @@ measures it.
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
-Immediately after R2 ships the modular Rust engine before the June 2027 talk,
+Immediately after R2 ships the modular Rust engine before the mid-2027 milestone,
 **Release R3** ([section 38](38-r4-engine-optimization.md),
 [ADR-0091](adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md),
 [ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md),
@@ -240,7 +239,7 @@ dedicates an entire Apple-first release exclusively to systematically
 implementing and measuring the prioritized techniques from that catalog
 (developed/screened on `linux-opt-host`, authoritatively verified and shipped
 on **Apple Mac + iPad only**, zero Windows/Android variants in R3, producing
-DSS 2027 evidence), before **Release R4** adds multi-platform Chrome & Firefox
+benchmark evidence), before **Release R4** adds multi-platform Chrome & Firefox
 builds and runs the Windows/Linux Vulkan + Android `arm64` CPU optimization
 pass (`R4-05`).
 
@@ -259,7 +258,7 @@ training and does not change the R1 artifact or PERF-08.
 
 ## 34.6 Gate G1: patch llama.cpp or write an engine
 
-**Decided by [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)
+**Decided by [ADR-0075](adr/0075-r2-rust-engine.md)
 [design choice, derived from the user requirement of 2026-12-18 UTC].** The program's engine
 is the project's own Rust core of track ENG
 ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md))
@@ -302,10 +301,9 @@ REL-02 and PERF-11
 ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)), and replaces
 llama.cpp in that release (ENG-05).
 
-## 34.7 What the talk shows
+## 34.7 Engine evaluation
 
-**[user requirement, 2026-12-18 UTC; ADR-0074, ADR-0075]** At Data Science
-Summit AI Edition (June 2027), the talk's unifying subject is the project's
+**[user requirement, 2026-12-18 UTC; ADR-0074, ADR-0075]** Evaluate the project's
 **modular on-device inference engine** (shared Rust core on existing kernels,
 independent selectable tokenizer with Single Vocab Ownership, declarative build
 configurator, replacing `llama.cpp`'s model layer in R2):
@@ -330,7 +328,7 @@ configurator, replacing `llama.cpp`'s model layer in R2):
    the profile of `llama.cpp` (`B0`, condition 1 of 34.6), the Rust engine's
    measured trajectory from it across pluggable backends and declarative target
    configs ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
-   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+   [ADR-0075](adr/0075-r2-rust-engine.md)).
 
-No number reaches a slide without a measurement record. The demo is recorded
-on the device, so the talk does not depend on a live run.
+Link each published number to a measurement record. Record the demo on the
+device so the results can be checked without repeating the run.

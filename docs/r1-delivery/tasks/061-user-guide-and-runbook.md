@@ -21,7 +21,7 @@ status: Planned
 1. Document clean installation, agreement, Safari enablement/access, site
    choice (X and Instagram, on by default), withdrawal, local reset and the R1
    inference scope as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md),
-   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0055](../../adr/0055-inference-only.md),
    [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
    [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)): writing the
    one filter of each canonical domain (`x.com`, `instagram.com`), with up to 3
