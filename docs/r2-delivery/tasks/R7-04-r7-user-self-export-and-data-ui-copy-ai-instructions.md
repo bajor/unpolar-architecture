@@ -57,7 +57,9 @@ from exported data"** button directly in the R7 **Data Collection** screen
      explicitly forbidding the AI assistant (including cloud coding assistants
      or chat tools) from opening, reading (`cat`), printing, summarizing, or
      ingesting the user's locally exported file (`r6-local-export.schema.json`),
-     attributed pair outputs, or quarantine report into its context/API (paired
+     attributed pair outputs, quarantine report, intermediate
+     vocabulary-selection/frequency tables, or trimmed vocabulary dumps into
+     its context/API (paired
      with `ATTR-01`/`MEAS-04` content-free CLI stdout/stderr so running
      commands never echoes user post/filter text back into an agentic
      assistant's context): the assistant must **only** emit parameterized local
@@ -70,8 +72,14 @@ from exported data"** button directly in the R7 **Data Collection** screen
      2. strictly offline AI pair-to-question labeling (`R7-05`, `ATTR-01`,
         pinned local open-weights `labeling_teacher` model only — zero external
         LLM APIs and zero network access),
-     3. local offline dense-only fine-tuning & iOS derivation (`ADR-0082`,
-        `REQ-ONE-TRAINING`),
+     3. local offline dense-only fine-tuning & target-platform derivation —
+        including export-tailored offline vocabulary trimming from the training
+        split of the user's export (preserving tokens from the user's own
+        exported posts and filters, with EN+PL-preserving general base backfill
+        and post-trim per-profile temperature calibration refit) whenever
+        targeting `ios-decision` or another platform needing a trimmed
+        vocabulary ([section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning),
+        `ADR-0082`, `REQ-ONE-TRAINING`),
      4. mandatory offline fine-tuning evaluation: generalization,
         anti-forgetting & pinned local `verification_teacher` guard (`R7-06`,
         `MEAS-04` — zero external LLM APIs and zero network access),
@@ -98,9 +106,10 @@ from exported data"** button directly in the R7 **Data Collection** screen
   - **B2.** Pressing the "Copy AI instructions" button in `en` and `pl` copies
     the localized prompt containing every cataloged R7 URL, the mandatory
     non-inspection clause forbidding the AI assistant from opening, reading, or
-    ingesting export/attribution/quarantine files into its context, and zero
-    user post or filter content; a seeded EN or PL prompt fixture omitting the
-    non-inspection clause fails (`LCOL-01`).
+    ingesting export/attribution/quarantine files, intermediate
+    vocabulary-selection/frequency tables, or trimmed vocabulary dumps into its
+    context, and zero user post or filter content; a seeded EN or PL prompt
+    fixture omitting the non-inspection clause fails (`LCOL-01`).
   - **B3.** Network observation records zero requests across preview, export,
     and clipboard copy (`SEC-01`), and `REL-01` confirms zero training
     dependencies enter the app.

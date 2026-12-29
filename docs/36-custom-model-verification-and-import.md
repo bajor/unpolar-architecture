@@ -198,6 +198,107 @@ and `mmap` page-in churn (`ru_majflt`) under mobile memory pressure.
      provenance metadata (validated when present), while admission never
      requires a producer report (`REQ-USER-MODELS`).
 
+### 36.2.2 Export-tailored vocabulary trimming in R7/R8 personal fine-tuning
+
+**[user requirement, 2026-12-29 UTC; protocol constants finalized in `R7-01`]**
+Whereas R1 and R6 public project releases derive `pico-t` via a corpus-free
+EN+PL vocabulary subset ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)),
+**R7** local personal fine-tuning (`local-training finetune-user`,
+[R7-07](r2-delivery/tasks/R7-07-r7-end-to-end-user-finetuning-workflow-and-qualification.md))
+and **R8** optional one-time paid automation of the identical pipeline
+([R8-02](r2-delivery/tasks/R8-02-r8-headless-containerized-r7-pipeline-parity.md),
+`PAID-01`) already operate on the user's exported dataset
+(`r6-local-export.schema.json`). Whenever the user targets a platform that
+requires or opts into vocabulary trimming — **iOS/iPadOS (`ios-decision`)** or
+any other admitted platform needing a smaller vocabulary (such as
+**`android-decision`** or a constrained desktop profile `macos-decision`,
+`windows-decision`, `linux-decision`) — the pipeline derives that platform's
+trimmed vocabulary **tailored to the tokens the user actually needs from their
+exported data**:
+
+1. **Scrub-first and training-split-only token selection (zero PII or eval
+   leakage):**
+   - Whenever `local-training scrub` runs (mandatory in R8 under
+     `REQ-PII-REDACTION` / GDPR Art. 5(1)(c), optional defense-in-depth in
+     local R7), vocabulary token extraction MUST read **strictly the
+     post-`scrub` text**, so redacted third-party personal names, handles,
+     emails, phone numbers, and URLs never enter the trimmed vocabulary table
+     (gated by seeded pre-`scrub`-PII-into-vocab negative fixtures in
+     `MEAS-04` and `PAID-01`).
+   - Token selection MUST read **only the training split** of the user's
+     exported posts and `active_filters_snapshot` (questions and answer
+     choices) — **never** the held-out user evaluation split, **never** the
+     calibration split (`R7-01` confirms exact split boundaries), and **never**
+     the `MEAS-04` unseen-question EN+PL or HateCheck evaluation suites,
+     preventing tokenizer-selection leakage into evaluation (`MEAS-04`).
+2. **Priority inclusion + EN+PL-preserving generalization backfill (`R7-01`
+   locks constants):**
+   - **Mandatory protected tokens:** all required byte / byte-fallback tokens,
+     control / chat-template special tokens, and all 2–5 declarative
+     option-code single tokens.
+   - **User-export priority tokens:** tokens observed in the user's
+     training-split exported posts and `active_filters_snapshot`, ranked
+     deterministically by training-split frequency/coverage up to the
+     `R7-01`-locked user-token ceiling and closed under BPE merges (or the
+     admitted tokenizer family's closure rules), preserving the user's own
+     languages, domain terms, and filter phrasing as whole tokens.
+   - **Generalization backfill (bounded by both `vocab_size` and `.uvocab`
+     byte caps):** fill remaining slots within **both** the target profile's
+     per-profile `vocab_size` cap **and** compiled `.uvocab` v1 byte cap
+     (owned by `BYOM-01`, [section 36.2.1](#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)
+     invariant 1) using the base model's general high-rank / balanced subwords
+     (closed under merges), explicitly preserving EN+PL `PromptFitPort` and
+     `MEAS-04` generalization headroom even when a user's export is
+     single-language or non-EN/PL (`R7-01` locks the minimum backfill share).
+3. **Shared remap, post-trim calibration refit, and full multi-profile gate
+   enforcement (zero relaxed checks):**
+   - Rewrites tokenizer metadata, `token_embd.weight`, and untied
+     `output.weight` / `lm_head` through **one shared old-to-new token-ID map**
+     (`section 36.2.1` invariant 3, `L0-09` generalized `derive`) with zero
+     weight training on labels (`REQ-ONE-TRAINING`).
+   - **Mandatory post-trim temperature calibration refit:** because vocabulary
+     trimming changes tokenization segmentation and shifts probabilities
+     ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)),
+     every derived trimmed GGUF MUST refit its own temperature calibration file
+     against that trimmed GGUF on the non-eval calibration split (never on the
+     held-out user eval split or `MEAS-04` suites) **before** `MEAS-04`
+     evaluates ECE/Brier.
+   - **Per-profile `MEAS-04` baseline & fail-closed all-profile aggregation:**
+     every emitted target profile (primary and every export-tailored trimmed
+     profile) MUST pass **both** `local-training measure-generalization`
+     (`MEAS-04` metric generalization/calibration guard + offline
+     `verification_teacher` check, evaluated against its `R7-01`-locked
+     profile starting baseline — either the pre-staged starting release tuple
+     of that profile such as `pico-t` for `ios-decision`, or a deterministically
+     derived corpus-free base-trimmed + calibrated baseline from the pre-staged
+     starting primary per [section 8.9](08-ml-architecture.md#89-measurement-against-the-original)
+     when no pre-shipped trimmed tuple exists — with all required starting
+     tuples pre-staged by `local-training fetch-artifacts` in R7 and sealed in
+     the R8 worker image) **and** `decisions qualify` (`TOOL-01`, `MODEL-03`,
+     `TOK-02`, `MODEL-05`, `BUDGET-04`, including unconditional
+     `vocab_size`/`.uvocab` byte caps, `PromptFitPort`, and accurate non-empty
+     `supported_languages`). The report records per-profile `metric_verdict`
+     and `teacher_verdict` plus a fail-closed aggregate run verdict: packaging
+     refuses unless **every** emitted profile passes both.
+4. **Sensitivity, content-free logs, non-inspection, local cleanup, and
+   `EPH-01` purge:**
+   - Because an export-tailored vocabulary table and intermediate frequency
+     tables reflect the user's export content and filter terms, they are
+     treated as sensitive (`REQ-SENSITIVE-BY-DEFAULT`, `PRIV-03`).
+   - **R7:** runs strictly offline on-machine, cleans up temporary intermediate
+     vocabulary-selection/frequency tables locally after derivation completes,
+     forbids cloud AI assistants from opening, reading, or printing them or
+     trimmed vocabulary dumps (`LCOL-01`, `R7-04`), writes **zero raw
+     kept/dropped token strings or frequency tables** to stdout/stderr or logs
+     (aggregate counts, `vocab_size`, `canonical_vocab_sha256`, and file paths
+     only, enforced under `ATTR-01` and `MEAS-04` stdout-leak checks), is never
+     published publicly, and resides in App Group `Sensitive/` once imported.
+   - **R8 (`EPH-01`):** intermediate token-frequency and vocabulary-selection
+     tables are purged immediately alongside all other job intermediates on
+     completion, failure, or GDPR Art. 7(3) mid-run cancellation; the
+     delivered personalized bundle stays encrypted in transit and is purged
+     upon verified download or short TTL expiry.
+
 ## 36.3 High-level 4-layer verification and import system
 
 **[design choice — draft architecture to be finalized in `BYOM-01`]**

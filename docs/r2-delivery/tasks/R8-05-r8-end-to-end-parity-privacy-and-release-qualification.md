@@ -29,11 +29,15 @@ compliance before shipping R8.
 
 1. **End-to-end synthetic qualification (`PAID-01`, `EPH-01`, `FREE-01`, `SEC-01`):**
    - Run the complete R8 journey on synthetic EN+PL fixtures from R7 opt-in
-     local pair collection -> preview + per-run consent -> sandbox one-time
+     local pair collection -> target-profile selection (`ios-decision` with
+     export-tailored vocabulary trimming per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning)
+     and `macos-decision`) + preview + per-run consent -> sandbox one-time
      payment -> encrypted upload -> `R8-03` ephemeral worker executing pinned
      `R8-02` public image -> delivery -> `ModelArtifactSource` verification ->
      atomic activation and rollback on required floor devices (`floor-mobile` +
-     `floor-mac`).
+     `floor-mac`), confirming DIY R7 (`--scrub`) vs R8 parity on the trimmed
+     `ios-decision` artifact (`canonical_vocab_sha256` and `MODEL-03`).
    - Run the seeded negative journeys: (a) non-paying user exercises all R1–R7
      features with zero network traffic (`FREE-01`, `SEC-01`), (b) declined
      per-run consent transmits zero bytes (`EPH-01`), (c) `meas04_degraded`,
@@ -43,8 +47,10 @@ compliance before shipping R8.
      every connection outside the internal orchestrator/inter-stage allowlist
      (zero public internet / zero third-party LLM API calls during local
      teacher data labeling, training, and fine-tuned model verification,
-     `EPH-01`), and (e) post-completion and post-TTL purge audits confirm zero
-     surviving user pairs or intermediate weights (`EPH-01`).
+     `EPH-01`), and (e) post-completion, post-cancel, and post-TTL purge audits
+     confirm zero surviving user pairs, active filter snapshots, attributed
+     intermediates, intermediate vocabulary-selection/frequency tables, or
+     intermediate weights in service storage or logs (`EPH-01`).
 2. **Legal, Apple App Privacy, and App Review package (`LEGAL-01`, `APP-01`):**
    - Commit the owner-signed
      `platform/apple/shared/legal/r7-release-assessment.yaml`, updated R8 Terms

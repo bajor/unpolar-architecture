@@ -78,7 +78,9 @@ Art. 9 / Apple App Privacy clearance before any R8 implementation card
      lock the complete, digest-pinned inventory of artifacts either sealed into
      the runner image or delivered strictly over the internal orchestrator
      channel so the worker never fetches anything from the public internet
-     during a user job: (1) starting dense base model weights, (2) pinned
+     during a user job: (1) starting dense primary model weights plus every
+     pre-shipped starting profile tuple required as a `MEAS-04` baseline
+     (e.g., `pico-t` for `ios-decision` per `R7-01`), (2) pinned
      `labeling_teacher` and `verification_teacher` weights (`LIC-01`), (3)
      `R7-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
      EN+PL evaluation suites, (4) pinned `decisions qualify` binary
@@ -91,19 +93,30 @@ Art. 9 / Apple App Privacy clearance before any R8 implementation card
      the authenticated per-job inter-stage channel (zero public internet access
      and zero outbound connections outside that allowlist).
    - Specify anonymous receipt-bound job tokens (no mandatory persistent user
-     account), immediate post-job/post-cancellation deletion (GDPR Art. 7(3))
-     of uploaded pairs, filter snapshots, attributed intermediates, and
-     temporary weights, and the short bounded delivery TTL for the finished
-     model bundle (`EPH-01`).
+     account), target-platform profile selection in
+     `r7-training-job.schema.json` (allowing the user to request
+     export-tailored vocabulary-trimmed artifacts for `ios-decision` and
+     optionally other R4/R5-admitted trimmed profiles per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning),
+     computed strictly after mandatory `local-training scrub` from the
+     training split only), immediate post-job/post-cancellation deletion (GDPR
+     Art. 7(3)) of uploaded pairs, filter snapshots, attributed intermediates,
+     intermediate vocabulary-selection/frequency tables, and temporary weights,
+     and the short bounded delivery TTL for the finished model bundle
+     (`EPH-01`).
 3. **Versioned R8 wire, signing/provenance, and `PRIV-03` schemas (`docs/specs/`):**
    - Publish `docs/specs/r7-training-job.schema.json` covering the encrypted
-     upload envelope (reusing `r6-local-export.schema.json` + SHA-256 digest),
+     upload envelope (reusing `r6-local-export.schema.json` + SHA-256 digest
+     plus requested target platform profiles for optional/required
+     export-tailored vocabulary trimming per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning)),
      job status transitions (including GDPR Art. 7(3) mid-run cancellation),
      quarantine and **Generalization & Local-Teacher Verification Report**
-     payload (`metric_verdict`, `teacher_verdict`, `attribution_model_digest`,
-     `verification_teacher_digest`, `withholding_reasons[]`, and per-check
-     reason codes), structured `withholding_code` following `R7-01` precedence
-     (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
+     payload (per-profile `metric_verdict` and `teacher_verdict` plus
+     fail-closed all-profile aggregate `metric_verdict`, `teacher_verdict`,
+     `attribution_model_digest`, `verification_teacher_digest`,
+     `withholding_reasons[]`, and per-check reason codes), structured
+     `withholding_code` following `R7-01` precedence (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
      `teacher_verification_failed`), and model download manifest compatible
      with `ModelArtifactSource` (`BYOM-04` / `077`).
    - Decide R8 bundle authentication/provenance (keeping offline `MODEL-06`

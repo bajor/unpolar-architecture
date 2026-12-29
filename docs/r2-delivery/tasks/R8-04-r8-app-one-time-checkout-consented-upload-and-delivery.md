@@ -41,8 +41,13 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
 2. **One-time purchase, exact preview & per-run transfer consent (`PAID-01`, `EPH-01`, `LEGAL-01`):**
    - Implement the `R8-01`-approved one-time payment flow (zero subscription
      APIs, zero paywalling of any R1–R7 screen or action).
-   - Before transmitting a single byte, display an exact upload preview (pair
-     count, domains, active filter snapshots, byte size, SHA-256 digest,
+   - Before transmitting a single byte, allow selecting the requested target
+     platform profile(s) (defaulting to the current device's profile, including
+     export-tailored vocabulary trimming for `ios-decision` or other trimmed
+     profiles per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning)),
+     display an exact upload preview (pair count, domains, active filter
+     snapshots, requested target profiles, byte size, SHA-256 digest,
      destination, compute/payment processors, explicit guarantee that data
      labeling and fine-tuned model verification run strictly on local
      self-hosted teacher models with zero external third-party AI/LLM APIs,
@@ -81,12 +86,16 @@ explicit per-run GDPR Art. 9 transfer consent and direct handoff into
     and AI instructions) working with zero network requests and zero payment
     prompts (`FREE-01`, `SEC-01`).
   - **B2.** Upload refuses to start without fresh explicit per-run consent
-    matching the exact preview SHA-256 digest (`EPH-01`, `LEGAL-01`).
-  - **B3.** Delivered bundle enters `ModelArtifactSource`, shows its
-    Generalization & Local-Teacher Verification Report (both `metric_verdict`
-    and `teacher_verdict`), enforces dense-only `MODEL-03` checks, and
-    activates/rolls back atomically without breaking previous models; a
-    withheld (`meas04_degraded`, `teacher_verification_failed`, or
+    matching the exact preview SHA-256 digest and requested target platform
+    profile(s) (`EPH-01`, `LEGAL-01`), and the transmitted job envelope carries
+    the user's selected target profile(s) unchanged.
+  - **B3.** Delivered bundle (including an export-tailored vocabulary-trimmed
+    `ios-decision` bundle) enters `ModelArtifactSource`, shows its
+    Generalization & Local-Teacher Verification Report (per-profile and
+    aggregate `metric_verdict` and `teacher_verdict`), enforces dense-only
+    `MODEL-03` and [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)
+    checks, and activates/rolls back atomically without breaking previous
+    models; a withheld (`meas04_degraded`, `teacher_verification_failed`, or
     `meas04_and_teacher_failed`) job leaves the active model untouched and
     surfaces the `R8-01` refund/withholding notice.
   - **B4.** `REL-01` confirms `paid-training` is rejected in R1–R7 closures

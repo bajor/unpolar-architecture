@@ -38,9 +38,15 @@ calibration degrade beyond protected margins.
    - Ensure zero generalization-suite items ever enter fine-tuning or
      temperature calibration (`MEAS-01` / `MEAS-04`).
 2. **Generalization measurement command (`local-training measure-generalization`):**
-   - Evaluates the fine-tuned candidate and its starting/original model on the
-     same items through the exported GGUF + calibration tuple (never training
-     weights):
+   - Evaluates **every** fine-tuned candidate artifact emitted by the run
+     (both the primary desktop tuple and every post-trim-calibrated
+     export-tailored vocabulary-trimmed target profile derived for
+     `ios-decision` or another platform per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning))
+     against its `R7-01`-locked profile starting baseline (pre-staged starting
+     profile tuple or corpus-free base-trimmed + calibrated baseline derived
+     from the pre-staged starting primary) on the same items through the
+     exported GGUF + calibration tuple (never training weights):
      - **User held-out split:** strict zero-leakage group/dedup split of
        attributed user pairs (reporting whether the model improved on the
        user's own filter questions).
@@ -61,22 +67,23 @@ calibration degrade beyond protected margins.
        `teacher_verdict` (`pass` vs `failed` with reason codes and
        `verification_teacher_digest`).
    - Emits a machine-readable and human-readable **Generalization &
-     Local-Teacher Verification Report** recording every slice delta,
-     confidence bound, `metric_verdict`, `teacher_verdict`,
-     `attribution_model_digest`, `verification_teacher_digest`,
-     `withholding_reasons[]`, and the single deterministic `withholding_code`
-     following `R7-01` precedence (`insufficient_pairs` >
-     `meas04_and_teacher_failed` > `meas04_degraded` >
-     `teacher_verification_failed`; `pass` only when
-     `metric_verdict == noWorse && teacher_verdict == pass`).
+     Local-Teacher Verification Report** recording **per-profile** slice
+     deltas, confidence bounds, per-profile `metric_verdict` and
+     `teacher_verdict`, plus fail-closed all-profile aggregate `metric_verdict`,
+     `teacher_verdict`, `attribution_model_digest`,
+     `verification_teacher_digest`, `withholding_reasons[]`, and the single
+     deterministic `withholding_code` following `R7-01` precedence
+     (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
+     `teacher_verification_failed`; `pass` only when **every** emitted profile
+     satisfies `metric_verdict == noWorse && teacher_verdict == pass`).
 3. **Fail-closed user-run packaging gate (`MEAS-04`):**
    - The R7 user-run `package` path (strictly separate from R6 project
      `OPEN-01`/`DATA-01`/`MEAS-01` publication under `ops/publish-run`) refuses
-     to emit a user model bundle when `metric_verdict != noWorse`,
-     `teacher_verdict != pass`, the report carries `fixture: true`, or the
-     report is missing or computed against a different model/constants/teacher
-     digest, with zero silent override. Project releases remain strictly
-     governed by `OPEN-01` and `MEAS-01`.
+     to emit a user model bundle when **any** emitted profile has
+     `metric_verdict != noWorse` or `teacher_verdict != pass`, the report
+     carries `fixture: true`, or the report is missing or computed against a
+     different model/constants/teacher digest, with zero silent override.
+     Project releases remain strictly governed by `OPEN-01` and `MEAS-01`.
 
 ## Verification and acceptance
 
@@ -84,24 +91,29 @@ calibration degrade beyond protected margins.
   (using deterministic lightweight `LocalTeacherPort` CI fixtures marked
   `fixture: true`, refused by real packaging):
   - A candidate identical to its original passes (`metric_verdict == noWorse`
-    and `teacher_verdict == pass`) across every slice.
+    and `teacher_verdict == pass`) across every slice and emitted profile.
   - A seeded overfitted/catastrophically-forgotten candidate (improving on
     synthetic user pairs while degrading on an unseen-question EN or PL slice
-    or calibration) yields `meas04_degraded`, names the degraded slice/metric,
-    and is refused by `package`.
+    or calibration) — **including a multi-profile fixture where the primary
+    profile passes while an over-trimmed `ios-decision` profile degrades** —
+    yields `meas04_degraded`, names the degraded profile/slice/metric, and is
+    refused by `package`.
   - A seeded candidate rejected by the local `verification_teacher` fixture
     yields `teacher_verification_failed` (and when combined with metric
     degradation yields `meas04_and_teacher_failed` with both reasons in
     `withholding_reasons[]`) and is refused by `package`;
     `measure-generalization` reads only pre-staged, SHA-256-verified weights
     and suites, exposes zero external LLM API or cloud backend flags, writes
-    only aggregate metrics/codes/digests/paths to stdout/stderr (never raw post
-    or filter text), and passes the `ATTR-01` socket-blocking test harness,
-    LLM-SDK import/lockfile denylist, and stdout/stderr leak check (with seeded
-    outbound-socket, forbidden-import, and stdout-leak negative fixtures
-    failing).
-  - Any overlap between training inputs and generalization-suite items fails
-    before training starts.
+    only aggregate metrics/counts/`vocab_size`/codes/digests/paths to
+    stdout/stderr (never raw post text, filter text, or raw vocabulary token
+    strings/frequency tables), and passes the `ATTR-01` socket-blocking test
+    harness, LLM-SDK import/lockfile denylist, and stdout/stderr leak check
+    (with seeded outbound-socket, forbidden-import, and stdout-leak — including
+    raw vocabulary token dump — negative fixtures failing).
+  - Any overlap between training inputs (or export-tailored vocabulary-trim
+    token extraction) and the held-out user split, calibration split, or
+    generalization-suite items fails before training/derivation starts (with a
+    seeded held-out-split-into-vocab-trim leakage fixture failing).
 
 ## Stop conditions
 
