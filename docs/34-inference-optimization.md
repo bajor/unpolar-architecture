@@ -330,5 +330,4 @@ configurator, replacing `llama.cpp`'s model layer in R2):
    configs ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
    [ADR-0075](adr/0075-r2-rust-engine.md)).
 
-Link each published number to a measurement record. Record the demo on the
-device so the results can be checked without repeating the run.
+Link each published number to its on-device measurement record.
