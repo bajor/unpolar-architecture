@@ -112,10 +112,12 @@ marking starts in R7 per `ADR-0087`).
   - Advisory/nightly: `architecture-diagram` (`make check-arch-diagram`, task
     `036b`, `DIAG-01`); never hand-edit generated SVG diagrams.
 - Obtain an independent pre-push review of the final local commit via a fresh
-  `claude --model opus --effort medium --strict-mcp-config -p` session (no
-  prior implementation context, `--strict-mcp-config` without `--mcp-config`
-  to skip external MCP servers, no `--resume`/`--continue`; never after a push,
-  and never `agy -p` or `codex`).
+  read-only session using
+  `../unpolar-architecture/.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+  (automatic fallback chain: `codex review -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="medium"'` ->
+  `claude --model opus --effort medium --strict-mcp-config -p` ->
+  `agy --model claude-opus-5-5-medium --mode plan -p`; no prior implementation
+  context, no `--resume`/`--continue`; never after a push).
 - This repository writes no `PERF-12` device performance reports or `HIST-01`
   history (`P01a`); Safari journeys run in `github.com/bajor/unpolar` when a
   maintainer moves the `@unpolar/sites` pin. Report what you did not verify.

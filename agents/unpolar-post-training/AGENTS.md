@@ -62,9 +62,10 @@ as `unpolar-training` in historical ADRs; activated in late R1 by
 - **Pre-push checks & review:** run `make check` and
   `.agents/skills/verify-performance-sync/SKILL.md` (passing `--branch-safe` on
   feature branches), and obtain an independent pre-push review of the final
-  local commit via a fresh
-  `claude --model opus --effort medium --strict-mcp-config -p` session (no
-  prior implementation context, `--strict-mcp-config` without `--mcp-config`
-  to skip external MCP servers, no `--resume`/`--continue`; never after a push,
-  and never `agy -p` or `codex`) before every push. Report no metric you did
-  not measure.
+  local commit via a fresh read-only session using
+  `../unpolar-architecture/.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+  (automatic fallback chain: `codex review -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="medium"'` ->
+  `claude --model opus --effort medium --strict-mcp-config -p` ->
+  `agy --model claude-opus-5-5-medium --mode plan -p`; no prior implementation
+  context, no `--resume`/`--continue`; never after a push) before every push.
+  Report no metric you did not measure.
