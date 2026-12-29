@@ -1,0 +1,13 @@
+zrob szeroki research jak hardwareowo czy softowo pezygotowac ten konputer na ktkrym jestes zeby jak najbardziej wspomoc dewelopment unpolar - patrz do czego ten komputer pasuje, jak go usprawnic co dokupic i dsj mi rekomendacje. pomin R1
+
+---
+
+continue
+
+---
+
+zmien tockety commit o main push mergr i sunc linear - tak by uzywac bardziej trgo kompa jak sugeruejesz, rowniez zainstalubcsly soft jaki potrzebujesz haslo to a do sudo   ja kupie trn zestaw chlodzacy do procesora
+
+---
+
+skip niezalezne review i precommit prepush hooks

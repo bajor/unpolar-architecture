@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB06QWPJV6N18FW98653DD74",
+  "session_id": "01a2c05c-33b8-7162-bee3-e0050633a10c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-29T06:10:30.707446542Z",
+  "branch": "docs/linux-host-r2",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "docs/r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md",
+    "docs/r2-delivery/tasks/ENG-02-rust-core-and-declarative-build-configurator.md",
+    "docs/r2-delivery/tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md",
+    "docs/r2-delivery/tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md",
+    "docs/r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md",
+    "docs/r2-delivery/tasks/R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "5b0637f1b451",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 101557,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3349994,
+    "output_tokens": 21721,
+    "api_call_count": 56
+  },
+  "session_token_usage": {
+    "input_tokens": 101557,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3349994,
+    "output_tokens": 21721,
+    "api_call_count": 56
+  },
+  "redaction": {
+    "replacements": 38,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 39,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
