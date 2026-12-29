@@ -12,6 +12,9 @@ status: Deferred
 ---
 # R3-00a. Linux multi-track optimization supervisor (`next-ticket-r3`) and host provisioning on Ryzen 5 2600X / RTX 2060 server
 
+**[design choice]** Reuse the R2 Linux build and verification setup, then
+calibrate parallel work and benchmark isolation on the actual host.
+
 **[user requirement, 2026-12-27 UTC; swapped to R3 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)]**
 Build and provision the Linux-native counterpart of the owner's local macOS
 `next-ticket-r1` multi-track supervisor (`r1_supervisor.py` + `parallel_planner.py`),
@@ -120,6 +123,17 @@ using zero self-hosted GitHub Actions runners
 
 ## Verification and acceptance
 
+- Repeat the [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md)
+  build comparison and [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
+  tool checks. During the dry run record per-track peak memory, available
+  RAM, swap and CPU temperature with the normal agent and editor processes.
+  Start with two implementation tracks and demonstrate the three-track
+  case under the admission rules above before enabling steady-state dispatch.
+- Verify access to user-space counters with `perf stat -e cycles:u,instructions:u -- true`.
+  Report denied or unsupported counters separately from timing results.
+  After cooling, CPU, memory or OS changes, repeat the thermal/load canary
+  and establish a new timing baseline on the same commit before comparing
+  candidates. Never compare timings across host configurations.
 - `next-ticket-r3 --doctor` passes on `linux-opt-host` with all required
   toolchains, `sccache`, cgroups v2 `MemoryMax=10G`, Vulkan 1.3 driver,
   `tools/check_rulesets.py`, `DEV-REACH-01`, locks, and repo checkouts

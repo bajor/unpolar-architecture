@@ -10,6 +10,9 @@ release: R2
 ---
 # ENG-02. Shared Rust core workspace, declarative build configurator and `BUILD-01` checks
 
+**[design choice]** Develop and test the portable Rust workspace on
+`linux-opt-host` during R2. Keep Apple packaging and ABI checks on the Mac.
+
 **[design choice, 2026-12-18 UTC]** Establishes the shared Rust core workspace
 and declarative `cargo xtask` build configurator in
 `github.com/bajor/unpolar-inference`, producing target-specific libraries with
@@ -288,6 +291,15 @@ compile-time backend isolation and automated pre- and post-build verification
 
 ## Verification and acceptance
 
+- On `linux-opt-host`, run `cargo xtask check-modularity`, then
+  `cargo check -p unpolar-core --no-default-features --target x86_64-unknown-linux-gnu`
+  and `cargo test -p unpolar-core --target x86_64-unknown-linux-gnu`.
+  Record the commit and results alongside the Apple build evidence.
+- Compare a clean build with a repeat build in a second isolated worktree
+  at the same commit using shared `CARGO_HOME` and `sccache`, separate
+  `CARGO_TARGET_DIR` values and `CARGO_INCREMENTAL=0` for this comparison.
+  Record elapsed time, cache hits and available RAM including editor load.
+  Keep the interactive development profile independent of this experiment.
 - Seeded modularity breaches (`unpolar-tokenizer -> ggml-sys`,
   `unpolar-arena -> ggml-sys`, `backend-ggml-cpu -> backend-ggml-metal`,
   `unpolar-ffi -> ggml-sys`, `unpolar-ffi -> unpolar-ggml-spi`, or a production
