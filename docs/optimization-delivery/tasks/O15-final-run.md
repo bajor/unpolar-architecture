@@ -4,7 +4,7 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["O14"]
 status: Planned
-week: "after O14, before the talk; the owner sets the week (ADR-0075)"
+week: "after O14, before the mid-2027 milestone; the owner sets the week (ADR-0075)"
 ---
 # O15. Run the final 3-device `PERF-13` comparison against `B0-R1-065a` and freeze the evidence
 
@@ -17,7 +17,7 @@ and which step caused each change?
 
 ## Read first
 
-- [Section 34.7](../../34-inference-optimization.md#347-what-the-talk-shows): what the talk shows
+- [Section 34.7](../../34-inference-optimization.md#347-engine-evaluation): the engine evaluation
 - [Card 065a](../../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md): frozen 3-device shipped-R1 baseline (`B0-R1-065a`)
 - [PERF-R2-02](../../r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md) and [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md) / [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md): `PERF-13` per-`(configuration x language)` matrix, `TCB-01` residual accounting, and 7-phase `PhaseTimingsUs`
 - [ENG-05b](../../r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md) and [REL-R2-01](../../r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md): R2 cutover closure that consumes `O15`'s frozen evidence
@@ -40,7 +40,7 @@ and which step caused each change?
    `ENG-05b` (Rust engine cutover), and `O12` to `O14`, adopted or rejected,
    with its M1, M2, M3, and `TCB-01` residual record, as the progress page and
    `baseline-r1.html` R1-vs-R2 table of `unpolar-performance` show it.
-3. Freeze the list of numbers the DSS June 2027 talk uses, each linked to its
+3. Freeze the list of numbers in the final report, each linked to its
    immutable record, closing the R2 optimization loop ahead of
    [REL-R2-01](../../r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md):
    a later change gets a new record and does not rewrite these.
@@ -48,6 +48,6 @@ and which step caused each change?
 ## Acceptance
 
 A frozen 3-device `PERF-13` record on the adopted R2 Rust engine compared 1:1
-against `B0-R1-065a` that the talk and `REL-R2-01` can cite for every number,
+against `B0-R1-065a` that the report and `REL-R2-01` can cite for every number,
 and `unpolar-performance` (`postep.html` + `baseline-r1.html`) published at
 the same state.

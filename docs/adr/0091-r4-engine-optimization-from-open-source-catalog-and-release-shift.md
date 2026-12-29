@@ -10,7 +10,7 @@ amended_by: "0093 (adds Android arm64 CPU to the R4 optimization target platform
 
 **[user requirement, 2026-12-27 UTC]** After R1 (inference-only Apple + Safari),
 R2 (the project's own modular Rust inference engine replacing `llama.cpp`
-before the June 2027 Data Science Summit AI Edition talk), and R3 (desktop
+before the mid-2027 milestone), and R3 (desktop
 Google Chrome limits research and native builds on `Windows 11 x64`, `macOS
 Apple Silicon`, and `Linux x86_64`), the product owner decided to dedicate an
 entire release — **Release R4** — exclusively to **optimizing the project's
@@ -49,9 +49,9 @@ and to shift every release after R3 forward by `+1`:
      additional queued engines (`PowerServe`, `InferLLM`, `quant.cpp`,
      `TinyChatEngine`, `MLX Swift LM`, `ANEMLL`, `SIE`, `mistral.rs`, and
      others in `analyses/README.md`) still being analyzed.
-   - R1's pre-talk optimization cards (`O01`–`O11`, `O13`) and R2's initial
+   - R1's optimization cards (`O01`–`O11`, `O13`) and R2's initial
      Rust-engine cutover optimization pass (`O12`, `O14`, `O15`) are
-     time-boxed to land R2 before the June 2027 talk, and R3 focuses strictly
+     time-boxed to land R2 before the mid-2027 milestone, and R3 focuses strictly
      on desktop Chrome limits and native builds (`R3-01`..`R3-05`). Consolidating
      deep cross-platform engine optimization into its own dedicated R4 release
      ensures every adopted optimization is measured across all four shipped
@@ -63,9 +63,9 @@ and to shift every release after R3 forward by `+1`:
 
 1. **Extend release identifiers to `{R1, R2, R3, R4, R5, R6, R7, R8}` (`REL-01`)
    and shift all post-R3 releases by +1 [user requirement].**
-   - **R1** (before DSS June 2027): inference only on Apple + Safari
+   - **R1** (before mid-2027): inference only on Apple + Safari
      (unchanged).
-   - **R2** (before DSS June 2027, unblocked from `BYOM-01`, `R3-01`, and
+   - **R2** (before mid-2027, unblocked from `BYOM-01`, `R3-01`, and
      `R4-01`): own modular Rust engine on Apple + Safari (unchanged;
      `REL-R2-01` unlocks R3).
    - **R3** (after `REL-R2-01`, gated by `R3-01`): desktop Google Chrome
@@ -175,8 +175,7 @@ and to shift every release after R3 forward by `+1`:
 
 ## Consequences
 
-- `R1`, `R2`, and `R3` scopes, tasks, gates, and the June 2027 DSS talk
-  milestone remain unchanged (`REL-R2-01` unlocks R3; `R3-05` now unlocks R4).
+- `R1`, `R2`, and `R3` scopes, tasks, gates, and the mid-2027 milestone remain unchanged (`REL-R2-01` unlocks R3; `R3-05` now unlocks R4).
 - Every former R4–R7 release shifts cleanly by +1 (`R5`, `R6`, `R7`, `R8`),
   with release-suffixed card IDs renamed consistently (`BMB-R4-01 -> BMB-R5-01`,
   `SITE-R4-01 -> SITE-R5-01`, `ENG-R5-01 -> ENG-R6-01`,

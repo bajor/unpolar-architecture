@@ -5,13 +5,13 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
 optional_inputs: ["O09", "O10", "O11"]  # consumed when recorded; O12 uses PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
 status: Planned
-week: "after ENG-05, before the talk; the owner sets the weeks (ADR-0075)"
+week: "after ENG-05, before the mid-2027 milestone; the owner sets the weeks (ADR-0075)"
 ---
 # O12. The project's own engine above the kernels
 
 **Question.** How far can changes to the Rust core above ggml's kernels
 move M1 and M2, with M3 within 0.01, without writing a kernel
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md))?
+([ADR-0075](../../adr/0075-r2-rust-engine.md))?
 
 ## Read first
 
@@ -57,7 +57,7 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
      owner ADR raises the cap) with owner approval where a proven upstream
      `ggml` patch (`O07`, `O11`) improves M1 or M2 without adding a
      hand-written kernel
-     ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+     ([ADR-0075](../../adr/0075-r2-rust-engine.md),
      [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
      [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
    A change that writes a new kernel from scratch is out of scope.

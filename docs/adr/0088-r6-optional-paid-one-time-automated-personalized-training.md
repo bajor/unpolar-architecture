@@ -54,7 +54,7 @@ sketch sixth release, **R6**, strictly after R5:
 ## Decision
 
 1. **Open Release R6 (`{R1, R2, R3, R4, R5, R6}`) and amend ADR-0081's no-paid-feature rule [user requirement].**
-   - R1 (inference only), R2 (own Rust engine before DSS June 2027), R3 (BYOM,
+   - R1 (inference only), R2 (own Rust engine before mid-2027), R3 (BYOM,
      Core ML ANE, imported sites, Sites/Models AI prompts), R4 (full CUDA
      builds and project open model tuning on public datasets), and R5 (opt-in
      local-only user pair collection, user self-export, strictly local off-app

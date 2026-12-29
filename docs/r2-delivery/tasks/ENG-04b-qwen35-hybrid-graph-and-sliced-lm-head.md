@@ -21,7 +21,7 @@ two-process centered option-logit parity against `llama.cpp b12110` before
 
 ## Read first
 
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md) and
+- [ADR-0075](../../adr/0075-r2-rust-engine.md) and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [Qwen3.5 GGUF contract](../../specs/qwen35-gguf-contract.yaml) and
   [Unpolar FFI ABI contract](../../specs/unpolar-ffi-abi.md)

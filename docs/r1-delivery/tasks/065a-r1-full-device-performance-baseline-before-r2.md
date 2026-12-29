@@ -13,7 +13,7 @@ prerequisite before any R2 card starts** (`PERF-R2-01`, `POL-R2-01`,
 `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `BMB-R2-01`, `ENG-06`, and the
 entire R2 Rust engine track `ENG-01`..`ENG-06` and `PERF-R2-02`). Before R2
 begins building the project's own Rust engine
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+([ADR-0075](../../adr/0075-r2-rust-engine.md),
 [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), run a
 complete, repeatable speed, latency, memory, page-fault, scroll-session, and
 energy/thermal benchmark suite of the shipped R1 release (`065`, `llama.cpp` +

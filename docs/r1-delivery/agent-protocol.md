@@ -3,9 +3,8 @@
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
 2026-12-21 UTC by ADR-0081, 2026-12-24 UTC by ADR-0084 / ADR-0085, and
 2026-12-26 UTC by ADR-0087 / ADR-0088]**
-R1 is inference-only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)):
-a `Deferred` card cannot run in R1. **R2** is engine-first before the June
-2027 talk, unblocked from `BYOM-01` (starting after R1's `065a` full-device
+R1 is inference-only ([ADR-0055](../adr/0055-inference-only.md)):
+a `Deferred` card cannot run in R1. **R2** is engine-first before the mid-2027 milestone, unblocked from `BYOM-01` (starting after R1's `065a` full-device
 baseline freeze,
 [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). From
 **R5**, compliant custom model import (`BYOM`) is free and open source
@@ -50,7 +49,7 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   the [release matrix](../25-roadmap.md#254-releases-after-bootstrap) and the
   task's source sections. Link to their rules; do not redefine REQ IDs.
 - Implement only R1 functionality. Since
-  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md) (2026-12-06) and
+  [ADR-0055](../adr/0055-inference-only.md) (2026-12-06) and
   [ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md) (2026-12-08), R1 is
   inference only: the agreement, the X and Instagram site controls, inference,
   dimming and reveal, user filters with "Try it" on typed text, and the

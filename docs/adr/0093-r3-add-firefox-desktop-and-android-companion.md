@@ -227,7 +227,7 @@ Google Chrome in R3 and leaving R1 and R2 completely unchanged:
 
 ## Consequences
 
-- `R1` and `R2` product scopes, gates, and the June 2027 DSS talk milestone
+- `R1` and `R2` product scopes, gates, and the mid-2027 milestone
   remain unchanged (`ENG-02a` only updates the Android `arm64` page-alignment
   label from `4 KiB` to `16 KiB`, with zero impact on R2 Apple/Linux builds).
 - Release identifiers remain `{R1, R2, R3, R4, R5, R6, R7, R8}` with zero

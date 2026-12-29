@@ -7,9 +7,9 @@ status: Proposed
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
 2026-12-21 UTC by ADR-0081, 2026-12-24 UTC by ADR-0084, and 2026-12-26 UTC by
 ADR-0087 and ADR-0088]** R1 is inference-only (`basal` defaults;
-[ADR-0055](adr/0055-inference-only-until-dss-2027.md)). R2 ships the project's
-own Rust engine before the June 2027 talk (unblocked from `BYOM-01`,
-[ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+[ADR-0055](adr/0055-inference-only.md)). R2 ships the project's
+own Rust engine before the mid-2027 milestone (unblocked from `BYOM-01`,
+[ADR-0075](adr/0075-r2-rust-engine.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)). R5 is free
 and open source and adds custom dense model import, including **non-basal**
 models passing [section 36](36-custom-model-verification-and-import.md), gated
@@ -35,7 +35,7 @@ R1, R2, R3, R4 and R5 train nothing; training and measurement wait for R6
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 The vocabulary trim of 8.10 that produces `pico-t` stays in R1, in the
 inference repository
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+([ADR-0055](adr/0055-inference-only.md)).
 
 **[user requirement, 2026-11-14, amended 2026-11-20, 2026-11-30 and
 2026-12-21]** Nobody labels anything for unpolar: the project tunes on the
@@ -112,7 +112,7 @@ accuracy logs (8.9).
 Each profile model's on-device runtime (llama.cpp through `BasalRuntime` in R1;
 the modular Rust engine in R2+, from the pinned inference repository,
 [ADR-0037](adr/0037-inference-repository.md),
-[ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)) must be
+[ADR-0075](adr/0075-r2-rust-engine.md)) must be
 demonstrated on device; a Python, MLX or GGUF release alone does not prove iOS
 support.
 
@@ -718,7 +718,7 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   distributions (before its temperatures) on format-2 prompts. It ships the
   teacher's calibration file, so the temperatures are applied once.
 - **A trim preserves answers only where the pieces survive, and tokenizer choice per language drives character capacity and prefill cost [measured, M-2026-11-24 and M-2026-12-09].** The arithmetic is exact, and the segmentation is not. At a 40,000-token cut-off no realistic prompt tokenizes identically: none of ten Polish and none of ten English fixtures, because Polish needs 1.39 to 1.45 times more tokens and English 1.027 times (`1.47x` on the 1,200-char Polish post, derived from `M-2026-12-09` table 2.2: `551` `pico-t` vs `374` `pico` tokens). On those prompts calibrated probabilities move by up to 0.320 (Polish) and 0.384 (English), so the derived model answers filters differently from its primary. Higher token inflation also consumes more of `n_ctx` per character (`901/1,024` tokens for a 1,200-char PL post + 5-answer filter vs `452/1,024` EN in `M-2026-12-09`) and lengthens state prefill (`142` tokens = `279 ms` vs `762` tokens = `1,318 ms` in `M-2026-11-24`; **[assumption]** roughly proportional at `551` tokens, unmeasured separately). A 100,000-token trim cuts Polish inflation to 1.16x but exceeds the caps ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)).
-- **Calibration of a trim (ADR-0064).** In R1 (`No corpus`, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)),
+- **Calibration of a trim (ADR-0064).** In R1 (`No corpus`, [ADR-0055](adr/0055-inference-only.md)),
   stock `pico-t` ships with its primary's stock temperatures (no refit corpus
   in R1; `ADR-0060` help omits refit-calibration claims). From R6, trained
   `pico-t` refits its calibration file on its own GGUF and records its digest.

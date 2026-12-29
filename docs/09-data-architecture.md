@@ -25,7 +25,7 @@ the imported site documents, imported models and model choices, and from R7
 (`<= N` opted-in pairs), all on the device as small atomic revisioned files (no SQLite WAL in the extension
 handler, preventing iOS `0xdead10cc` suspension kills under
 `NSFileProtectionComplete`;
-[ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+[ADR-0055](adr/0055-inference-only.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). The probability
 cache is memory-only ([below](#cache-identity-and-lifetime)).
 

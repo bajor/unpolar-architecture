@@ -10,8 +10,7 @@ dense user-imported model, and from R6 onward open to any dense project release
 per ADR-0082 and ADR-0090); filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
-(ADR-0034, ADR-0055). R2 ships the project's own Rust engine before the owner's
-talk in June 2027 (ADR-0075, ADR-0084); R5 adds BYOM dense model import and
+(ADR-0034, ADR-0055). R2 ships the project's own Rust engine before the mid-2027 milestone (ADR-0075, ADR-0084); R5 adds BYOM dense model import and
 imported sites; R6 adds full CUDA builds and the project's openly tuned
 releases; R7 adds opt-in (`OFF` by default) local-only user pair collection and
 self-export (ADR-0087); and R8 sketches optional one-time paid (never

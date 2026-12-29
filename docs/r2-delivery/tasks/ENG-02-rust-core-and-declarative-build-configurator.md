@@ -237,7 +237,7 @@ compile-time backend isolation and automated pre- and post-build verification
      fails any unlisted ggml diff, missing `verify_test`, `> 5` active patches,
      or patch SHA-256 mismatch (still forbidding hand-written kernels from
      scratch per
-     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+     [ADR-0075](../../adr/0075-r2-rust-engine.md)).
      In `ENG-02`, scope XCFramework assembly and `BUILD-01` checks to the
      `unpolar-ffi` ABI stub + `BUILD-01` smoke harness (full `ggml_backend_blas_init`
      / `ggml_backend_metal_init` backend XCFramework builds belong to `ENG-04`,

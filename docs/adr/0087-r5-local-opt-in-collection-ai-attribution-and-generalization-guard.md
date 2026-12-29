@@ -31,7 +31,7 @@ data collection visible and exportable **only by the user**:
 ## Decision
 
 1. **Open Release R5 (`{R1, R2, R3, R4, R5}`) [user requirement].**
-   - R1 (inference only), R2 (own Rust engine before DSS June 2027), R3 (BYOM,
+   - R1 (inference only), R2 (own Rust engine before mid-2027), R3 (BYOM,
      Core ML ANE, imported sites, Sites/Models AI prompt buttons), and R4 (full
      CUDA builds and project open model tuning on public datasets) keep their
      exact scope and order ([ADR-0084](0084-r2-engine-first-type-design-and-hardening.md)).

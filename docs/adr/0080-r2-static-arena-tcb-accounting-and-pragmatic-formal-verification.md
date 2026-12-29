@@ -23,7 +23,7 @@ with a `30 min` timeout plus `ASan`/`UBSan`/`TSan`.
 In R2, `github.com/bajor/unpolar-inference` replaces `llama.cpp`'s model layer
 with the project's own modular Rust core over existing `ggml` and Core ML
 kernels ([ADR-0074](0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
-[ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md),
+[ADR-0075](0075-r2-rust-engine.md),
 [ADR-0076](0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 On `floor-ipad` (`iPad Air M3`), the real `SafariWebExtensionHandler` peaks at
 `107.89 MiB` against the `124 MiB` cap (`cap_headroom_mib = 16.11 MiB`,
@@ -60,7 +60,7 @@ memory creep, or decision drift:
    recovery in `BYOM-03`, and KV/GDN session state isolation under `cancel` in
    `DTI-02` *[amended by ADR-0083: `DTI-02` withdrawn; `EngineSessionIsolation.tla` remains for cross-item state isolation and cancel safety]*).
 
-**R1 is strictly unchanged.** Per [ADR-0055](0055-inference-only-until-dss-2027.md),
+**R1 is strictly unchanged.** Per [ADR-0055](0055-inference-only.md),
 this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
 `DecisionKit` or `llama.cpp b12110`.
 

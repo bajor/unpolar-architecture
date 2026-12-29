@@ -121,7 +121,7 @@ define the owner-gated `engine-cutover` protocol for `ENG-05b`.
 
 Do not start before R1 completes (`065`) and `065a` publishes the frozen
 Mac + iPad + iPhone baseline on `unpolar-performance`; R2 ships
-before the June 2027 DSS talk
-([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+before the mid-2027 milestone
+([ADR-0075](../../adr/0075-r2-rust-engine.md),
 [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)). Never delete or rewrite historical R1 records in
 `performance/measurements/` when activating R2 blocking enforcement.

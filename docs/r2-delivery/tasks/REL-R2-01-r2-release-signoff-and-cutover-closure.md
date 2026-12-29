@@ -11,8 +11,7 @@ status: Deferred
 # REL-R2-01. R2 release sign-off, distribution channel decision, frozen 3-device baseline, and cutover closure
 
 **[user requirement, 2026-12-26 UTC, `SG-04`]** Formal R2 release closure and
-owner sign-off gate before the owner's Data Science Summit AI Edition talk in
-June 2027 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+owner sign-off gate before the mid-2027 milestone ([ADR-0075](../../adr/0075-r2-rust-engine.md),
 [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 Verifies that the Rust inference engine cutover ([ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md))
 and the post-cutover R2 optimization sequence (`O12` -> `O14` -> `O15`,
@@ -30,7 +29,7 @@ the owner's R2 distribution-channel decision, and unlocks R3 delivery
   [`r2-delivery-contract.yaml`](../../specs/r2-delivery-contract.yaml)
 - [ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)
   (TestFlight beta vs public App Store distribution decision)
-- [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+- [ADR-0075](../../adr/0075-r2-rust-engine.md),
   [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md), and
   [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ENG-05b](ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md),

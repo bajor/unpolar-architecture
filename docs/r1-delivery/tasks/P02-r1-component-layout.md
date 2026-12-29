@@ -56,7 +56,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    changelog, UX and visual verification and delivery pipeline, so each needs
    its own owned path.
 3. There is no training, collection or sync module here: R1 is inference
-   only ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   only ([ADR-0055](../../adr/0055-inference-only.md),
    [ADR-0058](../../adr/0058-premium-collection-and-training.md),
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md), amended by
    [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),

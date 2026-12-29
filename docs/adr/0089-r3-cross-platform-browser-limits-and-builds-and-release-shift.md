@@ -89,12 +89,12 @@ the R3 target matrix (full breakdown and source links live in
 
 1. **Extend release identifiers to `{R1, R2, R3, R4, R5, R6, R7}` (`REL-01`)
    and shift all post-R2 releases by +1 [user requirement].**
-   - **R1** (before DSS June 2027): inference only on Apple + Safari
+   - **R1** (before mid-2027): inference only on Apple + Safari
      (unchanged).
-   - **R2** (before DSS June 2027, unblocked from `BYOM-01` and `R3-01`): own
+   - **R2** (before mid-2027, unblocked from `BYOM-01` and `R3-01`): own
      modular Rust engine on Apple + Safari (unchanged; `REL-R2-01` now unlocks
      R3).
-   - **R3 (NEW — after `REL-R2-01`, scheduled after DSS June 2027 or earlier if
+   - **R3 (NEW — after `REL-R2-01`, scheduled after mid-2027 or earlier if
      R2 finishes ahead of schedule):** **100% Free & Open Source (Apache-2.0)**
      — desktop Google Chrome (`macOS`, `Windows`, `Linux`) limits research and
      native builds (`R3-01`..`R3-05`,
@@ -213,7 +213,7 @@ the R3 target matrix (full breakdown and source links live in
 
 ## Consequences
 
-- `R1` and `R2` scopes, tasks, gates, and June 2027 DSS talk milestone remain
+- `R1` and `R2` scopes, tasks, gates, and the mid-2027 milestone remain
   completely unchanged (`REL-R2-01` now unlocks R3 instead of BYOM).
 - Every former R3–R6 release shifts cleanly by +1 (`R4`, `R5`, `R6`, `R7`),
   with release-suffixed card IDs renamed consistently (`BMB-R3-01 -> BMB-R4-01`,

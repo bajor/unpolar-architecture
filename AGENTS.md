@@ -14,17 +14,15 @@ permanently live and is never archived; after each architecture update,
 ## Rules
 
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
-   the user's. Until the owner's talk at Data Science Summit AI Edition in
-   June 2027 the project ships R1 and then R2, and the talk shows the
-   project's own engine **[user requirement, 2026-12-17]**
-   ([ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)). R1
+   the user's. R1 ships first. R2 delivers the project's own engine **[user requirement, 2026-12-17]**
+   ([ADR-0075](docs/adr/0075-r2-rust-engine.md)). R1
    is inference only, and the optimization program of
    `docs/34-inference-optimization.md` follows it
-   ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
+   ([ADR-0055](docs/adr/0055-inference-only.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
    filter, local inference, content always revealable. Keep the R2, R3, R4, R5, R6, R7
-   and R8 intent recorded, and build R2 after R1 and before the talk, never in R1
+   and R8 intent recorded, and build R2 after R1 and before the mid-2027 milestone, never in R1
    **[user requirement, 2026-12-21; amended 2026-12-24, 2026-12-26, and 2026-12-27]**
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),
@@ -32,7 +30,7 @@ permanently live and is never archived; after each architecture update,
    [ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
    [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
    [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)):
-   **R2** is engine-first before the June 2027 talk, unblocked from `BYOM-01`,
+   **R2** is engine-first before the mid-2027 milestone, unblocked from `BYOM-01`,
    `R3-01`, and `R4-01`, shipping the Rust engine, pragmatic type-level design, Static
    Arena/`TCB-01`, correctness-first `FORM-01`/`FORM-02`, formal same-model
    classification parity (`CLASS-01`, `CLASS-R2-01`), autonomous
@@ -61,7 +59,7 @@ permanently live and is never archived; after each architecture update,
    CPU + `078p`)** (`execution_host: floor-mac`, `R3-01`, `R3-06`, `R3-07b`,
    `R3-08`) with zero Windows/Android variants tested in R3 while preserving
    `MOD-01` and `x86_64-unknown-linux-gnu` architectural portability (producing
-   measured Apple optimization evidence for DSS 2027).
+   measured Apple optimization evidence for the performance report).
    **R4** ([ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md),
    [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md),
    [ADR-0095](docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md),
@@ -222,7 +220,7 @@ repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
 report chain because plugin bundle-size and runtime impact are measured in
 `github.com/bajor/unpolar` (whose `perf-report` notes `github.com/bajor/unpolar-sites`
 pin moves), and this repository writes none because it measures nothing. The same site publishes the owner's weekly plan
-to the talk, <https://bajor.github.io/unpolar-performance/plan.html>, and the
+to the mid-2027 milestone, <https://bajor.github.io/unpolar-performance/plan.html>, and the
 measured trajectory of section 34,
 <https://bajor.github.io/unpolar-performance/postep.html>: when a card of the
 optimization backlog changes its week or gets a record, update them there.

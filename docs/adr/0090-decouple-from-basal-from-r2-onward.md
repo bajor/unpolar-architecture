@@ -8,7 +8,7 @@ amended_by: "0091 (shifts post-R3 releases by +1 so basal bundled defaults span 
 
 ## Context
 
-**[user requirement, 2026-12-26 UTC]** Following [ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md)
+**[user requirement, 2026-12-26 UTC]** Following [ADR-0075](0075-r2-rust-engine.md)
 (removing `llama.cpp` and `BasalRuntime` in R2 in favor of unpolar's own
 modular Rust engine), [ADR-0071](0071-r2-custom-model-import-and-free-local-collection-export.md)
 (opening custom dense model import beyond `basal` in R4), and
@@ -47,7 +47,7 @@ Facts verified in this repository before this ADR:
      (`basal-finetune`, `basal-export-gguf`, `basal-calibrate`,
      `basal-serve --mode gguf`).
 
-**R1 is strictly unchanged ([ADR-0055](0055-inference-only-until-dss-2027.md)).**
+**R1 is strictly unchanged ([ADR-0055](0055-inference-only.md)).**
 R1 keeps its bundled `basal-omni-pico` and `pico-t` models, `BasalRuntime`,
 and R1 `DEC-01`/`DEC-02`/`TOK-01` checks with zero edits to R1 cards and R1
 gate semantics strictly preserved (existing R1 gate clauses are only
@@ -130,7 +130,7 @@ explicitly scoped when appending R2+/R4+ clauses).
      **zero mandatory dependency on `basal-finetune`, `basal-export-gguf`,
      or `basal-calibrate`**. Using `llama.cpp`'s off-device Python GGUF
      converter inside `unpolar-post-training` does not contradict
-     [ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md), which removes
+     [ADR-0075](0075-r2-rust-engine.md), which removes
      `llama.cpp` solely from on-device R2+ runtime artifacts. The declarative
      decision JSONL schema is specified when `L0-03` executes in R5 **[design
      choice]** (if a run targets a `basal` starting model, it renders the
@@ -167,8 +167,8 @@ explicitly scoped when appending R2+/R4+ clauses).
   break on CUDA, or restrict unpolar to `basal`-only bases even after R2
   builds its own Rust engine and R4 opens BYOM to any dense model.
 - **Removing `basal-omni-pico`/`pico-t` or `BasalFormat2` from R1 or R2:**
-  breaks [ADR-0055](0055-inference-only-until-dss-2027.md) and forces
-  re-qualifying new default weights before the June 2027 DSS talk. Keeping
+  breaks [ADR-0055](0055-inference-only.md) and forces
+  re-qualifying new default weights before the mid-2027 milestone. Keeping
   them strictly as initial bundled defaults preserves schedule while removing
   all architectural lock-in.
 

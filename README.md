@@ -13,15 +13,13 @@ project-wide orchestrator, synced read-only into `github.com/bajor/unpolar`
 `docs/architecture/` via `architecture.lock.json` and `tools/repo sync-architecture`;
 [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) hosts all
 repositories on GitHub with GitHub Actions CI/CD and daily development through
-GitHub-backed Entire Trails under `gh/bajor`). **Until the owner's talk at
-Data Science Summit AI Edition in June 2027 the project ships R1 and then R2,
-and the talk shows the project's own engine** **[user requirement,
-2026-12-17]** ([ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+GitHub-backed Entire Trails under `gh/bajor`). **R1 ships first. R2 delivers the project's own engine** **[user requirement,
+2026-12-17]** ([ADR-0075](docs/adr/0075-r2-rust-engine.md)).
 R1 bundles the X and Instagram plugins
 ([ADR-0062](docs/adr/0062-r1-bundles-x-and-instagram.md)).
 R1 is inference only, and imported sites and model import are deferred to R2
-([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)), which starts
-after R1's authorized release and ships before the talk; after R1 the
+([ADR-0055](docs/adr/0055-inference-only.md)), which starts
+after R1's authorized release and ships before the mid-2027 milestone; after R1 the
 [optimization program](docs/34-inference-optimization.md) measures and
 improves the engine on the required mobile floor device (`floor-mobile`,
 defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)), card by card
@@ -31,8 +29,7 @@ owner's weekly plan and the measured trajectory published at
 **[user requirement; amended 2026-12-24 and 2026-12-26]** all core and R1–R7
 capabilities are free and open source (Apache-2.0) with zero subscriptions,
 zero background developer collection, zero iCloud sync, and zero in-app
-training in any release: R2 ships the project's own Rust engine before the June
-2027 talk ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
+training in any release: R2 ships the project's own Rust engine before the mid-2027 milestone ([ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md)),
 R3 researches limits and builds native versions for desktop Google Chrome
 (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`) and Firefox across
 every platform where Firefox supports extensions (`Windows 11 x64`, `macOS
@@ -157,10 +154,9 @@ and kept daily development on GitHub-backed Entire Trails (`--project gh/bajor`)
 adding migration track `M01`–`M06` at the start of R1.
 
 On 2026-12-18 [ADR-0074](docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
-and [ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)
+and [ADR-0075](docs/adr/0075-r2-rust-engine.md)
 defined the R2 **modular on-device inference engine** in
-`github.com/bajor/unpolar-inference` as the centerpiece of the June 2027 Data
-Science Summit AI Edition talk (leaving R1 strictly untouched): a shared Rust
+`github.com/bajor/unpolar-inference` as the centerpiece of the mid-2027 milestone (leaving R1 strictly untouched): a shared Rust
 core with compile-time-selectable pluggable backend adapters (existing kernels
 only, removing `llama.cpp`'s model layer in `ENG-05`/`ENG-06`), an independent
 selectable tokenizer enforcing Single Vocab Ownership and 3-tier deterministic
@@ -195,7 +191,7 @@ and persistent macOS XPC service (`072m`) remain to execute in Group I.
 ## Start here
 
 1. [Executive summary](docs/01-executive-summary.md): decisions, releases, top risks.
-   The plan until June 2027: [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md), amended by [ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md).
+   The plan until June 2027: [ADR-0055](docs/adr/0055-inference-only.md), amended by [ADR-0075](docs/adr/0075-r2-rust-engine.md).
 2. [Product requirements](docs/02-product-business-architecture.md): REQ IDs.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
@@ -203,8 +199,8 @@ and persistent macOS XPC service (`072m`) remain to execute in Group I.
 6. [Roadmap](docs/25-roadmap.md): free inference in R1; the project's own Rust engine in R2; desktop Chrome and Firefox (desktop & Android) cross-platform limits & builds in R3 ([section 37](docs/37-cross-platform-and-browser-limits.md)); catalog-driven engine optimization in R4 ([section 38](docs/38-r4-engine-optimization.md)); free BYOM, Core ML ANE, and imported sites in R5; full CUDA builds and the project's open model tuning in R6; opt-in local pair collection and personal fine-tuning in R7; optional one-time paid automation sketch in R8; zero subscriptions and zero background developer collection in any release ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md), [ADR-0089](docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0091](docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0093](docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md)).
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, with inline behavioral specs (`<ID>-bdd`) verified inside each card via Swift Testing `@Test`, Vitest, and XCUITest ([inline test protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
-9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time, followed by the dedicated cross-platform R4 optimization release ([section 38](docs/38-r4-engine-optimization.md)).
-10. [R2–R8 agent backlog](docs/r2-delivery/README.md): R2 after R1 and before the talk (own Rust engine); R3 (Chrome & Firefox desktop + Android limits & builds); R4 (engine optimization from `open-source-inference-engines`); R5 (BYOM, Core ML ANE, imported sites); R6 (full CUDA builds and the project's training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md))); R7 (opt-in local pair collection & local fine-tuning); R8 (sketch optional one-time paid automation).
+9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the mid-2027 milestone, one measured experiment at a time, followed by the dedicated cross-platform R4 optimization release ([section 38](docs/38-r4-engine-optimization.md)).
+10. [R2–R8 agent backlog](docs/r2-delivery/README.md): R2 after R1 and before the mid-2027 milestone (own Rust engine); R3 (Chrome & Firefox desktop + Android limits & builds); R4 (engine optimization from `open-source-inference-engines`); R5 (BYOM, Core ML ANE, imported sites); R6 (full CUDA builds and the project's training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md))); R7 (opt-in local pair collection & local fine-tuning); R8 (sketch optional one-time paid automation).
 11. [Research index](docs/research/index.md): all evidence snapshots (including archived [section 35](docs/35-deterministic-inference.md), withdrawn by [ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)).
 
 ## Index

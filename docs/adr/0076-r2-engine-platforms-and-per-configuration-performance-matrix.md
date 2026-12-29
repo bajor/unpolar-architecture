@@ -75,7 +75,7 @@ Facts:
    tokenizer engines and memory envelope. The `#![no_std]` core
    (`unpolar-core`, `unpolar-admission`) holds no platform code, so a new
    platform adds a profile, at most a backend adapter over an existing
-   kernel library ([ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md)
+   kernel library ([ADR-0075](0075-r2-rust-engine.md)
    decision 3), and its devices in the pool; it never changes the core.
 2. **Portability is a constraint of R2, not R2 scope [design choice].** R2
    ships the Apple app only (iOS, iPadOS, macOS). No Windows or Android
@@ -173,8 +173,7 @@ Rejected:
   depends on a third party's machine.
 - **Simulating missing platforms on hosted runners.** A run without the
   target's hardware measures nothing about it.
-- **Adding Windows or Android products to R2.** It enlarges R2 before the
-  talk ([ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md)); the
+- **Adding Windows or Android products to R2.** It enlarges R2 before the mid-2027 milestone ([ADR-0075](0075-r2-rust-engine.md)); the
   owner asked for the engine to be ready for them, not to ship them.
 
 ## Consequences

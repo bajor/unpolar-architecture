@@ -9,7 +9,7 @@ amends: "0075 (adds formal blocking classification-parity gate CLASS-01 and veri
 
 In R2, `github.com/bajor/unpolar-inference` replaces `llama.cpp`'s model layer
 and `BasalRuntime` with the project's own modular Rust engine (`ENG-01`..`ENG-05`,
-[ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md)), and in R3 the
+[ADR-0075](0075-r2-rust-engine.md)), and in R3 the
 engine undergoes intensive optimization across CPU GEMM, 18-layer Gated DeltaNet
 prefill, memory layout / KV-GDN compression, threadpool/prefix reuse, and macOS
 Metal kernels (`R3-02`..`R3-08`,

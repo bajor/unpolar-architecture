@@ -12,7 +12,7 @@ status: Planned
 Apache-2.0 post-training repository in late R1 for weight-preserving operations
 only (BF16 vocabulary trimming, single-step quantization on `runpod.com`, and
 Mac-side Hugging Face publication), while keeping fine-tuning (`scrub`,
-`train`, `measure`) out of R1 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+`train`, `measure`) out of R1 ([ADR-0055](../../adr/0055-inference-only.md),
 [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)).
 
 ## Read first

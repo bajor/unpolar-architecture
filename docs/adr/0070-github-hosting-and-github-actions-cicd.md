@@ -54,7 +54,7 @@ capture and GitHub-backed Entire Trails under `--project gh/bajor`).
      - `github.com/bajor/skills` (`bajor/agents`, public) — generic skills
        source of truth (unchanged).
      - Deferred to R2+: `github.com/bajor/unpolar-training` (public,
-       [ADR-0055](0055-inference-only-until-dss-2027.md)) and
+       [ADR-0055](0055-inference-only.md)) and
        `github.com/bajor/unpolar-premium` (private,
        [ADR-0058](0058-premium-collection-and-training.md)).
 

@@ -15,8 +15,8 @@ from next_ticket import DEFAULT_ROOT, load_handoff, load_tasks  # noqa: E402
 
 BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
-R1_PROJECT = "R1 — inference (DSS 2027)"
-R2_PROJECT = "R2 — own Rust engine (DSS 2027)"
+R1_PROJECT = "R1 — inference"
+R2_PROJECT = "R2 — own Rust engine"
 R3_PROJECT = "R3 — engine optimization (Apple-first, open-source catalog)"
 R4_PROJECT = "R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization"
 R5_PROJECT = "R5 — BYOM, ANE and imported sites"

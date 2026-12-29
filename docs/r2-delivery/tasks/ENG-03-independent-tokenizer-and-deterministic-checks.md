@@ -119,7 +119,7 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
        `SafariWebExtensionHandler`).
    - No backend links `llama_vocab`; `unpolar-tokenizer` owns the only
      vocabulary in RAM
-     ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+     ([ADR-0075](../../adr/0075-r2-rust-engine.md)).
    - Expose `PromptFitPort` token counting from the exact same `unpolar-tokenizer`
      instance via `unpolar-ffi` so UI, CLI, and every backend (`ggml`, Core ML,
      CUDA) share one exact tokenizer.

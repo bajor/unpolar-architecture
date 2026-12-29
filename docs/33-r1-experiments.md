@@ -13,7 +13,7 @@ is no. They are the measurable half of the open items in
 the owner decisions they lead to come after the results.
 
 **[user requirement, 2026-12-06]** R1 is inference only
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), so 33.14 (the
+([ADR-0055](adr/0055-inference-only.md)), so 33.14 (the
 documents page of imported sites) and 33.17 (the paste-import screen) are
 deferred with the scope they serve, and 33.5 (the capture tokenizer) is
 retired. **[user requirement, 2026-12-21]** 33.18 (redaction on the device)
@@ -420,7 +420,7 @@ Persistent macOS XPC service (`app.unpolar.macos.inference-xpc`) qualification:
 
 ## 33.16 Julia-1 on Core ML in the handler
 
-**Deferred to R5 as Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+**Deferred to R5 as Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md),
 [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):**
@@ -437,7 +437,7 @@ experiment notes remain below for R5 reference.
 
 ## 33.17 Beta review of the paste-import screen (Deferred to R2)
 
-**Deferred to R2 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+**Deferred to R2 ([ADR-0055](adr/0055-inference-only.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)):** imported sites and
 `optional_host_permissions` do not ship in R1.
 

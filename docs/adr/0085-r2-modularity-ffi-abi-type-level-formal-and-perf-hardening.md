@@ -13,7 +13,7 @@ amended_by: "0089 (shifts post-R2 SingleSlotKvTruncate / BYOM / ANE references f
 pre-implementation audit of the R2 architecture at commit `74a786c` surfaced
 concrete engineering walls across modularity, type-level design, formal
 verification, performance predictability, Apple XCFramework packaging, and
-schedule before the Data Science Summit AI Edition talk in June 2027. The owner
+schedule before the mid-2027 milestone. The owner
 approved resolving all identified walls in one coordinated hardening pass
 across `unpolar-architecture`, `unpolar-inference`, and `unpolar-performance`
 before R2 starts.
@@ -357,8 +357,7 @@ Facts verified in this repository:
      bump, `BasalRuntime` removal, macOS XPC cutover, `.uvocab` v1
      provisioning, and `REL-01` qualification.
 
-6. **Predictable performance, `078p` floor alignment, CI ergonomics, and DSS
-   June 2027 critical path (`PERF-R2-01`, `PERF-R2-02`, `078p`, `ENG-01`,
+6. **Predictable performance, `078p` floor alignment, CI ergonomics, and R2 critical path (`PERF-R2-01`, `PERF-R2-02`, `078p`, `ENG-01`,
    `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`).**
    - Pin `PERF-13` `cumulative_anchor` to an explicit owner-approved milestone
      SHA/tag in `POL-01`-protected `engine-perf-matrix.yaml` (never
@@ -395,7 +394,7 @@ Facts verified in this repository:
      `ENG-04` starting after `FV-02`); and set a `2027-03-01` calendar cutoff
      on `llama.cpp`-only R1
      experiments (`O10`/`O11`/`O13`, kept as soft optional inputs to `O14`) so
-     R2 lands cleanly before DSS June 2027.
+     R2 lands cleanly before mid-2027.
 
 ## Consequences and verification
 
