@@ -196,9 +196,8 @@ unpolar on the site ([Choosing sites](#choosing-sites)).
 ## The site document
 
 **Deferred to R5, 2026-12-06; renumbered by ADR-0084 ([ADR-0055](adr/0055-inference-only.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).**
-Imported site documents and the site-document engine below wait for R5
-(gated by `BYOM-01`, after R2 and the mid-2027 milestone, or earlier if R2
-finishes ahead of schedule), and are not shipped in R1 or R2.
+Imported site documents and the site-document engine below wait for R5.
+Both `R4-08` and `BYOM-01` must close first.
 
 **[design choice]** An imported plugin is one JSON document. The app decodes it
 strictly: an unknown key, a duplicate key, a wrong type, a missing field or any

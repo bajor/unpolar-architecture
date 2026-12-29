@@ -8,7 +8,7 @@ release: R5
 ---
 # 082. Build the site-document engine
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only.md)): this card waits for R5 (gated by `BYOM-01`, after R2 and the mid-2027 milestone, or earlier if R2 finishes ahead of schedule; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1, R2 or R3.
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only.md)): this card waits for R5 (after both `R4-08` and `BYOM-01` close; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1, R2 or R3.
 
 **[design choice]** One content script reads every document; the document supplies selectors and nothing else, and the engine is a plugin like any other.
 

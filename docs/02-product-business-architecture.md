@@ -199,9 +199,7 @@ and immediate zero-retention purge (`PAID-01`, `EPH-01`). Every core and R1–R7
 DIY capability stays permanently free and open source; no release has
 subscriptions, background developer collection/telemetry, iCloud sync, or
 in-app training.
-From R5 (after `BYOM-01` closes and `ENG-05` replaces llama.cpp; scheduled after
-the mid-2027 milestone, or earlier if R2 finishes ahead of schedule per
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)), any user can
+From R5, after `R4-08` and `BYOM-01` close, any user can
 also plug in **any custom dense model** (not only `basal`) on iOS/iPadOS and
 macOS provided it passes the device, memory, file-size, context, latency, safety
 and decision-contract criteria of
