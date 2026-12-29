@@ -50,12 +50,13 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      `scrub`/`qualify`/`package`) executing **only** the pinned public `R8-02`
      offline, zero-external-LLM-API runner from `github.com/bajor/unpolar-post-training` with
      mandatory `local-training scrub` and the complete `R8-01` digest-verified
-     pre-staged artifact set (starting dense base weights, shared-pin `LIC-01`
-     `labeling_teacher` and `verification_teacher` weights (per `R7-01`),
-     `MEAS-04` evaluation suites, `decisions qualify` binary, and pinned
-     `scrub` redaction config + pre-installed OS NaturalLanguage assets with
-     zero `NLTagger.requestAssets` calls at job time — sealed in the worker
-     image or staged via the internal orchestrator channel so the worker
+     pre-staged artifact set (starting dense primary weights plus every
+     pre-shipped starting profile tuple required as a `MEAS-04` baseline such
+     as `pico-t`, shared-pin `LIC-01` `labeling_teacher` and
+     `verification_teacher` weights per `R7-01`, `MEAS-04` evaluation suites,
+     `decisions qualify` binary, and pinned `scrub` redaction config +
+     pre-installed OS NaturalLanguage assets with zero
+     `NLTagger.requestAssets` calls at job time — sealed in the worker image or staged via the internal orchestrator channel so the worker
      fetches zero bytes from the public internet) — **zero external
      third-party LLM API calls**, zero shared volumes across jobs, zero access
      to R6 project corpora, and zero reuse of customer pairs.
@@ -66,11 +67,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      model bundle + **Generalization & Local-Teacher Verification Report**
      (compatible with `ModelArtifactSource` / `BYOM-04`).
    - Automatically purge uploaded pairs, active filter snapshots, attributed
-     intermediates, and temporary weights immediately upon job completion,
-     failure, or mid-run cancellation (zero post-run retention), and purge the
-     delivered artifact immediately after verified download or expiry of the
-     short bounded TTL locked in `R8-01`, writing a content-free purge audit
-     record.
+     intermediates, intermediate vocabulary-selection/frequency tables, and
+     temporary weights immediately upon job completion, failure, or mid-run
+     cancellation (zero post-run retention), and purge the delivered artifact
+     immediately after verified download or expiry of the short bounded TTL
+     locked in `R8-01`, writing a content-free purge audit record.
 
 ## Verification and acceptance
 
@@ -94,7 +95,8 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
     public internet or third-party LLM API egress during labeling, training,
     and model verification), and confirm post-completion, post-cancel, and
     post-TTL storage scans find zero surviving export pairs, filter snapshots,
-    or intermediate weights (`EPH-01`).
+    intermediate vocabulary-selection/frequency tables, or intermediate weights
+    (`EPH-01`).
   - **B4.** Zero subscription APIs or persistent account requirements exist,
     this repository is Apache-2.0, `github.com/bajor/unpolar` has zero
     compile/build dependency on it (`OSS-01`), and `LIC-01` verifies the pinned

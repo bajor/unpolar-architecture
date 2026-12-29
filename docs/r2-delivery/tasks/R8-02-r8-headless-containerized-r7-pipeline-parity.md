@@ -32,10 +32,11 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      entrypoint in `github.com/bajor/unpolar-post-training` pinned by immutable
      tag and digest (matching the Linux/macOS host topology and pre-staged
      artifact inventory locked in `R8-01`: verifying SHA-256 digests of
-     pre-staged starting dense weights, shared-pin `labeling_teacher` and
-     `verification_teacher` weights, `MEAS-04` evaluation suites, `decisions
-     qualify` binary, and pinned `scrub` redaction config + pre-installed
-     NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
+     pre-staged starting dense primary weights plus every pre-shipped starting
+     profile tuple required as a `MEAS-04` baseline (e.g., `pico-t` for
+     `ios-decision`), shared-pin `labeling_teacher` and `verification_teacher`
+     weights, `MEAS-04` evaluation suites, `decisions qualify` binary, and
+     pinned `scrub` redaction config + pre-installed NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
      time without fetching anything from the internet)
      that reads an `r6-local-export.schema.json` bundle and runs the exact
      offline, zero-external-LLM-API public R7 `local-training finetune-user`
@@ -44,14 +45,16 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      `verification_teacher_digest` in the report): **mandatory**
      `local-training scrub` (GDPR Art. 5(1)(c) minimization on third-party post
      text), `ATTR-01` self-hosted `labeling_teacher` data labeling /
-     attribution (`R7-05`, zero external LLM API calls), dense-only Mac
-     fine-tuning + calibration + offline vocabulary-trimmed derivation for
-     `ios-decision` (and optionally other R4/R5-admitted mobile/desktop
-     profiles such as `android-decision` per
-     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)
-     and [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms);
-     `ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization guard **and**
-     offline `verification_teacher` check (per `R7-01`, `R7-06`, zero external
+     attribution (`R7-05`, zero external LLM API calls), dense-only primary
+     fine-tuning + calibration + post-`scrub` training-split-only
+     **export-tailored offline vocabulary trimming + post-trim temperature
+     calibration refit** for `ios-decision` and any other requested trimmed
+     target profile (such as `android-decision` or a constrained desktop
+     profile per
+     [section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning);
+     `ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` per-profile metric-based
+     generalization guard **and** offline `verification_teacher` check with
+     fail-closed all-profile aggregation (per `R7-01`, `R7-06`, zero external
      LLM API option), and `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the
      **Generalization & Local-Teacher Verification Report**, and either a
@@ -63,30 +66,38 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
    - Add a CI test (using deterministic lightweight `LocalTeacherPort` CI
      fixtures marked `fixture: true`, refused by real packaging, under the
      `ATTR-01` socket-blocking test harness and LLM-SDK import/lockfile
-     denylist) comparing on-machine DIY `local-training finetune-user` against
-     the headless R8 runner on the same synthetic EN+PL fixture bundle,
+     denylist) comparing on-machine DIY `local-training finetune-user --scrub`
+     against the headless R8 runner on the same synthetic EN+PL fixture bundle,
      verifying identical pipeline stages, constants, `labeling_teacher` and
-     `verification_teacher` paths, dense-only enforcement, `meas04_degraded` /
+     `verification_teacher` paths, post-`scrub` training-split-only
+     export-tailored vocabulary trimming + post-trim calibration refit for
+     trimmed target profiles (matching `canonical_vocab_sha256` and rejecting
+     seeded pre-`scrub`-PII-into-vocab and held-out-token-into-vocab leakage),
+     dense-only enforcement, per-profile `meas04_degraded` /
      `teacher_verification_failed` / `meas04_and_teacher_failed` verdicts and
      precedence, zero cloud/external-LLM-API flags or outbound network calls
      (with a seeded outbound-socket attempt failing), and zero hidden flags or
      proprietary code paths.
-   - Ensure zero raw user post text or filter text is written into structured
-     job logs or telemetry output.
+   - Ensure zero raw user post text, filter text, or vocabulary token strings /
+     frequency tables are written into structured job logs or telemetry output.
 
 ## Verification and acceptance
 
 - `make check` in `github.com/bajor/unpolar-post-training` (with deterministic
   `LocalTeacherPort` `fixture: true` stubs under the socket-blocking harness
-  and LLM-SDK denylist) proves on-machine DIY R7 vs headless R8 runner parity
-  on passing, `meas04_degraded`, `teacher_verification_failed`, and
+  and LLM-SDK denylist) proves on-machine DIY R7 (`--scrub`) vs headless R8
+  runner parity on passing (including post-trim-calibrated export-tailored
+  trimmed `ios-decision` matching `canonical_vocab_sha256`),
+  `meas04_degraded`, `teacher_verification_failed`, and
   `meas04_and_teacher_failed` synthetic fixtures, verifies pre-staged artifact
-  digest checks, and confirms zero cloud/external-LLM-API flags or outbound
-  network calls (`PAID-01`, `TOOL-01`, `ATTR-01`, `MEAS-04`, `LIC-01`).
+  digest checks (including starting profile baselines), rejects seeded
+  pre-`scrub`-PII-into-vocab, held-out-token-into-vocab, and raw-vocab-log
+  leaks, and confirms zero cloud/external-LLM-API flags or outbound network
+  calls (`PAID-01`, `TOOL-01`, `ATTR-01`, `MEAS-04`, `LIC-01`).
 
 ## Stop conditions
 
 Do not fork or diverge the paid pipeline from the free R7 pipeline, do not
 relax `MEAS-04`, local teacher verification, or `ADR-0082` dense-only checks
 for paid runs, do not call any external third-party LLM API, and do not log
-raw post or filter text.
+raw post text, filter text, or raw vocabulary token strings / frequency tables.

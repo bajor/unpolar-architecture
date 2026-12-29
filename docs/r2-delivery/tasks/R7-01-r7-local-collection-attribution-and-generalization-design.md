@@ -83,9 +83,10 @@ starts.
      remote pods, so free R7 DIY parity with R8 remains real, not theoretical.
    - Specify the auditable offline input/output contract separating one-time
      `local-training fetch-artifacts` pre-staging (downloads and SHA-256
-     verifies starting dense weights, both teachers, and `MEAS-04`/HateCheck
-     suites; gated by CLI option allowlist and static import checks so it can
-     never accept or load a user-export bundle) from strictly offline user-data
+     verifies starting dense primary weights plus any pre-shipped starting
+     profile tuples needed as `MEAS-04` baselines, both teachers, and
+     `MEAS-04`/HateCheck suites; gated by CLI option allowlist and static
+     import checks so it can never accept or load a user-export bundle) from strictly offline user-data
      commands (`attribute`, `finetune-user`, `measure-generalization`, enforced
      via blocked-socket test harnesses, CLI option allowlists, LLM-SDK
      import/lockfile denylists, and content-free stdout/stderr checks emitting
@@ -123,6 +124,36 @@ starts.
      `measure-generalization`, zero external LLM APIs and zero pipeline uploads,
      gated by `ATTR-01`, `MEAS-04`, and `TOOL-01`, never entering `ops/`
      project publication).
+   - **Export-tailored vocabulary trimming contract for trimmed target profiles
+     ([section 36.2.2](../../36-custom-model-verification-and-import.md#3622-export-tailored-vocabulary-trimming-in-r7r8-personal-fine-tuning))
+     [user requirement, 2026-12-29 UTC]:** lock the deterministic algorithm
+     used by `local-training finetune-user` (and identically by R8 `R8-02`)
+     when deriving trimmed models for `ios-decision` or any other target
+     platform requiring or opting into vocabulary trimming (`android-decision`,
+     or constrained desktop profiles):
+     - post-`scrub` (whenever `local-training scrub` runs), **training-split-only**
+       token extraction from exported posts and `active_filters_snapshot`
+       (strictly excluding the held-out user eval split, the calibration split,
+       and all `MEAS-04` evaluation suites),
+     - exact user-token priority ceiling vs EN+PL-preserving general base-model
+       backfill budget (bounded by **both** `BYOM-01` per-profile `vocab_size`
+       and compiled `.uvocab` v1 byte caps, ensuring EN+PL `PromptFitPort` and
+       `MEAS-04` generalization headroom even on single-language or non-EN/PL
+       exports), deterministic tie-breaking, and merge closure preserving
+       protected byte/control/option-code tokens,
+     - mandatory post-trim per-profile temperature calibration refit against
+       the trimmed GGUF on the non-eval calibration split before `MEAS-04`,
+     - exact `MEAS-04` baseline-tuple rule per trimmed profile (pre-staged
+       starting release tuple such as `pico-t` when shipped, or corpus-free
+       base-trimmed + calibrated baseline derived from the pre-staged starting
+       primary per [section 8.9](../../08-ml-architecture.md#89-measurement-against-the-original)
+       when no pre-shipped trimmed tuple exists) and per-profile fail-closed
+       aggregation in the report schema,
+     - exact derivation of the non-empty `supported_languages` manifest list
+       for `BYOM-02` admission,
+     - content-free logging (zero raw token pieces or frequency histograms on
+       stdout/stderr) and local cleanup of temporary frequency tables after
+       derivation.
 5. **R7 privacy, release assessment & consent boundary:**
    - Confirm updated R7 Terms/Privacy Policy wording (`LEGAL-01`) preserving
      Apple App Privacy "Data Not Collected" (zero developer collection, zero
