@@ -23,7 +23,7 @@ against the pinned `llama.cpp b12110` reference across every hybrid layer (all
 
 - [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [Qwen3.5 GGUF contract](../../specs/qwen35-gguf-contract.yaml) (`debug_tap` section)
-- [Declarative build config example](../../specs/engine-build-config.example.yaml) (`forbidden_release_features: [debug-tap]`)
+- [Declarative build config example](../../specs/engine-build-config.example.yaml) (`forbidden_release_features: [debug-tap, dev-telemetry]`)
 - [ENG-04b](ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md) and [ENG-05](ENG-05-replace-llama-cpp-with-the-rust-engine.md)
 
 ## Deliver

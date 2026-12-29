@@ -36,7 +36,7 @@ Post-R1 delivery is split into seven clean releases
   `RULESET-R2-01`, `OPT-GUARD-01`, [ADR-0094](../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)),
   cross-host physical device reachability preflight (`DEV-REACH-R2-01`,
   `DEV-REACH-01`, [ADR-0095](../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)),
-  engine optimizations (`O12`, `O14`, `O15`), and R2 release
+  engine optimizations (`O12a`–`O12d`, `O12`, `O14`, `O15`), and R2 release
   closure (`REL-R2-01`; [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
   **Unblocked from `BYOM-01`:** starts immediately after R1 releases
   (`065`) and freezes its full Mac + iPad + iPhone performance baseline
@@ -265,8 +265,8 @@ sites)**, and **R6 (open model tuning and full CUDA builds)**:
   (`unpolar` cutover), `ENG-06`, `FV-01`..`FV-03`, `PERF-R2-02`,
   `OPT-GUARD-R2-01` (`OPT-GUARD-01` hill-climbing guardrails), `RULESET-R2-01`
   (GitHub Branch Rulesets & Linux cgroups v2), `DEV-REACH-R2-01` (`DEV-REACH-01`
-  cross-host physical device reachability preflight), optimization cards `O12`,
-  `O14`, `O15`, and R2 release closure (`REL-R2-01`).
+  cross-host physical device reachability preflight), optimization cards
+  `O12a`–`O12d`, `O12`, `O14`, `O15`, and R2 release closure (`REL-R2-01`).
 - **R3 tracks** wait for R2 closure (`REL-R2-01`, `RULESET-R2-01`,
   `DEV-REACH-R2-01`): Linux supervisor `R3-00a` -> pre-triaged parallel OSIE
   completion `R3-00b` -> owner approval of
@@ -427,7 +427,7 @@ R2 (Engine-first before mid-2027 -- unblocked from BYOM-01, ADR-0084/0085):
       [OPT-GUARD-R2-01] -----------------------------> [RULESET-R2-01] (owner)
                                                             |
                     [ENG-05] + [ENG-06] -----------------> [ENG-05b]
-                    [ENG-05] + [OPT-GUARD-R2-01] --------> [O12] (O09 optional)
+                    [ENG-05] + [OPT-GUARD-R2-01] -> [O12a..O12d] -> [O12]
                     [O12] + [ENG-05b] + [078c] -> [O14] -> [O15]
                     [ENG-05b]+[O15]+[OPT-GUARD]+[RULESET]+[DEV-REACH]
                                                        --> [REL-R2-01]
@@ -664,7 +664,11 @@ Post-cutover optimization and final R2 evidence cards tracked in
 scheduled into the R2 delivery sequence (`next_ticket.py --release R2` and
 `linear_plan.py`):
 
-- [O12 Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`, `O09`..`O11` optional)
+- [O12a ARM ISA (`O06`), `ggml-blas` `25.6 MiB` scratch elimination (`O07`), and conditional `n_ubatch` reinvestment (`O10`) on the Rust engine](../optimization-delivery/tasks/O12a-arm-isa-and-blas-scratch-elimination.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`)
+- [O12b Data-driven `BucketedGraphCacheProvider` on `ENG-04b`'s `GraphProvider` seam](../optimization-delivery/tasks/O12b-bucketed-graph-cache-provider.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`)
+- [O12c 37-token static system prefix reuse (`SystemPrefix3Slot`) on `macos-decision` only](../optimization-delivery/tasks/O12c-macos-system-prefix-3slot.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`)
+- [O12d Rust cold-start warmup and bounded prefetch (`unpolar_engine_warmup` / `madvise`, `O13` carryover)](../optimization-delivery/tasks/O12d-rust-cold-start-warmup-and-prefetch.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01]`)
+- [O12 Post-cutover R2 optimization integration and `DecisionKit` handoff above `ENG-04`/`ENG-04b`](../optimization-delivery/tasks/O12-branch-work.md) (`depends_on: [ENG-05, OPT-GUARD-R2-01, O12a, O12b, O12c, O12d]`, `O09`..`O11`/`O13` optional)
 - [O14 User view: arrival rate, latency budget, energy, and the Mac](../optimization-delivery/tasks/O14-user-view.md) (`depends_on: [078c, ENG-05b, O12]`)
 - [O15 Final R2 `PERF-13` run against `B0-R1-065a` and benchmark evidence](../optimization-delivery/tasks/O15-final-run.md) (`depends_on: [O14]`)
 

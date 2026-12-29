@@ -40,20 +40,28 @@ optimization).
      commit a dated pre-triage ledger (`analyses/pre-triage-r3.md` or
      equivalent repo convention) assigning each entry one explicit disposition
      with a one-line factual rationale:
-     - **`analyze`:** real inference runtimes or engines implementing custom
-       CPU/ARM64/x86_64/Metal/Vulkan/Android kernels, quantization formats,
-       graph/memory/arena/KV allocators, threadpools, or Gated DeltaNet /
-       attention / prefix optimizations (including queued high-signal engines
-       such as `PowerServe`, `InferLLM`, `quant.cpp`, `TinyChatEngine`,
-       `mistral.rs`, `MLX Swift LM`, `ANEMLL`, `SIE`, `FastLLM`, `torchchat`,
-       `PMetal`, `Z-Ant`, `Tengine`, `MACE`, `Paddle Lite`, `OnnxStream`,
-       `xInfer`, `Jlama`, `Inferflow`, `PicoLM`, `CosmoEdge`, `dabnn`, etc.).
+     - **`analyze` (prioritized by the 4-Pillar filter of [section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):**
+       real inference runtimes or engines implementing custom ARM64/x86_64 CPU
+       `Q8_0`/`int8` GEMM, panel dequant, runtime ISA dispatch, Gated DeltaNet
+       / linear-attention / SSM / `conv1d`, Apple Metal short-prefill/shader
+       caching, P-core threadpools, low-RAM zero-init arenas, or R4 Vulkan/
+       Android kernels — prioritizing **Tier A** first (`PowerServe`,
+       `InferLLM`, `quant.cpp`, `TinyChatEngine`, `MACE`, `Tengine`,
+       `Paddle-Lite`, `FastLLM`, `OnnxStream`, `PicoLM`, `Z-Ant`, `dabnn`,
+       `CosmoEdge`, `TinyEngine`, `mistral.rs`, `MLX LM`, `MLX Swift LM`,
+       `PMetal`, `lithos-metal`, `vllm-metal`, `torchchat`, `SIE`, `xInfer`),
+       while tagging ANE-only (`ANEMLL` -> R5 `ANE-01`) and CUDA/TensorRT
+       (`TensorRT-Edge-LLM` -> R6) entries cleanly without running R3 trials.
      - **`skip-irrelevant`:** (a) excluded pure browser JS/WASM/WebGPU engines
        (`BrowserAI`, `Paddle.js`, `TensorFlow.js`, `Transformers.js`,
-       `Web-RWKV`, `WebDNN`, `WebLLM`, `wllama`), and (b) thin HTTP/API/UI/FFI
-       wrappers or bindings that delegate inference unchanged to `llama.cpp`,
-       `MLX`, `ExecuTorch`, or `LiteRT` with zero original engine optimization
-       commits (verified via repo inspection, never guessed by name alone).
+       `Web-RWKV`, `WebDNN`, `WebLLM`, `wllama`), (b) 1-bit/MCU-only or
+       decode-only serving wrappers targeting autoregressive generation
+       (speculative decoding, continuous batching, PagedAttention, MoE — zero
+       benefit for `unpolar`'s 0-generated-token batch-1 short prefill), and
+       (c) thin HTTP/API/UI/FFI wrappers or bindings that delegate inference
+       unchanged to `llama.cpp`, `MLX`, `ExecuTorch`, or `LiteRT` with zero
+       original engine optimization commits (verified via repo inspection,
+       never guessed by name alone).
 2. **Parallel `N = 4` completion of all `analyze` engines via `next-ticket-r3`:**
    - Run `next-ticket-r3 --phase osie-analysis --tracks 4` on `linux-opt-host`
      using `open-source-inference-engines`'s `inference-engine-analysis` skill

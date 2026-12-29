@@ -2,16 +2,23 @@
 id: "O12"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
-optional_inputs: ["O09", "O10", "O11"]  # consumed when recorded; O12 uses PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
+depends_on: ["ENG-05", "OPT-GUARD-R2-01", "O12a", "O12b", "O12c", "O12d"]
+optional_inputs: ["O09", "O10", "O11", "O13"]  # consumed when recorded; O12a-O12d use dev-only PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
 status: Planned
-week: "after ENG-05, before the mid-2027 milestone; the owner sets the weeks (ADR-0075)"
+week: "after ENG-05 and O12a-O12d, before the mid-2027 milestone; the owner sets the weeks (ADR-0075)"
 ---
-# O12. The project's own engine above the kernels
+# O12. Consolidated R2 Rust-engine optimization integration and `DecisionKit` handoff
 
-**Question.** How far can changes to the Rust core above ggml's kernels
-move M1 and M2, with M3 within 0.01, without writing a kernel
-([ADR-0075](../../adr/0075-r2-rust-engine.md))?
+**Question.** When all adopted atomic R2 wins from
+[O12a](O12a-arm-isa-and-blas-scratch-elimination.md) (ARM ISA + `25.6 MiB`
+BLAS scratch elimination + conditional `n_ubatch`),
+[O12b](O12b-bucketed-graph-cache-provider.md) (data-driven
+`BucketedGraphCacheProvider`),
+[O12c](O12c-macos-system-prefix-3slot.md) (macOS 37-token `SystemPrefix3Slot`),
+and [O12d](O12d-rust-cold-start-warmup-and-prefetch.md) (cold-start
+`unpolar_engine_warmup` / bounded prefetch) run together on the Rust core above
+`ggml` kernels, what combined M1, M2, and M3 do they deliver without writing a
+kernel ([ADR-0075](../../adr/0075-r2-rust-engine.md))?
 
 ## Read first
 
@@ -32,46 +39,42 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
 
 ## Deliver
 
-1. Re-measure, on the Rust engine, each result adopted by O05 to O08 (and O10
-   or O11 if run), and keep/tune it only where it still holds on top of the
-   `ENG-04`/`ENG-04b`/`ENG-05` baseline.
-2. Post-cutover optimizations ranked highest by predicted gain from `ENG-05` /
-   `PERF-R2-02` `PhaseTimingsUs` profiles (plus `O09` if recorded), one per
-   change, strictly above the mandatory `ENG-04`/`ENG-04b` baseline (which
-   already ships `PrefillGraph` skipping `lm_head`, `QuestionGraph` sliced
-   `lm_head`, persistent `ggml_threadpool_t`, and zero-alloc 2-slot
-   `HybridStateSlots` copy) and preserving `MOD-01` crate DAG isolation:
-   - graph caching and shape-bucketed reuse across items via
-     `BucketedGraphCacheProvider` implementing `ENG-04b`'s `GraphProvider`
-     trait with `K = graph_context_slots` budgeted in `verify_plan`
-     (eliminating repeated graph construction/binding in
-     `phase_timings_us.graph_bind_us` without rewriting `ENG-04b`),
-   - carryover tuning of `O05`–`O11` parameters on the Rust `ExecutionPlan`
-     (thread counts, `n_ubatch`/`n_ctx` envelope, KV/GDN dtype, plus optional
-     `PrefixReuseStrategy::SystemPrefix3Slot` where `allow_system_prefix_slot:
-     true` for the 37-token system prefix of section 34.5 lead 7),
-   - bounded `madvise` / read-ahead prefetch tuning on mapped weights and
-     `.uvocab` v1 pages (`O13` carryover via `unpolar_engine_warmup`),
-   - `POL-01`-protected `ggml.patches[]` entries (`path`, `sha256`,
-     `upstream_pr`, `verify_test`; capped at `max_active_patches: 5` unless an
-     owner ADR raises the cap) with owner approval where a proven upstream
-     `ggml` patch (`O07`, `O11`) improves M1 or M2 without adding a
-     hand-written kernel
-     ([ADR-0075](../../adr/0075-r2-rust-engine.md),
-     [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
-     [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
-   A change that writes a new kernel from scratch is out of scope.
-3. Execute every `O12` change on an isolated `opt/<trial-id>` worktree branch
-   via `opt-hillclimb` and `cargo xtask opt-trial` (`OPT-GUARD-01` +
-   `CLASS-01`: `--mode fast-canary` in Tier 2 and `--mode full-models` on
-   `floor-mac` + `floor-mobile` in Tier 4 under `tools/device-lock`), recording
-   each change's pre-run prediction manifest (`prediction_manifest_sha256`
-   bound in its raw record), M1, M2, M3, `CLASS-01` parity report, and build
-   digests (PERF-08, BUILD-01).
-4. The Rust engine reaches the app only in a DecisionKit release (REL-02,
-   PERF-11).
+1. **Consolidate and re-verify the four atomic R2 optimization cards (`O12a`–`O12d`) together:**
+   - Confirm each adopted win from [O12a](O12a-arm-isa-and-blas-scratch-elimination.md),
+     [O12b](O12b-bucketed-graph-cache-provider.md),
+     [O12c](O12c-macos-system-prefix-3slot.md), and
+     [O12d](O12d-rust-cold-start-warmup-and-prefetch.md) composes cleanly on top
+     of `ENG-04`/`ENG-04b`/`ENG-05`'s mandatory baseline (`PrefillGraph`
+     skipping `lm_head`, 2–5 row sliced `QuestionGraph` `lm_head`, `.uvocab` v1
+     `mmap`, persistent `ggml_threadpool_t`, and zero-alloc `HybridStateSlots`
+     with `vbuffer_realloc_count == 0`) with zero interaction regressions across
+     EN and PL on `floor-mobile` (`iPad Air M3`) and `floor-mac` (`Mac16,12`),
+     while preserving `MOD-01` crate DAG isolation and `max_active_patches <= 5`
+     (`POL-01` `ggml.patches[]`, zero hand-written kernels from scratch).
+   - Re-measure any pre-cutoff R1 `O05`–`O08`/`O10`/`O11`/`O13` finding not
+     already subsumed by `O12a`–`O12d`, keeping a dated rejection record for
+     every dropped candidate so R3 [`R3-01`](../../r2-delivery/tasks/R3-01-r3-engine-optimization-catalog-and-profiling-gate.md)
+     inherits a clean measured frontier.
+2. **Full physical verification & dev-only telemetry release audit:**
+   - Run full `PERF-13` (`cargo xtask perf-matrix run` — which internally
+     builds the local `bench/` harness with `--features dev-telemetry` while
+     keeping shipped release XCFrameworks free of it — followed by
+     `cargo xtask perf-matrix compare --enforce-tcb01`), `CLASS-01` (`cargo xtask verify-classification
+     --mode full-models` on `floor-mac` + `floor-mobile`), `TCB-01`, `078p`
+     real-load Safari tab pressure (`< 115 MiB` on `floor-mobile`), `FORM-01`,
+     and `FORM-02` on the combined R2 candidate.
+   - Verify via `BUILD-01` (`cargo xtask verify-artifact`) that the release
+     `UnpolarEngine.xcframework` built for `DecisionKit` contains **zero**
+     `debug-tap` and **zero** `dev-telemetry` / `MachClockTelemetry` symbols
+     (`NoopTelemetry` ZST only; zero user tracking).
+3. **Publish `DecisionKit` release for `O14`:** publish the combined R2
+   optimized engine strictly as a verified `DecisionKit` release passing
+   `REL-02`, `PERF-11`, `PERF-13`, and `CLASS-01`, and update
+   `unpolar-performance` (`postep.html`) with the `O12a`–`O12d` ledger.
 
 ## Acceptance
 
-A record per change, the
-owner's decision on each, and no change that adds a kernel.
+A combined physical qualification record covering every adopted and rejected
+outcome of `O12a`–`O12d`, owner approval on each, green `PERF-13` + `CLASS-01`
++ `TCB-01` + `078p` + `BUILD-01` (zero `dev-telemetry` in shipped artifacts),
+and zero custom kernels added in R2.

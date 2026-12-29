@@ -86,7 +86,7 @@ R8_MILESTONES = {
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
 
-R2_OPT_MIRRORED_IDS = {"O12", "O14", "O15"}
+R2_OPT_MIRRORED_IDS = {"O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15"}
 
 
 def load_cards(root: Path) -> dict[str, dict[str, Any]]:

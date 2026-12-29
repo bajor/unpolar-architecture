@@ -174,14 +174,16 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         issues: dict[str, dict[str, Any]] = {item["id"]: item for item in json.loads(proc.stdout)}
-        for oid in ("O12", "O14", "O15"):
+        for oid in ("O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15"):
             self.assertIn(oid, issues, f"Missing {oid} in linear_plan.py output")
             self.assertEqual(issues[oid]["project"], "R2 — own Rust engine")
         self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("OPT-GUARD-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("RULESET-R2-01", issues["REL-R2-01"]["blocked_by"])
         self.assertIn("DEV-REACH-R2-01", issues["REL-R2-01"]["blocked_by"])
-        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
+        for sub_oid in ("O12a", "O12b", "O12c", "O12d"):
+            self.assertEqual(issues[sub_oid]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
+        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "O12a", "O12b", "O12c", "O12d", "OPT-GUARD-R2-01"])
         for r2id in ("CLASS-R2-01", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
             self.assertIn(r2id, issues)
             self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine")
@@ -363,6 +365,22 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             ci.write_text(mutated, encoding="utf-8")
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("check-modularity" in e for e in errs), errs)
+
+    def test_seeded_release_dev_telemetry_exposure_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            txt = cfg.read_text(encoding="utf-8")
+            mutated = txt.replace("[debug-tap, dev-telemetry]", "[debug-tap]")
+            self.assertNotEqual(mutated, txt)
+            cfg.write_text(mutated, encoding="utf-8")
+            abi = root / "docs/specs/unpolar-ffi-abi.md"
+            abi_txt = abi.read_text(encoding="utf-8")
+            abi.write_text(abi_txt.replace("timings_out != NULL", "timings_out_ignored"), encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("forbidden_release_features" in e and "dev-telemetry" in e for e in errs), errs)
+            self.assertTrue(any("timings_out != NULL" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

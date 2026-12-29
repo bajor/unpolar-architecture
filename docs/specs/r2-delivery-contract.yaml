@@ -10,7 +10,7 @@ entry_prerequisites:
 
 activation_checklist_after_065a:
   - "Confirm 065 (R1 TestFlight beta) and 065a (frozen B0-R1-065a baseline on unpolar-performance) are status: Done."
-  - "Flip all 25 R2 cards in docs/r2-delivery/tasks/ listed in active_r2_cards below from status: Deferred to status: Planned (O12, O14, O15 already carry status: Planned in docs/optimization-delivery/tasks/; O12 unblocks directly from ENG-05 and OPT-GUARD-R2-01 with O09..O11 as optional inputs, while O01..O11/O13 remain runnable independently via `--release OPT`)."
+  - "Flip all 25 R2 cards in docs/r2-delivery/tasks/ listed in active_r2_cards below from status: Deferred to status: Planned (O12a–O12d, O12, O14, O15 already carry status: Planned in docs/optimization-delivery/tasks/; O12a–O12d unblock directly from ENG-05 and OPT-GUARD-R2-01 and feed consolidated O12 with O09..O11/O13 as optional inputs, while O01..O11/O13 remain runnable independently via `--release OPT`)."
   - "Update docs/r2-delivery/HANDOFF.md state from idle (awaiting 065a) to active R2 delivery."
   - "Run python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check and python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all."
 
@@ -20,7 +20,7 @@ delivery_tooling:
   readme_file: "docs/r2-delivery/README.md"
   task_directories:
     - "docs/r2-delivery/tasks"
-    - "docs/optimization-delivery/tasks"  # O12, O14, O15 (and prerequisite O09)
+    - "docs/optimization-delivery/tasks"  # O12a-O12d, O12, O14, O15 (and optional O09-O11/O13)
     - "docs/r1-delivery/tasks"  # read-only prerequisite lookup (065, 065a, 078c)
 
 active_r2_cards:
@@ -51,6 +51,10 @@ active_r2_cards:
     - ENG-05
     - ENG-05b
   optimization_r2:
+    - O12a
+    - O12b
+    - O12c
+    - O12d
     - O12
     - O14
     - O15

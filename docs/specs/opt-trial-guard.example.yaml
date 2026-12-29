@@ -10,7 +10,7 @@ trial_runner_command: "cargo xtask opt-trial"
 skill_path: ".agents/skills/opt-hillclimb/SKILL.md"
 frontier_branch: "opt/linux-frontier"
 rejected_archive_branch: "opt/rejected-trials"
-promotion_branch_pattern: "promote/r<3|4>-<YYYY-MM-DD>"  # outside opt/* so R3-07b / R4-05 POL-01 profile-scoping flags work cleanly
+promotion_branch_pattern: "promote/r<2|3|4>-<YYYY-MM-DD>"  # outside opt/* so R2 O12a / R3-07b / R4-05 POL-01 config/patch/TCB promotions work cleanly
 authoritative_branch: "main"
 
 # Anti-tamper policy enforced strictly on `opt/*` branches (never interfering with
@@ -27,6 +27,7 @@ anti_tamper:
   branch_prefixes:
     - "opt/"
   promotion_branch_prefixes:
+    - "promote/r2-"  # R2 O12a/O12 owner-gated POL-01 promotion for ggml.patches[] / engine-build-config.yaml / hardware-tcb.yaml / n_ubatch
     - "promote/r3-"  # R3-07b Apple Mac+iPad promotion with POL-01 allowlist strictly for engine-build-config.yaml
     - "promote/r4-"  # R4-05 multi-OS Vulkan/Android promotion with POL-01 allowlist strictly for engine-build-config.yaml
   integration_and_archive_branches:
@@ -40,7 +41,7 @@ anti_tamper:
   forbid_branch_deletion_on_opt_branches_in_ruleset: true
   restrict_promote_branches_to_owner_in_ruleset: true
   forbid_force_push_and_deletion_on_promote_branches_in_ruleset: true
-  promotion_branch_regex: "^promote/r[34]-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  promotion_branch_regex: "^promote/r[234]-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
   forbidden_paths_on_opt_branches:
     - "xtask/**"
     - "tools/**"
