@@ -382,6 +382,7 @@ def check_specs(root: Path) -> dict[str, Any]:
             ("017a-bdd device-lab", "test_device_lab_readiness.py", "test_device_lab_readiness.DeviceLabReadinessSpecTests"),
             ("026c-bdd state-window-and-starters", "test_r1_state_window_and_starters.py", "test_r1_state_window_and_starters.StateWindowAndStartersSpecTests"),
             ("r2-modularity-and-hardening", "test_r2_audit_hardening_and_modularity.py", "test_r2_audit_hardening_and_modularity"),
+            ("independent-review-fallback", "test_run_independent_review.py", "test_run_independent_review"),
         ):
             test_file = tests_dir / fname
             if not test_file.exists():

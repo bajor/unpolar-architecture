@@ -230,12 +230,12 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
      (retrying once with `gemini-4-neon-medium` on upstream rate limit),
      following the
      [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
-     The runner actively monitors each backend for `stop_hook_loop` (a failing
+     The runner actively monitors for Claude `stop_hook_loop` (a failing
      `Stop` hook looping a read-only session; aborts immediately without
-     fallback), `stop_hook_hang`, `rate_limited`, `auth_error`, `interrupted`,
-     `timeout`, and `empty_output`, terminating the child process group cleanly
-     on abort and automatically advancing to the next reviewer on reviewer
-     outages/limits. On `stop_hook_loop` / `dirty_worktree`, fix local checks
+     fallback) and `stop_hook_hang`, plus `rate_limited`, `auth_error`,
+     `interrupted`, `timeout`, and `empty_output` across all backends,
+     terminating the child process group cleanly on exit or abort and
+     automatically advancing to the next reviewer on reviewer outages/limits. On `stop_hook_loop` / `dirty_worktree`, fix local checks
      and commit before re-running; fix every verified review finding and
      re-review the fix through `run_claude_review.py` before pushing. If **all**
      configured reviewers (`codex`, `claude`, and `agy`) are unavailable,

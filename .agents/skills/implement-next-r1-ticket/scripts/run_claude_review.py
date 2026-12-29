@@ -68,8 +68,19 @@ AUTH_ERROR_RE = re.compile(
     re.IGNORECASE,
 )
 CODEX_INTERRUPTED_RE = re.compile(
-    r"review\s+was\s+interrupted\.?\s+please\s+re-?run\s+/review",
-    re.IGNORECASE,
+    r"^\s*review\s+was\s+interrupted\.?\s+please\s+re-?run\s+/review",
+    re.IGNORECASE | re.MULTILINE,
+)
+CODEX_ERROR_LIMIT_RE = re.compile(
+    r"^\s*ERROR:\s*.*(?:you['’]ve\s+hit\s+your\s+limit|hit\s+your\s+limit|"
+    r"hit\s+your\s+usage\s+limit|usage\s+limit|rate\s+limit|too\s+many\s+requests|"
+    r"resource_exhausted|quota\s+(?:exceeded|exhausted)|\bhttp\s*429\b)",
+    re.IGNORECASE | re.MULTILINE,
+)
+CODEX_ERROR_AUTH_RE = re.compile(
+    r"^\s*ERROR:\s*.*(?:not\s+logged\s+in|please\s+log\s+in|authentication\s+failed|"
+    r"invalid\s+api\s+key|oauth\s+token\s+expired|unauthorized|\bhttp\s*401\b)",
+    re.IGNORECASE | re.MULTILINE,
 )
 MCP_TRANSPORT_NOISE_RE = re.compile(r"rmcp::transport::worker", re.IGNORECASE)
 
@@ -201,24 +212,30 @@ def classify_output_error(
     """Return (status, reason) for rate-limit, interruption, or auth failures without false-flagging review prose."""
     label = backend.capitalize()
     clean_err = _strip_mcp_noise(stderr_text)
+    stripped_out = _strip_mcp_noise(stdout_text).strip()
+
+    if backend == "codex":
+        # Codex echoes the prompt and tool transcript onto stderr/stdout; only match explicit
+        # `ERROR:` lines or anchored interruption notices so reviewed diffs containing words like
+        # "rate limit" or "unauthorized" never falsely abort a healthy Codex review.
+        combined = f"{clean_err}\n{stripped_out}"
+        if CODEX_ERROR_LIMIT_RE.search(combined):
+            return "rate_limited", "Codex reported usage/rate limit via ERROR line."
+        if CODEX_ERROR_AUTH_RE.search(combined):
+            return "auth_error", "Codex reported authentication failure via ERROR line."
+        if match := CODEX_INTERRUPTED_RE.search(combined):
+            return "interrupted", f"Codex review was interrupted ({match.group(0).strip()!r})."
+        if exit_code is not None and exit_code != 0:
+            if match := RATE_LIMIT_RE.search(clean_err):
+                return "rate_limited", f"Codex exited {exit_code} with rate/usage limit ({match.group(0)!r})."
+            if match := AUTH_ERROR_RE.search(clean_err):
+                return "auth_error", f"Codex exited {exit_code} with authentication error ({match.group(0)!r})."
+        return None
+
     if match := RATE_LIMIT_RE.search(clean_err):
         return "rate_limited", f"{label} reported rate/usage limit on stderr ({match.group(0)!r})."
     if match := AUTH_ERROR_RE.search(clean_err):
         return "auth_error", f"{label} reported authentication error on stderr ({match.group(0)!r})."
-    if backend == "codex" and (match := CODEX_INTERRUPTED_RE.search(clean_err)):
-        return "interrupted", f"Codex review was interrupted on stderr ({match.group(0)!r})."
-
-    stripped_out = _strip_mcp_noise(stdout_text).strip()
-    if backend == "codex":
-        # `codex review` can exit 0 even when usage-limited or interrupted (printing a banner + ERROR line).
-        if match := CODEX_INTERRUPTED_RE.search(stripped_out):
-            if lim := RATE_LIMIT_RE.search(stripped_out):
-                return "rate_limited", f"Codex hit usage/rate limit and interrupted review ({lim.group(0)!r})."
-            return "interrupted", f"Codex review was interrupted ({match.group(0)!r})."
-        if re.search(r"^\s*ERROR:\s*.*(?:usage\s+limit|rate\s+limit|hit\s+your\s+limit)", stripped_out, re.IGNORECASE | re.MULTILINE):
-            return "rate_limited", "Codex printed ERROR usage/rate limit on stdout."
-        if re.search(r"^\s*ERROR:\s*.*(?:not\s+logged\s+in|authentication|unauthorized|401)", stripped_out, re.IGNORECASE | re.MULTILINE):
-            return "auth_error", "Codex printed ERROR authentication failure on stdout."
 
     if exit_code is not None and exit_code != 0:
         if match := RATE_LIMIT_RE.search(stripped_out):
@@ -397,58 +414,58 @@ def _run_single_backend(
     abort_status: str | None = None
     abort_detail = ""
 
-    while proc.poll() is None:
-        now = time.monotonic()
-        elapsed = now - started
-        with lock:
-            stderr_so_far = "".join(err_chunks)
-        classified = classify_output_error(stderr_text=stderr_so_far, backend=backend)
-        if classified is not None:
-            abort_status, abort_detail = classified
-            break
-
-        if backend == "claude":
-            active_hooks, ps_ok = find_descendant_stop_hooks(proc.pid)
-            if not ps_ok:
-                ps_unavailable = True
-            for hook_pid in active_hooks:
-                seen_stop_hooks.setdefault(hook_pid, now)
-            if len(seen_stop_hooks) > stop_hook_max_runs:
-                abort_status = "stop_hook_loop"
-                abort_detail = (
-                    f"Detected {len(seen_stop_hooks)} Stop-hook invocations (limit={stop_hook_max_runs}); "
-                    "a failing project Stop hook (`make check-fast`) is looping a read-only review. "
-                    "Fix local `make check-fast` until green before re-running review."
-                )
+    try:
+        while proc.poll() is None:
+            now = time.monotonic()
+            elapsed = now - started
+            with lock:
+                stderr_so_far = "".join(err_chunks)
+            classified = classify_output_error(stderr_text=stderr_so_far, backend=backend)
+            if classified is not None:
+                abort_status, abort_detail = classified
                 break
-            for hook_pid in active_hooks:
-                hook_age = now - seen_stop_hooks[hook_pid]
-                if hook_age > stop_hook_timeout:
-                    abort_status = "stop_hook_hang"
+
+            if backend == "claude":
+                active_hooks, ps_ok = find_descendant_stop_hooks(proc.pid)
+                if not ps_ok:
+                    ps_unavailable = True
+                for hook_pid in active_hooks:
+                    seen_stop_hooks.setdefault(hook_pid, now)
+                if len(seen_stop_hooks) > stop_hook_max_runs:
+                    abort_status = "stop_hook_loop"
                     abort_detail = (
-                        f"Stop hook PID {hook_pid} ran for {hook_age:.1f}s (limit={stop_hook_timeout:.0f}s); "
-                        "terminated process group."
+                        f"Detected {len(seen_stop_hooks)} Stop-hook invocations (limit={stop_hook_max_runs}); "
+                        "a failing project Stop hook (`make check-fast`) is looping a read-only review. "
+                        "Fix local `make check-fast` until green before re-running review."
                     )
                     break
-            if abort_status is not None:
+                for hook_pid in active_hooks:
+                    hook_age = now - seen_stop_hooks[hook_pid]
+                    if hook_age > stop_hook_timeout:
+                        abort_status = "stop_hook_hang"
+                        abort_detail = (
+                            f"Stop hook PID {hook_pid} ran for {hook_age:.1f}s (limit={stop_hook_timeout:.0f}s); "
+                            "terminated process group."
+                        )
+                        break
+                if abort_status is not None:
+                    break
+
+            if elapsed > timeout:
+                abort_status = "timeout"
+                abort_detail = f"`{binary}` exceeded total wall-clock timeout of {timeout:.0f}s; terminated process group."
                 break
 
-        if elapsed > timeout:
-            abort_status = "timeout"
-            abort_detail = f"`{binary}` exceeded total wall-clock timeout of {timeout:.0f}s; terminated process group."
-            break
-
-        time.sleep(poll_interval)
-
-    if abort_status is not None:
+            time.sleep(poll_interval)
+    finally:
+        # Always reap the isolated child process group on abort, normal exit, or KeyboardInterrupt/SIGTERM.
         _terminate_process_group(proc)
         try:
             proc.wait(timeout=2.0)
         except subprocess.TimeoutExpired:
             pass
-
-    t_out.join(timeout=2.0)
-    t_err.join(timeout=2.0)
+        t_out.join(timeout=2.0)
+        t_err.join(timeout=2.0)
     duration = time.monotonic() - started
     stdout_text = "".join(out_chunks)
     stderr_text = "".join(err_chunks)
