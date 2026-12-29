@@ -86,9 +86,13 @@ the MAJOR pin bump (`PIN-01`), `model-management` fails to compile on removed
      actor isolation.
    - Confirm `otool -L` and `nm -g`/`nm -j` (defined + undefined symbols with
      Mach-O leading-`_` normalization, catching statically linked symbols too)
-     find zero `LlamaRuntime` / `libllama` links and zero `llama_model_` /
-     `llama_init_` / `llama_decode` / `llama_vocab_` symbols in built `.app`,
-     `.appex`, and macOS IPC helper binaries, and pass live `REL-01` (`ENG-06`).
+     find zero `LlamaRuntime` / `libllama` links, zero `llama_model_` /
+     `llama_init_` / `llama_decode` / `llama_vocab_` symbols, and zero
+     `debug_tap` / `dev_telemetry` / `MachClockTelemetry` / `ClockTelemetry`
+     symbols in built
+     `.app`, `.appex`, and macOS IPC helper binaries (and confirm production
+     `DecisionKit` always passes `timings_out = NULL` with zero user timing
+     persistence or egress), and pass live `REL-01` (`ENG-06`).
 5. **Re-qualify product app & extension on physical floor devices with explicit
    latency-only `engine-cutover` `PERF-09` protocol:**
    - Run `PERF-09` (blocking, `floor-mobile` + `floor-mac`), `SMK-01`, local

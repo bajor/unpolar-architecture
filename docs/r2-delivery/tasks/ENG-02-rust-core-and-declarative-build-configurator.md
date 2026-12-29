@@ -168,8 +168,10 @@ compile-time backend isolation and automated pre- and post-build verification
      `UnpolarEngine` linkage.
    - **Pre-compile fail-fast checks (`BUILD-01` + `LIC-01`):** reject illegal
      platform/backend combos (e.g., `ios-decision` + `backend-ggml-metal` or
-     `backend-ggml-cuda`), forbid `debug-tap` in release profiles
-     (`forbidden_release_features: [debug-tap]`), enforce `ggml.patches[]` cap
+     `backend-ggml-cuda`), forbid `debug-tap` and `dev-telemetry` in release
+     profiles (`forbidden_release_features: [debug-tap, dev-telemetry]` —
+     ensuring zero per-post timing instrumentation or user tracking ever ships
+     in release binaries), enforce `ggml.patches[]` cap
      (`max_active_patches: 5`, requiring an owner ADR to exceed 5) and
      mandatory `verify_test` per patch entry, enforce `runtime_dispatch: []` on
      Apple Silicon R2, enforce single `crates/ggml-sys` compilation per profile,
@@ -337,10 +339,10 @@ compile-time backend isolation and automated pre- and post-build verification
   `forbidden_symbols` while a seeded `llama_decode` C symbol fails `BUILD-01`.
 - A seeded unlisted ggml diff, `ggml.patches[]` SHA-256 mismatch, patch entry
   missing `verify_test`, 6th active patch exceeding `max_active_patches: 5`, or
-  release profile enabling `debug-tap` fails `cargo xtask check-config` /
-  `verify-artifact` (`BUILD-01`), while a listed `POL-01`-approved patch entry
-  with matching SHA-256, `upstream_pr`, and passing `verify_test` passes
-  (`ADR-0084`, `ADR-0085`).
+  release profile enabling `debug-tap` or `dev-telemetry` fails `cargo xtask
+  check-config` / `verify-artifact` (`BUILD-01`), while a listed `POL-01`-approved
+  patch entry with matching SHA-256, `upstream_pr`, and passing `verify_test`
+  passes (`ADR-0084`, `ADR-0085`).
 - The `unpolar-ffi` ABI stub builds cleanly for `ios-decision`,
   `macos-decision`, and `macos-cpu-ref` from declarative configs (linking
   `crates/ggml-sys` pinned to `b12110` once with zero duplicate `ggml_*`

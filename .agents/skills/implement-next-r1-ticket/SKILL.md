@@ -38,14 +38,15 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
   hosting; uses `docs/r1-delivery/{README.md,HANDOFF.md,tasks/}`, branches
   `docs/r1-handoff-<id>` / `docs/r1-stop-<id>`, and R1 `floor-mobile`-only
   informational `PERF-09` (`ADR-0073`).
-- **R2 (`--release R2`):** Engine-first Free R2 (`ADR-0074`..`ADR-0085`): owns
-  the 21 R2 cards in `docs/r2-delivery/tasks/` plus `O12`/`O14`/`O15` in
-  `docs/optimization-delivery/tasks/`; enforces `MOD-01`, `BUILD-01`, `TOK-02`,
-  `FORM-01`, `FORM-02`, `TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`,
-  `CFG-01`, and **mandatory `floor-mobile` + `floor-mac` blocking `PERF-09`**
-  (`PERF-R2-01`), while keeping R3 Chrome & Firefox builds, R4 engine optimization, R5 BYOM
-  and imported sites, R6 training, R7 collection, and R8 paid automation
-  strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
+- **R2 (`--release R2`):** Engine-first Free R2 (`ADR-0074`..`ADR-0085`,
+  `ADR-0094`..`ADR-0096`): owns the 25 R2 cards in `docs/r2-delivery/tasks/`
+  plus `O12a`–`O12d`/`O12`/`O14`/`O15` in `docs/optimization-delivery/tasks/`;
+  enforces `MOD-01`, `BUILD-01`, `TOK-02`, `FORM-01`, `FORM-02`, `TCB-01`,
+  `CLASS-01`, `PERF-13`, `OPT-GUARD-01`, `DEV-REACH-01`, `DEAD-01`,
+  `ARCH-SYNC-01`, `CFG-01`, and **mandatory `floor-mobile` + `floor-mac`
+  blocking `PERF-09`** (`PERF-R2-01`), while keeping R3 Apple-first catalog
+  optimization, R4 Chrome & Firefox + Android builds, R5 BYOM and imported
+  sites, R6 training, R7 collection, and R8 paid automation strictly excluded. Uses `docs/r2-delivery/{README.md,HANDOFF.md,tasks/}`
   and branches `docs/r2-handoff-<id>` / `docs/r2-stop-<id>`. Multi-repo cards
   (`POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`) merge in deterministic upstream order
   (`unpolar-sites` -> `unpolar-inference` -> `unpolar` -> `unpolar-post-training`
@@ -53,7 +54,8 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
   `completed_commits` / `completed_refs`.
 - **OPT (`--release OPT`):** Standalone pre-cutover optimization experiments
   (`O01..O11, O13` under `docs/optimization-delivery/tasks/`); never deadlocks
-  R2 (`O12` unblocks directly from `ENG-05`).
+  R2 (`O12a`–`O12d` unblock directly from `ENG-05` + `OPT-GUARD-R2-01` and feed
+  consolidated `O12`).
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
   card's own PR via native tests (`Swift Testing` `@Test`, `Vitest`, `XCUITest`).
@@ -362,11 +364,12 @@ Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2, R3, R4, R5, R6, R7
 and R8 implementation card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd`
 specs, `Merged` redirects and `Withdrawn` cards have no issue. Active R1 cards
 live in project `R1 — inference`; `release: R2` engine-first cards
-plus R2 optimization cards `O12`/`O14`/`O15` live in `R2 — own Rust engine`;
-`release: R3` Chrome & Firefox (desktop + Android) limits and build cards live in
-`R3 — Chrome & Firefox (desktop + Android) limits and builds`;
-`release: R4` catalog-driven engine optimization cards live in
-`R4 — engine optimization (open-source catalog)`;
+plus R2 optimization cards `O12a`–`O12d`/`O12`/`O14`/`O15` live in `R2 — own Rust engine`;
+`release: R3` Apple-first engine optimization cards live in
+`R3 — engine optimization (Apple-first, open-source catalog)`;
+`release: R4` Chrome & Firefox (desktop + Android) limits, builds and
+optimization cards live in
+`R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization`;
 `release: R5` BYOM, ANE and imported site cards live in `R5 — BYOM, ANE and imported sites`;
 `release: R6` open model tuning and CUDA cards live in `R6 — open model tuning and CUDA`;
 `release: R7` opt-in local pair collection, AI attribution, and generalization

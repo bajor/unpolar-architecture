@@ -12,13 +12,18 @@ status: Deferred
 ---
 # R3-05. P-core threadpool scheduling, 37-token system prefix reuse, and cold-start prefetch/warmup (Apple primary + portable OS hooks)
 
-**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
-Cut scheduling overhead, CPU power draw (`M5`), repeated system-prompt prefill,
-and fresh-process first-item latency (`cold_to_warm_ratio`, `ru_majflt`) on
-Apple (`floor-mobile`, `floor-mac`) while keeping OS threadpool/prefetch hooks
-cleanly `cfg`-abstracted with portable fallbacks for future R4 Windows, Linux,
-and Android targets, using the threading, prefix-reuse, and startup techniques
-cataloged in `github.com/bajor/open-source-inference-engines`.
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 4b]**
+Building on R2 [`O12c`](../../optimization-delivery/tasks/O12c-macos-system-prefix-3slot.md)
+and [`O12d`](../../optimization-delivery/tasks/O12d-rust-cold-start-warmup-and-prefetch.md),
+cut scheduling overhead, CPU power draw and sustained `M5` thermal load
+(`300 s` / 5-min saturated-duty on `floor-ipad`; `2,100 s` / 35-min on
+`floor-mac`), repeated system-prompt prefill, and fresh-process first-item latency
+(`cold_to_warm_ratio`, `ru_majflt`) on Apple (`floor-mobile`, `floor-mac`)
+while keeping OS threadpool/prefetch hooks cleanly `cfg`-abstracted with
+portable fallbacks for future R4 Windows, Linux, and Android targets, using
+the threading (`ExecuTorch T10`, `MNN T14`, `mllm T15`, `ik_llama.cpp T23`,
+`llama.cpp T17` #32378), prefix-reuse, and startup techniques cataloged in
+`github.com/bajor/open-source-inference-engines`.
 
 ## Read first
 

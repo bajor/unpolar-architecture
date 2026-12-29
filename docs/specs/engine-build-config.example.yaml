@@ -45,7 +45,7 @@ toolchain:
   test_panic: unwind  # keeps proptest panic catching and #[should_panic] working in dev/test
   ios_deployment_target: "26.0"
   macos_deployment_target: "26.0"
-  forbidden_release_features: [debug-tap]  # enforced by BUILD-01 (check-config / verify-artifact); DebugTap allowed only in test/bench/ENG-04c
+  forbidden_release_features: [debug-tap, dev-telemetry]  # enforced by BUILD-01 (check-config / verify-artifact); DebugTap and PhaseTimingsUs clock telemetry allowed ONLY in local dev/test/bench/ENG-04c/PERF-13 — NEVER shipped to users (zero user tracking by construction)
   global_tracking_alloc_rule: "non-default Cargo feature `global-tracking-alloc` enabled ONLY by the top-level FFI staticlib/cdylib or bench binary (never library crates, avoiding E0152, and never combined with ASan/TSan)"
 
 # PURE-01 and MOD-01 enforcement for the Rust workspace (enforced by
@@ -88,8 +88,8 @@ modularity_policy:
     unpolar-ggml-spi: [unpolar-core, ggml-sys]  # thin contract crate owning GgmlBackendProvider trait between backend-ggml-* and unpolar-ggml-runtime
     backend-ggml-cpu: [unpolar-core, unpolar-ggml-spi, ggml-sys]  # zero cross-backend coupling
     backend-ggml-metal: [unpolar-core, unpolar-ggml-spi, ggml-sys]  # zero cross-backend coupling
-    unpolar-ggml-runtime: [unpolar-core, unpolar-admission, unpolar-arena, unpolar-ggml-spi, ggml-sys]  # tokenizer-free! owns GraphProvider + optional #[cfg(feature = "debug-tap")] DebugTap
-    unpolar-ffi: [unpolar-core, unpolar-admission, unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu, backend-ggml-metal]
+    unpolar-ggml-runtime: [unpolar-core, unpolar-admission, unpolar-arena, unpolar-ggml-spi, ggml-sys]  # tokenizer-free! owns GraphProvider + optional #[cfg(feature = "debug-tap")] DebugTap + optional #[cfg(feature = "dev-telemetry")] ClockTelemetry (NoopTelemetry ZST in release)
+    unpolar-ffi: [unpolar-core, unpolar-admission, unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu, backend-ggml-metal]  # forwards optional #[cfg(feature = "dev-telemetry")] only for local bench/PERF-13; in release builds timings_out != NULL fails closed with UNPOLAR_STATUS_INVALID_ARG
   forbidden_cross_crate_edges:
     - [unpolar-core, ggml-sys]
     - [unpolar-core, unpolar-ggml-spi]

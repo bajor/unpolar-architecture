@@ -12,9 +12,12 @@ status: Deferred
 ---
 # R3-02. CPU quantized GEMM, panel dequantization, runtime ISA dispatch, and packed weight cache studies (Linux screening -> Apple Mac/iPad promotion)
 
-**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
-Implement and screen on `linux-opt-host` the CPU matrix-multiplication,
-dequantization, and ISA dispatch optimizations prioritized in `R3-01` from
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 1 — Priority #1]**
+Highest-priority R3 workstream ([section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):
+starting directly from what R2 [`O12a`](../../optimization-delivery/tasks/O12a-arm-isa-and-blas-scratch-elimination.md)
+measured/adopted inside `max_active_patches <= 5`, implement and screen on
+`linux-opt-host` the deeper CPU matrix-multiplication, dequantization, and
+runtime ISA dispatch optimizations prioritized in `R3-01` from
 `github.com/bajor/open-source-inference-engines`, targeting **`iOS/iPadOS`
 ARM64** and **`macOS` CPU reference** as authoritative R3 targets (`R3-07b`)
 while keeping `x86_64-unknown-linux-gnu` clean (`MOD-01`, `BUILD-01`,

@@ -12,13 +12,17 @@ status: Deferred
 ---
 # R3-04. Memory footprint, zero-init elimination, tight logit bounds, and drift-bounded KV/GDN state compression (iOS `078p` primary + portable `Page16K`/`Page4K` arena)
 
-**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 4a]**
 Reduce peak memory (`M2`, expanding iOS `cap_headroom_mib` under `124 MiB` /
 `< 115 MiB` real-load gate `078p` while keeping `Alignment::Page16K` and
 `Alignment::Page4K` parameterized for future R4 Android/Windows/Linux targets)
 and reinvest freed headroom into faster micro-batching (`n_ubatch`) using the
 memory and precision techniques cataloged in
-`github.com/bajor/open-source-inference-engines`.
+`github.com/bajor/open-source-inference-engines`. **Execution order ([section
+38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):**
+exhaust zero-drift memory wins first (Steps 1, 2, and 4: `memset` elimination
+`#32043`, view-parent reuse `#34030`, 1-question `n_seq_max = 1` fast path)
+**before** attempting drift-sensitive KV quantization or FP16 GDN state (Step 3).
 
 ## Read first
 

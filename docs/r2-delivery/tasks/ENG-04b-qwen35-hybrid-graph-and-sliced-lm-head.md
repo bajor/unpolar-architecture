@@ -113,12 +113,22 @@ two-process centered option-logit parity against `llama.cpp b12110` before
      [`qwen35-gguf-contract.yaml`](../../specs/qwen35-gguf-contract.yaml) so
      [ENG-04c](ENG-04c-debug-tap-layer-by-layer-parity-verification.md) can
      pinpoint any layer divergence against `llama.cpp b12110` in minutes.
-   - **Zero-overhead `TelemetrySink` across `PURE-01`:** ZST `NoopTelemetry`
-     in production builds and `MachClockTelemetry` (`mach_continuous_time()`)
-     in `unpolar-ffi`/`bench/`, populating a flat `#[repr(C)] PhaseTimingsUs`
-     struct (`tokenize_us`, `graph_bind_us`, `prefill_compute_us`,
-     `state_copy_us`, `question_compute_us`, `readout_us`, `sync_us`,
-     `peak_arena_bytes`, `peak_phys_footprint_bytes`).
+   - **Strictly dev-only `TelemetrySink` (`#[cfg(feature = "dev-telemetry")]`, zero user tracking):**
+     zero-byte ZST `NoopTelemetry` is the **only** implementation compiled into
+     production builds (`toolchain.forbidden_release_features: [debug-tap,
+     dev-telemetry]`, enforced by `BUILD-01`); `MachClockTelemetry` /
+     `ClockTelemetry` (`mach_continuous_time()` on Darwin, monotonic clock on
+     Linux) compiles **only** under non-default `--features dev-telemetry` in
+     local `bench/`, `decisions`, `PERF-13`, and `opt-trial` harnesses to
+     populate the 7-phase `#[repr(C)] PhaseTimingsUs` struct (`tokenize_us`,
+     `graph_bind_us`, `prefill_compute_us`, `state_copy_us`,
+     `question_compute_us`, `readout_us`, `sync_us`, `peak_arena_bytes`,
+     `peak_phys_footprint_bytes`). In production builds (without
+     `dev-telemetry`), `unpolar_session_prefill` and
+     `unpolar_session_eval_question` fail closed with
+     `UNPOLAR_STATUS_INVALID_ARG` if `timings_out != NULL`, guaranteeing zero
+     per-post timing collection, zero disk/network telemetry, and zero user
+     tracking by construction.
 2. Wire cooperative cancellation using the non-actor `CancelFlag`
    (`const uint8_t* cancel_flag` read via `AtomicU8::load(Acquire)` per
    [`unpolar-ffi-abi.md`](../../specs/unpolar-ffi-abi.md) ->
@@ -179,11 +189,15 @@ two-process centered option-logit parity against `llama.cpp b12110` before
   across `1/3/9` questions, EN↔PL `LangSwitchReprefill`, and
   `63/64/65/511/512/513` boundary lengths.
 - Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-11`,
-  `TCB-01` draft ceilings, assert `vbuffer_realloc_count == 0` after
-  dominant-graph `sched_reserve`, verify `unpolar-testkit`'s
-  `assert_executor_contract` on the real Qwen3.5 executor, populate every
-  `PhaseTimingsUs` sub-phase with `0 B` Rust heap alloc in
-  `strict-alloc-audit`, confirm `debug-tap` compiles cleanly under `--features
-  debug-tap` and leaves zero symbols in release builds, pass `MOD-01`, and pass
-  `ASan`/`UBSan`/`TSan` on real `DecisionKit` `eval_item`/`cancel`/`PromptFitPort`
-  concurrency.
+  `TCB-01` draft ceilings, verify the built-in R2 structural wins (`PrefillGraph`
+  skipping `lm_head`, 2–5 row sliced `QuestionGraph` `lm_head` eliminating the
+  `503 MiB` virtual logit trap, persistent `ggml_threadpool_t` with zero
+  per-split thread creation, and `vbuffer_realloc_count == 0` after
+  dominant-graph `sched_reserve`), verify `unpolar-testkit`'s
+  `assert_executor_contract` on the real Qwen3.5 executor, populate all 7
+  `PhaseTimingsUs` sub-phases under `--features dev-telemetry` with `0 B` Rust
+  heap alloc in `strict-alloc-audit`, confirm both `debug-tap` and
+  `dev-telemetry` leave zero symbols in release builds (`BUILD-01`) and fail
+  closed (`UNPOLAR_STATUS_INVALID_ARG`) on non-NULL `timings_out` in release,
+  pass `MOD-01`, and pass `ASan`/`UBSan`/`TSan` on real `DecisionKit`
+  `eval_item`/`cancel`/`PromptFitPort` concurrency.

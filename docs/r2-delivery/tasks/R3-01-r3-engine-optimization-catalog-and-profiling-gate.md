@@ -59,12 +59,14 @@ product owner.
      verified for license compatibility (`LIC-01`).
 2. **Post-R2 Apple profiling baseline (M1–M6 & `PhaseTimingsUs`) + `linux-opt-host` screening baseline:**
    - Run `DEV-REACH-01` preflight and consolidate the frozen post-R2 `PERF-13`
-     profile (`M1`–`M6`, `PhaseTimingsUs`, `ru_majflt`, `cold_to_warm_ratio`)
-     on owned Apple floor devices (`floor-mobile` `iPad Air M3`, `floor-mac`
-     `Mac16,12`, plus optional `floor-iphone` if paired) **plus** the initial
-     `opt/linux-frontier` CPU screening baseline on `linux-opt-host` (Ryzen 5
-     2600X under `bench-lock`) so R3 candidates are ranked by real measured
-     Apple bottlenecks, not assumptions.
+     profile (`M1`–`M6`, dev-only `--features dev-telemetry` `PhaseTimingsUs`
+     7-phase breakdown, `ru_majflt`, `cold_to_warm_ratio`, explicitly capturing
+     what R2 `O12a`–`O12d` already adopted or rejected so R3 never duplicates
+     R2 trials) on owned Apple floor devices (`floor-mobile` `iPad Air M3`,
+     `floor-mac` `Mac16,12`, plus optional `floor-iphone` if paired) **plus**
+     the initial `opt/linux-frontier` CPU screening baseline on
+     `linux-opt-host` (Ryzen 5 2600X under `bench-lock`) so R3 candidates are
+     ranked by real measured Apple bottlenecks, not assumptions.
 3. **Linux-vs-Mac host split & architectural cross-platform hygiene (`DEV-REACH-01`, `MOD-01`, `BUILD-01`, `OPT-01`, ADR-0095):**
    - Lock the R3 host assignment enforced by `DEV-REACH-01` (`wrong_execution_host`
      fail-closed): Linux development & screening tickets (`R3-02`..`R3-05`) run
@@ -83,11 +85,17 @@ product owner.
      `16384` constants in shared code). Windows and Android builds, variants,
      and optimizations stay strictly in R4 (`R4-01`..`R4-08`).
 4. **Prioritized candidate matrix & patch/kernel governance decision:**
-   - Rank active candidates for `R3-02`..`R3-06` by expected Amdahl speedup
+   - Rank active candidates for `R3-02`..`R3-06` strictly along the **4-Pillar
+     North Star** of [section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)
+     (**Pillar 1 `R3-02`** CPU `Q8_0` GEMM / `25.6 MiB` BLAS scratch ->
+     **Pillar 2 `R3-03`** 18-layer Gated DeltaNet CPU prefill -> **Pillar 3
+     `R3-06`** macOS Metal -> **Pillar 4 `R3-04`/`R3-05`** zero-drift RAM +
+     P-core thermal/energy) by expected Amdahl speedup
      (`Σ share × (1 − 1 / speedup)`), iOS `124 MiB` / `< 115 MiB` `078p`
      memory headroom impact (`M2`/`TCB-01`), and numerical drift risk
      (`MODEL-05 <= 0.01`, `CLASS-01` same-model EN+PL parity via
-     `verify-engine-classification`).
+     `verify-engine-classification`), explicitly dropping autoregressive
+     decode-only, MoE, and sub-4-bit CPU-hostile techniques.
    - Record an explicit owner decision (and ADR amendment if needed) on whether
      R3 stays within `BUILD-01`'s `max_active_patches: 5` cap on `ggml` or
      raises the cap / admits MIT/Apache-2.0 kernel implementations inside

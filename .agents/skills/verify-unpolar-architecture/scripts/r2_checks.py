@@ -88,6 +88,12 @@ def _check_modularity_policy(build: dict[str, Any]) -> list[str]:
             errors.append(
                 f"docs/specs/engine-build-config.example.yaml ({prof_name}): Apple Silicon R2 must set `cpu_isa.runtime_dispatch: []`, got {cpu_isa.get('runtime_dispatch')!r}"
             )
+    forbidden_rel = set((build.get("toolchain") or {}).get("forbidden_release_features") or [])
+    for req_feat in ("debug-tap", "dev-telemetry"):
+        if req_feat not in forbidden_rel:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (BUILD-01): toolchain.forbidden_release_features must include `{req_feat}` (zero dev-only instrumentation in shipped release binaries)"
+            )
     return errors
 
 
@@ -113,9 +119,11 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
     abi_path = specs_dir / "unpolar-ffi-abi.md"
     if abi_path.exists():
         abi_txt = abi_path.read_text(encoding="utf-8")
-        for req_tok in ("AtomicU8", "UnpolarTokenizerScratch", "UNPOLAR_STATUS_BUFFER_TOO_SMALL"):
+        for req_tok in ("AtomicU8", "UnpolarTokenizerScratch", "UNPOLAR_STATUS_BUFFER_TOO_SMALL", "dev-telemetry", "UNPOLAR_STATUS_INVALID_ARG"):
             if req_tok not in abi_txt:
                 errors.append(f"docs/specs/unpolar-ffi-abi.md: missing required ABI hardening `{req_tok}`")
+        if "timings_out != NULL" not in abi_txt:
+            errors.append("docs/specs/unpolar-ffi-abi.md: missing fail-closed `timings_out != NULL` release rejection rule (dev-telemetry)")
         if "2 * (gdn_slot_bytes + kv_slot_bytes)" in abi_txt:
             errors.append("docs/specs/unpolar-ffi-abi.md: reintroduced doubled KV cache formula `2 * (gdn_slot_bytes + kv_slot_bytes)`")
         if "uint8_t  _pad[5]" in abi_txt or "uint8_t _pad[5]" in abi_txt:

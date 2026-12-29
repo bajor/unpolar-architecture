@@ -82,7 +82,10 @@ blocks a change that regresses or breaks any active `required`
    (section 20.8).
 2. `cargo xtask perf-matrix run`: builds every **active** profile
    (`activation_release <= current_release`, skipping R6 `windows-cuda` and
-   `linux-cuda` in R2, `BUILD-01`, `MOD-01`), runs each active configuration with a
+   `linux-cuda` in R2, `BUILD-01`, `MOD-01`; enabling `--features dev-telemetry`
+   strictly for the local `bench/` measurement binary while verifying that
+   shipped release XCFrameworks never enable `dev-telemetry`), runs each active
+   configuration with a
    device in the pool **for every declared language (`en`, `pl`, ...)** on that
    device through `bench/` under `benchmark_protocol` (`warmup >= 3`,
    `measured >= 20`, 3 fresh processes aggregated by `median` for latency,

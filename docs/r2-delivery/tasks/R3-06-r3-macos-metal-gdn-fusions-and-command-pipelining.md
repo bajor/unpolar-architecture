@@ -12,8 +12,9 @@ status: Deferred
 ---
 # R3-06. macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache
 
-**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
-Optimize the `macos-decision` Apple Metal backend (serving macOS Safari XPC in
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 3 — Priority #3]**
+Third-priority R3 workstream ([section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):
+optimize the `macos-decision` Apple Metal backend (serving macOS Safari XPC in
 R3 and later inherited directly by R4 macOS Chrome & Firefox `unpolar-host`)
 using the Metal techniques cataloged in
 `github.com/bajor/open-source-inference-engines`, reducing 3- and 9-question

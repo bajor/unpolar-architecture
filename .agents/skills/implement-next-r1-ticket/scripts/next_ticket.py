@@ -30,6 +30,10 @@ def resolve_paths(root: Path, release: str = "R1") -> tuple[Path, Path, Path, Pa
     )
 
 
+R2_OPT_IDS = ("O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15")
+R2_OPT_ID_SET = set(R2_OPT_IDS)
+
+
 def load_release_tasks(root: Path, release: str) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     """Return (target_tasks, all_known_tasks) for R1, R2, or OPT selection."""
     r1_tasks = load_tasks(root, root / "docs" / "r1-delivery" / "tasks")
@@ -40,13 +44,12 @@ def load_release_tasks(root: Path, release: str) -> tuple[dict[str, dict[str, An
     opt_tasks = load_tasks(root, opt_dir) if opt_dir.is_dir() else {}
     all_known = {**r1_tasks, **r2_dir_tasks, **opt_tasks}
     if release == "OPT":
-        r2_opt_ids = {"O12", "O14", "O15"}
-        target = {oid: t for oid, t in opt_tasks.items() if oid not in r2_opt_ids and t.get("status") != "Withdrawn"}
+        target = {oid: t for oid, t in opt_tasks.items() if oid not in R2_OPT_ID_SET and t.get("status") != "Withdrawn"}
         return target, all_known
     target = {
         tid: t for tid, t in r2_dir_tasks.items() if t.get("release") == "R2" and t.get("status") != "Withdrawn"
     }
-    for oid in ("O12", "O14", "O15"):
+    for oid in R2_OPT_IDS:
         if oid in opt_tasks:
             target[oid] = opt_tasks[oid]
     return target, all_known
@@ -549,7 +552,7 @@ def main() -> int:
     readme_order, readme_stops = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
     handoff = load_handoff(handoff_path)
     readme_label = str(readme_path.relative_to(root))
-    r2_core_tasks = [t for tid, t in tasks.items() if tid not in {"O12", "O14", "O15"}]
+    r2_core_tasks = [t for tid, t in tasks.items() if tid not in R2_OPT_ID_SET]
     allow_deferred_prereqs = (
         args.release == "R2" and bool(r2_core_tasks) and all(t.get("status") == "Deferred" for t in r2_core_tasks)
     )

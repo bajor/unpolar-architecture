@@ -12,13 +12,19 @@ status: Deferred
 ---
 # R3-03. 18-layer Gated DeltaNet CPU prefill, streaming `conv1d`, operator fusions, and tiled CPU FlashAttention (Linux screening -> Apple Mac/iPad promotion)
 
-**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
-Accelerate the 18 Gated DeltaNet layers, 6 attention layers, and elementwise
-graph hops of `qwen35` on CPU — developed and screened on `linux-opt-host` and
-authoritatively verified on **`iOS/iPadOS` ARM64 (`floor-mobile`)** and
-**`macOS` (`floor-mac`)** in `R3-07b` (zero Windows/Android variants tested in
-R3) — using the highest-impact GDN and fusion techniques cataloged in
-`github.com/bajor/open-source-inference-engines`.
+**[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 2 — Priority #2]**
+Second-highest-priority R3 workstream ([section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):
+accelerate the **18 Gated DeltaNet layers (75% of model depth)**, 6 attention
+layers, and elementwise graph hops of `qwen35` on CPU — executing in strict
+risk-adjusted order: **(1) zero-drift 2-pass / register-resident F32 GDN
+state update first** (eliminating `ggml@b12110`'s 4 full passes over 64 KiB
+state per token with bit-equivalent F32 math), **(2) chunked WY/UT prefill
+crossover** on `64..600` EN+PL tokens, **(3) NEON streaming `conv1d` &
+gate/up/norm fusions**, and **(4) tiled CPU FlashAttention** — developed and
+screened on `linux-opt-host` and authoritatively verified on **`iOS/iPadOS`
+ARM64 (`floor-mobile`)** and **`macOS` (`floor-mac`)** in `R3-07b` (zero
+Windows/Android variants tested in R3) using the highest-impact GDN and fusion
+techniques cataloged in `github.com/bajor/open-source-inference-engines`.
 
 ## Read first
 

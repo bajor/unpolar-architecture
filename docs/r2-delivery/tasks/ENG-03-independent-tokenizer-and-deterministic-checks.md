@@ -175,6 +175,11 @@ qualify` / `decisions compile-uvocab`, and on-device qualification
   - double vocab allocation in `ios-decision` memory test -> `TOK-02` / `PERF-01` fail;
   - a tokenizer whose PL 5-answer filter plus 1,200-character PL post exceeds
     `n_ctx` in an `ios-decision` configuration -> `TOK-02` clause 5 fail.
+- **Measured built-in memory win (`.uvocab` v1 `mmap`):** record the resident
+  `phys_footprint` delta of `unpolar-tokenizer` mapping `.uvocab` v1 read-only
+  versus R1's `llama_vocab` (`14.02 MiB` RAM for `pico-t`), confirming zero
+  JSON DOM allocation, `0 B` hot-path allocation via `UnpolarTokenizerScratch`,
+  and freed iOS headroom under `< 115 MiB` `078p`.
 - **Permanent `TOK-01` reference oracle:** pin Hugging Face `tokenizers` as the
   single permanent `TOK-01` reference oracle (backed by a frozen corpus and a
   dev-only `fuzz/` crate that survives `ENG-05`'s removal of `llama.cpp`;

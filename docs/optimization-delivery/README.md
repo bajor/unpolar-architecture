@@ -64,7 +64,8 @@ exists.
 
 ```text
 Legend: --> must have its record before. [O09] records gate G1 of 34.6,
-        decided by ADR-0075; O12 unblocks directly from ENG-05 (O09 optional).
+        decided by ADR-0075; O12a-O12d unblock directly from ENG-05 +
+        OPT-GUARD-R2-01 and feed consolidated O12 (O09 optional).
 
 [078a] --> [O01 B0] --+--> [O02 profile] --+--> [O03 bounds] --> [O06 ARM]
                           |                    |                        |
@@ -74,10 +75,13 @@ Legend: --> must have its record before. [O09] records gate G1 of 34.6,
                           +--> [O13 fresh vs warm]
 
 [O07] (+ optional [O05]/[O08] pre-2027-03-01) --> [O09 G1] (optional for O12)
-[ENG-05] (R2) --> [O12 engine] ------------------+--> [O14 user view]
-[ENG-05b] (R2 unpolar cutover) + [078c] ---------+
+[ENG-05] + [OPT-GUARD-R2-01] --> [O12a ARM/BLAS]  \
+                             --> [O12b GraphCache] \
+                             --> [O12c Mac Prefix]  +--> [O12] --> [O14]
+                             --> [O12d Warmup]     /
+[ENG-05b] (R2 unpolar cutover) + [078c] -------------------------> [O14]
 [O14] --> [O15 final run] --> [REL-R2-01]
-Optional inputs to O12/O14 when run: [O09], [O10], [O11], [O13].
+Optional inputs to O12a-O12d/O12/O14 when run: [O09], [O10], [O11], [O13].
 ```
 
 **[owner schedule guard, 2026-12-24 UTC, [ADR-0085](../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)]**
@@ -86,8 +90,9 @@ Calendar cutoff `2027-03-01` (`O09`): if R2 `ENG-04` has not started by
 `O11`, `O13`) and focus strictly on transferable `ggml`/hardware findings
 (`O06`, `O07`) so R2 lands cleanly before the mid-2027 milestone. `O01`..`O11`
 and `O13` are runnable independently via `next_ticket.py --release OPT` and
-never deadlock R2 (`O12` depends strictly on `ENG-05`, consuming `O09`/`O10`/
-`O11` as optional inputs when recorded). After `2027-03-01`, `O10`, `O11`, and
+never deadlock R2 (`O12a`–`O12d` depend strictly on `ENG-05` and
+`OPT-GUARD-R2-01` and feed consolidated `O12`, consuming `O09`/`O10`/`O11`/
+`O13` as optional inputs when recorded). After `2027-03-01`, `O10`, `O11`, and
 `O13` are eligible only as Rust-engine variants on top of `ENG-04b`/`ENG-05`
 (never as new `llama.cpp`-only work).
 
@@ -106,7 +111,11 @@ never deadlock R2 (`O12` depends strictly on `ENG-05`, consuming `O09`/`O10`/
 | [O09](tasks/O09-gate-g1.md) | Gate G1, decided: how much item time lies above the kernels? | T13, 2027-03-01 |
 | [O10](tasks/O10-spend-the-margin.md) | What should the freed memory buy: a larger micro-batch or a longer state? | T14, 2027-03-08 (Rust-engine post-`ENG-04b`/`ENG-05` if cutoff fires) |
 | [O11](tasks/O11-state-precision.md) | Can a smaller state or cache stay inside the drift budget? | T15, 2027-03-15 (Rust-engine post-`ENG-04b`/`ENG-05` if cutoff fires) |
-| [O12](tasks/O12-branch-work.md) | Post-cutover optimizations on the Rust engine above `ENG-04`/`ENG-04b` | after ENG-05, before the mid-2027 milestone |
+| [O12a](tasks/O12a-arm-isa-and-blas-scratch-elimination.md) | ARM ISA (`O06`), `25.6 MiB` `ggml-blas` scratch elimination (`O07`), and conditional `n_ubatch = 128` (`O10`) on the Rust engine | after ENG-05, before O12 closure |
+| [O12b](tasks/O12b-bucketed-graph-cache-provider.md) | Data-driven `BucketedGraphCacheProvider` on `GraphProvider` (adopted only if `graph_bind_us >= 3%` or `>= 10 ms`) | after ENG-05, before O12 closure |
+| [O12c](tasks/O12c-macos-system-prefix-3slot.md) | 37-token `SystemPrefix3Slot` reuse on `macos-decision` only (hard-rejected on `ios-decision`) | after ENG-05, before O12 closure |
+| [O12d](tasks/O12d-rust-cold-start-warmup-and-prefetch.md) | Rust cold-start warmup & bounded prefetch (`unpolar_engine_warmup` / `madvise`, `O13` carryover) | after ENG-05, before O12 closure |
+| [O12](tasks/O12-branch-work.md) | Consolidated R2 Rust-engine optimization integration (`O12a`–`O12d`) and `DecisionKit` handoff | after ENG-05 and O12a–O12d, before the mid-2027 milestone |
 | [O13](tasks/O13-fresh-and-warm.md) | Can the first item after a handler starts cost what a warm one costs? | T19, 2027-04-12 (Rust-engine post-`ENG-04`/`ENG-05`) |
 | [O14](tasks/O14-user-view.md) | What does the user see: arrival rate, latency budget, energy, the Mac? | after O12 + ENG-05b, before the mid-2027 milestone |
 | [O15](tasks/O15-final-run.md) | The final 3-device `PERF-13` run against `B0-R1-065a`, and the evidence for the mid-2027 milestone | after O14, before REL-R2-01 and the mid-2027 milestone |

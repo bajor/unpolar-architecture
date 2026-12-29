@@ -154,8 +154,10 @@ one change. R2 is not released before this card merges.
    `forbidden_symbols: [llama_model_, llama_init_, llama_decode, llama_vocab_]`
    (canonical unprefixed C names normalized across Mach-O leading `_`, never
    colliding with Rust `LlamaBpe`), and `toolchain.forbidden_release_features:
-   [debug-tap]` (zero Rust `debug_tap` symbols or Rust undefined references to
-   `ggml_backend_sched_set_eval_callback` in shipped release binaries) on both
+   [debug-tap, dev-telemetry]` (zero Rust `debug_tap`, `dev_telemetry`, or
+   `MachClockTelemetry`/`ClockTelemetry` symbols and zero Rust undefined
+   references to `ggml_backend_sched_set_eval_callback` in shipped release
+   binaries, guaranteeing zero user-facing telemetry) on both
    `UnpolarEngine.xcframework` and `UnpolarReference.xcframework`.
 5. Update `github.com/bajor/unpolar-performance` (`src/postep.html`) with the
    combined R1->R2 performance trend chart and the `ENG-05` engine-switch

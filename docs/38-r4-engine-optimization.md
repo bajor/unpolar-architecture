@@ -86,6 +86,59 @@ iCloud sync, and zero paid features (`REL-01`). Every R3 implementation card
   - **Deferred releases:** Core ML / ANE (`ANE-01`, R5) and dedicated NVIDIA
     CUDA / HIP / ROCm / SYCL (`ENG-R6-01`, R6).
 
+## 38.1.1 R3 North Star, ranked 4-pillar priority order, and `open-source-inference-engines` filter playbook
+
+**[design choice, 2026-12-29 UTC]** R3 does **not** chase generic LLM
+decode benchmarks. Every R3 investment serves one exact workload profile:
+**batch-1 short prefill (`150–600` tokens, EN and PL) + `0` generated tokens
+(1 readout step on `2..5` option rows) through `qwen35`'s 24 layers (`18`
+Gated DeltaNet + `6` GQA Attention) with read-only `mmap` `Q8_0` weights**,
+bounded by **`< 115 MiB` `078p` CPU-only on `floor-mobile` (`iPad Air M3`)**
+and **`<= 730 MiB` Metal on `floor-mac` (`Mac16,12`)**, driven strictly by
+dev-only `--features dev-telemetry` `PhaseTimingsUs` profiles (zero user
+telemetry in shipped builds per `BUILD-01`).
+
+### Ranked 4-pillar R3 focus order (Amdahl priority above R2 `O12a`–`O12d`)
+
+R3 builds directly on top of what R2 already landed (`ENG-03` `.uvocab` `mmap`,
+`ENG-04b` `PrefillGraph` without `lm_head` + 2–5 row sliced `lm_head`,
+persistent `ggml_threadpool_t`, and `O12a`–`O12d`) in strict bottleneck order:
+
+```text
+Priority  Pillar & Card   Primary Target & Expected Bottleneck Wall
+--------  --------------  ------------------------------------------------------
+#1 (MAX)  Pillar 1: R3-02 CPU Q8_0 GEMM without 25.6 MiB F32 BLAS scratch:
+                          panel/slice dequant, on-the-fly tile repack (iqk),
+                          direct int8 SDOT/i8mm/SME + runtime ISA (M1+),
+                          reinvesting freed RAM into n_ubatch=128 under 078p.
+#2        Pillar 2: R3-03 18-layer Gated DeltaNet CPU prefill (75% of layers!):
+                          (a) zero-drift 2-pass / register-resident F32 state
+                          (cuts 4 -> 2 passes over 64 KiB/head), (b) chunked
+                          WY/UT crossover on 64..600 tok EN+PL, (c) NEON conv1d
+                          + gate/up/norm fusions, (d) tiled CPU FlashAttention.
+#3        Pillar 3: R3-06 macOS Metal (3 & 9 questions + cold shader load):
+                          Metal GDN + SSM_CONV+SiLU fusions, async command
+                          buffers / commitAndContinue, binary shader archive,
+                          simdgroup Q8_0 GEMM + FP32 accumulation parity guard.
+#4        Pillar 4: R3-04 Zero-drift RAM first (memset #32043, view-parent
+                  + R3-05 #34030, 1-question n_seq_max=1) BEFORE risky KV/FP16
+                          GDN compression; P-core-only threadpool + isb pause
+                          against M5 300s iPad / 2,100s Mac sustained thermal.
+```
+
+### What to hunt for vs. immediately reject in `open-source-inference-engines` (`R3-00b` & `R3-01` filter)
+
+When triaging the `88` unchecked repositories in `analyses/README.md`
+(`R3-00b`) and freezing `analyses/unpolar.toml` (`R3-01`), apply this exact
+decision filter so analysis and trial capacity stays concentrated on
+techniques that can actually move `unpolar`:
+
+| Disposition | Concrete technical patterns | Concrete targets in the `88`-item OSIE queue (`8f4d729`) |
+|---|---|---|
+| **HUNT (Tier A — highest signal for R3 Apple CPU/Metal)** | (1) ARM64 CPU `Q8_0`/`int8` GEMM without copying weights to heap (`SDOT`, `i8mm`, `SME`/`SME2`, KleidiAI, *on-the-fly tile repacking*, *panel/slice dequant*); (2) Gated DeltaNet / linear-attention / SSM / Mamba CPU & Metal prefill (2-pass state, register-resident state, chunked WY/UT, streaming `conv1d`); (3) Apple Metal short-prefill kernels (*simdgroup* `Q8_0`, async command buffers, shader precompilation/archives, FP32 accum); (4) Apple P-core threadpool (`QoS`, `isb` spin/pause), zero-init arena reuse (`< 115 MiB`), selective `mmap` prefetch | **CPU GEMM / low-RAM edge:** `PowerServe`, `InferLLM`, `quant.cpp`, `TinyChatEngine`, `MACE`, `Tengine`, `Paddle-Lite`, `FastLLM`, `OnnxStream`, `PicoLM`, `Z-Ant`, `dabnn`, `CosmoEdge`, `TinyEngine`; **GDN / Metal / Rust:** `mistral.rs`, `MLX LM`, `MLX Swift LM`, `PMetal`, `lithos-metal`, `vllm-metal`, `torchchat`, `SIE`, `xInfer` |
+| **TAG FOR LATER RELEASE (do not spend R3 trials)** | Vulkan `coopmat`/pipeline cache & Android `arm64` CPU -> tag **`R4-05`**; Core ML / ANE (`MLState`) -> tag **`R5 ANE-01`**; CUDA / TensorRT -> tag **`R6 ENG-R6-01`** | `ANEMLL` (tag R5 `ANE-01`), `NVIDIA/TensorRT-Edge-LLM` (tag R6), Vulkan/Android-only commits in `MACE`/`Tengine`/`Paddle-Lite` (tag R4 `R4-05`) |
+| **REJECT IMMEDIATELY (noise for `unpolar`'s workload)** | (1) **Autoregressive decode-only** techniques (speculative decoding, Medusa/Eagle, continuous batching, multi-tenant PagedAttention, 32k+ KV eviction H2O/SnapKV — `unpolar` generates `0` tokens!); (2) **MoE** (`ADR-0082`, dense-only); (3) **1–3 bit / BitNet / double-quant** that slow down CPU or breach `MODEL-05 <= 0.01`; (4) **Full heap weight repacking** (`CPU_REPACK` breaching `124 MiB`); (5) **Pure JS/WASM/WebGPU** browser engines and **thin HTTP/UI/FFI wrappers** around `llama.cpp`/`MLX`/`ExecuTorch` with zero original engine optimization commits (verified by repo inspection per `R3-00b`) | Browser-only (`BrowserAI`, `Paddle.js`, `TensorFlow.js`, `Transformers.js`, `Web-RWKV`, `WebDNN`, `WebLLM`, `wllama`), 1-bit MCU (`BitNetMCU`), thin API/UI/RN/Swift wrappers once repo inspection confirms zero custom runtime commits (`mlx-openai-server`, `mlx-omni-server`, `mlx-engine`, `MLX-Serve`, `oMLX`, `vllm-mlx`, `vMLX`, `Swama`, `SwiftLM`, `LLM.swift`, `llama.rn`, `react-native-executorch`, `react-native-fast-tflite`, `TabbyAPI`, `Shimmy`, `NobodyWho`, `AFM`, `Ollaya`, `Laya-*`) |
+
 ## 38.2 R3 workstream taxonomy, Linux-vs-Mac host split, and mapping to backlog cards
 
 Every R3 optimization card explicitly declares its **`execution_host`**
