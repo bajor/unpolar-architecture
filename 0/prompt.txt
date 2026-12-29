@@ -1,0 +1,7 @@
+Podsumowanie
+Na Macu uruchamiamy pełny model basal-omni-pico ze słownikiem liczącym 248 320 tokenów, ale na
+iPhonie i iPadzie taki model nie mieści się w sztywnych limitach rozszerzenia Safari. Przycinanie słownika
+( vocabulary trim ) tworzy mniejszy wariant pico-t : zostawia 40 000 tokenów dobranych pod polski i
+angielski oraz wycina zbędne wiersze z tabeli wag tokenów, bez ponownego trenowania modelu. Dzięki
+temu zużycie RAM-u przez sam tokenizer spada z 68,7 MiB do 14,02 MiB, a plik modelu kurczy się z
+774,23 MiB do 548,95 MiB.          Czy to jest ujęte w ograniczeniach modelów, jakie możemy importować? Powinno być. Upewnij się, że w odpowiednich R to ujęte dla iOSa i również potencjalnie może być dla innych platform. To przycina, nie słownika.
