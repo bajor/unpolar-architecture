@@ -29,16 +29,15 @@ frozen `B0-R1-065a` baseline on `unpolar-performance`). R2 is unblocked from
 ## Activation procedure after `065a` closes
 
 1. Verify `065` and `065a` are `status: Done` in `docs/r1-delivery/tasks/`.
-2. Flip the 22 R2 cards in `docs/r2-delivery/tasks/` (`PERF-R2-01`, `POL-R2-01`,
-   `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`, `BMB-R2-01`, `ENG-01`, `FV-01`,
-   `ENG-02`, `ENG-02a`, `FV-02`, `ENG-03`, `ENG-04`, `ENG-04b`, `ENG-04c`,
-   `PERF-R2-02`, `FV-03`, `OPT-GUARD-R2-01`, `ENG-06`, `ENG-05`, `ENG-05b`,
-   `REL-R2-01`) from `status: Deferred` to `status: Planned`.
-3. Run `next_ticket.py --release R2 --check` and `verify_architecture.py all`.
-4. Start with the R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`,
-   `DEAD-R2-01`, `ARCH-SYNC-R2-01`, optional `BMB-R2-01`, plus `ENG-06` in
-   parallel), then execute the Rust engine and formal verification chain
-   through `ENG-05b`, `O12` -> `O14` -> `O15`, and `REL-R2-01`.
+2. Use `active_r2_cards` in the [delivery contract](../specs/r2-delivery-contract.yaml).
+   Change all 25 cards under `docs/r2-delivery/tasks/` from `Deferred` to
+   `Planned`, including `CLASS-R2-01`, `RULESET-R2-01` and `DEV-REACH-R2-01`.
+   The seven cards in `optimization_r2` are already planned.
+3. Update this handoff to reflect active R2 delivery. Run
+   `next_ticket.py --release R2 --check` and `verify_architecture.py all`.
+4. Follow the [dependency graph](README.md) from the start gates through
+   `REL-R2-01`. After `ENG-05` and `OPT-GUARD-R2-01`, run `O12a`–`O12d` before
+   `O12`. Wait for `078c`, `ENG-05b` and `O12` before `O14`, then run `O15`.
 
 ## Session log
 
