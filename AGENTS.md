@@ -174,16 +174,21 @@ setup or auth. Before pushing or creating a trail change, run
 `.agents/skills/verify-unpolar-architecture/SKILL.md`,
 `.agents/skills/verify-performance-sync/SKILL.md`, and any other matching
 verification skill on the final tree, obtain an independent pre-push review of
-the final local commit via a fresh
-`claude --model opus --effort medium --strict-mcp-config -p`
-session invoked through
+the final local commit via a fresh read-only session invoked through
 `.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+using the automatic fallback order:
+(1) `codex review -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="medium"'`
+(primary, host flagship model from `~/.codex/config.toml`),
+(2) fallback `claude --model opus --effort medium --strict-mcp-config -p`
+(on missing `codex`, rate/usage limit, auth failure, interruption, or error;
+`--strict-mcp-config` without `--mcp-config` skips external MCP servers while
+keeping local file and git tools), and
+(3) final fallback `agy --model claude-opus-5-5-medium --mode plan -p`
+(retrying once with `gemini-4-neon-medium` on upstream rate limit)
 (with no prior implementation context, after `make check-fast` is green on a
 clean commit, monitoring for `stop_hook_loop`, `stop_hook_hang`,
-`rate_limited`, `auth_error`, `timeout`, and `empty_output`;
-`--strict-mcp-config` without `--mcp-config` skips external MCP servers to
-reduce token usage while keeping all local file and git tools; never after a
-push; see
+`rate_limited`, `auth_error`, `interrupted`, `timeout`, and `empty_output`;
+never after a push; see
 [docs/r1-delivery/agent-protocol.md](docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)),
 and record verification results and any unavailable check in the trail
 description. Post review feedback with `entire trail finding`,

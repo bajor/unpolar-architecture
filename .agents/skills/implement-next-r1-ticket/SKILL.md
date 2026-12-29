@@ -218,22 +218,29 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    - **Pre-push simplification review:** first follow the
      [`simplify-hashimoto` review](../../../docs/r1-delivery/agent-protocol.md#pre-push-simplification-review).
    - **Pre-push review:** only after local `make check-fast` is green on a
-     clean committed tree, review the final local commit in a fresh
-     `claude --model opus --effort medium --strict-mcp-config -p` session via
+     clean committed tree, review the final local commit in a fresh read-only
+     session via
      `.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
-     with no implementation context (`--strict-mcp-config` without
-     `--mcp-config` skips external MCP servers to save tokens during local
-     read-only review; no `--resume`/`--continue`; never `agy -p` or `codex`),
+     with no implementation context (no `--resume`/`--continue`) using the
+     automatic fallback chain:
+     (1) `codex review -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="medium"'` (primary),
+     (2) fallback `claude --model opus --effort medium --strict-mcp-config -p`
+     (`--strict-mcp-config` without `--mcp-config` skips external MCP servers),
+     (3) final fallback `agy --model claude-opus-5-5-medium --mode plan -p`
+     (retrying once with `gemini-4-neon-medium` on upstream rate limit),
      following the
      [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
-     The runner actively monitors `claude` for `stop_hook_loop` (a failing
-     `Stop` hook looping a read-only session), `stop_hook_hang`, `rate_limited`,
-     `auth_error`, `timeout`, and `empty_output`, terminating the child process
-     group cleanly on abort. On `stop_hook_loop` / `dirty_worktree`, fix local
-     checks and commit before re-running; fix every verified review finding and
-     re-review the fix through `run_claude_review.py` before pushing. If
-     `claude` is unavailable, unauthenticated, or rate-limited, record a
-     blocker per `agent-protocol.md` and do not push.
+     The runner actively monitors each backend for `stop_hook_loop` (a failing
+     `Stop` hook looping a read-only session; aborts immediately without
+     fallback), `stop_hook_hang`, `rate_limited`, `auth_error`, `interrupted`,
+     `timeout`, and `empty_output`, terminating the child process group cleanly
+     on abort and automatically advancing to the next reviewer on reviewer
+     outages/limits. On `stop_hook_loop` / `dirty_worktree`, fix local checks
+     and commit before re-running; fix every verified review finding and
+     re-review the fix through `run_claude_review.py` before pushing. If **all**
+     configured reviewers (`codex`, `claude`, and `agy`) are unavailable,
+     unauthenticated, or rate-limited, record a blocker per `agent-protocol.md`
+     and do not push.
    - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
