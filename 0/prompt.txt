@@ -1,0 +1,9 @@
+commit to main lush merge
+
+---
+
+i tez dodaj do r z trenowaniem wlasnych modeli fine tuningirm - ze czesc pipelineu powinno huc takie przycinanie modelu (jesli uzytkwonik potrzebuje na platforme jak ios czy inna ktore musi przycisc slownik) zebyw w slowniku byly tokeny ktorych trn uzytkownik potrzebuje (zawarte w jego danych na podstawie ktorych robimy post trening/fine tunjg - export ich
+
+---
+
+commit to main push merge

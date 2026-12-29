@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB1DEMYGSDDWTVAB0NJGQJQ9",
+  "strategy": "manual-commit",
+  "branch": "docs/r7-r8-export-tailored-vocab-trim",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/02-product-business-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/36-custom-model-verification-and-import.md",
+    "docs/r2-delivery/tasks/R7-01-r7-local-collection-attribution-and-generalization-design.md",
+    "docs/r2-delivery/tasks/R7-04-r7-user-self-export-and-data-ui-copy-ai-instructions.md",
+    "docs/r2-delivery/tasks/R7-06-r7-fine-tuning-generalization-and-anti-forgetting-guard.md",
+    "docs/r2-delivery/tasks/R7-07-r7-end-to-end-user-finetuning-workflow-and-qualification.md",
+    "docs/r2-delivery/tasks/R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md",
+    "docs/r2-delivery/tasks/R8-02-r8-headless-containerized-r7-pipeline-parity.md",
+    "docs/r2-delivery/tasks/R8-03-r8-ephemeral-managed-training-orchestrator-and-purge.md",
+    "docs/r2-delivery/tasks/R8-04-r8-app-one-time-checkout-consented-upload-and-delivery.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 7903,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1388051,
+    "output_tokens": 3984,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 9,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
