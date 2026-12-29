@@ -60,9 +60,14 @@ verifies the complete workflow on synthetic fixtures in CI.
         on pre-staged `labeling_teacher` weights — zero cloud backend flags and
         zero outbound network calls, with optional local `local-training scrub`
         beforehand for defense-in-depth),
-     3. runs local offline dense-only Mac fine-tuning + calibration + iOS
-        derivation (`ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train
-        and held-out user split),
+     3. runs local offline dense-only Mac fine-tuning + calibration +
+        offline vocabulary-trimmed derivation for `ios-decision` (and
+        optionally other R4/R5-admitted mobile/desktop profiles such as
+        `android-decision` per
+        [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)
+        and [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms);
+        `ADR-0082`, `REQ-ONE-TRAINING`, zero leakage between train and
+        held-out user split),
      4. runs `local-training measure-generalization` (`R7-06`, `MEAS-04`,
         combining metric-based generalization/calibration checks and offline
         `verification_teacher` verification — zero external LLM API or cloud

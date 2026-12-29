@@ -45,8 +45,12 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      `local-training scrub` (GDPR Art. 5(1)(c) minimization on third-party post
      text), `ATTR-01` self-hosted `labeling_teacher` data labeling /
      attribution (`R7-05`, zero external LLM API calls), dense-only Mac
-     fine-tuning + calibration + iOS derivation (`ADR-0082`,
-     `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization guard **and**
+     fine-tuning + calibration + offline vocabulary-trimmed derivation for
+     `ios-decision` (and optionally other R4/R5-admitted mobile/desktop
+     profiles such as `android-decision` per
+     [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)
+     and [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms);
+     `ADR-0082`, `REQ-ONE-TRAINING`), `MEAS-04` metric-based generalization guard **and**
      offline `verification_teacher` check (per `R7-01`, `R7-06`, zero external
      LLM API option), and `decisions qualify` (`TOOL-01`).
    - Emit structured machine-readable progress events, quarantine counts, the

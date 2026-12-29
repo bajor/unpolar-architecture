@@ -44,7 +44,7 @@ Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
 
 1. Complete [section 36](../../36-custom-model-verification-and-import.md) and
    the mirrored `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`
-   BYOM specification by closing all six R5 BYOM-specific design questions in
+   BYOM specification by closing all seven R5 BYOM-specific design questions in
    [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r5-implementation-byom-01)
    (R2 engine-first architecture — workspace layout, `ENG-01` spike, `BUILD-01`,
    `ENG-02a` type-level design, `tok-bpe-bytelevel`, dual-threshold
@@ -90,6 +90,25 @@ Mac + iPad + iPhone performance baseline (`065a`), and R3 starts after
    - **Bundle format, archive bounds and trust tiers:** canonical
      bundle schema, archive limits (`MODEL-06`), and separation of
      *Project-signed* vs *User-imported* provenance.
+   - **Vocabulary size bounds and generalized offline vocabulary trimming (iOS
+     and other platforms) [user requirement, 2026-12-29 UTC]:** lock
+     unconditional per-profile `vocab_size` and compiled `.uvocab` v1 byte caps
+     across `ios-decision`, `macos-decision`, and R4-shipped `windows-decision`,
+     `linux-decision`, and `android-decision`; finalize the generalized offline
+     vocabulary-trimming contract (one shared old-to-new token-ID map across
+     tokenizer metadata, `token_embd.weight`, and untied `output.weight` /
+     `lm_head`, user-chosen languages beyond EN+PL, BPE closure and any
+     R5-admitted Unigram/WordPiece closure; enforced in R5 by `BYOM-02` and
+     delivered as a generalized CLI trimmer in R6 `L0-09` `local-training
+     derive`); define the standalone per-language fixture set, non-empty
+     `supported_languages` check, standalone byte-fallback rejection threshold,
+     standalone `MODEL-05` forward-pass semantic sanity probe fixtures
+     (distinct from `TOK-02` Tier 3 tokenizer-only checks), and exact
+     `MODEL-03`/`TOK-02` failure codes for over-cap vocabularies and malformed
+     trims (keeping parent-relative inflation and `MODEL-05` exact-piece checks
+     conditional on `--parent`); and confirm vocabulary trimming stays strictly
+     offline outside the app
+     ([section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)).
 2. Add the versioned custom-model bundle JSON schema under `docs/specs/` (and
    the corresponding BYOM capability contract draft in `unpolar-inference`)
    and update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with

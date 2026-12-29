@@ -11,8 +11,10 @@ release: R5
 
 **[design choice]** Implements layer (3) of
 [section 36.3](../../36-custom-model-verification-and-import.md#363-high-level-4-layer-verification-and-import-system):
-measuring a candidate custom model on the user's actual iPhone, iPad or Mac
-before atomic activation, without risking the working active model.
+measuring a candidate custom model on the user's actual device (iPhone, iPad,
+Mac, and every R4-shipped non-Apple platform: Windows 11, Linux, and
+non-deferred Android) before atomic activation, without risking the working
+active model.
 
 ## Read first
 
@@ -34,14 +36,24 @@ before atomic activation, without risking the working active model.
      retry remains allowed only after a clear warning explaining that the
      previous qualification attempt was terminated for memory/crash pressure;
      never auto-resume a crashed candidate.
-   - Measures real `ledger_phys_footprint_peak` during `mmap` load, context
-     allocation and fixture decode against the profile cap (`<= 124 MiB` iOS /
-     `<= 730 MiB` macOS XPC service, `ADR-0072`, accounting for the approved BYOM-01 app-vs-handler
-     parity rule and governor headroom).
+   - Measures the platform's authoritative peak-memory metric during `mmap`
+     load, context allocation and fixture decode against the profile's locked
+     cap: on Apple profiles, `ledger_phys_footprint_peak` (`<= 124 MiB` iOS /
+     `<= 730 MiB` macOS XPC service, `ADR-0072`, accounting for the approved
+     BYOM-01 app-vs-handler parity rule and governor headroom); on non-Apple
+     R4 profiles, the profile-specific memory metric and refusal cap locked by
+     [`R4-01`](R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md)
+     (peak RSS/PSS and Android LMK headroom on non-deferred `android-decision`;
+     peak RSS and Vulkan VRAM/host budget on `windows-decision` and
+     `linux-decision`).
    - Verifies numerical validity (`MODEL-05`: finite logits, probabilities sum
-     to `1.0` across 2–5 options), `TOK-02` Tier 3 golden-vector and semantic
-     sanity probe (catching mismatched same-`vocab_size` tokenizers on
-     metadata-free weight files), Single Vocab Ownership memory compliance
+     to `1.0` across 2–5 options, plus standalone `BYOM-01` forward-pass
+     semantic sanity probes catching severely broken weight mappings on
+     parentless imports), `TOK-02` Tier 3 tokenizer-only golden-vector and
+     `PromptFitPort` checks (verifying trimmed and untrimmed vocabularies
+     preserve `PromptFitPort` context fit on the bundle's declared languages
+     without a model forward pass per
+     [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)), Single Vocab Ownership memory compliance
      (mapping the pre-compiled `.uvocab` v1 read-only via `mmap` with zero JSON
      DOM parse and zero duplicate in-RAM vocabulary), cold-load time
      (`< 15,000 ms`), per-item prefill + N-question latency, and clean post-free

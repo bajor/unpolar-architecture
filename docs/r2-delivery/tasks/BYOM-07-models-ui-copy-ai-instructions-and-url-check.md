@@ -69,17 +69,32 @@ the `URL-01` checker introduced in
      - Read the pinned repository docs in `github.com/bajor/unpolar-inference`
        (`docs/r2-model-requirements.md`, `contract/`, and the
        `decisions qualify` CLI), `github.com/bajor/unpolar-architecture`
-       (`docs/36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar`
+       (`docs/36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar`,
+       `docs/36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms`,
        and `docs/adr/0082-dense-models-only-no-moe.md`), and the stable
-       `repo_root` of `github.com/bajor/unpolar-post-training` (BF16 vocab trim
-       and Q4 quantization scripts shipped from late R1 `071c`–`071f`).
+       `repo_root` of `github.com/bajor/unpolar-post-training` (pointing to
+       the late-R1 `071d` BF16 vocabulary-trim and Q4 quantization reference
+       scripts already shipped there; generalized non-basal `local-training
+       derive` CLI support is delivered in R6 by
+       [`L0-09`](L0-09-first-loop.md) and documented in `D-03`, while in R5
+       authors apply the `BYOM-01` offline trimming contract via those
+       reference scripts or external tooling and verify with `decisions
+       qualify`).
      - Follow every hard admission criterion from the pinned contract (dense
        architectures only — no MoE, `BYOM-06`; read-only `mmap` with no `mlock`
        or `CPU_REPACK`; declarative decision contract without free-text
-       generation or executable code; offline qualification via
-       `decisions qualify`). Derive any concrete numeric file, RAM, or context
-       caps directly from the pinned contract files or point to the pinned
-       section 36.2 table instead of hand-duplicating magic numbers in prose.
+       generation or executable code; unconditional per-profile `vocab_size`
+       and `.uvocab` byte caps, plus offline **vocabulary trimming** when
+       targeting `ios-decision` with a large-vocab model — and optionally for
+       `android-decision` or desktop profiles to fit artifact caps or cut
+       disk/`mmap` footprint — applying one shared old-to-new token-ID map to
+       tokenizer metadata, `token_embd.weight`, and untied `output.weight`,
+       preserving merge closure, byte/special/option-code tokens, and
+       standalone `PromptFitPort`/language checks; offline qualification via
+       `decisions qualify`). Derive any
+       concrete numeric file, RAM, or context caps directly from the pinned
+       contract files or point to the pinned section 36.2 table instead of
+       hand-duplicating magic numbers in prose.
      - State clearly that any external model preparation or fine-tuning runs
        outside the app strictly on openly licensed public datasets and never on
        unpolar browsing data or filters, and guide the user to import the
