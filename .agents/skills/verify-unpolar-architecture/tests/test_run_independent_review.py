@@ -80,18 +80,70 @@ class IndependentReviewFallbackTests(unittest.TestCase):
         assert res is not None
         self.assertEqual(res[0], "rate_limited")
 
-        # Unrelated MCP transport auth noise on stderr must NOT abort a healthy Codex review.
-        mcp_noise_stderr = (
+        # Unrelated MCP transport auth noise AND echoed prompt/diff prose mentioning
+        # "rate limit" or "unauthorized" must NOT abort a healthy Codex review.
+        mcp_and_diff_stderr = (
+            "user\n"
+            "Verify rate limit and unauthorized handling in diff.\n"
             '2026-12-29T07:22:06Z ERROR rmcp::transport::worker: worker quit with fatal: '
             'Transport channel closed, when AuthRequired(AuthRequiredError { error_description: "Authentication required" })\n'
+            "+    assert status == 'rate_limited'\n"
         )
         res_clean = review_runner.classify_output_error(
-            stderr_text=mcp_noise_stderr,
+            stderr_text=mcp_and_diff_stderr,
             stdout_text="VERDICT: PASS — 0 findings.",
             exit_code=0,
             backend="codex",
         )
         self.assertIsNone(res_clean)
+
+        interrupted_only = "codex\nReview was interrupted. Please re-run /review and wait for it to complete.\n"
+        res_int = review_runner.classify_output_error(
+            stderr_text="",
+            stdout_text=interrupted_only,
+            exit_code=0,
+            backend="codex",
+        )
+        self.assertIsNotNone(res_int)
+        assert res_int is not None
+        self.assertEqual(res_int[0], "interrupted")
+
+    def test_dirty_worktree_and_no_fallback_and_parse_order(self) -> None:
+        self.assertEqual(review_runner.parse_review_order("codex, claude, agy"), ("codex", "claude", "agy"))
+        with self.assertRaises(ValueError):
+            review_runner.parse_review_order("codex,unknown")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            called: list[str] = []
+            with (
+                patch.object(review_runner, "_is_git_worktree_dirty", return_value=(True, " M file.py")),
+                patch.object(review_runner, "_run_single_backend", side_effect=lambda **kw: called.append(str(kw["backend"]))),
+            ):
+                rc = review_runner.run_independent_review(cwd=Path(tmp), prompt="Review", allow_dirty=False)
+            self.assertEqual(rc, 2)
+            self.assertEqual(called, [])
+
+            # --no-fallback stops after primary failure without invoking secondary backends
+            called_nf: list[str] = []
+
+            def fail_primary(**kw: object) -> tuple[review_runner.AttemptRecord, str, str]:
+                b = str(kw["backend"])
+                called_nf.append(b)
+                return (
+                    review_runner.AttemptRecord(b, "config-default", "medium", "rate_limited", 2, 0.1, None, 0, "limit"),
+                    "",
+                    "",
+                )
+
+            with patch.object(review_runner, "_run_single_backend", side_effect=fail_primary):
+                rc_nf = review_runner.run_independent_review(
+                    cwd=Path(tmp),
+                    prompt="Review",
+                    allow_dirty=True,
+                    allow_fallback=False,
+                )
+            self.assertEqual(rc_nf, 2)
+            self.assertEqual(called_nf, ["codex"])
 
     def test_fallback_chain_codex_rate_limited_then_claude_auth_error_then_agy_succeeds(self) -> None:
         calls: list[tuple[str, str]] = []
