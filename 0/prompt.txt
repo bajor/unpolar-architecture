@@ -1,0 +1,5 @@
+/implement-next-r1-ticket --id 042 Communicate in English. Parallel worktree mode: use the isolated git worktree at "/Users/m/repos/worktrees/r1-supervisor/r1-track-1/unpolar" (already on origin/main) for unpolar instead of the primary sibling checkout. Pass ARCH_SOURCE="/Users/m/repos/current/unpolar-architecture" if syncing architecture. Serialize xcodebuild/Simulator/Apple checks with `python3 "/Volumes/Vimap H3 t7/ai/tools/r1-rex-supervisor/supervisor_lock.py" acquire --name apple-sim -- <cmd>` and serialize Phase 4 edits/merges in unpolar-architecture with `python3 "/Volumes/Vimap H3 t7/ai/tools/r1-rex-supervisor/supervisor_lock.py" acquire --name phase4 -- <cmd>`.
+
+---
+
+continue
