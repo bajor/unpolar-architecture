@@ -1,0 +1,33 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB1K9EPC39BY5AGMAGP33DHR",
+  "session_id": "e97b5a55-131b-4ea5-bc13-4514f32b0b03",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-29T19:09:03.586191Z",
+  "branch": "docs/r1-handoff-071b",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "4e0e834c1c3e",
+  "redaction": {
+    "replacements": 37,
+    "layers": {
+      "betterleaks": 8,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 4,
+      "credentialed_uri": 0,
+      "entropy": 25,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
