@@ -56,8 +56,10 @@ marked `Done` — with `android-decision` `build-only` or deferred) so `R4-05`,
      or `CUDA` linkage in R4).
    - Keep `unpolar-core` `#![no_std]` and `MOD-01` crate DAG isolation intact;
      expose the versioned `unpolar-ffi` C ABI (`libunpolar_ffi.so`) for JNI /
-     Android companion loading with read-only `mmap` model weights and
-     `.uvocab` v1 Single Vocab Ownership (`TOK-02`).
+     Android companion loading with read-only `mmap` vocabulary-trimmed `pico-t`
+     weights (`40,000` tokens, matching `ios-decision` per
+     [section 37.3](../../37-cross-platform-and-browser-limits.md#373-firefox-on-android-companion-app-loopback-security-and-store-limits))
+     and `.uvocab` v1 Single Vocab Ownership (`TOK-02`).
 2. **16 KB (`16 KiB`) memory page alignment (resolving ADR-0085):**
    - Configure `android-decision` to use **`slab_align = Alignment::Page16K`
      (`16_384` bytes)** in `unpolar-core` / `unpolar-arena` (compatible with

@@ -285,7 +285,18 @@ investigation in `R4-01` before implementation (`R4-02`..`R4-08`) begins:
      extension/IPC overhead eats a material share of the budget), R4 runs a
      measurement-driven **optimization pass** across both the Windows/Linux
      engine profiles (`R4-02`) and the MV3 extensions + `unpolar-host`
-     (`R4-03`). If a hardware tier still cannot hit `<= 5 s` p95 after
+     (`R4-03`). Desktop profiles (`windows-decision`, `linux-decision`,
+     `macos-decision`) default to full-vocabulary `basal-omni-pico` (`248,320`
+     tokens), while offline **vocabulary trimming**
+     ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model),
+     [section 36.2.1](36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms))
+     remains an explicitly available profile-level size/memory lever for
+     constrained desktop hardware or installer-size caps if `R4-01`
+     measurements warrant evaluating a trimmed variant (owner-approved,
+     qualified directly against its own untrimmed parent under `MODEL-05` and
+     the `R4-01`-locked desktop `PERF-13` / `PromptFitPort` budgets rather than
+     reusing R1's iOS-only `071b` gate; mobile `android-decision` already uses
+     vocab-trimmed `pico-t` by default below). If a hardware tier still cannot hit `<= 5 s` p95 after
      optimization, `R4-01`/`R4-08` raises the enforced `REQ-PLATFORM-FLOOR`
      or records an explicit owner-signed exception — never masking unmeasured
      or failing latency.
@@ -530,8 +541,15 @@ authenticated loopback transport, Firefox for Android extension, and E2E in
        divisible by `16_384` bytes on 16 KB kernels. `PLAT-01` therefore adds a
        dedicated archive check verifying `STORE` compression + `16 KiB` offset
        alignment on bundled GGUF assets when mapped directly from APK/PAD.
-6. **Model size vs Google Play limits and `docs/32` delivery compliance:**
-   - **Model size reality:** stock `pico-t` Q8_0 is `548.95 MiB` (`575,619,136`
+6. **Model size, vocabulary trimming (`pico-t`), Google Play limits, and `docs/32` delivery compliance:**
+   - **Model size & mobile vocabulary trim (`pico-t`):** `android-decision`
+     ships the offline vocabulary-trimmed `pico-t` (`40,000` EN+PL tokens,
+     matching `ios-decision` per
+     [section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)
+     and [section 36.2.1](36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms))
+     rather than the full `248,320`-token `basal-omni-pico` (`774.23 MiB` Q8_0)
+     to cut Play Asset Delivery / `filesDir` footprint, `mmap` page-in churn,
+     and Android LMK memory pressure. Stock `pico-t` Q8_0 is `548.95 MiB` (`575,619,136`
      bytes **[measured, M-2026-11-24]**), and late-R1 `071c`–`071g` BF16->`Q4_K_M`/
      `Q5_K_M` `pico-t` will be smaller (`[assumption — exact size pinned by
      071e/071g]`), whereas Google Play's base AAB module download limit is

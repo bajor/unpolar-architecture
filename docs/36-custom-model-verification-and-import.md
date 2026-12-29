@@ -28,8 +28,10 @@ and R5 adds BYOM model import after `BYOM-01` and `ENG-05`
 
 In R5, `unpolar` becomes an open on-device filtering tool: any user can import
 a custom or third-party dense model — not limited to `basal` or basal-derived
-lineage — independently for **iOS/iPadOS** (`ios-decision`) and **macOS**
-(`macos-decision`), without payment, a project account or developer approval
+lineage — independently per platform (**iOS/iPadOS** `ios-decision`, **macOS**
+`macos-decision`, and the non-Apple profiles shipped in R4: `windows-decision`,
+`linux-decision`, and `android-decision` when admitted in `R4-01`), without
+payment, a project account or developer approval
 (`REQ-USER-MODELS`). A model file reaches the app only when the user imports
 it (file picker, AirDrop or the iCloud Drive file picker); the app downloads
 no model, and from R6 the project's own releases arrive the same way
@@ -75,11 +77,126 @@ satisfy eight constraint classes before a device may activate it:
 | 1 | **Handler / service peak memory (Jetsam / dirty footprint, MiB)** | `peak_handler_footprint_mib <= 124 MiB` (`68.9%` of measured `180.00 MiB` kernel Jetsam limit **[verified, M-2026-11-11]**; ~31% margin **[design choice, ADR-0023, ADR-0072]** protects sampling lag and untested admitted devices such as iPhone 15 Pro and M1/M2 iPads; `< 115 MiB` real-load gate `078p`). Total dirty memory (vocabulary in RAM + KV cache + recurrent/SSM state + compute buffer + BLAS scratch + allocator overhead + `2.0 MiB` `result-cache` + handler) must fit, leaving governor headroom (`os_proc_available_memory() >= 34 MiB` cache threshold / `>= 20 MiB` unload threshold **[design choice, 29.9 / ADR-0064 / ADR-0072]**) | `peak_service_footprint_mib <= 730 MiB` enforced on the persistent macOS XPC service (`73%` of reported `1,000.00 MiB` limit **[verified, M-2026-11-11, ADR-0072]**); Metal wired pages / residency set bounded so admitted 8 GB Macs stay healthy **[design choice, M-2026-12-09]** | [29.3](29-device-performance.md#293-budgets-and-hard-caps), [decision-profiles](specs/decision-profiles.example.yaml), `PERF-01`, `PERF-03`, `PERF-11` |
 | 2 | **Artifact file size and read-only weight mapping (`mmap`)** | Artifact bytes `<= 572 MiB` (`599,785,472 B`). Weights must load via read-only `mmap` with `mlock` **forbidden** and CPU weight repacking **forbidden** (no ggml `CPU_REPACK` buffer type; R1 sets `use_extra_bufts = false`; no `CPU_REPACK` heap copy, which raised `pico-t` post-load footprint to `562.7 MiB` vs `16.8 MiB` without repacking in M-2026-11-26 and copied `761.88 MiB` on Mac in M-2026-11-11 **[verified]**) | Artifact bytes `<= 858 MiB` (`899,678,208 B`). Same read-only `mmap`, no `mlock`, no `CPU_REPACK` rule, and no-copy Metal host buffers **[verified]** | [29.3](29-device-performance.md#293-budgets-and-hard-caps), [30.2](30-inference-placement.md#302-shared-design), `MODEL-01/02/03`, `PERF-08` |
 | 3 | **Runtime envelope and App Review 2.5.2 sandbox safety** | Must run on an already-reviewed runtime bundled inside the app (R2: the Rust engine over ggml's CPU backend with Apple Accelerate BLAS, built without Metal, [ADR-0075](adr/0075-r2-rust-engine.md); R1: `llama.cpp` built with `GGML_METAL=OFF`; linking Metal in `.appex` adds `70.6–72.5 MiB` even at `n_gpu_layers = 0` **[verified, M-2026-11-24]**). **Zero executable code** in imported bundles (no scripts, `.dylib`, `.metallib`, custom operators or runtime downloads; App Review 2.5.2 / 2.4.5). Supporting additional bundled runtimes (e.g., Core ML / ANE `MLState` in R5 [`ANE-01`](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)) requires explicit design and qualification in `BYOM-01` | Bundled runtime (R2: the Rust engine over ggml's Metal backend in the persistent XPC service; R1: `llama.cpp` with `GGML_METAL=ON`), verified against CPU reference. Zero executable code in imported bundles. `sequences_per_decode = 1`, `n_outputs_max >= n_seq_max`, bounded `n_ubatch` **[verified]** | [30.2](30-inference-placement.md#302-shared-design), [32.1](32-secure-training-model-delivery.md#321-apple-constraints-and-evidence), `PERF-08` |
-| 4 | **Context (`n_ctx`), state window, tokenizer & Single Vocab Ownership** | Context rule: `rendered template + filter + prefill <= n_ctx - 600` (`min_post_token_allowance >= 600` active-tokenizer tokens; R1 envelope uses `n_ctx = 1,024`) so the model holds the model-independent state window (`storage_char_limit: 1,200` chars / `item_text_byte_cap: 2,400 B` UTF-8) plus a user filter (`<= 300`-char question, 2–5 answers `<= 60` chars each) without shortening posts or questions for speed (`REQ-RUNTIME-PROMPTS`). Independent Rust tokenizer engines (`tok-bpe-bytelevel`, `tok-unigram-spm`, `tok-wordpiece`) must pass 3-tier deterministic model-tokenizer verification (`TOK-02`: structural/embedding shape/pre-tokenizer/single-token codes, canonical SHA-256 binding, golden + semantic sanity probe); a model whose tokenizer variant is not on the closed list of `TOK-02` clause 6 is refused at import. They also enforce **Single Vocab Ownership** (no duplicate `llama_vocab` beside `unpolar-tokenizer`, `mmap` binary index, zero JSON DOM parse; R1 `llama.cpp` vocab cost ~`0.28 KB/token`, `68.7 MiB` for 248k **[verified, M-2026-11-24]**) inside the `124 MiB` cap | Same context rule (`rendered template + filter + prefill <= n_ctx - 600`; R1 envelope uses `n_ctx = 2,048`), same state window, `PromptFitPort` check, Single Vocab Ownership, and 3-tier deterministic tokenizer check (`TOK-01`, `TOK-02`, [ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)). Supported scripts/languages declared explicitly in manifest and surfaced in UI | [30.5](30-inference-placement.md#305-filters-at-inference), [budgets](specs/budgets.example.yaml), `BUDGET-04`, `DEC-02`, `TOK-01`, `TOK-02` |
+| 4 | **Context (`n_ctx`), state window, tokenizer, vocabulary size & vocabulary trimming** | Context rule: `rendered template + filter + prefill <= n_ctx - 600` (`min_post_token_allowance >= 600` active-tokenizer tokens; R1 envelope uses `n_ctx = 1,024`) so the model holds the model-independent state window (`storage_char_limit: 1,200` chars / `item_text_byte_cap: 2,400 B` UTF-8) plus a user filter (`<= 300`-char question, 2–5 answers `<= 60` chars each) without shortening posts or questions for speed (`REQ-RUNTIME-PROMPTS`). Independent Rust tokenizer engines (`tok-bpe-bytelevel`, `tok-unigram-spm`, `tok-wordpiece`) must pass 3-tier deterministic model-tokenizer verification (`TOK-02`: structural/embedding shape/pre-tokenizer/single-token codes, canonical SHA-256 binding, and tokenizer-only golden-vector + `PromptFitPort` + standalone byte-fallback checks, with no model forward pass — weight forward-pass sanity runs separately under `MODEL-05`); a model whose tokenizer variant is not on the closed list of `TOK-02` clause 6 is refused at import. They also enforce **Single Vocab Ownership** (no duplicate `llama_vocab` beside `unpolar-tokenizer`, `mmap` binary `.uvocab` v1 index, zero JSON DOM parse; R1 `llama.cpp` vocab cost ~`0.28 KB/token`, `68.7 MiB` for 248k vs `14.02 MiB` for 40k `pico-t` **[verified, M-2026-11-24]**) inside the `124 MiB` cap. Large multilingual vocabularies (`150k–256k+` tokens) normally require offline **vocabulary trimming** on iOS/iPadOS to fit the `572 MiB` file cap and mobile memory/page-in envelope; trimmed imports must satisfy all structural and language-fit invariants of [section 36.2.1](#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms) | Same context rule (`rendered template + filter + prefill <= n_ctx - 600`; R1 envelope uses `n_ctx = 2,048`), same state window, `PromptFitPort` check, Single Vocab Ownership, and 3-tier deterministic tokenizer check (`TOK-01`, `TOK-02`, [ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)). Supported scripts/languages declared explicitly in manifest and surfaced in UI. Offline vocabulary trimming is equally admissible on macOS (and R4 `windows-decision`, `linux-decision`, `android-decision`) whenever a large-vocab dense model needs smaller artifact size or lower `mmap` page-in footprint ([section 36.2.1](#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)) | [30.5](30-inference-placement.md#305-filters-at-inference), [budgets](specs/budgets.example.yaml), `BUDGET-04`, `DEC-02`, `TOK-01`, `TOK-02` |
 | 5 | **Decision semantics, numerical validity and calibration** | No free-text generation and no baked-in questions or category heads (`DEC-02`). Model must satisfy a **declarative decision contract** (`basal-format-2` or a generalized declarative prompt + option-probability readout adapter specified in `BYOM-01`) returning a finite probability distribution over 2–5 answers summing to `1.0` (zero `NaN`/`Inf`, valid softmax; `MODEL-05`) so threshold/dim-selection changes still reuse cached probabilities without re-running inference. Optional temperature calibration file (when absent: `T = 1.0` with an explicit *Uncalibrated* UI badge) | Same declarative decision contract, numerical checks and calibration rules so `FilterGate` policy remains identical across platforms | [8.3](08-ml-architecture.md#83-filters-and-the-cover-decision), [8.5](08-ml-architecture.md#85-device-checks), [30.4](30-inference-placement.md#decision-contract-and-user-imported-models), `DEC-01`, `DEC-02`, `MODEL-05` |
 | 6 | **Latency budget, cold load, state reuse and governor** | Per-item latency budget `<= 5,000 ms` p95 at up to 3 questions ([ADR-0057](adr/0057-five-seconds-per-post.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), cold load `< load_warmup_timeout_ms` (`15,000 ms`), declared state-reuse capability (`sequence_copy` / KV prefix reuse / none, accounting for full cost), clean context unload (`<= 20 MiB` post-free fragmentation gate **[design choice, ADR-0064 / ADR-0072 / 29.4]** vs `5.70 MiB` baseline **[verified, M-2026-12-09]**) and full compliance with governor thermal/low-power pause and fail-open rules | Per-item latency budget `<= 5,000 ms` p95 at up to 9 questions, cold load `< 15,000 ms` (accounting for first-run Metal shader compile), clean unload and fail-open governor behavior | [29.9](29-device-performance.md#299-runtime-governor), [budgets](specs/budgets.example.yaml), `PERF-02`, `PERF-10` |
 | 7 | **Integrity, trust and atomic rollback** | SHA-256 manifest verification, bounded archive extraction (anti-traversal, anti-zip-bomb), explicit provenance tier (*Project-signed* vs *User-imported unverified*), iOS `CompleteFileProtection`, atomic `ModelTuple` swap and automatic fallback/rollback on failure (`REQ-MODEL-ATOMIC`) | Same integrity, archive, provenance, atomic activation and per-platform independence (importing a Mac model never alters or breaks iOS, and vice versa) | [32](32-secure-training-model-delivery.md), `MODEL-03`, `MODEL-06` |
 | 8 | **Dense architecture only (no mixture of experts) [user requirement, 2026-12-24]** | Refused when any one MoE signal of [ADR-0082](adr/0082-dense-models-only-no-moe.md) decision 2 is present: a known MoE family name (for example `qwen35moe`), a metadata key `<arch>.*expert*count` greater than 0, or a tensor base name starting with `ffn_gate_inp` or ending with `_exps` or `_chexps` **[verified, llama.cpp `b12110`]**; `GGML_OP_MUL_MAT_ID` is outside the operator allowlist. Checked from the GGUF header and tensor index before any weight is mapped. Why: the prefills of a browsing session touch nearly every expert, so `mmap` keeps the whole file resident while the caps count all experts; routing also scatters page faults under memory pressure and complicates the Static Arena plan **[design choice; expert coverage and page-fault cost are assumptions, unmeasured]** ([ADR-0082](adr/0082-dense-models-only-no-moe.md#why)) | Same rule | [ADR-0082](adr/0082-dense-models-only-no-moe.md), `MODEL-03`, [BYOM-06](r2-delivery/tasks/BYOM-06-dense-only-admission.md) |
+
+### 36.2.1 Vocabulary size constraints and vocabulary trimming (iOS and other platforms)
+
+**[user requirement, 2026-12-29 UTC; design choice for protocol details finalized in `BYOM-01`]**
+Modern dense base models often ship with large multilingual vocabularies
+(`150k–256k+` tokens; e.g., `basal-omni-pico` has `248,320` tokens). In R1
+(`llama.cpp`), trimming `basal-omni-pico` to `40,000` EN+PL tokens (`pico-t`,
+[section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
+cut tokenizer RAM from `68.7 MiB` to `14.02 MiB` and shrunk the `Q8_0` GGUF
+from `774.23 MiB` to `548.95 MiB` without retraining **[verified, M-2026-11-24]**.
+Even after R2 replaces `llama_vocab` with read-only `mmap` `.uvocab` v1
+(`ENG-03`, removing `llama_vocab`'s heap charge) and slices `lm_head` to
+option-code rows (`ENG-04b`), vocabulary size remains a first-class admission
+constraint for imported models across platforms because untrimmed embedding
+tables (`token_embd.weight`, plus untied `output.weight` when present) still
+add hundreds of MiB to artifact file size, bundle/storage footprint, `.uvocab`
+streaming compilation (`<= 16 MiB` RAM in-RAM up to `262,144` tokens;
+external spill up to `1,048,576` in R5 per
+[`uvocab-v1-format.md`](specs/uvocab-v1-format.md#1-file-layout-and-256-byte-header)),
+and `mmap` page-in churn (`ru_majflt`) under mobile memory pressure.
+
+- **Platform applicability:**
+  - **iOS / iPadOS (`ios-decision`):** offline vocabulary trimming is the
+    primary weight-preserving mechanism allowing large-vocab dense models to
+    satisfy the `ios-decision` artifact and memory admission criteria of
+    [section 36.2](#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar)
+    (and the R5 app-vs-handler parity rule in
+    [section 36.4 item 4](#364-open-design-questions-blocking-r5-implementation-byom-01),
+    leaving R1's `078p` gate unchanged) without retraining.
+  - **Other platforms (`android-decision`, `macos-decision`, `windows-decision`,
+    `linux-decision`):** vocabulary-trimmed imported models are **first-class
+    and equally admissible on every platform**, not restricted to iOS. On
+    Android (`android-decision`, [section 37.3](37-cross-platform-and-browser-limits.md#373-firefox-on-android-companion-app-loopback-security-and-store-limits)),
+    trimmed vocabularies keep bundles within mobile storage, Play Asset
+    Delivery, and LMK pressure budgets; on desktop profiles (`macos-decision`,
+    `windows-decision`, `linux-decision`), trimming lets users fit larger dense
+    models under the `858 MiB` (or profile-locked) artifact cap and reduce
+    disk and `mmap` page-in footprint for their chosen language set (not
+    limited to EN+PL for BYOM).
+- **Hard admission invariants for vocabulary size and trimmed imports
+  (`StaticAdmissionValidator`, `decisions qualify`, `TOK-02`, `MODEL-03`,
+  `MODEL-05`, `BUDGET-04`):**
+  1. **Unconditional per-profile vocabulary caps (every import, trimmed or
+     not):** per-profile `vocab_size` and compiled `.uvocab` v1 byte caps
+     (locked in `BYOM-01`) apply unconditionally to **every** imported model,
+     whether or not trim provenance metadata is present (`MODEL-03`). The
+     streaming `.uvocab` compiler rejects over-cap token counts and over-cap
+     compiled byte sizes before writing over-cap `.uvocab` output.
+  2. **Offline only (zero in-app trimming):** vocabulary trimming runs strictly
+     offline outside the app. In R5, `BYOM-01` and `BYOM-02` define the
+     generalized offline trimming contract and enforcement checks (with the
+     late-R1 `071d` script in `github.com/bajor/unpolar-post-training` as the
+     reference implementation); R6 card
+     [`L0-09`](r2-delivery/tasks/L0-09-first-loop.md) (`local-training derive`,
+     [section 8.11](08-ml-architecture.md#811-open-source-training-framework))
+     ships and tests the generalized non-basal CLI trimmer. Neither the
+     containing app nor any browser extension rewrites GGUF weights on-device
+     (`REL-01`, Jetsam safety).
+  3. **Exact tensor shape and token-to-weight row identity (`TOK-02` Tier 1 &
+     `MODEL-05`):** `vocab_size` across GGUF metadata, `tokenizer.json` (when
+     present), and `.uvocab` v1 MUST match `token_embd.weight.shape[0]` — and
+     `output.weight.shape[0]` (`lm_head`) whenever input and output embeddings
+     are untied — with zero out-of-range token IDs and no mismatched trailing
+     rows beyond the explicit `[PAD{id}]` rule in
+     [`uvocab-v1-format.md` §3](specs/uvocab-v1-format.md#3-canonical_vocab_sha256-framing-tok-02-tier-2).
+     Because equal row counts alone do not prove row order, row-order
+     preservation is guaranteed strictly by (a) every conforming offline
+     trimmer applying **one shared old-to-new token-ID map** to vocabulary
+     metadata, `token_embd.weight`, and untied `output.weight` (note: late-R1
+     `071d` tests tied `basal-omni-pico` embeddings only, whereas R6 `L0-09`
+     verifies the generalized shared remap on a fixture whose untied
+     `output.weight` rows differ from `token_embd.weight`) and (b) direct
+     mapped-row tensor comparison against `--parent <gguf>` when the untrimmed
+     parent is supplied to `decisions qualify --parent`. In addition,
+     `decisions qualify --parent` runs `MODEL-05` exact-piece equivalence as a
+     behavioral parity check over fixture prompts (it checks queried tokens,
+     not unqueried rows). For standalone parentless third-party imports,
+     `TOK-02` Tier 3 checks tokenizer-only token-ID, `PromptFitPort`, and
+     standalone byte-fallback conformance (with no model forward pass), while
+     `OnDeviceQualificationProbe`'s standalone `MODEL-05` forward-pass probe
+     verifies finite normalized option probabilities and `BYOM-01`-defined
+     semantic sanity fixtures — catching severely corrupted weights without
+     claiming exhaustive proof of parent row identity when no parent is
+     present.
+  4. **Tokenizer closure and protected tokens (`TOK-02` Tier 1/2):** for BPE
+     (`tok-bpe-bytelevel`), every kept merge satisfies `left_id`, `right_id`,
+     `merged_id < vocab_size` with a contiguous `0..merge_count` rank bijection
+     (equivalent closure rules for `tok-unigram-spm` / `tok-wordpiece` are
+     locked in `BYOM-01` if admitted). All required byte / byte-fallback tokens,
+     chat-template / control / special tokens, and all 2–5 declarative
+     option-code single tokens MUST remain present and consistently remapped
+     across GGUF, `tokenizer.json`, `.uvocab` v1 (`canonical_vocab_sha256`),
+     and `render_config_sha256`.
+  5. **Standalone language-fit checks vs optional parent-relative diagnostics
+     (`MODEL-03`, `BUDGET-04`, `TOK-02` Tier 3):**
+     - *Standalone (mandatory for every import, no parent required):* the
+       manifest MUST declare a non-empty `supported_languages` / scripts list
+       (an omitted or empty list is refused so checks cannot pass vacuously);
+       every declared language MUST pass `PromptFitPort`
+       (`min_post_token_allowance >= 600` inside `n_ctx`) and the
+       `BYOM-01`-locked standalone UTF-8 byte-fallback ceiling on the
+       `BYOM-01` per-language fixture set (distinct from R1's `071b` Polish
+       gates owned once in [section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)).
+     - *Parent-relative (conditional on supplying `--parent <gguf>`):*
+       token-inflation ratio against the untrimmed parent and `MODEL-05`
+       exact-piece numerical equivalence run in `decisions qualify --parent`
+       and project `local-training derive`; when no parent is supplied for a
+       standalone third-party import, `decisions qualify` explicitly marks
+       parent-relative checks `unavailable: no_parent` rather than passing
+       them vacuously.
+  6. **Provenance (`MODEL-04` vs BYOM):** project-shipped trimmed releases MUST
+     carry `derivation: trim`, `derived_from`, and derivation-record digests
+     (`MODEL-04`). Third-party BYOM trimmed models MAY optionally include trim
+     provenance metadata (validated when present), while admission never
+     requires a producer report (`REQ-USER-MODELS`).
 
 ## 36.3 High-level 4-layer verification and import system
 
@@ -149,7 +266,7 @@ correctness-first `FORM-01`/`FORM-02`) are owned directly by R2 cards
 (`ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03`, `FV-01`, `FV-02`, `FV-03`) and do
 not block on `BYOM-01`.
 
-The following **six** R5 BYOM-specific areas remain open and constitute the
+The following **seven** R5 BYOM-specific areas remain open and constitute the
 hard design blocker
 [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
 (mirrored in `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`)
@@ -195,6 +312,25 @@ before any R5 BYOM, Core ML ANE, or imported-site implementation starts:
    Canonical bundle layout (single `.unpolar-model` archive vs directory
    manifest) and maximum decompressed/tensor bounds (`MODEL-06` unsafe
    archives).
+7. **Vocabulary size bounds and generalized offline vocabulary trimming (iOS
+   and other platforms) [user requirement, 2026-12-29 UTC].** Unconditional
+   per-profile `vocab_size` and compiled `.uvocab` v1 byte caps across
+   `ios-decision`, `macos-decision`, and R4-shipped `windows-decision`,
+   `linux-decision`, and `android-decision`; generalized offline
+   vocabulary-trimming contract (specifying one shared old-to-new token-ID map
+   across tokenizer metadata, `token_embd.weight`, and untied `output.weight`
+   / `lm_head`, user-chosen target languages beyond EN+PL, BPE merge closure,
+   and closure rules for any R5-admitted `tok-unigram-spm` / `tok-wordpiece`
+   family; enforced in R5 by `BYOM-02` and delivered as a generalized CLI
+   trimmer in R6 `L0-09` `local-training derive`); standalone per-language
+   fixture set, non-empty `supported_languages` requirement, standalone
+   byte-fallback rejection threshold, standalone `MODEL-05` semantic sanity
+   probe fixtures (distinct from `TOK-02` Tier 3 tokenizer-only checks), and
+   exact `MODEL-03`/`TOK-02` failure codes for over-cap vocabularies and
+   malformed trims (distinct from parent-relative inflation / `MODEL-05`
+   exact-piece checks marked `unavailable: no_parent` when no parent is
+   supplied); and explicit confirmation that vocabulary trimming remains
+   strictly offline outside the app ([section 36.2.1](#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms)).
 
 ## 36.5 Blocker exit criteria (`BYOM-01` acceptance)
 

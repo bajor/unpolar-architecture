@@ -137,8 +137,11 @@ never falsely marked `Done` — so `next_ticket.py` stays truthful).
      - Confirm `android-decision` (`aarch64-linux-android`, `backend-ggml-cpu`
        initially `[design choice]`) with `16 KiB` alignment (`Alignment::Page16K`
        and `-Wl,-z,max-page-size=16384`, resolving ADR-0085).
-     - Compare the `071g`-locked `pico-t` model size against Google Play's
-       `200 MB` base AAB limit and Play Asset Delivery limits, lock a
+     - Compare the `071g`-locked vocabulary-trimmed `pico-t` model size
+       (`40,000` EN+PL tokens, matching `ios-decision` per
+       [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms))
+       against Google Play's `200 MB` base AAB limit and Play Asset Delivery
+       limits, lock a
        `docs/32`-compliant zero-runtime-download delivery path (**`on-demand`
        strictly forbidden**; `install-time` pack, `fast-follow` with mandatory
        fail-open while pending, or direct signed APK fallback), verify
@@ -148,9 +151,12 @@ never falsely marked `Done` — so `next_ticket.py` stays truthful).
        posts (1–3 questions): **p95 per-post latency (`<= 5 s` budget)** split
        into extension + loopback `fetch`/HMAC IPC + Rust CPU inference, peak
        RSS/PSS and Android LMK behavior, cold-start latency, and thermal /
-       battery drain. Lock the Android hardware floor (`REQ-PLATFORM-FLOOR`:
-       API level, `arm64-v8a`, `16 KiB` compat, RAM/ISA, clean refusal) and
-       minimum `gecko_android` version.
+       battery drain. Lock both the Android hardware floor
+       (`REQ-PLATFORM-FLOOR`: API level, `arm64-v8a`, `16 KiB` compat, RAM/ISA,
+       clean refusal), minimum `gecko_android` version, and the authoritative
+       `android-decision` per-model artifact file cap (`model_artifact_mib`)
+       plus peak-memory admission metric and refusal cap (peak RSS/PSS and LMK
+       headroom threshold consumed by `BYOM-02` / `BYOM-03`).
 4. **Desktop OS performance baseline, signing, packaging, and hardware-floor decisions (`REQ-PLATFORM-FLOOR`):**
    - **No-dGPU worst-case latency measurement (`[assumption]` -> `[measured]`):**
      measure R3-optimized `backend-ggml-cpu` (AVX2/AVX-512) and
@@ -171,7 +177,19 @@ never falsely marked `Done` — so `next_ticket.py` stays truthful).
      installing Chrome's `/etc/opt/chrome/native-messaging-hosts/` (Flatpak/Snap
      Chrome excluded) and Firefox's `/usr/lib{,64}/mozilla/native-messaging-hosts/`
      (plus Snap/Flatpak Firefox outcome from item 2).
-   - Lock the **Windows and Linux user hardware floors and refusal mechanism**
+   - Lock the **Windows and Linux user hardware floors, clean refusal
+     mechanism, and authoritative per-model artifact file caps
+     (`model_artifact_mib`) plus peak-memory admission metrics and refusal
+     caps** (peak RSS and Vulkan VRAM/host budgets for `windows-decision` and
+     `linux-decision`, required unconditionally for `BYOM-02` / `BYOM-03`
+     regardless of whether a trimmed desktop variant is selected;
+     confirming full-vocab `basal-omni-pico` as the desktop default, or
+     recording an explicit owner-approved decision if constrained floor-laptop
+     memory or installer budgets warrant a vocabulary-trimmed desktop variant
+     qualified directly against its own untrimmed parent under `MODEL-05` and
+     the `R4-01`-locked desktop profile budgets per
+     [section 36.2.1](../../36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms),
+     leaving `071b` scoped to R1 iOS `pico-t`)
      and the **macOS non-sandboxed Developer ID `arm64`-only `unpolar-host`
      DMG** (registering both Chrome and Firefox manifests).
 5. **Architecture & spec updates (with explicit non-blocking deferral record):**
@@ -198,10 +216,14 @@ never falsely marked `Done` — so `next_ticket.py` stays truthful).
 - Every R4 target (`Windows`, `Linux`, `macOS` × Chrome/Firefox, plus
   `Android arm64 × Firefox`) has empirical measurement records under
   `docs/measurements/` or an explicit evidence-backed owner deferral.
-- Desktop and Android hardware floors, refusal behavior, backend choices,
-  Snap/Flatpak Firefox decision, AMO `data_collection_permissions` decision,
-  Android loopback security & model delivery design, macOS Developer ID helper
-  design, and `R4-05` Vulkan/Android candidate list are owner-approved.
+- Desktop and Android hardware floors, authoritative per-model artifact file
+  caps (`model_artifact_mib`) plus peak-memory metrics and refusal caps for
+  each shipped non-Apple profile (`windows-decision`, `linux-decision`, and
+  `android-decision` if not deferred), refusal behavior,
+  backend choices, Snap/Flatpak Firefox decision, AMO
+  `data_collection_permissions` decision, Android loopback security & model
+  delivery design, macOS Developer ID helper design, and `R4-05` Vulkan/Android
+  candidate list are owner-approved.
 - `verify_architecture.py all` and `verify_performance_sync.py all` pass.
 
 ## Stop conditions

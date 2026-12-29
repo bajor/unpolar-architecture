@@ -4,7 +4,7 @@ id: "D-03"
 trail: D
 release: R6
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-07", "D-02"]
+depends_on: ["BYOM-07", "D-02", "L0-09"]
 status: Deferred
 ---
 # D-03. Models UI (R6): extend AI instructions prompt with open model training framework URLs (`URL-01`)
@@ -55,7 +55,10 @@ pinned and checked by `URL-01`.
        the commercial-use dataset/model register
        (`docs/14-licensing-strategy.md#commercial-use-register`), and BYOM
        admission (`docs/36-custom-model-verification-and-import.md`,
-       `docs/adr/0082-dense-models-only-no-moe.md`).
+       `docs/36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms`,
+       `docs/adr/0082-dense-models-only-no-moe.md`), explicitly covering offline
+       vocabulary trimming (`local-training derive`) for `ios-decision` and
+       optionally other admitted mobile/desktop profiles.
      - Pinned public Hugging Face starting-model / reference-release links
        (`immutable_pin` matching `public_copy` revisions in the `D-02` release
        manifest) and `github.com/bajor/unpolar-inference` (`Package.resolved`
