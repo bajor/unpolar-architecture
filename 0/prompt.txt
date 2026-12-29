@@ -1,0 +1,5 @@
+/rex Z maca - idz na stacjonarke i lezyglruj cos ala next-ticket-r1 tutaj ale dla komputera homelab (dostepnego w rex) zbadsj na poczarku ten komputer, tickety dla niego etc i lrzyptuj podoba rzecz. Nastepnie rowniez przygotuj podobna rzecz dla tego maca z ticketsmi dla R2. Te dea komputery beda pracowaly razem wiec zoptymalizuj tak by sobie nie przeszkadzaly jak to mozliwe i by lracowaky rownolegle i sobie pomagaly    instaluj co chcesz etc pass sudo na tym komputerze (homelab) to a
+
+---
+
+ustaw wszedziefallback na codex review jesli nie ma claude (co w codex odpowiada tej komendzie uzywwnej do niezaleznego review przez nas obecnie podobny model etc)   tak naprawde zmien zeby bral codex review i jesli nie ma to fallback na claude (rate limit etc) i na koncu fallback na agy    ustaw to wwszedzie w unpolar gdzie mowa o niezaleznym review
