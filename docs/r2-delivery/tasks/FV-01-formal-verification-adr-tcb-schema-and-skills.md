@@ -10,6 +10,10 @@ release: R2
 ---
 # FV-01. Pin formal verification skills, `formal/hardware-tcb.yaml` schema, and `FORM-02` CI wiring
 
+**[design choice]** Prepare `linux-opt-host` for local R2 engine verification
+using the same tool versions as CI. Keep physical Apple checks on their
+designated devices and all required hosted jobs in CI.
+
 *(Note: this file retains its historical `-adr-` filename slug for link
 stability; [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)
 already lives in `unpolar-architecture`, `FV-A14`.)*
@@ -106,6 +110,17 @@ workspace before `ENG-02` exists.
 
 ## Verification and acceptance
 
+- Before running local proofs, compare the installed Kani, Rust nightly,
+  Miri, rust-src, Clang/LLVM, JRE and TLC jar digest with the pins above.
+  Record versions and mismatches. A mismatch invalidates local evidence.
+  Use standalone tool checks here, before `ENG-02` supplies `xtask`.
+- For R2 work on this host, run one heavy verification job at a time in
+  a user scope with `systemd-run --user --scope -p MemoryMax=10G`. Check
+  that the scope's `memory.max` reads `10737418240` and at least 10 GiB
+  is available before launch. Defer on insufficient memory or unavailable
+  limits. Record the source SHA, command, peak memory and outcome. Timeouts
+  and memory kills are inconclusive and cannot count as passing proofs.
+  This local workflow needs neither an Actions runner nor the R3 supervisor.
 - `SKL-01` passes with the vendored formal verification skills locked in
   `unpolar-inference`.
 - `formal/hardware-tcb.yaml` parses strictly, passes with `measured_mib: null`

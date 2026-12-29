@@ -10,6 +10,9 @@ release: R2
 ---
 # FV-03. `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill
 
+**[design choice]** Use `linux-opt-host` for deterministic tokenizer replay,
+overnight differential fuzzing and bounded TLC checks in R2.
+
 *(Note: this file retains its historical `-dti-` filename slug for link
 stability; deterministic inference `DTI` was withdrawn by
 [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md), `FV-A14`.)*
@@ -150,6 +153,12 @@ hardware-TCB calibration before `ENG-05` replaces `llama.cpp`
 
 ## Verification and acceptance
 
+- Follow the [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
+  local limits. Run `cargo xtask check-formal --suite fuzz-replay` and
+  `cargo xtask check-formal --suite tla` on the candidate commit. During
+  idle periods run the `fuzz-nightly` suite with the mutation budget above.
+  Preserve minimized failures in the deterministic corpus and replay them
+  after the fix. Keep full-stack Apple checks and hosted nightly jobs intact.
 - `cargo xtask check-formal` (parametric small-`N` Kani with `30 min` timeout
   on `parse_layout` with `MIN_VOCAB` + `kani::cover!(res.is_ok())` without
   SHA-256 CBMC blow-up, Miri including `unpolar-arena`, split sanitizer jobs

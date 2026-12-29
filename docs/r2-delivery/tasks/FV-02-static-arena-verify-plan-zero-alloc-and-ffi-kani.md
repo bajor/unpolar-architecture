@@ -10,6 +10,9 @@ release: R2
 ---
 # FV-02. Two-domain Static Arena (`verify_plan`), TLS fail-open `TrackingSystemAlloc`, backend-aware `libmalloc` guard, and `FORM-02` Kani/Miri/Sanitizers
 
+**[design choice]** Run the portable Static Arena proofs and synthetic FFI
+checks locally on `linux-opt-host` before submitting R2 changes for CI.
+
 **[user requirement, 2026-12-21 UTC; hardened by ADR-0085]** Implements the
 pre-`ENG-04` formal and Static Arena foundation: the pure `#![no_std]` +
 `#![forbid(unsafe_code)]` Static Arena layout validator (`verify_arena_layout`)
@@ -176,6 +179,12 @@ verification, and full-stack `DecisionKit` `eval_item`/`cancel`/`unload`/
 
 ## Verification and acceptance
 
+- Under the [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
+  local limits, run Kani, pure Rust Miri and the two Ubuntu sanitizer
+  configurations at the same source revision, one binary at a time.
+  Record each result separately and demonstrate that a seeded out-of-bounds
+  arena access fails verification before removal. Retain the native Apple
+  allocator checks on Apple hardware.
 - `cargo xtask check-formal` passes on PR Stage `B`, Nightly, and release
   (correctness-first with explicit parametric small-`N` `#[kani::unwind(K)]`
   bounds + 30 min CI hang guard + split sanitizer jobs on synthetic FFI/C++

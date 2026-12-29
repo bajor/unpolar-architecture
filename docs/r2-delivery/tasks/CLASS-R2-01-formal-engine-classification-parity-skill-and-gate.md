@@ -10,6 +10,9 @@ release: R2
 ---
 # CLASS-R2-01. Formal same-model engine classification parity gate (`CLASS-01`) and `verify-engine-classification` skill for R2 and R3
 
+**[design choice]** Validate the Linux classification reference on
+`linux-opt-host` before the R2 cutover, alongside both physical Apple runs.
+
 **[user requirement, 2026-12-28 UTC; Deferred to R2 immediately after writing
 the Rust engine (`ENG-04b`, `ENG-04c`, `FV-03`, `DEV-REACH-R2-01`), gating
 `ENG-05` and `OPT-GUARD-R2-01`; [ADR-0096](../../adr/0096-r2-r3-formal-engine-classification-parity-verification.md)]**
@@ -168,6 +171,12 @@ and `pico-t`).
 
 ## Verification and acceptance
 
+- After the approved freeze and before `ENG-05`, run
+  `cargo xtask verify-classification --mode linux-screening` locally on
+  `linux-opt-host` for both bundled models. Record the CPU instruction set,
+  commit, reference digest and parity result. Investigate any divergence
+  against the immutable reference without regenerating it. This correctness
+  check grants no Apple performance or release approval.
 - Frozen `b12110` references (`floor-mac`, `floor-mobile`, `linux-x86_64`) pass
   the probe-admission self-check and are pinned by `frozen_reference_sha256` in
   `POL-01`-protected `formal/engine-classification-parity.yaml`.
