@@ -4,7 +4,10 @@ trail: I
 repository: github.com/bajor/unpolar-inference
 depends_on: ["072", "026c"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-29
+completed_commit: "7a145e84810fa65921a281226ec77c2e9530278f"
+completed_ref: "https://entire.com/gh/bajor/-/trails/297/changes/unpolar-inference/38"
 ---
 # 071. Produce the iOS default and report its divergence
 
