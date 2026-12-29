@@ -1,0 +1,33 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB10CT3RCYNQ3VGGH6H55X06",
+  "strategy": "manual-commit",
+  "branch": "docs/r1-handoff-044-done",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/044-bounded-browser-observation.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "redaction": {
+    "replacements": 51,
+    "layers": {
+      "betterleaks": 5,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 7,
+      "credentialed_uri": 0,
+      "entropy": 40,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
