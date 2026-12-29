@@ -1,0 +1,34 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB0BAA0QXD6QDPST0B8Y7XJ6",
+  "session_id": "3917c464-82e9-4c94-a5df-6abda78c881c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-29T07:30:27.762913Z",
+  "branch": "docs/independent-review-codex-fallback",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "278b71aede3a",
+  "checkpoint_transcript_start": 205,
+  "transcript_lines_at_start": 205,
+  "redaction": {
+    "replacements": 4,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 3,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
