@@ -14,7 +14,8 @@ consider polarizing or unwanted and what to limit in their own browsing. Their
 choices affect their own view, not other people's access to the same content.
 Reducing polarization is a personal goal, not a universal editorial rule.
 
-**[user requirement, 2026-12-06]** R1 ships first. R2 delivers the project's own engine **[user requirement, 2026-12-17]**
+**[user requirement, 2026-12-06]** R1 and then R2 ship before the mid-2027
+milestone. R2 delivers the project's own engine **[user requirement, 2026-12-17]**
 ([ADR-0075](adr/0075-r2-rust-engine.md)). R1 ships
 filtering: the user's filters asked on the device, with dim and reveal.
 Apple-first systematic, measurement-driven optimization of the project's Rust
