@@ -169,8 +169,8 @@ r1_group_i_obligations:
     gates: [PERF-01, PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, PERF-08, PERF-09, PERF-10, PERF-11, BUDGET-03, HIST-01, HIST-02]
     tasks: [P09, "017a", "019", "026a", "044", "069p", "069", "069a", "073a", "076", "078", "078a", "078b", "078c", "079", "063"]
 
-# The key name is historical: since ADR-0081 (2026-12-21) no release has
-# Premium, so this section holds only the R2–R6 portions, all free.
+# The historical key groups work excluded from R1. Later release labels
+# constrain eligibility without enabling those releases or a paid product tier.
 excluded_r2_and_premium_obligations:
   - req_id: REQ-NO-COLLECTION
     portion: no export or upload of user data in R2 and later releases, checked on their closures as on R1's (ADR-0081)
@@ -302,6 +302,93 @@ excluded_r2_and_premium_obligations:
     r1_tasks: []
     r1_gates: []
     future_gates: [FREE-01, REL-01]
+  - req_id: REQ-ENGINE-OPT-CATALOG
+    portion: Apple engine optimization catalog
+    category: optimization
+    release: R3
+    tier: Free
+    target_track: R3-optimization
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-CROSS-PLATFORM-LIMITS
+    portion: cross-platform resource limits
+    category: platform
+    release: R4
+    tier: Free
+    target_track: R4-platform
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-PLATFORM-FLOOR
+    portion: minimum supported device profiles
+    category: platform
+    release: R4
+    tier: Free
+    target_track: R4-platform
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-MULTI-BROWSER-EXTENSION
+    portion: additional browser extensions
+    category: platform
+    release: R4
+    tier: Free
+    target_track: R4-platform
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-LOCAL-PAIR-COLLECTION
+    portion: opt-in collection of local examples
+    category: local_pairs
+    release: R7
+    tier: Free
+    target_track: R7-local-pairs
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-AI-PAIR-ATTRIBUTION
+    portion: local attribution of training examples
+    category: local_pairs
+    release: R7
+    tier: Free
+    target_track: R7-local-pairs
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-GENERALIZATION-GUARD
+    portion: checks on personal model generalization
+    category: local_pairs
+    release: R7
+    tier: Free
+    target_track: R7-local-pairs
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-PAID-AUTO-TRAINING
+    portion: optional one-time training service
+    category: optional_service
+    release: R8
+    target_track: R8-optional-service
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-PAID-PARITY-OPEN-PIPELINE
+    portion: parity with the open training tools
+    category: optional_service
+    release: R8
+    target_track: R8-optional-service
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
+  - req_id: REQ-EPHEMERAL-TRAINING-TRANSFER
+    portion: consented transfer for a single training run
+    category: optional_service
+    release: R8
+    target_track: R8-optional-service
+    r1_tasks: []
+    r1_gates: []
+    future_gates: [REL-01]
 
 bootstrap_gate_introduction:
   - gate_id: OWN-01

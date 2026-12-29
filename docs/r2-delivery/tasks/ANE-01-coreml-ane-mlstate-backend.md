@@ -9,7 +9,7 @@ status: Deferred
 ---
 # ANE-01. Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine` (R5)
 
-**[design choice, Deferred to R5 (after R2 and the mid-2027 milestone, or earlier if R2 finishes ahead of schedule, ADR-0084)
+**[design choice, Deferred to R5 (after `R4-08` and `BYOM-01`, ADR-0095)
 ([ADR-0075](../../adr/0075-r2-rust-engine.md))]** Keep R1 strictly on
 `llama.cpp` (`BasalRuntime`) and scope Core ML / Apple Neural Engine
 (`MLState`) fallback execution to R5 as a pluggable backend adapter crate
@@ -49,8 +49,8 @@ status: Deferred
 
 ## Stop conditions
 
-Do not start before R2 completes (`ENG-05`) and owner approval closes `BYOM-01` (R5 ships after the mid-2027 milestone, or earlier if R2 finishes ahead of schedule; ADR-0084)
-([ADR-0075](../../adr/0075-r2-rust-engine.md)). Never link Metal into iOS `.appex` slices (`PERF-08`)
+Wait for `R4-08` and owner approval of `BYOM-01` before starting.
+Never link Metal into iOS `.appex` slices (`PERF-08`)
 or break `InferencePort` / `DecisionEngine`.
 
 ## Acceptance
