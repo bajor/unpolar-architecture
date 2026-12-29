@@ -1,0 +1,34 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB0ZHJ7SNJY4HZV9J8WPG8YM",
+  "session_id": "f71c6782-adc9-45e1-bc06-808ce4cc7f36",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-29T13:23:57.773019Z",
+  "branch": "docs/r1-handoff-044-merge-gate",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "e6b51b787837",
+  "checkpoint_transcript_start": 287,
+  "transcript_lines_at_start": 287,
+  "redaction": {
+    "replacements": 49,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 7,
+      "credentialed_uri": 0,
+      "entropy": 40,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
