@@ -520,7 +520,7 @@ R8 (sketch: optional one-time paid auto personalized training, after R7):
                          +--> [R8-04] +--> [R8-05] (E2E parity & sign-off)
                               (app checkout/upload)
 
-Not drawn: R5 imported sites (080..082a) wait for BYOM-01 + REL-R2-01. Card 071
+Not drawn: R5 imported sites (080..082a) wait for BYOM-01 + R4-08. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for
 BF16 trim + Q4 quantization (ADR-0077). O11/O13 may run on the Rust engine
 post-cutoff. ENG-06 keeps any R2 release from holding llama.cpp.
