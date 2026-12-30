@@ -9,8 +9,9 @@ status: Planned
 
 **Promoted to R1, 2026-12-30** ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):
 active in R1 immediately after `080`, shipping the bundled `SitePlugin`
-site-document engine in `github.com/bajor/unpolar-sites` `v2.0.0` (after `080`
-bumps `packages/contract/VERSION` to `2` per `REL-02`).
+site-document engine in `github.com/bajor/unpolar-sites` (packed into the next
+immutable `v2.*` `@unpolar/sites` release tag per `REL-02`: `v2.0.0` if merged
+together with `080`, or `v2.1.0` if merged separately after `080`).
 
 **[design choice]** One content script reads every document; the document supplies selectors and nothing else, and the engine is a plugin like any other.
 
@@ -32,6 +33,11 @@ bumps `packages/contract/VERSION` to `2` per `REL-02`).
    never report an empty extraction as a safe page.
 3. Re-validate a document with the task 080 validator before it reaches any DOM
    query.
+4. Extend `tools/sites/release_tags.py` (`SHIPPED_PATH_PATTERNS`),
+   `tools/sites/release.py` (tarball staging and package `exports`), and
+   `tools/sites/protected-paths.yaml` so `packages/site-document-engine/**` is
+   protected, triggers immutable `REL-02` releases, and ships inside the
+   `@unpolar/sites` tarball.
 
 ## Verification and evidence
 
