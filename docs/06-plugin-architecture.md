@@ -410,9 +410,13 @@ site of this version covers, such as one a later catalog's plugin names, is
 listed under "No site covers this domain", where it never runs and the user
 can delete it.
 
-The effective plugin for a page is the one active (non-removed) bundled plugin
-or saved imported document that matches it (at most one active adapter per
-`RegistrableDomain`, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md);
+The effective plugin for a page is the one `effectivelyActive` adapter matching
+it — either a saved imported document or a bundled catalog plugin that is
+neither in `removedBundledSiteIds` nor claiming any `RegistrableDomain` held by
+a saved imported document (authoritative predicate in
+[section 7](07-module-catalog-contracts.md#important-boundaries), ensuring at
+most one active adapter per `RegistrableDomain`,
+[ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md);
 REQ-SITE-CHOICE). Four conditions must hold before the
 effective plugin does anything on a page. The first three are unpolar
 settings; the fourth belongs to Safari. On a fresh install, the agreement and
@@ -478,8 +482,11 @@ Legend: --> checked next, only when the previous condition holds
    [section 9](09-data-architecture.md#configuration-sync-and-restorable-history)).
    A site imported on one device is imported again on each other device.
    Safari's website access is also set per device.
-5. **Status.** The native extension computes one `SiteStatus` per active plugin
-   (each non-removed catalog site and each saved imported document) with a pure
+5. **Status.** The native extension computes one `SiteStatus` per
+   `effectivelyActive` plugin (each saved imported document and each bundled
+   catalog site that is neither in `removedBundledSiteIds` nor claiming a
+   domain held by a saved imported document; see
+   [section 7](07-module-catalog-contracts.md#important-boundaries)) with a pure
    function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Unsupported(format)`,
    `Paused(locked | storageError | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
@@ -543,8 +550,13 @@ a durable authorization change** (`REQ-SITE-CHOICE`, `REQ-INFORMED-CONSENT`).
    `0` `ItemBatch`/`Warmup`/`Window` messages and dims nothing. For the R1
    site-document engine, that
    answer also carries the document of the imported site it was registered for.
-   For a removed bundled plugin (`removedBundledSiteIds`), native answers that
-   the site is inactive/removed so the static content script remains `inert`.
+   For a removed or suppressed bundled plugin (absent from native
+   `GetSiteStatus.sites` because it is in `removedBundledSiteIds` or its domain
+   is held by a saved imported document), the background replies to JS↔JS
+   `GetPageState(siteId, origin)` with explicit `{ kind: "inert", reason:
+   "siteNotActive", effectiveRevision }` (keeping the closed UI `SiteStatus`
+   enum strictly for `effectivelyActive` sites), so the bundled static content
+   script remains completely `inert` (`0` DOM queries, `0` observers).
 2. **Browser cache is non-authoritative.** The nonpersistent background's
    in-memory routing snapshot (`effectiveRevision`, per-tab `pluginHealth`,
    activation tokens), its display-only local `warmingUp` flag during a
@@ -832,7 +844,8 @@ each case gives the starting state, the event and the expected result:
 | Denied import access | A confirmed import, the user declines Safari's prompt from Allow | A page loads on the document's host | `NeedsSafariAccess`; the engine is not registered; the switch stays on |
 | Upgrade, new site | The user turned X off; an update adds plugin Z | The updated extension first answers site state | Z is on and marked new; X stays off |
 | Upgrade, Safari allows all websites | Safari set to allow the extension on every website; an update adds plugin Z | The first page loads on Z's site | Z reads the page at once, before the user has seen its "New" marker; the run records that first load ([section 18](18-risks-and-unknowns.md)) |
-| Upgrade, active bundled default fixed | User uses bundled X (not in `removedBundledSiteIds`, `On` or `Off`) | An app update ships an updated bundled X plugin | Active bundled X automatically refreshes to the updated plugin code while preserving its stored `On`/`Off` switch and domain filter questions ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) |
+| Upgrade, active bundled default fixed | User uses bundled X (effectively active: not in `removedBundledSiteIds` and no domain held by a saved import; `On` or `Off`) | An app update ships an updated bundled X plugin covering the same domains | Active bundled X automatically refreshes to the updated plugin code while preserving its stored `On`/`Off` switch and domain filter questions ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) |
+| Upgrade, active bundled default adds a domain already held by an import | User uses bundled X (`x.com`) and also has a saved imported document covering `d` (`On` or `Off`) | An app update expands bundled X's `matches` to also claim `d` | By the `effectivelyActive` predicate ([section 7](07-module-catalog-contracts.md#important-boundaries)), the user's saved imported document stays active (app updates never touch imported documents) and conflicting bundled X is suppressed until the user removes the colliding import or confirms **Restore defaults**, preserving the one-adapter-per-domain invariant |
 | Upgrade, removed default or imported override | User removed bundled X (`removedBundledSiteIds` contains `x`), optionally replacing `x.com` with an imported JSON document | An app update ships an updated bundled X plugin | The update leaves `removedBundledSiteIds` and the imported document untouched; bundled X stays removed/inert until the user explicitly confirms **Restore defaults** |
 | Upgrade, new bundled plugin on occupied imported domain | User already saved an imported document covering domain `d` (`On` or `Off`); an update adds bundled plugin Z covering `d` | The updated app or extension evaluates site state | The user's imported document stays active (no `Superseded` state) and conflicting bundled plugin Z stays suppressed until the user removes the imported document or confirms **Restore defaults** |
 | Removal and re-import | An imported site (or bundled default) the user turned off, then removed | The user pastes the same text again and confirms (or confirms **Restore defaults**) | Its stored `Off` choice was dropped after committing the removal/tombstone, so the site starts on; domain filter questions stayed preserved throughout |

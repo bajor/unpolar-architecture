@@ -114,9 +114,10 @@ earlier milestone.
   package's `plugin.json` (`GEN-01`). Pin bumps remain protected and blocked for
   a maintainer (`POL-01`, `PKG-01`, `ADR-0052`). The host keeps every plugin
   inert until the background says its site is on, and turning a site off reveals
-  what it dimmed (`SITE-01`). Never add `<all_urls>`,
-  `optional_host_permissions` in R1, a host outside the site catalog, or a
-  second list of sites.
+  what it dimmed (`SITE-01`, `SITE-02`). Never add `<all_urls>` in required
+  permissions, any `optional_host_permissions` entry other than `"https://*/*"`,
+  a required host outside the site catalog, or a second list of sites
+  (`ADR-0098`).
 - Use domain types and enums so invalid states cannot be constructed.
 - Never write lint or type suppressions (`swiftlint:disable`, `eslint-disable`,
   `noqa`, `type: ignore`; enforced by LINT-01, ADR-0064). Keep comments brief

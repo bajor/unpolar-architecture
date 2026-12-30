@@ -12,11 +12,13 @@ is no. They are the measurable half of the open items in
 [section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed);
 the owner decisions they lead to come after the results.
 
-**[user requirement, 2026-12-06]** R1 is inference only
-([ADR-0055](adr/0055-inference-only.md)), so 33.14 (the
-documents page of imported sites) and 33.17 (the paste-import screen) are
-deferred with the scope they serve, and 33.5 (the capture tokenizer) is
-retired. **[user requirement, 2026-12-21]** 33.18 (redaction on the device)
+**[user requirement, 2026-12-06; amended 2026-12-30 by ADR-0098]** R1 is
+inference only ([ADR-0055](adr/0055-inference-only.md)) and includes primitive
+imported site documents ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)),
+so 33.14 (the documents page of imported sites, now GitHub public repo in `081`)
+and 33.17 (the paste-import screen in `062a`/`065`) are active in R1, while 33.5
+(the capture tokenizer) is retired. **[user requirement, 2026-12-21]** 33.18
+(redaction on the device)
 and 33.20 (CloudKit) are not planned in any release: no release stores
 captured content or uses iCloud sync
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). After R1, the experiments that optimize the engine are
@@ -68,9 +70,8 @@ Stage 2   [33.4 Safari handler: PASSED feasibility, floor-ipad] (33.5 retired)
                v
 Stage 3   [33.6 arrival] [33.8 energy] [33.9 lifetime] [33.10 OS builds]
 
-Any time  [33.11 Safari (R1 subset)] [33.12 gaming tier] [33.13 Mac pressure]
-          [33.15 lab]
-Deferred  [33.14 entire.com] [33.17 beta]
+Any time  [33.11 Safari (R1 + 082a)] [33.12 gaming tier] [33.13 Mac pressure]
+          [33.14 public docs (081)] [33.15 lab] [33.17 beta (062a/065)]
 Not run   [33.18 redaction] [33.20 CloudKit] (ADR-0081)
 
 When stage 1 or 2 leaves doubt about pico-t: [33.16 Julia-1 on Core ML]
@@ -91,7 +92,7 @@ alternative for iPhone and iPad.
 | 33.8 | What does a sustained inference session cost in battery? | The energy budget, the lab method | `floor-mobile` + `floor-mac` | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch (assigned to card `O13`) | `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.10 | Does the OS build change the readouts? | The preparation stamp (OS build removed from stamp by ADR-0064) | `floor-mobile`, `floor-mac` | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so OS build was dropped from `PreparationStamp` ([ADR-0064](adr/0064-architecture-review-hardening.md)) (2026-11-27) |
-| 33.11 | Do the R1 Safari behaviors of section 6 hold? | Site switches (`optional_host_permissions` deferred to R5) | Simulator, `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.11 | Do the R1 Safari behaviors of section 6 hold? | Site switches (`023`, done) and `optional_host_permissions` / `scripting.registerContentScripts` (`082a`, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) | Simulator, `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission (assigned to card P17) | `floor-ipad` (`floor-mobile`) | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process (assigned to card 078) | `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.14 | Can the documents page be read without an Entire account? (R1 per ADR-0098; now GitHub public repo) | Imported sites link (`081`) | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md): reads logged out, copy not exercised (2026-11-27) |
@@ -435,21 +436,27 @@ experiment notes remain below for R5 reference.
   at most `124 MiB` in three fresh processes. No answer is compared with
   `pico-t`'s.
 
-## 33.17 Beta review of the paste-import screen (Deferred to R2)
+## 33.17 Beta review of the paste-import screen (R1)
 
-**Deferred to R2 ([ADR-0055](adr/0055-inference-only.md),
-[ADR-0064](adr/0064-architecture-review-hardening.md)):** imported sites and
-`optional_host_permissions` do not ship in R1.
+<a id="3317-beta-review-of-the-paste-import-screen-deferred-to-r2"></a>
+
+**Active in R1 ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):**
+declarative `format: 1` imported site documents and `"optional_host_permissions":
+["https://*/*"]` ship in R1 (`080`–`082a`), with Beta App Review notes
+prepared in `062a` and submitted in `065`.
 
 - **Question.** Does Apple's review accept a pasted declarative site document
   that bundled code reads?
 - **Why.** It is an assumption until a review answers it (section 18) before
-  imported sites ship in R2.
-- **Method.** A minimal build with the import screen and review notes that
-  describe it, submitted for TestFlight external testing, whose Beta App Review
-  is the earliest answer available. Only the App Store submission is final.
-- **If refused.** Imported sites stay out of R2 and REQ-IMPORTED-SITES is
-  reworded; bundled plugins are unaffected.
+  imported sites ship in R1.
+- **Method.** Submit the R1 TestFlight External Beta build (`065`) with the
+  import screen and Beta App Review Notes (`062a`) documenting Guideline 2.5.2
+  compliance (strict JSON CSS selectors interpreted by bundled code, zero
+  evaluated/downloaded scripts) and user-gesture `optional_host_permissions`.
+  Only the App Store submission is final.
+- **If refused.** Imported sites are withdrawn cleanly from R1 without
+  affecting bundled plugins (`x`, `instagram`), and `REQ-IMPORTED-SITES` is
+  reworded accordingly.
 
 ## 33.18 Redaction speed and what it finds in Polish
 

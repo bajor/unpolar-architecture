@@ -27,13 +27,17 @@ policy-gated foundation merge in `github.com/bajor/unpolar`.
 owner-authorized Apple TestFlight external beta release and static website
 testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)).
 
-- **R1 bundled sites:** `x` and `instagram` only, authored in
-  `github.com/bajor/unpolar-sites` and pinned as immutable HTTPS release tarballs from
+- **R1 bundled & imported sites:** bundled defaults `x` and `instagram` plus
+  the declarative `format: 1` site-document contract (`080`) and
+  `site-document-engine` (`082`), authored in `github.com/bajor/unpolar-sites`
+  and pinned as immutable HTTPS release tarballs from
   `github.com/bajor/unpolar-sites`
   ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md),
-  [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)). No
-  local `features/content-filtering/sites/` directory and no
-  `optional_host_permissions` enter R1.
+  [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md),
+  [ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
+  No local `features/content-filtering/sites/` directory enters R1; R1's Safari
+  Web Extension manifest declares exact `"optional_host_permissions":
+  ["https://*/*"]` (zero `<all_urls>` in required permissions).
 - **R1 inference and shipped model assets (Group I):** listed apart from the
   R2–R8 obligations in
   [r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml) under
