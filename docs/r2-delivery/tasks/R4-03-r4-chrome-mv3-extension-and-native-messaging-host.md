@@ -89,7 +89,11 @@ implements the cross-platform local Rust Native Messaging host binary
      - both Chrome MV3 and Firefox MV3 manifests parse strictly with zero
        `<all_urls>` in required permissions, exact pinned bundled site hosts,
        and `"optional_host_permissions": ["https://*/*"]` inherited from R1
-       ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md));
+       ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)),
+       and verify that an imported site document granted by user gesture runs
+       through `site-document-engine` and survives browser restart
+       (`scripting.registerContentScripts`, `SITE-02`) on both Chrome and
+       desktop Firefox;
      - Chrome's Native Messaging host manifest template pins `allowed_origins`
        strictly to the single Chrome Web Store extension ID, while Firefox's
        host manifest template uses `allowed_extensions` pinned strictly to the

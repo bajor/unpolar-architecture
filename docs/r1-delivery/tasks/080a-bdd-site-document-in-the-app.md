@@ -82,7 +82,7 @@ On disposable branches:
 - Skip the overlap check against the generated catalog: B2 fails.
 - Write an off choice for a new import: B4 fails.
 - Keep a copy of the document on removal: B5 fails.
-- Derive the bundled plugin's off from the document, not commit it: B6 fails.
+- Clear `UserPreferences` before committing the tombstone in `ImportedSiteRevision`, or drop non-colliding imports/filters on `RestoreDefaultSites`: B6 fails.
 
 ## Acceptance
 
