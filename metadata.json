@@ -1,0 +1,36 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB35A16HP285DQV3GNZB8E3T",
+  "strategy": "manual-commit",
+  "branch": "docs/adr-0098-r1-primitive-imported-sites",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "agents/unpolar/AGENTS.md",
+    "docs/33-r1-experiments.md",
+    "docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
+    "docs/r1-delivery/tasks/080-site-document-contract.md",
+    "docs/r1-delivery/tasks/082-site-document-engine.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
