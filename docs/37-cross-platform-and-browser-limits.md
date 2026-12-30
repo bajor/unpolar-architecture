@@ -36,9 +36,11 @@ Rust engine (`github.com/bajor/unpolar-inference`,
 *(Filename `docs/37-cross-platform-and-browser-limits.md` is kept unchanged for link stability per [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md).)*
 
 R4 ships **after `R3-08`** (inheriting R3's already-optimized Apple-first Rust engine and adding Windows/Linux Vulkan & Android `arm64` CPU optimizations in [`R4-05`](r2-delivery/tasks/R4-05-r4-windows-linux-vulkan-and-android-arm64-optimizations.md), gated by `DEV-REACH-01`). It is
-100% Free & Open Source (Apache-2.0) and introduces zero BYOM, zero imported
-site documents, zero training, zero data collection, zero iCloud/cloud sync,
-and zero paid features (`REL-01`). Every R4 implementation card (`R4-02`..`R4-08`)
+100% Free & Open Source (Apache-2.0) and introduces zero BYOM, zero training,
+zero data collection, zero iCloud/cloud sync, and zero paid features (`REL-01`,
+while inheriting R1's user-pasted imported site documents and
+`"optional_host_permissions": ["https://*/*"]` per
+[ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)). Every R4 implementation card (`R4-02`..`R4-08`)
 is blocked behind the hard owner design & limits gate
 [`R4-01`](r2-delivery/tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md).
 **Non-blocking Android deferral rule:** if `R4-01` records an owner-approved

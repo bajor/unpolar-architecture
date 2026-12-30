@@ -723,16 +723,17 @@ is merged at `github.com/bajor/unpolar@9d8ed9bf77f31841e1d233692bcd99eb536b0e16`
   replies bounding queued control-message delay during `ItemBatch` to at most
   one decode (queued native toggles still wait for an active `Warmup`).
 
-*(Deferred to R5 — out of scope for R1/R2 and task `023`:*
-`optional_host_permissions` with `permissions.request` for imported site
-documents [forbidden in R1 by ADR-0064 decision 12; imported sites deferred to
-R5 by ADR-0084], and persistence of `scripting.registerContentScripts`
-registrations across Safari restarts for imported sites.*)*
+*(Verified in R1 task `082a`, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md):*
+`"optional_host_permissions": ["https://*/*"]` with popup-gesture
+`permissions.request` for imported site documents, and persistence of
+`scripting.registerContentScripts` registrations across Safari restarts for
+imported sites.*)*
 
 ## SitePlugin contract
 
 Both kinds of plugin implement this contract, the bundled ones directly and
-every imported document (R5) through the engine. It is a versioned TypeScript
+every imported document (R1+, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md))
+through the engine. It is a versioned TypeScript
 package (`@unpolar/sites-contract` + `VERSION`) in `github.com/bajor/unpolar-sites`
 ([ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned by

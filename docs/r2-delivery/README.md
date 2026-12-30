@@ -772,18 +772,9 @@ Adds no R1 or R2 gate and keeps `InferencePort` unchanged.
 
 - [ANE-01 Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine`](tasks/ANE-01-coreml-ane-mlstate-backend.md)
 
-### Imported sites AI authoring prompt (R5 Free)
-
-**[user requirement, 2026-12-26 UTC; [ADR-0086](../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
-Adds a local **"Copy AI instructions to create your own site"** button on the
-R5 Import Site screen ([081](../r1-delivery/tasks/081-site-import-and-list.md))
-and produces the shared `urls.json` manifest and `URL-01` freshness gate.
-
-- [SITE-R5-01 Sites UI: "Copy AI instructions to create your own site" button and URL freshness check (`URL-01`)](tasks/SITE-R5-01-sites-ui-copy-ai-instructions-and-url-check.md) (builds on [081](../r1-delivery/tasks/081-site-import-and-list.md))
-
 ### Withdrawn tracks
 
-Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), and track DTI (`DTI-01`..`DTI-03`) is withdrawn ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)); their files keep the earlier design as a record.
+Track COL (`COL-01`..`COL-03`) and card `P2-01` are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), track DTI (`DTI-01`..`DTI-03`) is withdrawn ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)), and `SITE-R5-01` is withdrawn (folded into R1 card [081](../r1-delivery/tasks/081-site-import-and-list.md) by [ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)); their files keep the earlier design as a record.
 
 ### L0. One run, end to end (R6)
 
