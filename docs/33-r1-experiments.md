@@ -406,11 +406,15 @@ Persistent macOS XPC service (`app.unpolar.macos.inference-xpc`) qualification:
   [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md) moved hosting
   to GitHub; active in R1 under `081` per
   [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md).)
-- **Why.** The app's link for imported sites points there
-  ([ADR-0038](adr/0038-site-plugins-repository.md) decision 5), and Entire
-  needs authentication for `git clone` even of public repositories (5.1).
-- **Method.** A public test repository with one JSON file, opened logged out in
-  a private window on the floor iPhone and Mac.
+- **Why.** The app's `(i)` AI instructions in `081` link to the public
+  `github.com/bajor/unpolar-sites` `documents/` guide and example (originally
+  checked on Entire before
+  [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md) moved public
+  hosting to GitHub, where logged-out viewing and cloning work without an
+  account).
+- **Method.** Open the public `github.com/bajor/unpolar-sites` `documents/`
+  guide and example JSON page logged out in a private Safari window on
+  `floor-mobile` and `floor-mac` (and verify URLs via `URL-01` in `081`).
 - **Pass.** The text can be read and copied without logging in.
 - **If not.** The owner chooses a page that needs no account for the link.
 
