@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB2X6DAXGM1CXM11HWD2CX97",
+  "strategy": "manual-commit",
+  "branch": "arch/r1-advanced-settings-and-stats",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "docs/02-product-business-architecture.md",
+    "docs/03-system-context.md",
+    "docs/04-component-architecture.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/adr/0057-five-seconds-per-post.md",
+    "docs/adr/0064-architecture-review-hardening.md",
+    "docs/specs/budgets.example.yaml",
+    "docs/specs/r1-delivery-contract.yaml",
+    "docs/specs/state-freshness-contract.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "redaction": {
+    "replacements": 142,
+    "layers": {
+      "betterleaks": 37,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 106,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

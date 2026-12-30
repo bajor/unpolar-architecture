@@ -1,0 +1,8 @@
+Required owner action to unblock:
+
+  1. Confirm/enable UI Automation on the paired iPad Air M3 (dismiss AutomationModeUI) and keep Auto-Lock off.
+  2. Unlock the macOS GUI session on floor-mac.   doe continiue
+
+---
+
+rebooted ipad
