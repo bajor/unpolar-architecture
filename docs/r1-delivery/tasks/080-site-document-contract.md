@@ -2,13 +2,15 @@
 id: "080"
 trail: J
 repository: github.com/bajor/unpolar-sites
-depends_on: ["045", "BYOM-01", "R4-08"]
-status: Deferred
-release: R5
+depends_on: ["045"]
+status: Planned
 ---
 # 080. Define the site document format, its validator and its fixtures
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only.md)): this card waits for R5 (after both `R4-08` and `BYOM-01` close; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1, R2 or R3.
+**Promoted to R1, 2026-12-30** ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):
+active in R1 immediately after `045`, shipping the declarative `format: 1`
+site-document contract, strict validator, conformance fixtures, and
+`documents/` format guide in `github.com/bajor/unpolar-sites`.
 
 **[design choice]** A pasted document is either completely valid or refused with the field that failed, and one fixture set holds every validator to that rule.
 

@@ -27,7 +27,6 @@ R2_ONLY_GATES = {
     "MODEL-06",
     "MODEL-07",
     "MODEL-09",
-    "SITE-02",
     "TOK-02",
     "PRIV-01",
     "CON-02",
@@ -47,7 +46,7 @@ R2_ONLY_GATES = {
     "DEV-REACH-01",
     "FORM-02",
     "TCB-01",
-    "OPEN-01", "URL-01", "LCOL-01", "ATTR-01", "MEAS-04", "PAID-01", "EPH-01", "PLAT-01", "OPT-01",
+    "OPEN-01", "LCOL-01", "ATTR-01", "MEAS-04", "PAID-01", "EPH-01", "PLAT-01", "OPT-01",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
@@ -64,7 +63,6 @@ R2_ONLY_REQS = {
     "REQ-DATA-VISIBILITY",
     "REQ-DETERMINISTIC-INFERENCE",
     "REQ-ENCRYPTED-TRANSIT",
-    "REQ-IMPORTED-SITES",
     "REQ-MEASURED-RELEASE",
     "REQ-MINUS-UNDO",
     "REQ-MODEL-COMPARISON",
@@ -793,9 +791,9 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
             errors.append(f"docs/r1-delivery/tasks/: R1 sites card `{sites_tid}` must be active (`Planned`), not Deferred/missing (ADR-0068)")
         elif planned[sites_tid].get("repository") != "github.com/bajor/unpolar-sites":
             errors.append(f"{planned[sites_tid]['path'].relative_to(root)} ({sites_tid}): expected `repository: github.com/bajor/unpolar-sites` (ADR-0068, ADR-0070)")
-    for r2_sites_tid in ("080", "081", "082", "082a"):
-        if r2_sites_tid in planned:
-            errors.append(f"{planned[r2_sites_tid]['path'].relative_to(root)} ({r2_sites_tid}): imported-sites card must remain Deferred to R2+ (ADR-0055, ADR-0068)")
+    for r1_sites_tid in ("080", "080a", "081", "082", "082a"):
+        if r1_sites_tid not in planned:
+            errors.append(f"docs/r1-delivery/tasks/: R1 imported-sites card `{r1_sites_tid}` must be active (`Planned` or `Done`), not Deferred/missing (ADR-0098)")
 
     # ADR-0070: active non-migration Planned cards must use GitHub hosting and GitHub Actions (no Buildkite / et/unpolar / *-releases)
     adr0070_forbidden = [

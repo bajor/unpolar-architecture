@@ -33,9 +33,12 @@ Trails under `--project gh/bajor` per `ADR-0070`).
 
 Respect the active release's scope rules (`--release R1`, `--release R2`, or `--release OPT`) at all times:
 - **R1 (`--release R1`, default):** Inference-only Free R1 (`ADR-0055`..`ADR-0070`,
-  `ADR-0081`): no collection, redaction, iCloud sync, imported sites, model
-  import, training, `optional_host_permissions`, Buildkite, or `et/unpolar/*`
-  hosting; uses `docs/r1-delivery/{README.md,HANDOFF.md,tasks/}`, branches
+  `ADR-0081`, `ADR-0098`): includes primitive imported site documents (`080`–`082a`,
+  removable defaults with Restore defaults, `(i)` AI instructions, `SITE-02`,
+  `URL-01`, and `"optional_host_permissions": ["https://*/*"]`), while keeping
+  no collection, redaction, iCloud sync, custom model import, training,
+  Buildkite, or `et/unpolar/*` hosting; uses
+  `docs/r1-delivery/{README.md,HANDOFF.md,tasks/}`, branches
   `docs/r1-handoff-<id>` / `docs/r1-stop-<id>`, and R1 `floor-mobile`-only
   informational `PERF-09` (`ADR-0073`).
 - **R2 (`--release R2`):** Engine-first Free R2 (`ADR-0074`..`ADR-0085`,
