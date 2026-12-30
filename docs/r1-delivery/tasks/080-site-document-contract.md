@@ -33,6 +33,15 @@ site-document contract, strict validator, conformance fixtures, and
 3. Add `documents/` with the format guide and the fixture example document,
    each document with a synthetic fixture page from which it extracts at least
    one item, and the check that runs on every document there.
+4. Bump `packages/contract/VERSION` (`1` -> `2`), `CONTRACT_VERSION`, and
+   `packages/contract/package.json` major version (`REL-02`), and extend
+   `tools/sites/{release_tags.py,release.py,protected-paths.yaml,source_checks.py}`
+   and `.agents/skills/verify-sites-contract` so R1 admits and protects
+   `SiteDocument`, `packages/contract/conformance/**`, and `documents/**`
+   while packing conformance fixtures and `documents/` into the immutable
+   `v2.0.0` `@unpolar/sites` release tarball (still forbidding
+   `plugins/youtube`, collection/minus controls, dynamic code, and
+   `optional_host_permissions` inside `plugin.json`).
 
 ## Verification and evidence
 

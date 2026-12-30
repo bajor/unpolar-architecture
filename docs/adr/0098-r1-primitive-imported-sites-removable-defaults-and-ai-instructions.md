@@ -49,11 +49,14 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      and `082a` (`github.com/bajor/unpolar`) become active R1 `Planned` cards
      (with inline `-bdd` specs `status: Merged` per `ADR-0064`), unblocked from
      `BYOM-01`, `R4-08`, and `079`:
-     - `080` depends on `045` (and publishes an immutable `@unpolar/sites`
-       release tag via `036g` on green `main`);
-     - `082` depends on `080` (and publishes an immutable `@unpolar/sites`
-       release tag via `036g` on green `main`, e.g. `v2.0.0` once `080` bumps
-       `packages/contract/VERSION` to `2`);
+     - `080` depends on `045`, bumps `packages/contract/VERSION` (`1` -> `2`,
+       `REL-02`), extends `tools/sites/{release_tags.py,release.py,protected-paths.yaml}`
+       to ship/protect `packages/contract/conformance/**` and `documents/**`,
+       and publishes immutable MAJOR release `v2.0.0` via `036g` on green `main`;
+     - `082` depends on `080`, extends `tools/sites/{release_tags.py,release.py,protected-paths.yaml}`
+       to ship/protect `packages/site-document-engine/**`, and publishes the
+       immutable `v2.*` `@unpolar/sites` release tag via `036g` on green `main`
+       (`v2.0.0` if merged together with `080`, or `v2.1.0` if merged after `080`);
      - `080a` depends on `038`, `045a`, and `080` (pinning `080`'s tag or
        `082`'s tag in `pnpm-lock.yaml`);
      - `081` depends on `040` and `080a`, and absorbs `SITE-R5-01` (the Sites
@@ -259,8 +262,9 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
 - `DeviceSiteState` drops supersession pairs and stores only `seenSiteIds`;
   `SiteStatus` drops `Superseded(SiteId)` across all releases.
 - `unpolar-sites` ships `documents/`, schema/validator/conformance fixtures
-  (`080`), and `site-document-engine` (`082`) in R1 release `v2.0.0` (bumping
-  `packages/contract/VERSION` to `2` per `REL-02`).
+  (`080`, bumping `packages/contract/VERSION` to `2` for MAJOR `v2.0.0`), and
+  `site-document-engine` (`082`, packaged in `@unpolar/sites` as `v2.0.0` when
+  merged with `080` or `v2.1.0` when merged separately per `REL-02`).
 
 ## Verification
 

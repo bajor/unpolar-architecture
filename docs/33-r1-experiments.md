@@ -347,13 +347,15 @@ remain archived for context.
 - **Question.** Do the R1 Safari behaviors that
   [section 6](06-plugin-architecture.md#activation-on-a-page) assumes hold: the
   popup on iOS and iPadOS, `permissions.contains` reporting Safari's per-site
-  grant, and `visibilitychange` / `windows.onFocusChanged` / `tabs.onActivated`
-  when the user returns to Safari? (`optional_host_permissions`,
-  `permissions.request`, and `scripting.registerContentScripts` are forbidden in
-  R1 and deferred to R5 imported sites,
-  [ADR-0064](adr/0064-architecture-review-hardening.md) decision 12.)
+  grant, `visibilitychange` / `windows.onFocusChanged` / `tabs.onActivated`
+  when the user returns to Safari (verified in task `023`), plus
+  `"optional_host_permissions": ["https://*/*"]`, popup-gesture
+  `permissions.request`, and `scripting.registerContentScripts` persistence for
+  R1 imported site documents (promoted to R1 by
+  [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md),
+  verified in task `082a`)?
 - **Method.** A minimal extension on the simulator, `floor-mobile` and
-  `floor-mac` (and imported fixture host only in R5).
+  `floor-mac` (bundled path in `023`; imported fixture host in `082a`).
 - **Record.** Works or does not, per behavior and platform.
 - **If one does not.** The fallback section 6 lists for it applies, and the
   affected requirement wording changes before the site-switch tasks start.
@@ -394,10 +396,16 @@ Persistent macOS XPC service (`app.unpolar.macos.inference-xpc`) qualification:
   ledger, `.appex` recycle incurs zero Metal/KV cold start, and `.critical`
   pressure unloads cleanly and fails open.
 
-## 33.14 The documents page without an Entire account
+## 33.14 The documents page without login (R1, now GitHub public repo)
 
-- **Question.** Can a person without an Entire account open a public Entire
-  repository's file page in Safari and copy a document's text?
+<a id="3314-the-documents-page-without-an-entire-account"></a>
+
+- **Question.** Can a person without an account open the public
+  `github.com/bajor/unpolar-sites` `documents/` format guide and example
+  document in Safari and copy the text? (Originally tested on Entire before
+  [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md) moved hosting
+  to GitHub; active in R1 under `081` per
+  [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md).)
 - **Why.** The app's link for imported sites points there
   ([ADR-0038](adr/0038-site-plugins-repository.md) decision 5), and Entire
   needs authentication for `git clone` even of public repositories (5.1).
