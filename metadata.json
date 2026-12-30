@@ -1,0 +1,76 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB33NXANZ48CVTQ6FJM1CRC2",
+  "strategy": "manual-commit",
+  "branch": "docs/adr-0098-r1-primitive-imported-sites",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "docs/02-product-business-architecture.md",
+    "docs/03-system-context.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/25-roadmap.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/37-cross-platform-and-browser-limits.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/adr/0045-one-filter-per-domain.md",
+    "docs/adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md",
+    "docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/061-user-guide-and-runbook.md",
+    "docs/r1-delivery/tasks/062-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/063-sealed-release-pipeline.md",
+    "docs/r1-delivery/tasks/080-bdd-site-document-contract.md",
+    "docs/r1-delivery/tasks/080-site-document-contract.md",
+    "docs/r1-delivery/tasks/080a-bdd-site-document-in-the-app.md",
+    "docs/r1-delivery/tasks/080a-site-document-in-the-app.md",
+    "docs/r1-delivery/tasks/081-bdd-site-import-and-list.md",
+    "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "docs/r1-delivery/tasks/082-bdd-site-document-engine.md",
+    "docs/r1-delivery/tasks/082-site-document-engine.md",
+    "docs/r1-delivery/tasks/082a-bdd-run-imported-sites.md",
+    "docs/r1-delivery/tasks/082a-run-imported-sites.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/BMB-R5-01-bombadil-safari-recheck-and-test-plan.md",
+    "docs/r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md",
+    "docs/r2-delivery/tasks/BYOM-07-models-ui-copy-ai-instructions-and-url-check.md",
+    "docs/r2-delivery/tasks/ENG-06-r2-release-holds-no-llama-cpp.md",
+    "docs/r2-delivery/tasks/R4-03-r4-chrome-mv3-extension-and-native-messaging-host.md",
+    "docs/r2-delivery/tasks/SITE-R5-01-sites-ui-copy-ai-instructions-and-url-check.md",
+    "docs/specs/r1-delivery-contract.yaml",
+    "docs/specs/r2-delivery-contract.yaml",
+    "docs/specs/state-freshness-contract.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 32368,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 253520,
+    "output_tokens": 9086,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+powinnisy traktowac jako primitive te filtry i pozwalac klejkac w aplikacji kod z filtrem dla danej domeny, uzytkownic powinine usunac filtry (nawet defaultowe, ale z przyciskiem - przywroc defaultowe ktore overritduje ta ktore mamy default (obecnie x i instagram). powinno byc (i) ktore mowi - daj instrukcje agentowi takie - i tu instrauckje zeby szedl do nasego repo, przeczytal co trzeba i wygnereowal tekst do wklejenia (kopiowany prompt dla agenta) i dalej w tym (i) info jak to wkleic tutaj i skonfigurwoac pod dana domene. i ze tylko jeden filtr na dana domene, wiec trzeba usunac stary najpierw zeby importowac. 
+
+
+czy taki jest design obecnie w r1? czy planowany powobny pozniej?
+
+---
+
+oczywicie to jest high level - sam to ocen jak to zrbic optymalinie
+
+---
+
+zmienmy i robmy to teraz od R1, zaprojetkuk to zaimplmenetuj i zaktualij R5 i inne plany ktorego to dotyka
+
+---
+
+zrob rekomenodnway model
