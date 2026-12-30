@@ -45,7 +45,7 @@ last_completed: "071a"
 
 ## Blockers
 
-- **None active.** (Note: `github.com/bajor/unpolar` `main` still has **pending** Nightly `base_checks` clearance: scheduled Nightly run <https://github.com/bajor/unpolar/actions/runs/52715066352> on `fbd3267` failed both `PERF-09` and the advisory `STYLE-01` job <https://github.com/bajor/unpolar/actions/runs/52486134103/job/162372480984>. Although `1237f42` restored matching `PERF-09` records on `main`, no scheduled or manual Nightly run has verified `1237f42` yet and `STYLE-01` may still fail Nightly; until a green Nightly run on `main` is verified — or `STYLE-01` is fixed / marked `continue-on-error: true` — subsequent `unpolar` trails may encounter the same Entire `base_checks` gate.)
+- **None active.** (Note: `github.com/bajor/unpolar` `main` still has **pending** Nightly `base_checks` clearance: scheduled Nightly run <https://github.com/bajor/unpolar/actions/runs/52715066352> on `fbd3267` failed both `PERF-09` and the advisory `STYLE-01` job <https://github.com/bajor/unpolar/actions/runs/52715066352/job/163146520510>. Although `1237f42` restored matching `PERF-09` records on `main`, no scheduled or manual Nightly run has verified `1237f42` yet and `STYLE-01` may still fail Nightly; until a green Nightly run on `main` is verified — or `STYLE-01` is fixed / marked `continue-on-error: true` — subsequent `unpolar` trails may encounter the same Entire `base_checks` gate.)
 
 ## Owner External Prerequisites
 
