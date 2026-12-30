@@ -25,7 +25,7 @@ earlier milestone.
 
 - **Zero collection/training/billing in R1 (and zero subscriptions/in-app training in any release):** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, `local-collection` (R7+), `paid-training` (R8), training code, or StoreKit/billing imports in R1 (`ADR-0055`, `ADR-0081`, `ADR-0087`, `ADR-0088`).
 - **Zero iCloud/sync, in any release:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0081`).
-- **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
+- **Declarative imported sites only & bounded host access (`ADR-0098`):** never execute pasted JS/TS or add `<all_urls>` in required `host_permissions`/`content_scripts`; `"optional_host_permissions"` must be exactly `["https://*/*"]` (`SITE-01`, `SITE-02`), and `URL-01` guards `urls.json` for Sites `(i)` AI instructions (`081`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
 - **No direct architecture edits:** `docs/architecture/` is synced read-only from `unpolar-architecture` via `architecture.lock.json`; update `unpolar-architecture` first (`ADR-0067`).
 - **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference` and `github.com/bajor/unpolar-sites`) and read-only HF sources (`ADR-0067`, `ADR-0068`).

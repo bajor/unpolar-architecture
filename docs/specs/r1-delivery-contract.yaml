@@ -800,7 +800,6 @@ r1_ui_states_and_defaults:
     - collection_choice_prompt
     - collected_data_screen
     - capture_sync_status
-    - imported_site_paste_ui
     - model_import_and_rollback_ui
     - training_guide_or_launcher
 

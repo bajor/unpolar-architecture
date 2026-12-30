@@ -170,10 +170,14 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      dropping the document and advancing `importedSiteRevision`) and cleans up
      `UserPreferencesRecord`'s stored choice **second**; thus a crash or write
      failure between the two writes can never turn an explicitly `Off` default
-     back `On`. On `RestoreDefaultSites`, `UserPreferencesRecord` cleanup runs
-     for restored defaults only after or together with removing colliding
-     imports and clearing tombstones (and if cleanup fails, the site retains
-     its prior `Off` switch safely rather than silently leaking). Local reset
+     back `On`. To prevent an orphaned `Off` entry left by a crash between those
+     two writes from causing a later re-import of identical bytes (same
+     `SiteId`) to come back `Off`, `ImportConfirmed` also clears any orphaned
+     stored `UserPreferencesRecord` entry for its `SiteId` after committing
+     `ImportedSiteRevision` (so every fresh confirmed import is guaranteed `On`,
+     preserving `REQ-SITE-CHOICE`). On `RestoreDefaultSites`,
+     `UserPreferencesRecord` cleanup runs for restored defaults and removed
+     colliding imports after committing `ImportedSiteRevision`. Local reset
      (`041a`, section 9) atomically resets `ImportedSiteRevision` to empty
      `documents: []` and `removedBundledSiteIds: []` with
      `previousRevision + 1` (restoring fresh-install defaults and advancing
