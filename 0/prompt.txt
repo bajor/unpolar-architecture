@@ -1,0 +1,1 @@
+i tez update aplikacji powinien odswiezac te filtry domylne jesli uzytkownik uzywa domylnych (tylko domyslne nie ruszamy innych), jesli nie uzywa domylnych to wiadomo nie ruszamy przy updadteice pliakjci (taki detal, chce moc nparawic te filtry domylne jesli x, instragczm czy inni domylnij zmienia strone i nasz filtr nie bedzie dzial)

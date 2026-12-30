@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB3452CYEQ8AC15DW0WS8YQV",
+  "session_id": "1801e7fc-4a40-42c2-86bf-06caccc74bcd",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-30T09:23:00.85603Z",
+  "branch": "docs/adr-0098-r1-primitive-imported-sites",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/27-functional-core-verification.md",
+    "docs/36-custom-model-verification-and-import.md",
+    "docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
+    "docs/r1-delivery/tasks/041a-app-shell-setup-and-reset.md",
+    "docs/r1-delivery/tasks/062-bdd-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/063-bdd-sealed-release-pipeline.md",
+    "docs/r1-delivery/tasks/080a-bdd-site-document-in-the-app.md",
+    "docs/r1-delivery/tasks/081-bdd-site-import-and-list.md",
+    "docs/r1-delivery/tasks/082a-run-imported-sites.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md",
+    "docs/r2-delivery/tasks/R4-03-r4-chrome-mv3-extension-and-native-messaging-host.md",
+    "docs/r2-delivery/tasks/R4-07-r4-android-companion-app-and-firefox-extension.md",
+    "docs/r2-delivery/tasks/R4-08-r4-release-signoff-multi-platform-closure-and-r5-unlock.md",
+    "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md",
+    "docs/specs/r2-delivery-contract.yaml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "be7882b189a0",
+  "checkpoint_transcript_start": 160,
+  "transcript_lines_at_start": 160,
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
