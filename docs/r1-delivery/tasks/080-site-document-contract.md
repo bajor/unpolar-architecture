@@ -3,7 +3,10 @@ id: "080"
 trail: J
 repository: github.com/bajor/unpolar-sites
 depends_on: ["045"]
-status: Planned
+status: Done
+completed_at: 2026-12-30
+completed_commit: "b0ba01737b99be2dd01eb3e09058119ac6786b76"
+completed_ref: "https://entire.com/gh/bajor/-/trails/324/changes/unpolar-sites/12"
 ---
 # 080. Define the site document format, its validator and its fixtures
 
