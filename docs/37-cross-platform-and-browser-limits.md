@@ -152,10 +152,12 @@ investigation in `R4-01` before implementation (`R4-02`..`R4-08`) begins:
      host-crash/disconnect recovery, port-close -> 30 s idle worker teardown ->
      clean reconnection, in-flight request cancellation, and
      `REQ-REVEAL-PRECEDENCE` across host/worker restarts.
-   - **Chrome Web Store policies:** review requirements for `nativeMessaging`
-     and exact site host permissions (`x.com`, `instagram.com`; zero
-     `<all_urls>` or `optional_host_permissions` in R4, keeping imported sites
-     in R5).
+   - **Chrome Web Store policies:** review requirements for `nativeMessaging`,
+     exact bundled site host permissions (`x.com`, `instagram.com`), and R1's
+     `"optional_host_permissions": ["https://*/*"]` inherited for user-pasted
+     imported site documents (`SITE-01`, `SITE-02`,
+     [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md);
+     zero `<all_urls>` in required permissions).
 2. **Desktop Firefox MV3, Native Messaging, Snap/Flatpak portal, and AMO limits:**
    - **Shared `unpolar-host`, separate host manifest key (`allowed_extensions`):**
      Firefox Native Messaging spawns the exact same local Rust `unpolar-host`
@@ -651,5 +653,6 @@ Every R4 build must preserve all core R1–R3 product and privacy invariants:
   plugins from `github.com/bajor/unpolar-sites` behave identically across
   Safari, Chrome, desktop Firefox, and Firefox for Android.
 - **Zero collection, zero sync, zero paid code (`REQ-NO-COLLECTION`, `REQ-CONFIG-SYNC`, `REQ-FREE`, `REQ-OPEN-SOURCE`):**
-  no developer telemetry, no accounts, no cloud sync of filters, no BYOM /
-  imported sites (R5), no training (R6+), and 100% Apache-2.0 source code.
+  no developer telemetry, no accounts, no cloud sync of filters, no BYOM (R5),
+  no training (R6+), and 100% Apache-2.0 source code (inheriting R1's
+  user-pasted imported site documents per [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).

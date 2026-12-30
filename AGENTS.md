@@ -14,11 +14,15 @@ permanently live and is never archived; after each architecture update,
 ## Rules
 
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
-   the user's. R1 ships first. R2 delivers the project's own engine **[user requirement, 2026-12-17]**
-   ([ADR-0075](docs/adr/0075-r2-rust-engine.md)). R1
-   is inference only, and the optimization program of
-   `docs/34-inference-optimization.md` follows it
-   ([ADR-0055](docs/adr/0055-inference-only.md)).
+   the user's. R1 ships first: inference-only filtering plus uniform removable
+   site adapters (bundled `x` and `instagram` defaults with **Restore defaults**,
+   user-pasted declarative site documents, one adapter per registrable domain,
+   and in-app `(i)` AI authoring instructions under `SITE-02` and `URL-01`,
+   [ADR-0098](docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)),
+   and the optimization program of `docs/34-inference-optimization.md` follows
+   it ([ADR-0055](docs/adr/0055-inference-only.md)). R2 delivers the project's
+   own engine **[user requirement, 2026-12-17]**
+   ([ADR-0075](docs/adr/0075-r2-rust-engine.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
    filter, local inference, content always revealable. Keep the R2, R3, R4, R5, R6, R7
@@ -77,8 +81,10 @@ permanently live and is never archived; after each architecture update,
    `arm64` CPU optimization pass (`R4-05`), closing in `R4-08`.
    **R5** adds custom model import of any compliant dense non-basal or basal
    model after the hard R5 pre-implementation design blocker `BYOM-01` in
-   `docs/36-custom-model-verification-and-import.md`, Core ML `ANE-01`, and
-   imported site documents — after R4 (`R4-08`) ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   `docs/36-custom-model-verification-and-import.md` and Core ML `ANE-01` —
+   after R4 (`R4-08`) (imported site documents and Sites AI instructions
+   shipped in R1 per [ADR-0098](docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md);
+   [ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
    withdraws deterministic inference). **R6** adds full
    `windows-cuda`/`linux-cuda` engine builds (`ENG-R6-01`,
    [ADR-0084](docs/adr/0084-r2-engine-first-type-design-and-hardening.md),

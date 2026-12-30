@@ -44,6 +44,7 @@ R1_MILESTONES = {
     "E": "E · Sites, controls and app shell",
     "F": "F · X and Instagram",
     "I": "I · Inference, filters and models",
+    "J": "J · Primitive imported sites and AI instructions",
     "H": "H · Release",
 }
 R2_MILESTONES = {

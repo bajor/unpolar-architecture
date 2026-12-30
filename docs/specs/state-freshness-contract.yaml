@@ -15,8 +15,8 @@ contract_meta:
     - filterRevision
     - decisionSettingsRevision
     - modelGeneration
-  deferred_r3_revision_components:
     - importedSiteRevision
+  deferred_r3_revision_components: []
   authoritative_store: "App Group container (Sensitive/)"
   prose_homes:
     - docs/06-plugin-architecture.md#activation-on-a-page
@@ -269,9 +269,9 @@ safari_assumptions_for_023:
     fallback_if_refuted: "Active R1 design (section 30.2): JS background local warmingUp flag for display-only Paused(warmingUp) popup responses, ~3 s synchronous iPadOS Warmup cap without closing NSExtensionContext mid-load, and single-decode early deferred replies on ItemBatch bounding queued control-message delay during ItemBatch to at most one decode (while queued native toggles still wait for any in-flight Warmup)."
 
 deferred_r3_safari_assumptions:
-  - id: r3-optional-host-permissions
-    assumption: "optional_host_permissions with permissions.request for imported site documents (forbidden in R1/R2 by ADR-0064 decision 12 and ADR-0084; deferred to R5)."
-    status: deferred_r3
-  - id: r3-register-content-scripts-persistence
-    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (imported sites; deferred to R5 per ADR-0084)."
-    status: deferred_r3
+  - id: r1-optional-host-permissions
+    assumption: "optional_host_permissions (['https://*/*']) with popup-gesture permissions.request for imported site documents (promoted to R1 by ADR-0098; verified in task 082a)."
+    status: unverified_082a
+  - id: r1-register-content-scripts-persistence
+    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (promoted to R1 by ADR-0098; verified in task 082a)."
+    status: unverified_082a

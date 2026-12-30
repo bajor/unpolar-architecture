@@ -2,13 +2,14 @@
 id: "082"
 trail: J
 repository: github.com/bajor/unpolar-sites
-depends_on: ["080-bdd"]
-status: Deferred
-release: R5
+depends_on: ["080"]
+status: Planned
 ---
 # 082. Build the site-document engine
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only.md)): this card waits for R5 (after both `R4-08` and `BYOM-01` close; [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)), and does not run in R1, R2 or R3.
+**Promoted to R1, 2026-12-30** ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):
+active in R1 immediately after `080`, shipping the bundled `SitePlugin`
+site-document engine in `github.com/bajor/unpolar-sites` `v1.2.0`.
 
 **[design choice]** One content script reads every document; the document supplies selectors and nothing else, and the engine is a plugin like any other.
 

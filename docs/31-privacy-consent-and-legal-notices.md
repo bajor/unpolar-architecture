@@ -271,20 +271,26 @@ transfer consent (`EPH-01`) only if the user chooses to buy one.
    Privacy Policy. I understand that the filters I write can reveal my
    political views and stay only on this device, and I agree to use unpolar
    on my device as described." The R1 agreement states that unpolar collects
-   nothing and describes no collection, marks, personal models, imported
-   sites, exports, iCloud sync or Premium as a feature
-   ([ADR-0064](adr/0064-architecture-review-hardening.md)). Until the user
+   nothing and describes no collection, marks, personal models, custom model
+   imports, exports, iCloud sync or Premium as a feature (while accurately
+   describing R1's user-pasted declarative site documents per
+   [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md);
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). Until the user
    accepts, the app shows only that screen and the Safari extension does
    nothing: it reads, classifies and stores nothing, and pages stay
    unchanged.
 2. **The summary states at least:**
    - **In R1:**
-     - unpolar reads item text only on bundled supported sites (`X` and
-       `Instagram` in R1) that are on and allowed in Safari; every supported
-       site is on until the user turns it off, and a site turned off stays
-       off ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
-       classifies text on the device, and on a site with no active filter it
-       dims nothing;
+     - unpolar reads item text only on active supported sites (bundled `X` and
+       `Instagram` defaults, which the user can remove or restore, and any
+       declarative JSON site document the user pastes into the app) that are on
+       and allowed in Safari; unpolar does not review, fetch, or auto-update
+       pasted site documents; every active site is on until the user turns it
+       off, and a site turned off stays off
+       ([section 6](06-plugin-architecture.md#choosing-sites),
+       [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md));
+       unpolar classifies text on the device, and on a site with no active
+       filter it dims nothing;
      - the user writes the filters; unpolar sets none, filters can reveal
        political views and are protected as sensitive data (31.1), and each
        covered item shows which filter covered it;
@@ -295,8 +301,8 @@ transfer consent (`EPH-01`) only if the user chooses to buy one.
        protected by FileVault only if turned on;
      - model results can be wrong and any item can be revealed;
      - how to delete local settings/filters and how to withdraw.
-   - **Added in R2–R6:** unpolar collects nothing; from R5 the user may paste
-     a site document or import any compliant custom dense model
+   - **Added in R2–R6:** unpolar collects nothing; from R5 the user may import
+     any compliant custom dense model
      ([section 36](36-custom-model-verification-and-import.md)), and from R6
      a release file the project published, all user-controlled without
      developer review; the app downloads no model.
