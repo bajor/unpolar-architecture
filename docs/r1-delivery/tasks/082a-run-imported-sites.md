@@ -25,13 +25,19 @@ cross-site isolation.
 
 ## Deliver
 
-1. Move the sites pin to the tag of task 082 in a protected change, update
-   `manifest.json` (`SITE-01`) to declare `"optional_host_permissions":
-   ["https://*/*"]` (exact single entry), and run the engine through the same
-   host as the bundled plugins: inert start, dim and reveal, and generation
-   checks. Keep removed bundled plugins (`removedBundledSiteIds`) completely
-   `inert` (`0` DOM reads) so a replacement imported document for `x.com` or
-   `instagram.com` runs without double extraction or double dimming.
+1. Move the sites pin to the tag of task 082 in a protected change (updating
+   `platform/apple/shared/ai-instructions/urls.json` atomically in the same
+   change so `URL-01` stays pinned to `pnpm-lock.yaml`), update
+   `manifest.json`, `tools/repo gen-sites`, `SITE-01` fixtures, and
+   `verify-r1-boundaries` to enforce `"optional_host_permissions":
+   ["https://*/*"]` (exact single entry; rejecting missing or different entries
+   and rejecting `<all_urls>` in required permissions), and run the engine
+   through the same host as the bundled plugins: inert start, dim and reveal,
+   and 6-component `EffectiveStateRevision` checks (including removals of an
+   on-by-default site that change only `importedSiteRevision`). Keep removed
+   bundled plugins (`removedBundledSiteIds`) completely `inert` (`0` DOM reads)
+   so a replacement imported document for `x.com` or `instagram.com` runs
+   without double extraction or double dimming.
 2. Register and unregister the engine with `scripting.registerContentScripts`
    for each imported site that is on and granted, and request that document's
    exact host access inside the handler of the popup's Allow button or switch

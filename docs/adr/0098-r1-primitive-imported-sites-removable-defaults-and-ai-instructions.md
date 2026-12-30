@@ -49,16 +49,22 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      and `082a` (`github.com/bajor/unpolar`) become active R1 `Planned` cards
      (with inline `-bdd` specs `status: Merged` per `ADR-0064`), unblocked from
      `BYOM-01`, `R4-08`, and `079`:
-     - `080` depends on `045`;
-     - `082` depends on `080`;
-     - `080a` depends on `038`, `045a`, and `080`;
+     - `080` depends on `045` (and publishes an immutable `@unpolar/sites`
+       release tag via `036g` on green `main`);
+     - `082` depends on `080` (and publishes an immutable `@unpolar/sites`
+       release tag via `036g` on green `main`, e.g. `v1.2.0`);
+     - `080a` depends on `038`, `045a`, and `080` (pinning `080`'s tag or
+       `082`'s tag in `pnpm-lock.yaml`);
      - `081` depends on `040` and `080a`, and absorbs `SITE-R5-01` (the Sites
        UI `(i)` AI authoring sheet, `platform/apple/shared/ai-instructions/urls.json`,
        and `tools/repo check-ai-instruction-urls` / `URL-01`); `SITE-R5-01` is
        marked `Withdrawn` (folded into R1 `081`) and R5 `BYOM-07` depends on
        `081` instead of `SITE-R5-01`;
-     - `082a` depends on `042`, `045a`, `081`, and `082`, and feeds R1 closure
-       cards `061`, `062`, and `063`.
+     - `082a` depends on `042`, `045a`, `081`, and `082`, updates both
+       `pnpm-lock.yaml` and `urls.json` atomically whenever the `@unpolar/sites`
+       pin advances (`URL-01`), updates `verify-r1-boundaries` / `SITE-01`
+       manifest rules for `"optional_host_permissions": ["https://*/*"]`, and
+       feeds R1 closure cards `061`, `062`, and `063`.
    - R1's `EffectiveStateRevision` expands immediately to the 6 monotonic
      components `(preferencesRevision, consentRevision, filterRevision,
      decisionSettingsRevision, modelGeneration, importedSiteRevision)`.
@@ -146,11 +152,38 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      clears `removedBundledSiteIds`, removes only colliding imported documents
      (and their stored choices), resets stored choices for restored bundled
      defaults so they return **On**, and increments `importedSiteRevision`.
+   - **App updates refresh active bundled defaults only [user requirement,
+     2026-12-30]:** whenever an app update ships updated bundled default
+     plugins (e.g. a DOM fix for `x` or `instagram`), every **active**
+     bundled default (not in `removedBundledSiteIds` and not replaced by an
+     imported document) is **automatically refreshed** with the updated
+     bundled code while keeping its `On`/`Off` switch and domain filter
+     questions intact. Conversely, if the user removed a bundled default
+     (`removedBundledSiteIds`) or replaced its domain with a pasted imported
+     document (or imported any other custom domain), an app update **never**
+     re-enables, overwrites, or touches that removed state or any imported
+     document — only an explicit user **Restore defaults** brings back the
+     updated bundled defaults.
+   - **Coordinated fail-safe commit ordering & local reset:** removing any site
+     (`RemoveBundledSite` / `RemoveImportedSite`) commits
+     `ImportedSiteRevision` **first** (atomically recording the tombstone or
+     dropping the document and advancing `importedSiteRevision`) and cleans up
+     `UserPreferencesRecord`'s stored choice **second**; thus a crash or write
+     failure between the two writes can never turn an explicitly `Off` default
+     back `On`. On `RestoreDefaultSites`, `UserPreferencesRecord` cleanup runs
+     for restored defaults only after or together with removing colliding
+     imports and clearing tombstones (and if cleanup fails, the site retains
+     its prior `Off` switch safely rather than silently leaking). Local reset
+     (`041a`, section 9) atomically resets `ImportedSiteRevision` to empty
+     `documents: []` and `removedBundledSiteIds: []` with
+     `previousRevision + 1` (restoring fresh-install defaults and advancing
+     `EffectiveStateRevision`).
    - **No `Superseded` state:** if a future app update adds a newly bundled
      plugin whose domain is already held by a user-imported document, the
      user's imported document stays active (the newly bundled plugin is
-     automatically treated as tombstoned until the user removes their document
-     or invokes **Restore defaults**). `Superseded(SiteId)` and
+     automatically suppressed while that domain is held by the imported
+     document, until the user removes their document or invokes **Restore
+     defaults**). `Superseded(SiteId)` and
      `AdoptCatalog` supersession pairs are removed from `SiteStatus` and
      `DeviceSiteState`. `SiteStatus` precedence in R1+ is:
      `Unsupported(format)` -> `Paused(...)` -> `Off` -> `ModelUnavailable(...)`

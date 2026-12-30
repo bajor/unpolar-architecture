@@ -193,7 +193,9 @@ deletion, and "Delete all collected pairs" (`R7-03`).
 
 Local reset (task `041a`) atomically overwrites each `Sensitive/` entity file
 (`FilterRevision`, `DecisionSettings` with incremented `statsResetGeneration`,
-`UserPreferences`, `DeviceSiteState`, and unlinks prior
+`UserPreferences`, `ImportedSiteRevision` clearing both `documents` and
+`removedBundledSiteIds` per [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md),
+`DeviceSiteState`, and unlinks prior
 `Sensitive/inference-stats-g*.json` files,
 from R7 `LocalCollectionChoice` reset to `off` and `LocalPairStore` emptied,
 and from R8 any `PaidJobSession`, `PerRunTransferConsent`, and staged R8

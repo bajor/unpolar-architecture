@@ -101,8 +101,9 @@ On disposable branches:
 - Keep a copy of the document when it is removed: B4 fails.
 - Ask Safari for access from the app when the site is turned on: B7 fails.
 - Keep a removed site's stored off: B8 fails.
-- Keep an uncovered domain's filter, or drop a covered one: B9 fails.
-- Drop the filters of a superseded document's domains: B10 fails.
+- Delete or mutate a domain's saved filter when removing its site adapter: B9 fails.
+- Drop non-colliding imported sites or domain filters on Restore defaults, or skip confirming colliding imports: B10 fails.
+- Accept an unpinned `blob/main/` URL or stale lock ref in `URL-01`, or emit network calls on Copy AI instructions: B11 fails.
 - Write the revision outside the App Group container: A1 fails.
 
 ## Acceptance

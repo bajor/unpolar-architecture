@@ -254,6 +254,12 @@ content script `inert` (`0` DOM reads), and reveals dimmed items on open tabs.
 imported documents on default domains that will be replaced) clears all bundled
 tombstones and removes only colliding imported documents for default domains,
 leaving all non-colliding imported sites and all saved domain filters intact.
+**App updates refresh active bundled defaults only ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):**
+when an app update ships updated bundled plugins (e.g. a DOM fix for `x` or
+`instagram`), any active bundled default the user has not removed automatically
+runs the updated code while preserving its `On`/`Off` switch and domain filter
+questions; removed defaults (`removedBundledSiteIds`) and user-imported
+documents are never overwritten or re-enabled by an app update.
 If a future app release introduces a new bundled plugin for a domain already
 owned by a saved imported document, the user's imported document stays active
 until the user removes it or clicks **Restore defaults** — there is no
@@ -825,13 +831,11 @@ each case gives the starting state, the event and the expected result:
 | Denied import access | A confirmed import, the user declines Safari's prompt from Allow | A page loads on the document's host | `NeedsSafariAccess`; the engine is not registered; the switch stays on |
 | Upgrade, new site | The user turned X off; an update adds plugin Z | The updated extension first answers site state | Z is on and marked new; X stays off |
 | Upgrade, Safari allows all websites | Safari set to allow the extension on every website; an update adds plugin Z | The first page loads on Z's site | Z reads the page at once, before the user has seen its "New" marker; the run records that first load ([section 18](18-risks-and-unknowns.md)) |
-| Upgrade, replacement of an off import | A saved document for host h, turned off; an update adds a bundled plugin for h | The updated app or extension first opens the store | `AdoptCatalog` records off for the bundled plugin; the document is `Superseded` and nothing runs on h; removing the document leaves the bundled plugin off |
-| Upgrade, replacement of an on import | As above, but the document had no stored choice | Same | The bundled plugin is on; the document is `Superseded`; only the bundled plugin runs on h |
-| Upgrade, already chosen | The bundled plugin's `SiteId` already has a stored choice on this device | Same | `AdoptCatalog` keeps the stored choice |
-| Upgrade, settings write fails | As in the off-import case, but the App Group store cannot be written | The updated extension answers site state | The bundled plugin is `Paused(settingsPending)` and reads nothing until `AdoptCatalog` commits |
-| Removal and re-import | An imported site the user turned off, then removed | The user pastes the same text again and confirms | Its stored off was dropped with it, so the site is on |
-| Upgrade, partial overlap | A saved document for h1 and h2, on; an update adds a bundled plugin for h1 only | Same | The document is `Superseded` as a whole; the bundled plugin runs on h1; the app says h2 is no longer covered and offers removal |
-| Later removal of the bundled plugin | A superseded document; a later catalog drops its bundled plugin | Same | On this device the recorded pair keeps the document `Superseded`; nothing runs on its hosts until the user removes it; pasting the same text again then gives a new site that is on |
+| Upgrade, active bundled default fixed | User uses bundled X (not in `removedBundledSiteIds`, `On` or `Off`) | An app update ships an updated bundled X plugin | Active bundled X automatically refreshes to the updated plugin code while preserving its stored `On`/`Off` switch and domain filter questions ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) |
+| Upgrade, removed default or imported override | User removed bundled X (`removedBundledSiteIds` contains `x`), optionally replacing `x.com` with an imported JSON document | An app update ships an updated bundled X plugin | The update leaves `removedBundledSiteIds` and the imported document untouched; bundled X stays removed/inert until the user explicitly confirms **Restore defaults** |
+| Upgrade, new bundled plugin on occupied imported domain | User already saved an imported document covering domain `d` (`On` or `Off`); an update adds bundled plugin Z covering `d` | The updated app or extension evaluates site state | The user's imported document stays active (no `Superseded` state) and conflicting bundled plugin Z stays suppressed until the user removes the imported document or confirms **Restore defaults** |
+| Removal and re-import | An imported site (or bundled default) the user turned off, then removed | The user pastes the same text again and confirms (or confirms **Restore defaults**) | Its stored `Off` choice was dropped after committing the removal/tombstone, so the site starts on; domain filter questions stayed preserved throughout |
+| Local reset | User has imported documents and removed-default tombstones | User runs local reset (`041a`) | `ImportedSiteRevision` resets atomically to empty `documents: []` and `removedBundledSiteIds: []` with `previousRevision + 1`, restoring fresh-install defaults |
 | Downgrade | A stored choice names a `SiteId` this version does not know | Any | The choice is preserved and inactive, and no site runs for it |
 
 For imported sites: a document that breaks any rule of
