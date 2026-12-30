@@ -52,7 +52,8 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      - `080` depends on `045` (and publishes an immutable `@unpolar/sites`
        release tag via `036g` on green `main`);
      - `082` depends on `080` (and publishes an immutable `@unpolar/sites`
-       release tag via `036g` on green `main`, e.g. `v1.2.0`);
+       release tag via `036g` on green `main`, e.g. `v2.0.0` once `080` bumps
+       `packages/contract/VERSION` to `2`);
      - `080a` depends on `038`, `045a`, and `080` (pinning `080`'s tag or
        `082`'s tag in `pnpm-lock.yaml`);
      - `081` depends on `040` and `080a`, and absorbs `SITE-R5-01` (the Sites
@@ -106,9 +107,13 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
    - Every match pattern in a site plugin (bundled or imported) resolves to a
      `RegistrableDomain` under the app's pinned Public Suffix List snapshot
      (private section included, same snapshot as `ADR-0045` / task `037`).
-   - Across all **active** sites (non-removed bundled defaults plus saved
-     imported documents), **no `RegistrableDomain` may be claimed by more than
-     one site adapter** (1:1 alignment with `ADR-0045`'s one filter per domain).
+   - Across all **`effectivelyActive`** sites (authoritative predicate in
+     [section 7](../07-module-catalog-contracts.md#important-boundaries): every
+     saved imported document, plus every bundled catalog plugin that is neither
+     in `removedBundledSiteIds` nor claiming any `RegistrableDomain` held by a
+     saved imported document), **no `RegistrableDomain` may be claimed by more
+     than one site adapter** (1:1 alignment with `ADR-0045`'s one filter per
+     domain).
    - Pasting a site document whose `matches` resolve to any `RegistrableDomain`
      already owned by an active bundled site or saved imported site is refused,
      naming the colliding domain and existing site and instructing the user to
@@ -130,9 +135,12 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      `SiteId` to `removedBundledSiteIds`, drops its explicit `SitePreferenceEntry`
      from `UserPreferencesRecord`, increments `importedSiteRevision` (and
      `preferencesRevision` when changed), and frees its domain(s) so the user
-     can paste a replacement JSON site document. The bundled static content
-     script receives `removed` from native `GetPageState` and remains completely
-     `inert` (`0` DOM queries, `0` observers), and open tabs receive
+     can paste a replacement JSON site document. The bundled plugin is omitted
+     from native `GetSiteStatus.sites` (not given a UI `SiteStatus`), the
+     background replies explicit `{ kind: "inert", reason: "siteNotActive",
+     effectiveRevision }` to its static content script's JS↔JS `GetPageState`,
+     so the bundled static content script remains completely `inert` (`0` DOM
+     queries, `0` observers), and open tabs receive
      `SiteStateChanged(stopAndReveal)`.
    - **Removing an imported site** (`RemoveImportedSite(SiteId)`): drops the
      document from `documents`, drops its stored preference choice, increments
@@ -154,16 +162,17 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
      defaults so they return **On**, and increments `importedSiteRevision`.
    - **App updates refresh active bundled defaults only [user requirement,
      2026-12-30]:** whenever an app update ships updated bundled default
-     plugins (e.g. a DOM fix for `x` or `instagram`), every **active**
-     bundled default (not in `removedBundledSiteIds` and not replaced by an
-     imported document) is **automatically refreshed** with the updated
-     bundled code while keeping its `On`/`Off` switch and domain filter
+     plugins (e.g. a DOM fix for `x` or `instagram`), every `effectivelyActive`
+     bundled default (not in `removedBundledSiteIds` and claiming no domain
+     held by a saved imported document) is **automatically refreshed** with the
+     updated bundled code while keeping its `On`/`Off` switch and domain filter
      questions intact. Conversely, if the user removed a bundled default
      (`removedBundledSiteIds`) or replaced its domain with a pasted imported
-     document (or imported any other custom domain), an app update **never**
-     re-enables, overwrites, or touches that removed state or any imported
-     document — only an explicit user **Restore defaults** brings back the
-     updated bundled defaults.
+     document (or imported any other custom domain — including if a future
+     update adds or expands a bundled plugin's `matches` into a domain held by
+     a saved import), an app update **never** re-enables, overwrites, or
+     touches that removed state or any imported document — only an explicit
+     user **Restore defaults** brings back the updated bundled defaults.
    - **Coordinated fail-safe commit ordering & local reset:** removing any site
      (`RemoveBundledSite` / `RemoveImportedSite`) commits
      `ImportedSiteRevision` **first** (atomically recording the tombstone or
@@ -250,7 +259,8 @@ valid pasteable document) alongside clear setup and one-per-domain instructions.
 - `DeviceSiteState` drops supersession pairs and stores only `seenSiteIds`;
   `SiteStatus` drops `Superseded(SiteId)` across all releases.
 - `unpolar-sites` ships `documents/`, schema/validator/conformance fixtures
-  (`080`), and `site-document-engine` (`082`) in R1 release `v1.2.0`.
+  (`080`), and `site-document-engine` (`082`) in R1 release `v2.0.0` (bumping
+  `packages/contract/VERSION` to `2` per `REL-02`).
 
 ## Verification
 

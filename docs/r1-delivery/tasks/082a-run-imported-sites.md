@@ -35,9 +35,14 @@ cross-site isolation.
    through the same host as the bundled plugins: inert start, dim and reveal,
    and 6-component `EffectiveStateRevision` checks (including removals of an
    on-by-default site that change only `importedSiteRevision`). Keep removed
-   bundled plugins (`removedBundledSiteIds`) completely `inert` (`0` DOM reads)
-   so a replacement imported document for `x.com` or `instagram.com` runs
-   without double extraction or double dimming.
+   or suppressed bundled plugins (omitted from native `GetSiteStatus.sites`
+   under the `effectivelyActive` predicate in
+   [section 7](../../07-module-catalog-contracts.md#important-boundaries))
+   completely `inert` (`0` DOM reads, `0` observers) by replying explicit
+   `{ kind: "inert", reason: "siteNotActive", effectiveRevision }` to their
+   static content script's JS↔JS `GetPageState(siteId, origin)` handshake so a
+   replacement imported document for `x.com` or `instagram.com` runs without
+   double extraction or double dimming.
 2. Register and unregister the engine with `scripting.registerContentScripts`
    for each imported site that is on and granted, and request that document's
    exact host access inside the handler of the popup's Allow button or switch

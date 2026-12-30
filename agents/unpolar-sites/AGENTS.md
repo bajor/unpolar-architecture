@@ -1,26 +1,27 @@
 # AGENTS.md: github.com/bajor/unpolar-sites
 
 This repository holds unpolar's site plugins (`architecture section 6`,
-`ADR-0038`, `ADR-0062`, `ADR-0068`): the versioned `SitePlugin` contract
-package (`packages/contract/`, `@unpolar/sites-contract`, `packages/contract/VERSION`)
-and the bundled R1 site plugins (`plugins/x` and `plugins/instagram`) with
-their `plugin.json` manifests and synthetic DOM fixtures. `github.com/bajor/unpolar`
-pins each release tarball over HTTPS from `github.com/bajor/unpolar-sites`
-in `package.json` and `pnpm-lock.yaml`; this repository depends on no other
-unpolar repository.
+`ADR-0038`, `ADR-0062`, `ADR-0068`, `ADR-0098`): the versioned `SitePlugin`
+and `SiteDocument` contract package (`packages/contract/`,
+`@unpolar/sites-contract`, `packages/contract/VERSION`), the bundled
+`site-document-engine` (`packages/site-document-engine/`), published format
+docs and example documents (`documents/`), and the bundled R1 site plugins
+(`plugins/x` and `plugins/instagram`) with their `plugin.json` manifests and
+synthetic DOM fixtures. `github.com/bajor/unpolar` pins each release tarball
+over HTTPS from `github.com/bajor/unpolar-sites` in `package.json` and
+`pnpm-lock.yaml`; this repository depends on no other unpolar repository.
 
-Imported site documents, the site-document schema/validator/conformance
-fixtures (`SITE-02`, `REQ-IMPORTED-SITES`), the site-document engine,
-`documents/` and `plugins/youtube` are **deferred to R5 (`ADR-0055`,
-`ADR-0062`, `ADR-0068`, `ADR-0084`)** and must never be added in R1 or R2. R1–R6
-have zero minus or collection controls (`ADR-0081`; opt-in local-only pair
-marking starts in R7 per `ADR-0087`).
+`plugins/youtube` remains out of R1/R2 scope (`ADR-0055`, `ADR-0062`,
+`ADR-0068`, `ADR-0084`, `ADR-0098`), and R1–R6 have zero minus or collection
+controls (`ADR-0081`; opt-in local-only pair marking starts in R7 per
+`ADR-0087`).
 
 ## Hard R1 Guardrails (NEVER VIOLATE)
 
-- **Zero R5+ scope in R1/R2:** never add `SiteDocument` schemas, validators,
-  engines, `documents/` or `plugins/youtube` in R1 or R2, and never add
-  collection or minus controls in R1–R6 (`ADR-0081`, `ADR-0087`).
+- **Zero deferred R2+ plugin/collection scope in R1:** never add
+  `plugins/youtube` in R1/R2, never execute pasted code in `SiteDocument` /
+  `site-document-engine` (`ADR-0098`), and never add collection or minus
+  controls in R1–R6 (`ADR-0081`, `ADR-0087`).
 - **DOM knowledge only & zero consumer coupling:** a plugin exposes page
   matching, item discovery, bounded text-source extraction, identity/revision,
   a virtualized snapshot hook, and presentation anchors (`SitePlugin` plus
@@ -64,6 +65,7 @@ marking starts in R7 per `ADR-0087`).
   Vitest (`BDD-01` tests tagged with `@task-<ID>` and `REQ-*` IDs), and
   `fast-check` (`PROP-01`).
 - **Protected paths (`POL-01` / `PKG-01` / `SKL-02`):** `packages/contract/**`,
+  `packages/site-document-engine/**`, `documents/**`,
   `plugins/**/plugin.json`, `package.json`, `pnpm-lock.yaml`,
   `pnpm-workspace.yaml`, `tsconfig*.json`, `eslint.config.*`, `Makefile`,
   `licenses.yaml`, `.github/workflows/**`, `.githooks/**`, `skills.lock.json`,
@@ -76,6 +78,7 @@ marking starts in R7 per `ADR-0087`).
   (`DIAG-01`), and `ci-gate`.
 - **Releases (`REL-02` on `github.com/bajor/unpolar-sites`):** every
   green merge to `main` changing shipped paths (`packages/contract/**`,
+  `packages/site-document-engine/**`, `documents/**`,
   `plugins/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
   `tsconfig*.json`) tags `vMAJOR.MINOR.0` (`MAJOR` iff
   `packages/contract/VERSION` rose, `MINOR` otherwise; docs-only merges tag
