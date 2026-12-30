@@ -141,7 +141,7 @@ Legend: --> bounded typed message; [ ] adapter or process
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
 | `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonicalDomainAliases: {"twitter.com": "x.com"}`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
-| `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` (Home feed and single-post permalinks only; Explore/Profile grids excluded, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post captions (`EmptyText` skips without `Degraded`) | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
+| `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` (Home feed, single-post/reel permalinks, and expanded post comment views; Explore/Profile grids excluded, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post captions and expanded post comments (`EmptyText` skips without `Degraded`) | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
 
@@ -807,6 +807,17 @@ model loader to plugin code.
   model's context separately (TOK-01, DEC-02).
 - A broken site plugin reports degraded extraction and dims nothing. Other site
   plugins continue. Do not infer that an empty extraction means the page is safe.
+- **Live-site verification gate (Desktop + Mobile, added 2026-12-30):** synthetic
+  unit fixtures alone cannot detect upstream DOM migrations (such as X's move
+  to XDS without legacy `data-testid` attributes or Instagram's headerless Home
+  cards and dialog-portal comments). Every release of a bundled plugin in
+  `github.com/bajor/unpolar-sites` must be verified against live logged-in
+  Desktop macOS Safari and Mobile iPadOS Safari sessions across every supported
+  surface (feed, thread/permalink, and expanded comments where supported),
+  confirming zero `Degraded` outcomes on valid posts, zero author/chrome leaks
+  (`SITE-01`), and stable item identities/anchors across passes, while
+  committing strictly synthetic EN+PL DOM fixtures (`HYG-01`, never real user
+  text, handles, cookies, or screenshots).
 
 ## Compatibility and resilience
 
