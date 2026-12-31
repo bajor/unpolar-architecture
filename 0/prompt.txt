@@ -1,0 +1,1 @@
+Zmień, żeby domyślnie testować na fizycznym urządzeniu, jeśli jest dostępne, najpierw na iPhone R, a dopiero potem na iPadzie. Testujemy tylko na jednym urządzeniu i jeśli nie ma ani jednego, ani drugiego, to fallback na symulator, tak jak obecnie. Zmień to wszędzie, gdzie trzeba, w projektach: on Polar, commit to main, merge, push.

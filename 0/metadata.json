@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB5X3E8XXCDJPBA4WHA5KZ4Z",
+  "session_id": "a50fb796-4d82-4c3b-8ba0-6ee64f97258f",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T11:17:31.61841Z",
+  "branch": "docs/mobile-floor-iphone-air-first",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "README.md",
+    "docs/22-apple-verification.md",
+    "docs/24-github-actions-automation.md",
+    "docs/29-device-performance.md",
+    "docs/adr/0065-single-mobile-floor-device.md",
+    "docs/adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md",
+    "docs/adr/0078-simulator-fallback-for-functional-device-checks.md",
+    "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+    "docs/adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/agent-protocol.md",
+    "docs/specs/budgets.example.yaml",
+    "docs/specs/device-lab-readiness.yaml",
+    "docs/specs/device-reachability.example.yaml",
+    "docs/specs/engine-perf-matrix.example.yaml",
+    "docs/specs/opt-trial-guard.example.yaml",
+    "docs/specs/r1-delivery-contract.yaml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "e102d61367f7",
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 6,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
