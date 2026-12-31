@@ -1,0 +1,1 @@
+zeob tez testy dzialania z tego maka rzeczy przez rex na homelab wg teoich instrukcji i upewnij sie se to dziala dobrze, jesli nie popraw, jesli keedozx cos do poprawy dodaj jakies skrypty helpery co iwazasz za sluszne
