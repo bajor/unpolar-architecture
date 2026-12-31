@@ -96,8 +96,11 @@ governed by [ADR-0078](0078-simulator-fallback-for-functional-device-checks.md).
   `iPhone18,4` (12 GiB) and `iPad15,3` (8 GiB) in priority order
   (`iPhone18,4` first, `iPad15,3` fallback).
 - `unpolar-sites`: `.agents/skills/verify-live-sites/scripts/verify_live_sites.py`
-  selects `iPhone18,4` first, then other paired physical iPhones, then
-  `iPad15,3`, then other paired physical iPads (rejecting simulators).
+  (`LIVE-01`, which allows any paired physical iPhone/iPad) applies this ADR's
+  default priority (`iPhone18,4` first, falling back to `iPad15,3` when the
+  two floor devices are paired, and preferring other paired physical iPhones
+  before other paired physical iPads only if non-floor physical devices are
+  used; simulators are always rejected).
 
 ## Trade-offs and consequences
 

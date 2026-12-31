@@ -333,16 +333,18 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
         """@task-017a A2: Given the required physical devices of section 29.5, every required device has a row and no row is a simulator."""
         required_models = parse_required_devices_from_section_295(root=self.root)
         self.assertEqual(required_models, {"iPhone18,4", "Mac16,12"})
+        admitted_mobile = set(preflight.FLOOR_MOBILE_PRODUCT_TYPES)
         for payload in (self.spec, preflight.evaluate_readiness(probes=_ready_boundary_probes())):
             rows = payload.get("required_local_devices") or []
-            recorded_models = {r.get("product_type") for r in rows}
-            self.assertTrue(required_models.issubset(recorded_models), f"Missing required models: {required_models - recorded_models}")
+            by_id = {r.get("device_id"): r for r in rows}
+            self.assertIn(by_id["floor-mobile"].get("product_type"), admitted_mobile)
+            self.assertEqual(by_id["floor-mac"].get("product_type"), "Mac16,12")
             for row in rows:
                 self.assertFalse(row.get("is_simulator"), f"Row {row.get('device_id')} must not be a simulator")
                 self.assertNotIn("simulator", str(row.get("transport") or "").lower())
 
     def test_mobile_floor_priority_prefers_iphone_air_then_falls_back_to_ipad_air_m3(self) -> None:
-        """@ADR-0099: When both iPhone Air and iPad Air M3 are paired, select iPhone Air first (single device); fall back to iPad Air M3 only when iPhone Air is absent."""
+        """@ADR-0099: When both iPhone Air and iPad Air M3 are paired, select iPhone Air first (single device); fall back to iPad Air M3 when iPhone Air is absent or unreachable."""
         both_report = preflight.evaluate_readiness(probes=_ready_boundary_probes())
         both_mobile = {d["device_id"]: d for d in both_report["required_local_devices"]}["floor-mobile"]
         self.assertEqual(both_mobile["product_type"], "iPhone18,4")
@@ -359,6 +361,50 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
         self.assertEqual(ipad_mobile["product_type"], "iPad15,3")
         self.assertEqual(ipad_mobile["device_class"], "floor-ipad")
         self.assertIn("iPadOS 27.2.1", ipad_mobile["subchecks"]["os_sdk_compatibility"]["observed"])
+
+        # Live fallback path: locked iPhone Air falls back to ready iPad Air M3 with isolated temp dirs.
+        from unittest import mock
+
+        probed_dirs: list[Path] = []
+
+        def fake_probe_mobile(*, selected: dict[str, Any], td_path: Path):
+            probed_dirs.append(td_path)
+            ptype = selected["hardwareProperties"]["productType"]
+            if ptype == "iPhone18,4":
+                return (
+                    {"reachable": True, "unlocked_since_boot": True, "passcode_required": True},
+                    {"is_usable": True, "content_is_compatible": True},
+                    {"ok": True, "observed": "ok"},
+                    {"ok": True, "observed": "ok"},
+                )
+            return (
+                {"reachable": True, "unlocked_since_boot": True, "passcode_required": False},
+                {"is_usable": True, "content_is_compatible": True},
+                {"ok": True, "observed": "ok"},
+                {"ok": True, "observed": "ok"},
+            )
+
+        def fake_run(cmd: list[str], **kwargs: Any):
+            if cmd[:4] == ["xcrun", "devicectl", "list", "devices"]:
+                out_path = Path(cmd[cmd.index("--json-output") + 1])
+                out_path.write_text(json.dumps(_ready_boundary_probes()["devicectl"]), encoding="utf-8")
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as lock_td:
+            with (
+                mock.patch.object(preflight.subprocess, "run", side_effect=fake_run),
+                mock.patch.object(preflight, "_probe_live_floor_mobile", side_effect=fake_probe_mobile),
+                mock.patch.object(preflight, "_probe_xcode_destination_ios", return_value=(True, None)),
+                mock.patch.object(preflight, "_probe_xcode_destination_macos", return_value=True),
+                mock.patch.object(preflight, "_probe_signing_counts", return_value={"valid_dev_identities_count": 1, "ios_profiles_count": 1, "macos_profiles_count": 1}),
+                mock.patch.object(preflight, "_probe_power_telemetry", return_value=(True, True)),
+                mock.patch.object(preflight, "run_kernel_footprint_canary", return_value={"ok": True}),
+            ):
+                probes = preflight.collect_live_probes(lock_dir=Path(lock_td))
+        self.assertEqual(probes["selected_mobile_product_type"], "iPad15,3")
+        self.assertEqual(len(probed_dirs), 2)
+        self.assertNotEqual(probed_dirs[0], probed_dirs[1])
 
 
 class DeviceLabReadinessDeviceTests(unittest.TestCase):

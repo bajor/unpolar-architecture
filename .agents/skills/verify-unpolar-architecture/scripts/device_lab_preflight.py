@@ -588,12 +588,12 @@ def _probe_live_floor_mobile(
         }
 
     ddi_json = td_path / "ddi.json"
-    subprocess.run(
+    ddi_p = subprocess.run(
         ["xcrun", "devicectl", "device", "info", "ddiServices", "--device", identifier, "--json-output", str(ddi_json)],
         capture_output=True,
         check=False,
     )
-    if ddi_json.exists():
+    if ddi_p.returncode == 0 and ddi_json.exists():
         dm = (json.loads(ddi_json.read_text(encoding="utf-8")).get("result") or {}).get("ddiMetadata") or {}
         ddi_probe = {
             "is_usable": bool(dm.get("isUsable")),
@@ -711,14 +711,18 @@ def collect_live_probes(
                 ios_eligible, ios_error = _probe_xcode_destination_ios(selected_device_ids=selected_device_ids)
             else:
                 for idx, candidate in enumerate(candidates):
+                    cand_td = td_path / f"cand-{idx}"
+                    cand_td.mkdir(parents=True, exist_ok=True)
                     cand_ids = {
                         str(candidate.get("identifier") or ""),
                         str((candidate.get("hardwareProperties") or {}).get("udid") or ""),
                     }
-                    c_lock, c_ddi, c_log, c_export = _probe_live_floor_mobile(selected=candidate, td_path=td_path)
+                    c_lock, c_ddi, c_log, c_export = _probe_live_floor_mobile(selected=candidate, td_path=cand_td)
                     c_elig, c_err = _probe_xcode_destination_ios(selected_device_ids=cand_ids)
+                    dev_mode_ok = (candidate.get("deviceProperties") or {}).get("developerModeStatus") == "enabled"
                     c_ready = (
-                        bool(c_lock.get("reachable"))
+                        dev_mode_ok
+                        and bool(c_lock.get("reachable"))
                         and bool(c_lock.get("unlocked_since_boot"))
                         and not bool(c_lock.get("passcode_required"))
                         and bool(c_ddi.get("is_usable"))
