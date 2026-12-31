@@ -3,10 +3,10 @@ id: "078a"
 trail: I
 repository: github.com/bajor/unpolar-inference
 depends_on: ["069a", "017a"]
-status: STOP
-stopped_at: 2026-12-31
-stopped_reason: "Unmodified 078 macOS Metal runtime (llamacpp-b12110-54c34245c6b8, zero runtime/contract diff) exceeded contract/profiles.yaml macos-decision.engine_peak_mib bound (245.19 MiB) on two independent physical floor-mac (Mac16,12, macOS 26.5.2) runs: 245.31 MiB max on 7471720 ([244.99, 245.31, 243.70] MiB) and 249.00 MiB max / 246.25 MiB median on f728b92 ([249.00, 246.25, 245.55] MiB; after_load 194.56 MiB matches 078 195.24 MiB, after_unload 106.33-112.49 MiB vs 078 74.25 MiB due to macOS Metal VM page-reclamation variance with 0.00 MiB margin in 078 bound vs 730.00 MiB XPC cap). Card 078a forbids raising declared limits, widening thresholds, or rewriting failing entries; requires owner authorization to raise macos-decision.engine_peak_mib in contract/profiles.yaml (POL-01 / contract/VERSION 6->7)."
-stopped_ref: "local unmerged branch r1/078a-measure-every-push at f728b92ba38b4c82d442d953af31dad780d3293e"
+status: Done
+completed_at: 2026-12-31
+completed_commit: "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
+completed_ref: "https://entire.com/gh/bajor/-/trails/342/changes/unpolar-inference/46"
 ---
 # 078a. Measure floor-device inference runs (`PERF-11`) and chart each metric
 
