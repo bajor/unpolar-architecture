@@ -85,7 +85,12 @@ On 2026-12-31 UTC the owner decided **[owner decision, 2026-12-31]**:
         persistent cache directory (`$HOME/.cache/unpolar-offload/<repo>`) on
         `linux-opt-host`, preserving warm `target/`, `node_modules/`, and
         `.venv/` caches without dirtying primary checkouts under `$HOME/repos/`.
-     3. Executes the command via `rex -S <host> run --wait`, transfers back the
+     3. Verifies post-sync tree parity fail-closed against `sync_manifest.json`
+        before executing any command: exact `HEAD` commit SHA, SHA-256 +
+        executable bit of every synced regular file, symlink target SHA-256,
+        absence of deleted paths (including file-to-directory replacements), and
+        zero unexpected extra dirty/untracked paths on `linux-opt-host`.
+     4. Executes the command via `rex -S <host> run --wait`, transfers back the
         exact untruncated output log, cleans up the temporary remote directory
         and Rex window, and exits with the remote command's exact exit code.
 3. **Mac preflight: no-local-Rust guard and low-disk `> 12h` auto-cleanup [owner decision, 2026-12-31].**
@@ -96,9 +101,11 @@ On 2026-12-31 UTC the owner decided **[owner decision, 2026-12-31]**:
      auto-offload to `linux-opt-host` whenever `UNPOLAR_LINUX_HOST` is set on
      macOS unless `UNPOLAR_LOCAL_ONLY=1`).
    - `--mac-preflight` enforces two local `floor-mac` invariants:
-     1. **Hard ban on local Rust on macOS:** fails closed if any of `rustc`,
-        `cargo`, `rustup`, `rust-analyzer`, or `rust-analyzer-mcp` is found on
-        `PATH` on macOS.
+     1. **Hard ban on local Rust on macOS (`floor-mac`):** fails closed if any
+        of `rustc`, `cargo`, `rustup`, `rust-analyzer`, or `rust-analyzer-mcp`
+        is found on `PATH` on macOS (skipped on ephemeral GitHub-hosted
+        `GITHUB_ACTIONS=true` macOS CI runners, which preinstall Rust in their
+        base image).
      2. **Disk-space guard with `> 12h` auto-pruning:** checks free space on
         `/System/Volumes/Data` (and `$APPLE_DEV_ROOT` when set). If free space
         is below `15 GiB` (`$UNPOLAR_MAC_MIN_FREE_GIB`), automatically prunes
