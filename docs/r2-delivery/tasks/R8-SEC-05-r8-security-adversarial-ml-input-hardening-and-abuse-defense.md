@@ -67,9 +67,17 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
        one-time payment/token, refund/credit farming (submitting deliberately
        malformed or low-quality pairs to force `insufficient_pairs` / `MEAS-04`
        withholding after consuming GPU minutes), and resource-exhaustion DoS
-       (hard per-job CPU, RAM, VRAM, disk/tmpfs, and wall-clock cgroup quotas;
-       pre-GPU cheap schema & minimum-pair admission checks before allocating
-       a GPU enclave).
+       (hard per-job CPU, RAM, VRAM, disk/tmpfs, and wall-clock cgroup quotas).
+     - **Respect the E2E encryption boundary (`R8-SEC-02`) during admission:**
+       the untrusted edge/orchestrator may validate **only** the unlinkable
+       redemption token, outer ciphertext envelope framing/byte-size bounds,
+       and rate/quota limits (zero plaintext visibility). Plaintext
+       `r6-local-export.schema.json` validation and minimum-pair checks MUST
+       stay strictly inside the attested boundary — either in a lightweight
+       attested CPU admission stage prior to GPU allocation (if designed in
+       `R8-SEC-02`/`R8-SEC-03`), or as a fail-fast pre-training check inside
+       the attested GPU worker immediately upon decryption before loading
+       teacher or training weights (aborting and purging within seconds).
    - **Client-side output admission defense (compromised server defense-in-depth):**
      - Analyze what happens if the R8 server were somehow compromised and
        returned a malicious GGUF/manifest: confirm `ModelArtifactSource`
@@ -85,8 +93,9 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
        fixture suite (`unpolar-post-training`),
      - worker supply-chain hash-lock, SBOM & pre-staged artifact integrity gate
        (`unpolar-post-training` & `unpolar-premium`), and
-     - pre-GPU admission, idempotent receipt/token redemption & anti-abuse
-       quota controls (`unpolar-premium`).
+     - edge token/outer-envelope admission, attested-boundary fail-fast
+       plaintext schema/pair validation, idempotent receipt/token redemption &
+       anti-abuse quota controls (`unpolar-premium`).
 
 ## Verification and acceptance
 
@@ -100,6 +109,8 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
 ## Stop conditions
 
 Do not start before `R8-SEC-01` closes. Do not allow `pickle` or arbitrary
-deserialization on user or untrusted model data, do not weaken `MEAS-04` or
-`MODEL-03` client admission checks for R8 bundles, and do not allocate GPU
-compute before cheap pre-admission schema and token verification succeed.
+deserialization on user or untrusted model data, do not expose plaintext user
+exports to the untrusted edge/orchestrator for pre-admission checks, do not
+weaken `MEAS-04` or `MODEL-03` client admission checks for R8 bundles, and do
+not start GPU training before token/outer-envelope checks at the edge and
+attested-boundary plaintext admission checks succeed.

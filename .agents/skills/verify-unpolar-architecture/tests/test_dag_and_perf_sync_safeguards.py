@@ -139,6 +139,39 @@ class DagDanglingDependencyTests(unittest.TestCase):
                 msg=result["errors"],
             )
 
+    def test_given_r8_sec_impl_card_missing_r8_01_or_r8_sec_07_wiring_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            r2_dir = root / "docs" / "r2-delivery" / "tasks"
+            for cid, deps in (
+                ("R8-01", []),
+                ("R8-SEC-06", []),
+                ("R8-SEC-07", ["R8-SEC-06"]),
+                ("R8-SEC-IMPL-01", ["R8-SEC-06"]),
+            ):
+                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
+            r2_tasks = va.parse_tasks_dir(r2_dir)
+            r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
+            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
+            self.assertTrue(any("R8-SEC-IMPL-01" in e and "R8-01" in e for e in errs), msg=errs)
+            self.assertTrue(any("R8-SEC-IMPL-01" in e and "R8-SEC-07" in e for e in errs), msg=errs)
+
+    def test_given_r8_sec_impl_card_wired_between_r8_01_and_r8_sec_07_when_check_dag_runs_then_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            r2_dir = root / "docs" / "r2-delivery" / "tasks"
+            for cid, deps in (
+                ("R8-01", []),
+                ("R8-02", ["R8-01"]),
+                ("R8-SEC-IMPL-01", ["R8-02"]),
+                ("R8-SEC-07", ["R8-SEC-IMPL-01"]),
+            ):
+                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
+            r2_tasks = va.parse_tasks_dir(r2_dir)
+            r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
+            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
+            self.assertEqual(errs, [])
+
 
 class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
     def test_given_worktree_git_env_when_run_cmd_executes_then_git_vars_are_scrubbed(self) -> None:

@@ -900,4 +900,37 @@ def check_r2_dag_and_readme(
             if dep_card and dep_card.get("status") in {"Withdrawn", "Merged"}:
                 errors.append(f"Deferred R1-dir card `{cid}` depends on `{dep_card.get('status')}` card `{dep}`")
 
+    # R8-SEC-06 / R8-SEC-07 invariant: every non-Withdrawn materialized R8-SEC-IMPL-* card
+    # must have a dependency path from R8-01 (no start before design/legal gate) and be
+    # directly listed in R8-SEC-07's depends_on (no release bypass of security closure).
+    r8_sec_impl_cards = sorted(
+        cid for cid, cdata in r2_tasks.items()
+        if cid.startswith("R8-SEC-IMPL-") and cdata.get("status") != "Withdrawn"
+    )
+    if r8_sec_impl_cards:
+        r8_sec_07 = r2_tasks.get("R8-SEC-07")
+        r8_sec_07_deps = set(r8_sec_07["deps"]) if r8_sec_07 else set()
+        for impl_id in r8_sec_impl_cards:
+            seen: set[str] = set()
+            frontier = list(r2_tasks[impl_id]["deps"])
+            reaches_r8_01 = False
+            while frontier:
+                cur = frontier.pop()
+                if cur in seen:
+                    continue
+                seen.add(cur)
+                if cur == "R8-01":
+                    reaches_r8_01 = True
+                    break
+                if cur in r2_tasks:
+                    frontier.extend(r2_tasks[cur]["deps"])
+            if not reaches_r8_01:
+                errors.append(
+                    f"R8 security card `{impl_id}` has no dependency path from `R8-01` (R8-SEC-06 gate)"
+                )
+            if impl_id not in r8_sec_07_deps:
+                errors.append(
+                    f"R8 security card `{impl_id}` is missing from `R8-SEC-07` depends_on (R8-SEC-06/07 gate)"
+                )
+
     return errors

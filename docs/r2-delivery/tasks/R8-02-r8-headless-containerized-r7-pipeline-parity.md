@@ -39,8 +39,11 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      profile tuple required as a `MEAS-04` baseline (e.g., `pico-t` for
      `ios-decision`), shared-pin `labeling_teacher` and `verification_teacher`
      weights, `MEAS-04` evaluation suites, `decisions qualify` binary, and
-     pinned `scrub` redaction config + pre-installed NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
-     time without fetching anything from the internet)
+     topology-specific pinned `scrub` redaction assets (portable Linux
+     redaction assets + `PRIV-01` parity fixtures for all-Linux, or
+     pre-installed NaturalLanguage assets with zero `NLTagger.requestAssets`
+     calls at job time strictly if an operator-excluded macOS stage is selected
+     in `R8-01`, without fetching anything from the internet)
      that reads an `r6-local-export.schema.json` bundle and runs the exact
      offline, zero-external-LLM-API public R7 `local-training finetune-user`
      steps (exposing zero cloud attribution backend or external LLM API flags

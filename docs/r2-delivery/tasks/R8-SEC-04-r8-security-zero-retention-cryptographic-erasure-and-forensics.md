@@ -68,6 +68,14 @@ implementation tickets (`R8-SEC-IMPL-*`)** for materialization in `R8-SEC-06`.
        watchdog (dead-man's-switch) that forcibly wipes ephemeral keys and
        destroys the worker VM/enclave even if the orchestrator crashes, hangs,
        or suffers a network partition.
+     - Explicitly assign **pre-worker ingress cleanup ownership** for aborted
+       or partial client uploads (client disconnect before worker launch or
+       watchdog creation) — enforcing streaming-only / volatile-RAM buffering
+       with immediate abort cleanup and hard short idle timeouts so partial
+       uploads never linger in edge or staging storage.
+     - Analyze **abrupt host/VM power loss** (distinct from process `SIGKILL`)
+       confirming volatile RAM-only / ephemeral-key crypto-shredding leaves
+       zero recoverable plaintext or key material on cold reboot.
      - Specify the exact cancellation state machine for GDPR Art. 7(3)
        mid-run withdrawal (latency SLA from user tap -> worker SIGKILL ->
        key zeroization -> VM destruction -> purge audit emission) and what
@@ -79,11 +87,20 @@ implementation tickets (`R8-SEC-IMPL-*`)** for materialization in `R8-SEC-06`.
        download receipt (plus TTL sweeper + storage-provider lifecycle rule as
        defense-in-depth), and a signed, content-free `purge_audit_record`
        (timestamps, job-hash, storage-location purge receipt, VM termination ID,
-       zero PII) plus a concrete **forensic verification methodology** (seeding
-       unique canary strings across posts, filters, and vocab tables, inducing
-       normal exit, `MEAS-04` withhold, cancel, OOM kill, and hard SIGKILL,
-       then scanning disks, object storage, logs, metrics, and subsequent
-       worker RAM/VRAM allocations for zero canary matches).
+       zero PII) plus a **two-part forensic verification methodology**:
+       1. **Independent derived-artifact & key-destruction proof:** verify
+          every inventoried derived/encrypted object (LoRA checkpoints, merged
+          or trimmed GGUF, calibration files, scratch volumes, encrypted output
+          bundles, and object-store replicas/versions — none of which need
+          contain literal input canary strings) is absent from all storage and
+          snapshots, or cryptographically unrecoverable because its ephemeral
+          key has been destroyed.
+       2. **Canary-token plaintext scan (defense-in-depth):** seed unique
+          canary strings across posts, filters, and vocab inputs, induce normal
+          exit, `MEAS-04` withhold, cancel, OOM/`SIGKILL`, aborted partial
+          upload, and abrupt host loss, then scan disks, object storage, logs,
+          metrics, and subsequent worker RAM/VRAM allocations for zero canary
+          matches.
 2. **Spawn follow-up R8 implementation & verification tickets (`R8-SEC-IMPL-*`):**
    - Produce concrete draft follow-up R8 ticket specs (target repo, code/infra
      changes, chaos/forensic test suites) for:

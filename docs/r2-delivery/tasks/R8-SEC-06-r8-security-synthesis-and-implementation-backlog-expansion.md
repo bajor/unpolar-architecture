@@ -63,12 +63,16 @@ implementation card (`R8-02`..`R8-05`) begins.
      fixtures.
    - Wire every materialized `R8-SEC-IMPL-*` card into:
      - `docs/r2-delivery/README.md` (Ordered tasks DAG and R8 card list),
+     - `R8-01` as a prerequisite (directly or transitively via `R8-02`..`R8-04`
+       so no `R8-SEC-IMPL-*` card can start before `R8-01`'s design and legal
+       gate closes),
      - `R8-02`, `R8-03`, and `R8-04` prerequisites/cross-references where
        needed so security controls are built *into* the runner, service, and
        app rather than bolted on afterward, and
      - [R8-SEC-07](R8-SEC-07-r8-security-implementation-verification-red-team-and-purge-audit.md)'s
        `depends_on` list so **no R8 release can close (`R8-05`) until every
-       spawned security ticket is implemented and verified**.
+       spawned security ticket is implemented and verified** (enforced
+       mechanically by `verify_architecture.py dag` in `r2_checks.py`).
 3. **Define independent pre-release security assurance & red-team scope:**
    - Lock the scope, adversarial test cases, canary-based forensic
      zero-retention audit checklist, and owner decision on external
@@ -82,9 +86,13 @@ implementation card (`R8-02`..`R8-05`) begins.
   materialized `R8-SEC-IMPL-*` card (or an updated `R8-01`..`R8-04`
   deliverable) or recorded as an explicit owner-accepted residual risk with
   mandatory disclosure in `LEGAL-01`.
-- Every materialized `R8-SEC-IMPL-*` card is wired into `R8-SEC-07`'s
-  `depends_on` list, has zero DAG cycles or unknown dependencies, and passes
-  `verify_architecture.py all`, `next_ticket.py --check`, and `linear_plan.py`.
+- Every materialized `R8-SEC-IMPL-*` card has a verified dependency path from
+  `R8-01` (blocking premature implementation), is directly listed in
+  `R8-SEC-07`'s `depends_on` list (blocking audit/release bypass), is linked
+  from `docs/r2-delivery/README.md`, has zero DAG cycles or unknown
+  dependencies, and passes the mechanical `R8-SEC-IMPL-*` check in
+  `verify_architecture.py all` (`r2_checks.py`), `next_ticket.py --check`, and
+  `linear_plan.py`.
 - Explicit owner sign-off is recorded on `R8-SEC-06` before `R8-01` closes.
 
 ## Stop conditions

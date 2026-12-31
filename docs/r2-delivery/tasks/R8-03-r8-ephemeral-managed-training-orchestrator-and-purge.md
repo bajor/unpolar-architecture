@@ -49,20 +49,23 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      progress/artifact return and, if two-stage Linux GPU + macOS topology is
      used, the authenticated per-job inter-stage channel — zero public internet
      access and zero connections outside that allowlist, plus verified
-     VM/snapshot wipe/reset between jobs if macOS hosts are used for
-     `scrub`/`qualify`/`package`) executing **only** the pinned public `R8-02`
-     offline, zero-external-LLM-API runner from `github.com/bajor/unpolar-post-training` with
-     mandatory `local-training scrub` and the complete `R8-01` digest-verified
-     pre-staged artifact set (starting dense primary weights plus every
-     pre-shipped starting profile tuple required as a `MEAS-04` baseline such
-     as `pico-t`, shared-pin `LIC-01` `labeling_teacher` and
+     operator exclusion and VM/snapshot wipe/reset between jobs if an
+     operator-excluded macOS stage is admitted by `R8-SEC-06`/`R8-01`)
+     executing **only** the pinned public `R8-02` offline,
+     zero-external-LLM-API runner from `github.com/bajor/unpolar-post-training`
+     with mandatory `local-training scrub` and the complete `R8-01`
+     digest-verified pre-staged artifact set (starting dense primary weights
+     plus every pre-shipped starting profile tuple required as a `MEAS-04`
+     baseline such as `pico-t`, shared-pin `LIC-01` `labeling_teacher` and
      `verification_teacher` weights per `R7-01`, `MEAS-04` evaluation suites,
-     `decisions qualify` binary, and pinned `scrub` redaction config +
-     pre-installed OS NaturalLanguage assets with zero
-     `NLTagger.requestAssets` calls at job time — sealed in the worker image or staged via the internal orchestrator channel so the worker
-     fetches zero bytes from the public internet) — **zero external
-     third-party LLM API calls**, zero shared volumes across jobs, zero access
-     to R6 project corpora, and zero reuse of customer pairs.
+     `decisions qualify` binary, and topology-specific pinned `scrub` redaction
+     assets — portable Linux redaction assets for all-Linux, or pre-installed
+     OS NaturalLanguage assets with zero `NLTagger.requestAssets` calls at job
+     time strictly if a macOS stage is selected — sealed in the worker image or
+     staged via the internal orchestrator channel so the worker fetches zero
+     bytes from the public internet) — **zero external third-party LLM API
+     calls**, zero shared volumes across jobs, zero access to R6 project
+     corpora, and zero reuse of customer pairs.
 3. **Verified delivery, GDPR Art. 7(3) mid-run cancellation & bounded-ephemeral purge (`EPH-01`):**
    - Expose status polling, mid-run cancellation/withdrawal (GDPR Art. 7(3),
      aborting the worker immediately and triggering immediate input/intermediate

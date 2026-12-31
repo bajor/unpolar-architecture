@@ -11,11 +11,14 @@ status: Deferred
 
 **[user requirement, 2026-12-31 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Security is the core architectural problem of Release **R8**: across R1–R7,
-zero user data ever leaves the device (`REQ-NO-COLLECTION`), whereas R8 is the
-sole optional release where GDPR Art. 9 special-category user data (disliked
-posts, paired OK posts, active filter snapshots, and third-party post-author
-text) leaves the user's device for one-time paid fine-tuning and returns as a
-personalized model (`REQ-EPHEMERAL-TRAINING-TRANSFER`). This analysis builds
+there is zero developer collection, zero automatic upload, and zero external
+developer/cloud pipeline processing (`REQ-NO-COLLECTION`; R7 permits only
+user-directed local self-export for strictly local on-machine tooling),
+whereas R8 is the sole optional release where GDPR Art. 9 special-category
+user data (disliked posts, paired OK posts, active filter snapshots, and
+third-party post-author text) is transmitted to developer-operated servers for
+one-time paid fine-tuning and returns as a personalized model
+(`REQ-EPHEMERAL-TRAINING-TRANSFER`). This analysis builds
 the master threat model and asset/adversary baseline for `R8-SEC-02`..`R8-SEC-06`
 and **authors draft follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** to
 be consolidated and wired into the R8 backlog in `R8-SEC-06`.

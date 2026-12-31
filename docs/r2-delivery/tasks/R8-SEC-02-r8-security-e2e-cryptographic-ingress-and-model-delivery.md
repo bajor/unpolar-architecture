@@ -44,16 +44,32 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
      public key + non-reusable challenge nonce *before* encrypting and
      uploading a single byte of user data, and how it fails closed on stale
      quotes, mismatched PCR/image measurements, or certificate/pin mismatches.
-   - **Encrypted personalized-model return channel (protecting output weights):**
+   - **Bidirectionally authenticated encrypted personalized-model return channel
+     (protecting output weights & proving origin):**
      personalized fine-tuned weights and reports are derived from GDPR Art. 9
      user data and can leak training examples via membership inference or
      extraction. Analyze generating a **per-job ephemeral client keypair**
      stored strictly in App Group `Sensitive/` (`PRIV-03`, cleared on
-     completion/cancellation/`041a` reset): the worker encrypts the finished
-     model bundle + Generalization & Local-Teacher Verification Report to the
-     client's ephemeral public key *before* emitting it to the short-TTL
-     delivery store, so neither the orchestrator, object storage, nor any CDN
-     can read the personalized model weights or report.
+     completion/cancellation/`041a` reset) with **two mandatory cryptographic
+     bindings** so an untrusted orchestrator can neither steal nor forge
+     outputs:
+     1. **Client return-key authentication (upload -> worker):** the client's
+        ephemeral return public key MUST be bound inside the authenticated
+        upload envelope encrypted to the attested worker (and covered by the
+        same job AAD/transcript), so the worker authenticates the return key
+        as belonging to that exact upload and rejects any return key supplied
+        or substituted out-of-band by the orchestrator.
+     2. **Worker output authentication (worker -> client):** before emitting
+        the finished model bundle + Generalization & Local-Teacher
+        Verification Report to the short-TTL delivery store, the worker
+        encrypts them to that authenticated client return public key **and**
+        cryptographically authenticates the output as produced by that exact
+        attested worker for that exact job (e.g., signed by the worker's
+        attestation-bound ephemeral signing key or authenticated HPKE /
+        transcript MAC over `(job_id, upload_ciphertext_digest, output_digest,
+        attestation_nonce)`), so neither the orchestrator, object storage, nor
+        any CDN can read the personalized weights or substitute outputs from a
+        different worker or job.
    - **Transport, metadata minimization & anti-replay hardening:**
      - TLS 1.3 minimum with strict cipher policy, certificate transparency /
        pinning strategy (without bricking clients on key rotation), and zero
@@ -83,9 +99,12 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
 
 - `docs/research/r8-security-02-e2e-cryptographic-ingress-and-delivery.md`
   exists (linked from `docs/research/index.md`), specifies the complete
-  ingress and return cryptographic envelope, AAD binding, attestation-key
-  verification flow, failure/rotation semantics, and concrete draft
-  `R8-SEC-IMPL-*` ticket specifications for `R8-SEC-06`.
+  ingress and return cryptographic envelope (including worker authentication of
+  the client return key inside the encrypted upload envelope and client
+  authentication of the returned model/report as outputs of that exact attested
+  worker and job), AAD binding, attestation-key verification flow,
+  failure/rotation semantics, and concrete draft `R8-SEC-IMPL-*` ticket
+  specifications for `R8-SEC-06`.
 - `verify_architecture.py all` passes with zero errors.
 
 ## Stop conditions
