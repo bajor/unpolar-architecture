@@ -1,7 +1,7 @@
 SHELL := /bin/sh
 REX_OFFLOAD := python3 .agents/skills/linux-offload/scripts/rex_offload.py
-_IS_DARWIN := $(filter Darwin,$(shell uname -s))
-_SHOULD_OFFLOAD := $(if $(and $(_IS_DARWIN),$(if $(filter 1,$(UNPOLAR_LOCAL_ONLY)),,yes)),1,0)
+_IS_DARWIN := $(filter Darwin,$(shell (uname -s || /usr/bin/uname -s || /bin/uname -s) 2>/dev/null))
+_SHOULD_OFFLOAD := $(if $(and $(_IS_DARWIN),$(strip $(UNPOLAR_LINUX_HOST)),$(if $(filter 1,$(UNPOLAR_LOCAL_ONLY)),,yes)),1,0)
 
 export UNPOLAR_OFFLOAD_CMD = $(value CMD)
 
