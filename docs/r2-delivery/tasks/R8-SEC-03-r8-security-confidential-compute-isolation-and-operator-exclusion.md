@@ -55,9 +55,14 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
        `labeling_teacher`, dense LoRA/merge/calibration/vocab-trim, `MEAS-04`
        local `verification_teacher`, Rust Linux `decisions qualify`, and
        client-key-encrypted `package`) inside **one single isolated Linux
-       enclave** so zero user plaintext ever leaves the attested compute unit —
-       or document the exact security downgrade and hardware wipe requirements
-       if any macOS hop is retained.
+       enclave** so zero user plaintext ever leaves the attested compute unit.
+       Establish the hard invariant that **every host or stage that handles
+       plaintext user data or unencrypted personalized weights MUST satisfy the
+       same operator-exclusion guarantee during execution** (post-run wipe
+       alone does not prevent live operator inspection): a non-TEE macOS host
+       is disallowed for plaintext or unencrypted weights unless an equivalent
+       attested operator-exclusion mechanism is proven, and R8 is blocked if
+       no supported topology satisfies operator exclusion.
    - **Reproducible builds & verifiable binary provenance (`OSS-01` + `PAID-01`):**
      - Define how anyone (and the user's app via attestation measurement
        pinning) can independently rebuild the exact Apache-2.0
@@ -107,6 +112,8 @@ follow-up R8 implementation tickets (`R8-SEC-IMPL-*`)** for materialization in
 ## Stop conditions
 
 Do not start before `R8-SEC-01` closes. Do not permit interactive operator
-shells on workers handling live user data, do not reuse a worker instance
-across two users' jobs, and do not permit outbound public internet or external
-third-party LLM API egress from the training worker.
+shells on workers handling live user data, do not admit any plaintext-handling
+host/stage that cannot satisfy operator exclusion during execution (block R8
+instead of silently relaxing operator exclusion), do not reuse a worker
+instance across two users' jobs, and do not permit outbound public internet or
+external third-party LLM API egress from the training worker.

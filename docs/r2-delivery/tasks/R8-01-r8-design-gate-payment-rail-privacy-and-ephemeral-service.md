@@ -60,14 +60,17 @@ begins.
      has zero compile/build dependency on it.
    - Reconcile the macOS host requirement of `scrub`, `check`/`decisions
      qualify`, and `package` ([section 8.11](../../08-ml-architecture.md#811-open-source-training-framework)
-     rule 4) with per-job isolation (`EPH-01`) following the compute-isolation
-     and single-enclave decision locked in `R8-SEC-03` / `R8-SEC-06`: adopt
+     rule 4) with per-job isolation and **operator exclusion** (`EPH-01`)
+     following the compute-isolation decision locked in `R8-SEC-03` /
+     `R8-SEC-06`: **every host or stage that processes plaintext user data or
+     unencrypted personalized weights MUST satisfy the same operator-exclusion
+     invariant during execution** (post-run wipe alone is insufficient). Adopt
      either (a) a single-enclave portable Linux `scrub` (with `PRIV-01` parity
-     fixtures) + Rust `decisions qualify` + `package` worker path (preferred
-     when Confidential GPU TEEs are used so plaintext never leaves the enclave),
-     or (b) an explicit two-stage Linux GPU + dedicated macOS host topology
-     with verified per-job ephemeral VM/snapshot wipe/reset between jobs under
-     `EPH-01`.
+     fixtures) + Rust `decisions qualify` + client-key-encrypted `package`
+     worker path, or (b) a two-stage Linux GPU + macOS topology **only** if
+     the macOS stage satisfies the same attested operator-exclusion invariant
+     locked in `R8-SEC-06` plus verified per-job ephemeral wipe/reset under
+     `EPH-01`; block R8 if no supported topology meets operator exclusion.
    - **Shared local self-hosted open-weights teacher pins (mandatory, zero data
      leakage):** adopt the **exact same single shared release-manifest pins**
      defined in `R7-01` for `labeling_teacher` (data labeling / `ATTR-01`) and
@@ -96,9 +99,13 @@ begins.
      `labeling_teacher` and `verification_teacher` weights (`LIC-01`), (3)
      `R7-01` `LIC-01`-approved multi-domain unseen-question EN+PL and HateCheck
      EN+PL evaluation suites, (4) pinned `decisions qualify` binary
-     (`unpolar-inference`, `TOOL-01`), and (5) pinned `local-training scrub`
-     redaction configuration plus pre-installed OS NaturalLanguage assets
-     (zero `NLTagger.requestAssets` calls at job time, matching `PRIV-01`).
+     (`unpolar-inference`, `TOOL-01`), and (5) topology-specific
+     `local-training scrub` redaction assets: pinned portable Linux redaction
+     assets + `PRIV-01` parity fixtures when the all-Linux single-enclave path
+     is chosen, or pinned redaction configuration + pre-installed OS
+     NaturalLanguage assets (zero `NLTagger.requestAssets` calls at job time,
+     matching `PRIV-01`) strictly if an operator-excluded macOS stage is
+     selected.
      Lock the worker's **default-deny outbound network policy** under `EPH-01`, allowlisting strictly the
      internal orchestrator callback channel (progress events + encrypted
      artifact return) and, if two-stage Linux GPU + macOS topology is chosen,
@@ -167,12 +174,14 @@ begins.
   both teacher models share the single `R7-01` release-manifest pin with
   `LIC-01` commercial + output-use approval, the complete pre-staged artifact
   inventory (starting weights, both teachers, `MEAS-04` suites, `decisions
-  qualify`, and pinned `scrub` config + pre-installed NaturalLanguage assets)
-  and default-deny egress allowlist are locked, every `R8-SEC-06` security
-  decision and residual-risk disclosure is incorporated into the schemas, unit
-  economics, and DPIA, every open decision above has an explicit owner
-  sign-off, and `R8-02`..`R8-05` plus materialized `R8-SEC-IMPL-*` cards stay
-  `Deferred` until `R8-SEC-06` and `R8-01` close.
+  qualify`, and topology-specific pinned `scrub` assets — portable Linux
+  redaction assets + `PRIV-01` parity evidence for all-Linux, or pre-installed
+  NaturalLanguage assets strictly if an operator-excluded macOS stage is
+  selected) and default-deny egress allowlist are locked, every `R8-SEC-06`
+  security decision and residual-risk disclosure is incorporated into the
+  schemas, unit economics, and DPIA, every open decision above has an explicit
+  owner sign-off, and `R8-02`..`R8-05` plus materialized `R8-SEC-IMPL-*` cards
+  stay `Deferred` until `R8-SEC-06` and `R8-01` close.
 
 ## Stop conditions
 
