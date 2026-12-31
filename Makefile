@@ -1,9 +1,9 @@
 SHELL := /bin/sh
 REX_OFFLOAD := python3 .agents/skills/linux-offload/scripts/rex_offload.py
 _IS_DARWIN := $(filter Darwin,$(shell uname -s))
-_SHOULD_OFFLOAD := $(if $(and $(_IS_DARWIN),$(if $(filter 1,$(UNPOLAR_LOCAL_ONLY)),,yes),$(if $(filter 1,$(UNPOLAR_IN_OFFLOAD)),,yes)),1,0)
+_SHOULD_OFFLOAD := $(if $(and $(_IS_DARWIN),$(if $(filter 1,$(UNPOLAR_LOCAL_ONLY)),,yes)),1,0)
 
-export CMD
+export UNPOLAR_OFFLOAD_CMD = $(value CMD)
 
 .PHONY: mac-preflight check-offload-tool check-local check offload-check offload-cmd
 
@@ -30,4 +30,4 @@ offload-check:
 	$(REX_OFFLOAD) -- make check-local
 
 offload-cmd:
-	$(REX_OFFLOAD) --cmd-env CMD
+	$(REX_OFFLOAD) --cmd-env UNPOLAR_OFFLOAD_CMD

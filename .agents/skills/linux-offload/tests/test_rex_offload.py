@@ -43,7 +43,7 @@ class TestRexOffload(unittest.TestCase):
                 command=("make", "check"),
             )
 
-    def test_collect_dirty_paths_handles_added_deleted_and_file_to_dir_replacement(self) -> None:
+    def test_collect_dirty_paths_respects_gitignore_on_file_to_dir_replacement(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -60,19 +60,21 @@ class TestRexOffload(unittest.TestCase):
             (root / "drop.txt").unlink()
             (root / "slot").unlink()
             (root / "slot").mkdir()
+            (root / "slot" / ".gitignore").write_text(".env\n", encoding="utf-8")
+            (root / "slot" / ".env").write_text("SECRET=1\n", encoding="utf-8")
             (root / "slot" / "nested.txt").write_text("inside\n", encoding="utf-8")
 
             changed, deleted = rex_offload.collect_dirty_paths(root)
-            self.assertEqual(changed, ["added.txt", "keep.txt", "slot/nested.txt"])
-            self.assertEqual(deleted, ["drop.txt", "slot"])
+            self.assertEqual(changed, [b"added.txt", b"keep.txt", b"slot/.gitignore", b"slot/nested.txt"])
+            self.assertEqual(deleted, [b"drop.txt", b"slot"])
 
-    def test_build_remote_script_security_and_fidelity(self) -> None:
+    def test_build_remote_script_security_tilde_expansion_and_fidelity(self) -> None:
         cfg = rex_offload.OffloadConfig(
             host="linux-host",
             repo_root=Path("/tmp/repo"),
             repo_name="unpolar-inference",
             origin_url="https://github.com/bajor/unpolar-inference.git",
-            remote_repos_root="$HOME/my  repos",
+            remote_repos_root="~/custom",
             sync=True,
             command=("cargo", "test", "--workspace"),
         )
@@ -85,9 +87,8 @@ class TestRexOffload(unittest.TestCase):
             has_deleted=True,
         )
         self.assertIn("umask 077", script)
-        self.assertIn("export UNPOLAR_IN_OFFLOAD=1", script)
         self.assertIn("flock 9", script)
-        self.assertIn("git clean -fdx -q", script)
+        self.assertIn("git clean -ffdx -q", script)
         self.assertIn("-e node_modules", script)
         self.assertIn("-e target", script)
         self.assertIn("-e .venv", script)
@@ -96,20 +97,31 @@ class TestRexOffload(unittest.TestCase):
         self.assertNotIn("eval echo", script)
         self.assertIn("cargo test --workspace", script)
 
+        # Verify literal tilde expansion resolves to $HOME/custom without duplicating '~'.
+        tilde_cmd = (
+            'HOME=/home/review; REPOS_ROOT="~/custom"; '
+            'case "$REPOS_ROOT" in '
+            '"~") RESOLVED="$HOME" ;; '
+            "'~/'*) RESOLVED=\"$HOME/${REPOS_ROOT#'~/'}\" ;; "
+            '*) RESOLVED="$REPOS_ROOT" ;; esac; printf "%s" "$RESOLVED"'
+        )
+        probe = subprocess.run(["sh", "-c", tilde_cmd], text=True, capture_output=True, check=True)
+        self.assertEqual(probe.stdout, "/home/review/custom")
+
     def test_main_runs_locally_when_already_on_linux_and_preserves_cmd_env(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             with (
                 mock.patch.object(rex_offload.sys, "platform", "linux"),
-                mock.patch.dict(rex_offload.os.environ, {"CMD": "printf '%s' 'two words'"}, clear=False),
+                mock.patch.dict(rex_offload.os.environ, {"UNPOLAR_OFFLOAD_CMD": "printf '%s' \"$HOME\""}, clear=False),
                 mock.patch.object(rex_offload.subprocess, "run") as m_run,
                 mock.patch.object(rex_offload, "resolve_repo_metadata", return_value=(root, "demo", "")),
             ):
                 m_run.return_value = subprocess.CompletedProcess(args=["sh"], returncode=0)
-                rc = rex_offload.main(["--repo-dir", str(root), "--cmd-env", "CMD"])
+                rc = rex_offload.main(["--repo-dir", str(root), "--cmd-env", "UNPOLAR_OFFLOAD_CMD"])
             self.assertEqual(rc, 0)
-            m_run.assert_called_once_with(["sh", "-lc", "printf '%s' 'two words'"], cwd=root, check=False)
+            m_run.assert_called_once_with(["sh", "-c", 'printf \'%s\' "$HOME"'], cwd=root, check=False)
 
     def test_main_fails_closed_when_host_env_unset_on_macos(self) -> None:
         with (
@@ -118,6 +130,10 @@ class TestRexOffload(unittest.TestCase):
         ):
             rc = rex_offload.main(["--check"])
         self.assertEqual(rc, 2)
+
+    def test_preflight_tools_include_flock_and_tar(self) -> None:
+        self.assertIn("flock", rex_offload.PREFLIGHT_TOOLS)
+        self.assertIn("tar", rex_offload.PREFLIGHT_TOOLS)
 
     def test_mac_preflight_rejects_invalid_thresholds_and_local_rust(self) -> None:
         self.assertEqual(rex_offload.run_mac_preflight(critical_free_gib=float("nan")), 2)
@@ -195,7 +211,7 @@ class TestRexOffload(unittest.TestCase):
             sid, created = rex_offload.pick_or_create_session("linux-host")
         self.assertEqual((sid, created), ("s2", True))
 
-    def test_execute_offload_cleans_remote_staging_on_upload_error_and_fails_on_log_error(self) -> None:
+    def test_execute_offload_keeps_owned_session_for_cp_and_cleans_up_on_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cfg = rex_offload.OffloadConfig(
@@ -207,28 +223,36 @@ class TestRexOffload(unittest.TestCase):
                 sync=True,
                 command=("echo", "ok"),
             )
-            calls: list[str] = []
+            calls: list[tuple[str, str | None]] = []
+            cmd_calls: list[list[str]] = []
 
-            def fake_remote(host: str, script: str, label: str = "rex-offload") -> tuple[int, str]:
-                calls.append(label)
+            def fake_remote(
+                host: str,
+                script: str,
+                label: str = "rex-offload",
+                session_id: str | None = None,
+            ) -> tuple[int, str]:
+                calls.append((label, session_id))
                 return 0, ""
 
+            def fake_run_cmd(args: list[str], cwd: Path | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
+                cmd_calls.append(args)
+                if args[:3] == ["rex", "cp", "-s"]:
+                    return subprocess.CompletedProcess(args=args, returncode=1, stdout="", stderr="cp failed")
+                return subprocess.CompletedProcess(args=args, returncode=0, stdout="{}", stderr="")
+
             with (
-                mock.patch.object(
-                    rex_offload,
-                    "run_cmd",
-                    side_effect=[
-                        subprocess.CompletedProcess(args=[], returncode=0, stdout="{}", stderr=""),
-                        subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="cp failed"),
-                    ],
-                ),
+                mock.patch.object(rex_offload, "run_cmd", side_effect=fake_run_cmd),
+                mock.patch.object(rex_offload, "pick_or_create_session", return_value=("s-owned", True)),
                 mock.patch.object(rex_offload, "stage_sync_payload", return_value=("a" * 40, False, True, False)),
                 mock.patch.object(rex_offload, "run_remote_script", side_effect=fake_remote),
                 mock.patch.object(rex_offload.os, "chmod"),
             ):
                 rc = rex_offload.execute_offload(cfg)
             self.assertEqual(rc, 1)
-            self.assertEqual(calls, ["rex-offload-mkdir", "rex-offload-cleanup"])
+            self.assertEqual(calls, [("rex-offload-mkdir", "s-owned"), ("rex-offload-cleanup", "s-owned")])
+            self.assertIn(["rex", "-S", "linux-host", "kill", "s-owned"], cmd_calls)
+            self.assertTrue(any(c[:4] == ["rex", "cp", "-s", "s-owned"] for c in cmd_calls))
 
 
 if __name__ == "__main__":

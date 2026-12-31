@@ -39,7 +39,7 @@ WARM_CACHE_EXCLUDES = (
     ".ruff_cache",
     "__pycache__",
 )
-PREFLIGHT_TOOLS = ("rustc", "cargo", "rust-analyzer", "python3", "node", "pnpm", "git")
+PREFLIGHT_TOOLS = ("rustc", "cargo", "rust-analyzer", "python3", "node", "pnpm", "git", "flock", "tar")
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,10 @@ class OffloadConfig:
 
 def run_cmd(args: list[str], cwd: Path | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
     return subprocess.run(args, cwd=cwd, text=True, capture_output=True, check=check)
+
+
+def run_cmd_bytes(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(args, cwd=cwd, text=False, capture_output=True, check=False)
 
 
 def free_gib(path: Path) -> float:
@@ -209,21 +213,13 @@ def resolve_repo_metadata(start_dir: Path) -> tuple[Path, str, str]:
     return repo_root, repo_name, origin_url
 
 
-def _add_directory_files(repo_root: Path, dir_path: Path, changed: list[str]) -> None:
-    for dp, _, fns in os.walk(dir_path):
-        for fn in fns:
-            full = Path(dp) / fn
-            if not full.is_dir() or full.is_symlink():
-                changed.append(full.relative_to(repo_root).as_posix())
-
-
-def collect_dirty_paths(repo_root: Path) -> tuple[list[str], list[str]]:
-    res = run_cmd(["git", "status", "--porcelain", "-z", "--untracked-files=all"], cwd=repo_root)
+def collect_dirty_paths(repo_root: Path) -> tuple[list[bytes], list[bytes]]:
+    res = run_cmd_bytes(["git", "status", "--porcelain", "-z", "--untracked-files=all"], cwd=repo_root)
     if res.returncode != 0:
-        raise RuntimeError(f"git status failed: {res.stderr.strip()}")
-    entries = res.stdout.split("\0")
-    changed: list[str] = []
-    deleted: list[str] = []
+        raise RuntimeError(f"git status failed: {res.stderr.decode('utf-8', 'replace').strip()}")
+    entries = res.stdout.split(b"\0")
+    changed: list[bytes] = []
+    deleted: list[bytes] = []
     idx = 0
     while idx < len(entries):
         item = entries[idx]
@@ -231,23 +227,20 @@ def collect_dirty_paths(repo_root: Path) -> tuple[list[str], list[str]]:
         if len(item) < 4:
             continue
         status = item[:2]
-        path = item[3:]
-        if ("R" in status or "C" in status) and idx < len(entries):
+        raw_path = item[3:]
+        if (b"R" in status or b"C" in status) and idx < len(entries):
             old_path = entries[idx]
             idx += 1
-            if "R" in status and old_path:
+            if b"R" in status and old_path:
                 deleted.append(old_path)
-        full = repo_root / path
-        if "D" in status and (not full.exists() or full.is_dir()):
-            deleted.append(path)
-            if full.is_dir() and not full.is_symlink():
-                _add_directory_files(repo_root, full, changed)
+        full = repo_root / os.fsdecode(raw_path)
+        if b"D" in status and (not full.exists() or full.is_dir()):
+            deleted.append(raw_path)
         elif full.is_dir() and not full.is_symlink():
-            if run_cmd(["git", "cat-file", "-e", f"HEAD:{path}"], cwd=repo_root).returncode == 0:
-                deleted.append(path)
-            _add_directory_files(repo_root, full, changed)
+            if run_cmd_bytes(["git", "cat-file", "-e", os.fsdecode(b"HEAD:" + raw_path)], cwd=repo_root).returncode == 0:
+                deleted.append(raw_path)
         elif full.exists() or full.is_symlink():
-            changed.append(path)
+            changed.append(raw_path)
     return sorted(set(changed)), sorted(set(deleted))
 
 
@@ -274,12 +267,13 @@ def stage_sync_payload(repo_root: Path, stage_dir: Path) -> tuple[str, bool, boo
     if changed:
         tar_path = stage_dir / "delta.tar.gz"
         with tarfile.open(tar_path, "w:gz") as tf:
-            for rel in changed:
+            for raw_rel in changed:
+                rel = os.fsdecode(raw_rel)
                 tf.add(repo_root / rel, arcname=rel, recursive=False)
         has_delta = True
     has_deleted = False
     if deleted:
-        (stage_dir / "deleted.z").write_bytes("\0".join(deleted).encode("utf-8") + b"\0")
+        (stage_dir / "deleted.z").write_bytes(b"\0".join(deleted) + b"\0")
         has_deleted = True
     return head, has_bundle, has_delta, has_deleted
 
@@ -297,8 +291,7 @@ def build_remote_script(
     lines = [
         "set -eu",
         "umask 077",
-        "export UNPOLAR_IN_OFFLOAD=1",
-        'export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:$PATH"',
+        'export PATH="$HOME/.cache/unpolar-offload/.bin:$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:$PATH"',
         f"REMOTE_TMP={shlex.quote(remote_tmp)}",
         f"REPO_NAME={shlex.quote(cfg.repo_name)}",
         f"REPOS_ROOT={shlex.quote(cfg.remote_repos_root)}",
@@ -306,9 +299,9 @@ def build_remote_script(
         f"HEAD_SHA={shlex.quote(head_sha)}",
         'case "$REPOS_ROOT" in',
         '  "~") RESOLVED_REPOS_ROOT="$HOME" ;;',
-        '  "~/"*) RESOLVED_REPOS_ROOT="$HOME/${REPOS_ROOT#~/}" ;;',
+        "  '~/'*) RESOLVED_REPOS_ROOT=\"$HOME/${REPOS_ROOT#'~/'}\" ;;",
         '  \'$HOME\') RESOLVED_REPOS_ROOT="$HOME" ;;',
-        '  \'$HOME/\'*) RESOLVED_REPOS_ROOT="$HOME/${REPOS_ROOT#\\$HOME/}" ;;',
+        "  '$HOME/'*) RESOLVED_REPOS_ROOT=\"$HOME/${REPOS_ROOT#'$HOME/'}\" ;;",
         '  *) RESOLVED_REPOS_ROOT="$REPOS_ROOT" ;;',
         "esac",
         'mkdir -p -m 700 "$HOME/.cache/unpolar-offload/.bin" "$REMOTE_TMP"',
@@ -344,13 +337,13 @@ def build_remote_script(
             lines.append("git checkout --quiet --force refs/offload/head")
         else:
             lines.append('git checkout --quiet --force "$HEAD_SHA"')
-        lines.append(f"git clean -fdx -q {clean_flags}")
+        lines.append(f"git clean -ffdx -q {clean_flags}")
         if has_deleted:
             lines.append(
                 'python3 -c \'import os,shutil,sys\n'
                 'for raw in open(sys.argv[1], "rb").read().split(b"\\0"):\n'
                 '    if not raw: continue\n'
-                '    p = raw.decode("utf-8", "surrogateescape")\n'
+                '    p = os.fsdecode(raw)\n'
                 '    if os.path.islink(p) or os.path.isfile(p): os.unlink(p)\n'
                 '    elif os.path.isdir(p): shutil.rmtree(p)\n'
                 '\' "$REMOTE_TMP/deleted.z"'
@@ -389,13 +382,21 @@ def pick_or_create_session(host: str) -> tuple[str, bool]:
     return str(json.loads(new_res.stdout)["session_id"]), True
 
 
-def run_remote_script(host: str, script: str, label: str = "rex-offload") -> tuple[int, str]:
-    session_id, created_session = pick_or_create_session(host)
+def run_remote_script(
+    host: str,
+    script: str,
+    label: str = "rex-offload",
+    session_id: str | None = None,
+) -> tuple[int, str]:
+    owned_session = False
+    active_session = session_id
+    if not active_session:
+        active_session, owned_session = pick_or_create_session(host)
     window_id = ""
     block_id = ""
     try:
         res = run_cmd([
-            "rex", "-S", host, "run", "-s", session_id,
+            "rex", "-S", host, "run", "-s", active_session,
             "--label", label, "--keep-open", "--focus=false", "--json", "--wait",
             "--", "sh", "-c", script,
         ])
@@ -411,9 +412,9 @@ def run_remote_script(host: str, script: str, label: str = "rex-offload") -> tup
         return res.returncode, captured
     finally:
         if window_id:
-            run_cmd(["rex", "-S", host, "window", "kill", window_id])
-        if created_session and session_id:
-            run_cmd(["rex", "-S", host, "kill", session_id])
+            run_cmd(["rex", "-S", host, "window", "close", "-s", active_session, window_id])
+        if owned_session and active_session:
+            run_cmd(["rex", "-S", host, "kill", active_session])
 
 
 def check_remote_host(host: str) -> int:
@@ -423,7 +424,7 @@ def check_remote_host(host: str) -> int:
         return 1
     probe = [
         "set -u",
-        'export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:$PATH"',
+        'export PATH="$HOME/.cache/unpolar-offload/.bin:$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/bin:$PATH"',
         'OS_NAME="$(uname -s)"',
         'echo "os=$(uname -srm)"',
         "RC=0",
@@ -448,6 +449,7 @@ def execute_offload(cfg: OffloadConfig) -> int:
 
     run_id = uuid.uuid4().hex[:12]
     remote_tmp = f"/tmp/unpolar-offload-{run_id}"
+    session_id, created_session = pick_or_create_session(cfg.host)
     remote_dir_created = False
     with tempfile.TemporaryDirectory(prefix="rex-offload-") as tmp_str:
         stage_dir = Path(tmp_str)
@@ -456,6 +458,7 @@ def execute_offload(cfg: OffloadConfig) -> int:
                 cfg.host,
                 f"umask 077 && mkdir -p -m 700 {shlex.quote(remote_tmp)}",
                 label="rex-offload-mkdir",
+                session_id=session_id,
             )
             if mk[0] != 0:
                 print(f"ERROR: remote staging mkdir failed on {cfg.host}", file=sys.stderr)
@@ -472,15 +475,21 @@ def execute_offload(cfg: OffloadConfig) -> int:
                 ):
                     if present:
                         os.chmod(stage_dir / fname, 0o600)
-                        cp = run_cmd(["rex", "cp", str(stage_dir / fname), f"{cfg.host}:{remote_tmp}/{fname}"])
+                        cp = run_cmd([
+                            "rex", "cp", "-s", session_id,
+                            str(stage_dir / fname), f"{cfg.host}:{remote_tmp}/{fname}",
+                        ])
                         if cp.returncode != 0:
                             print(f"ERROR: rex cp {fname} failed: {cp.stderr.strip()}", file=sys.stderr)
                             return 1
 
             script = build_remote_script(cfg, remote_tmp, head_sha, has_bundle, has_delta, has_deleted)
-            rc, captured = run_remote_script(cfg.host, script)
+            rc, captured = run_remote_script(cfg.host, script, session_id=session_id)
             local_log = stage_dir / "output.log"
-            cp_log = run_cmd(["rex", "cp", f"{cfg.host}:{remote_tmp}/output.log", str(local_log)])
+            cp_log = run_cmd([
+                "rex", "cp", "-s", session_id,
+                f"{cfg.host}:{remote_tmp}/output.log", str(local_log),
+            ])
             if cp_log.returncode != 0 or not local_log.is_file():
                 if captured.strip():
                     sys.stderr.write(captured.rstrip() + "\n")
@@ -490,9 +499,13 @@ def execute_offload(cfg: OffloadConfig) -> int:
                     file=sys.stderr,
                 )
                 return 1
-            sys.stdout.write(local_log.read_text(encoding="utf-8", errors="replace"))
+            sys.stdout.buffer.write(local_log.read_bytes())
+            sys.stdout.buffer.flush()
             local_rc = stage_dir / "exit_code"
-            cp_rc = run_cmd(["rex", "cp", f"{cfg.host}:{remote_tmp}/exit_code", str(local_rc)])
+            cp_rc = run_cmd([
+                "rex", "cp", "-s", session_id,
+                f"{cfg.host}:{remote_tmp}/exit_code", str(local_rc),
+            ])
             if cp_rc.returncode == 0 and local_rc.is_file():
                 raw_rc = local_rc.read_text(encoding="utf-8").strip()
                 if raw_rc.isdigit():
@@ -500,7 +513,14 @@ def execute_offload(cfg: OffloadConfig) -> int:
             return rc
         finally:
             if remote_dir_created:
-                run_remote_script(cfg.host, f"rm -rf {shlex.quote(remote_tmp)}", label="rex-offload-cleanup")
+                run_remote_script(
+                    cfg.host,
+                    f"rm -rf {shlex.quote(remote_tmp)}",
+                    label="rex-offload-cleanup",
+                    session_id=session_id,
+                )
+            if created_session and session_id:
+                run_cmd(["rex", "-S", cfg.host, "kill", session_id])
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -539,7 +559,7 @@ def main(argv: list[str] | None = None) -> int:
         if not raw_cmd:
             print(f"ERROR: Environment variable {ns.cmd_env} is empty.", file=sys.stderr)
             return 2
-        cmd = ["sh", "-lc", raw_cmd]
+        cmd = ["sh", "-c", raw_cmd]
     else:
         cmd = [arg for i, arg in enumerate(ns.command) if not (i == 0 and arg == "--")]
 

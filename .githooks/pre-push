@@ -18,10 +18,15 @@ else
   PROOF_BASE="/tmp"
 fi
 
-python3 -m unittest discover -s "$REPO_ROOT/.agents/skills/linux-offload/tests" -p "test_*.py" </dev/null
-python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py" all \
-  --evidence-dir "$PROOF_BASE/verify-unpolar-architecture-proof" </dev/null
-python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
+if [ "$(uname -s)" = "Darwin" ] && [ "${UNPOLAR_LOCAL_ONLY:-0}" != "1" ]; then
+  python3 "$REPO_ROOT/.agents/skills/linux-offload/scripts/rex_offload.py" --repo-dir "$REPO_ROOT" -- \
+    make check-local </dev/null
+else
+  python3 -m unittest discover -s "$REPO_ROOT/.agents/skills/linux-offload/tests" -p "test_*.py" </dev/null
+  python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py" all \
+    --evidence-dir "$PROOF_BASE/verify-unpolar-architecture-proof" </dev/null
+  python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
+fi
 python3 "$REPO_ROOT/.agents/skills/verify-performance-sync/scripts/verify_performance_sync.py" all \
   --branch-safe --evidence-dir "$PROOF_BASE/verify-performance-sync-proof" </dev/null
 
