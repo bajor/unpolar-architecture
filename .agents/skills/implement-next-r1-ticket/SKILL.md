@@ -6,8 +6,9 @@ description: >-
   Halts immediately without taking action if a STOP marker is already active on the ticket
   list or HANDOFF.md. Selects the next ready R1 card (or resumes unfinished work from
   HANDOFF.md), locates or clones the target repository relative to the architecture root,
-  implements and verifies the change (testing physical mobile builds on iPad Air M3 only,
-  and functional checks on the Mac's iOS Simulator when no iPad or iPhone is available),
+  implements and verifies the change (testing physical mobile builds on one device:
+  iPhone Air first, then iPad Air M3 fallback, and falling back to the Mac's iOS Simulator
+  for functional checks when neither physical device is available),
   merges to main, marks the card Done in unpolar-architecture, writes
   docs/r1-delivery/HANDOFF.md for the next session, and finally syncs the card's
   Linear issue (workspace unpolar, team UNP). If a ticket hits an unresolvable wall
@@ -154,50 +155,61 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    touched paths), run `git status --short --branch` and `git fetch origin`, and preserve
    unrelated work (use a separate git worktree if another branch is dirty).
 
-## Phase 2 — Hardware and Test Device Policy (iPad Air M3 Only)
+## Phase 2 — Hardware and Test Device Policy (iPhone Air First, iPad Air M3 Fallback, Single Device)
 
-1. Follow `ADR-0065` and `ADR-0073`: in **R1**, physical `PERF-09` and
-   `perf-check` runs require only `floor-mobile` (`iPad Air M3`, `iPad15,3`),
-   `floor-mac` is optional, and slowdown deltas past `max_regression_pct` are
-   informational. In **R2** (from `PERF-R2-01` onward), **both `floor-mobile`
-   (`iPad Air M3`) AND `floor-mac` (`Mac16,12`) are mandatory blocking
-   `PERF-09` and `PERF-13` devices**.
-2. Follow the mandatory **3-stage verification sequence** for Apple/iPad work:
+1. Follow `ADR-0065`, `ADR-0073`, and `ADR-0099`: in **R1**, physical `PERF-09`
+   and `perf-check` runs require only **one** `floor-mobile` device (preferring
+   `iPhone Air`, `iPhone18,4` first, falling back to `iPad Air M3`, `iPad15,3`
+   second; never both simultaneously), `floor-mac` is optional, and slowdown
+   deltas past `max_regression_pct` are informational. In **R2** (from
+   `PERF-R2-01` onward), **both `floor-mobile` (`iPhone Air` first, `iPad Air M3`
+   fallback) AND `floor-mac` (`Mac16,12`) are mandatory blocking `PERF-09` and
+   `PERF-13` devices**.
+2. Follow the mandatory **3-stage verification sequence** for Apple/mobile work:
    - **Stage 1 — Host checks:** Run SwiftPM (`swift test`), Vitest, and Python
      gates on the local host.
    - **Stage 2 — Simulator `xcodebuild`:** Run simulator build and unit/layout
      checks before touching physical hardware (macOS Debug unit + XCUITest runs
      in GitHub Actions `macos-26` CI and locally when the Mac GUI session is
      unlocked).
-   - **Stage 3 — Physical device (`iPad Air M3` only):** Only after
-     Stages 1 and 2 pass, discover physical devices dynamically via
+   - **Stage 3 — Physical device (`iPhone Air` first, `iPad Air M3` fallback; single device only):**
+     Only after Stages 1 and 2 pass, discover physical devices dynamically via
      `xcrun devicectl list devices` (or the `mobilebuild` MCP `list_devices`
      tool):
-     - Use **only the paired iPad Air M3 (`iPad15,3`)**, connected **either over
-       a USB cable or over the local network** (`devicectl` / Xcode wireless
-       debugging — never require USB-only cabling, except unplugged local-network
-       runs for battery/Power Profiler) for any physical iOS/iPadOS build,
-       UI/Safari extension check, or `PERF-09` / `perf-check` benchmark.
-     - Keep **auto-lock disabled** on the iPad during device runs; for wireless
-       runs keep the Mac and iPad on the **same LAN without AP isolation**.
-     - **Do not run tests on an iPhone.**
+     - Select **at most one** paired physical mobile device in strict priority
+       order (`ADR-0099`):
+       1. **`iPhone Air` (`iPhone18,4`)** if paired, unlocked, Developer Mode
+          enabled, and reachable (USB cable or local network via `devicectl` /
+          Xcode wireless debugging — never require USB-only cabling, except
+          unplugged local-network runs for battery/Power Profiler).
+       2. **`iPad Air M3` (`iPad15,3`)** only when `iPhone Air` is unavailable
+          (unpaired, offline, locked, or ineligible).
+     - Test on **only one** mobile device per run; never run duplicate passes on
+       both physical mobile devices.
+     - Keep **auto-lock disabled** on the active device during runs; for
+       wireless runs keep the Mac and mobile device on the **same LAN without
+       AP isolation**.
      - Do not block R1 `PERF-09` / `perf-check` on `floor-mac` or on an
        informational R1 slowdown delta (record `cause` per `ADR-0073`).
-   - **Simulator fallback (`ADR-0078`):** If the iPad Air M3 is offline,
-     locked, or unreachable, run the card's functional device checks on the Mac's iOS
-     Simulator (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as
-     `simulated`. The checks of `ADR-0078` point 2 (performance, hardware,
-     `@release`, in-extension model loading, device qualification) never fall
-     back. A check that needs a manual simulator step, such as switching on
-     the Safari extension, is not passed until the owner does that step; record
-     `state: blocked` in `HANDOFF.md` with the step.
+   - **Simulator fallback (`ADR-0078`, `ADR-0099`):** If **neither** physical
+     `iPhone Air` **nor** physical `iPad Air M3` is available (offline, locked,
+     or unreachable), run the card's functional device checks on the Mac's iOS
+     Simulator (`iPhone Air`, or `iPad Air 11-inch (M3)` for iPad-specific
+     layout checks) and record them as `simulated`. The checks of `ADR-0078`
+     point 2 (performance, hardware, `@release`, in-extension model loading,
+     device qualification) never fall back. A check that needs a manual
+     simulator step, such as switching on the Safari extension, is not passed
+     until the owner does that step; record `state: blocked` in `HANDOFF.md`
+     with the step.
 3. **Strict escalation / stop rule:**
-   - If a card genuinely requires a physical iPhone measurement or iPhone-only verification
-     that cannot be satisfied on iPad Air M3, **stop immediately** — explain exactly why
-     the iPhone is required, record `state: blocked` in `HANDOFF.md`, and ask the user.
-   - If a card requires a physical iPad Air M3 check listed in `ADR-0078`
-     point 2 and the iPad is offline, locked, or unreachable, **stop**
-     rather than waiving physical verification.
+   - If a card requires a physical check listed in `ADR-0078` point 2 and
+     **neither** `iPhone Air` **nor** `iPad Air M3` is available (offline,
+     locked, or unreachable), **stop** rather than waiving physical
+     verification, record `state: blocked` in `HANDOFF.md`, and ask the user.
+   - If a card explicitly requires hardware-specific verification on the
+     currently absent second mobile device (e.g., an iPad-only layout/hardware
+     check when only iPhone Air is online, or vice versa), **stop** and record
+     `state: blocked` in `HANDOFF.md`.
 
 ## Phase 3 — Implement, Verify, Merge to `main`, and Push
 
@@ -210,8 +222,8 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
 3. Run all applicable verification checks on the final edits:
    - Local repo gates (`make check-fast`, `make check`, SwiftPM/Xcodebuild/Vitest targets,
      and every applicable verification skill in the target repository).
-   - Physical iPad Air M3 / Mac tests when the card exercises Apple/Safari/device behavior,
-     or the Phase 2 simulator fallback for functional checks (`ADR-0078`).
+   - Physical `floor-mobile` (`iPhone Air` first, `iPad Air M3` fallback; single device) / Mac tests when the card exercises Apple/Safari/device behavior,
+     or the Phase 2 simulator fallback for functional checks (`ADR-0078`, `ADR-0099`).
    - Record exact commands, destinations (model name, not raw UDIDs in shared docs;
      `simulated` with simulator device type and runtime for fallback runs),
      results, and any unavailable/remote-only checks.
@@ -431,17 +443,16 @@ Distinguish **Hard `STOP`** (abort the active ticket permanently until owner int
   - `next_ticket.py --check` reports a DAG cycle, missing dependency, or inconsistent status.
   - Target repository identity (`git remote -v`) is ambiguous or target repository does not
     exist and lacks explicit owner repository-creation authorization (`owner_gate: true`).
-  - A ticket requires physical iPhone verification not satisfiable on iPad Air M3, or
-    the iPad Air M3 is offline/unavailable when a physical measurement or hardware
-    check is required (`ADR-0078` point 2), or a simulated check waits for a
-    manual owner step on the simulator.
+  - Neither physical `iPhone Air` nor physical `iPad Air M3` is online/available when
+    a physical measurement or hardware check is required (`ADR-0078` point 2, `ADR-0099`),
+    or a simulated check waits for a manual owner step on the simulator.
   - A CI/review gate or protected-path maintainer approval is pending before merge.
 
 ## Acceptance Criteria
 
 - Either:
   1. **Already halted (`STOP`):** saw active `STOP` on entry, took zero actions, modified zero files, and reported the active `STOP` state before exiting; or
-  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable, or `simulated` functional checks under `ADR-0078`), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
+  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus physical `floor-mobile` — `iPhone Air` first, `iPad Air M3` fallback — / Mac where applicable, or `simulated` functional checks under `ADR-0078`/`ADR-0099`), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
   3. **Fatal wall (`STOP`):** ticket was aborted without merging partial/workaround changes to target `main` or marking `Done`, `status: STOP` + `**[STOP]**` in `docs/r1-delivery/README.md` + `state: stopped` in `docs/r1-delivery/HANDOFF.md` are recorded and merged to `unpolar-architecture` `main` (or preserved locally if Entire is unreachable), and the session exited without starting another ticket; or
   4. **Soft pause/block:** `docs/r1-delivery/HANDOFF.md` records `in_progress`/`blocked` cleanly.
 - `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.

@@ -79,7 +79,7 @@ def parse_required_devices_from_section_295(root: Path) -> set[str]:
 
 def _ready_boundary_probes() -> dict[str, Any]:
     return {
-        "generated_at_utc": "2026-12-11T00:00:00Z",
+        "generated_at_utc": "2026-12-31T00:00:00Z",
         "devicectl": {
             "result": {
                 "devices": [
@@ -87,7 +87,12 @@ def _ready_boundary_probes() -> dict[str, Any]:
                         "hardwareProperties": {"productType": "iPad15,3", "platform": "iOS", "reality": "physical"},
                         "deviceProperties": {"osVersionNumber": "27.2.1", "osBuildUpdate": "24B156", "developerModeStatus": "enabled"},
                         "connectionProperties": {"pairingState": "paired", "tunnelState": "connected", "transportType": "localNetwork"},
-                    }
+                    },
+                    {
+                        "hardwareProperties": {"productType": "iPhone18,4", "platform": "iOS", "reality": "physical"},
+                        "deviceProperties": {"osVersionNumber": "27.2.1", "osBuildUpdate": "24B156", "developerModeStatus": "enabled"},
+                        "connectionProperties": {"pairingState": "paired", "tunnelState": "connected", "transportType": "localNetwork"},
+                    },
                 ]
             }
         },
@@ -327,7 +332,7 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
     def test_a2_required_physical_devices_of_section_29_5_have_non_simulator_rows(self) -> None:
         """@task-017a A2: Given the required physical devices of section 29.5, every required device has a row and no row is a simulator."""
         required_models = parse_required_devices_from_section_295(root=self.root)
-        self.assertEqual(required_models, {"iPad15,3", "Mac16,12"})
+        self.assertEqual(required_models, {"iPhone18,4", "Mac16,12"})
         for payload in (self.spec, preflight.evaluate_readiness(probes=_ready_boundary_probes())):
             rows = payload.get("required_local_devices") or []
             recorded_models = {r.get("product_type") for r in rows}
@@ -335,6 +340,25 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
             for row in rows:
                 self.assertFalse(row.get("is_simulator"), f"Row {row.get('device_id')} must not be a simulator")
                 self.assertNotIn("simulator", str(row.get("transport") or "").lower())
+
+    def test_mobile_floor_priority_prefers_iphone_air_then_falls_back_to_ipad_air_m3(self) -> None:
+        """@ADR-0099: When both iPhone Air and iPad Air M3 are paired, select iPhone Air first (single device); fall back to iPad Air M3 only when iPhone Air is absent."""
+        both_report = preflight.evaluate_readiness(probes=_ready_boundary_probes())
+        both_mobile = {d["device_id"]: d for d in both_report["required_local_devices"]}["floor-mobile"]
+        self.assertEqual(both_mobile["product_type"], "iPhone18,4")
+        self.assertEqual(both_mobile["device_class"], "floor-iphone")
+        self.assertIn("iOS 27.2.1", both_mobile["subchecks"]["os_sdk_compatibility"]["observed"])
+
+        ipad_only = _ready_boundary_probes()
+        ipad_only["devicectl"]["result"]["devices"] = [
+            d for d in ipad_only["devicectl"]["result"]["devices"]
+            if d["hardwareProperties"]["productType"] == "iPad15,3"
+        ]
+        ipad_report = preflight.evaluate_readiness(probes=ipad_only)
+        ipad_mobile = {d["device_id"]: d for d in ipad_report["required_local_devices"]}["floor-mobile"]
+        self.assertEqual(ipad_mobile["product_type"], "iPad15,3")
+        self.assertEqual(ipad_mobile["device_class"], "floor-ipad")
+        self.assertIn("iPadOS 27.2.1", ipad_mobile["subchecks"]["os_sdk_compatibility"]["observed"])
 
 
 class DeviceLabReadinessDeviceTests(unittest.TestCase):
