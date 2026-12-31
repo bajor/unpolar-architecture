@@ -1,0 +1,5 @@
+czy jest jakis check gdy offloadijesz zadania do homelab czy pracuje na tym samym kodzie?
+
+---
+
+tak dodaj twary post sync chech
