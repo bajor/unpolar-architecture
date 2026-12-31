@@ -65,13 +65,26 @@ def _check_modularity_policy(build: dict[str, Any]) -> list[str]:
     if missing_crates:
         errors.append(f"docs/specs/engine-build-config.example.yaml: allowed_crate_dependencies missing {missing_crates}")
 
+    def _is_str_list(value: Any) -> bool:
+        return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+    def _require_str_list(mapping: dict[str, Any], key: str, gate: str) -> set[str]:
+        raw = mapping.get(key)
+        if not _is_str_list(raw):
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml ({gate}): modularity_policy.{key} must be a list of strings, got {raw!r}"
+            )
+            return set()
+        return set(raw)
+
     forbidden_edges = {
         (pair[0], pair[1])
         for pair in (mod.get("forbidden_cross_crate_edges") or [])
-        if isinstance(pair, list) and len(pair) == 2
+        if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[0], str) and isinstance(pair[1], str)
     }
     for src, dst in sorted(REQUIRED_MOD01_FORBIDDEN_EDGES):
-        allowed = set(allowed_map.get(src) or [])
+        raw_src_allowed = allowed_map.get(src)
+        allowed = set(raw_src_allowed) if _is_str_list(raw_src_allowed) else set()
         if dst in allowed:
             errors.append(
                 f"docs/specs/engine-build-config.example.yaml (MOD-01): crate `{src}` must NEVER allow `{dst}`"
@@ -81,6 +94,272 @@ def _check_modularity_policy(build: dict[str, Any]) -> list[str]:
                 f"docs/specs/engine-build-config.example.yaml (MOD-01): forbidden_cross_crate_edges must list `[{src}, {dst}]`"
             )
 
+    dev_only_bins = _require_str_list(mod, "dev_only_binaries", "MOD-01")
+    if "unpolar-dev-cli" not in dev_only_bins:
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml (MOD-01): modularity_policy.dev_only_binaries must include `unpolar-dev-cli`"
+        )
+    ban_kinds = _require_str_list(mod, "dev_only_binaries_forbidden_dep_kinds", "MOD-01")
+    if not {"normal", "dev", "build"}.issubset(ban_kinds):
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_binaries_forbidden_dep_kinds must include `[normal, dev, build]`"
+        )
+    forbid_ext_prod = _require_str_list(mod, "forbidden_external_production_crates", "MOD-01")
+    if "tokenizers" not in forbid_ext_prod:
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml (MOD-01): forbidden_external_production_crates must include `tokenizers`"
+        )
+    forbid_dev_syms = _require_str_list(mod, "forbidden_dev_crate_symbols", "BUILD-01")
+    if not {"unpolar_dev_cli", "tokenizers"}.issubset(forbid_dev_syms):
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml (BUILD-01): forbidden_dev_crate_symbols must include `[unpolar_dev_cli, tokenizers]`"
+        )
+    dev_only_crates = _require_str_list(mod, "dev_only_crates", "MOD-01")
+    dev_deps_map = mod.get("dev_only_crate_dependencies") or {}
+    classified_dev_only = dev_only_crates | dev_only_bins
+    dev_dep_keys = set(dev_deps_map.keys()) if isinstance(dev_deps_map, dict) else set()
+    if dev_dep_keys != classified_dev_only:
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies keys {sorted(dev_dep_keys)} must match dev_only_crates|dev_only_binaries {sorted(classified_dev_only)}"
+        )
+    all_dev_only_names = classified_dev_only | dev_dep_keys
+    prod_dev_overlap = sorted(set(allowed_map.keys()) & all_dev_only_names)
+    if prod_dev_overlap:
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml (MOD-01): crate(s) {prod_dev_overlap} cannot be declared in both production allowed_crate_dependencies and dev-only registries"
+        )
+    dev_kind_overlap = sorted(dev_only_crates & dev_only_bins)
+    if dev_kind_overlap:
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml (MOD-01): crate(s) {dev_kind_overlap} cannot be listed in both dev_only_crates and dev_only_binaries"
+        )
+    known_workspace_members = set(allowed_map.keys()) | all_dev_only_names
+    valid_workspace_dep_targets = known_workspace_members - dev_only_bins
+    ext_workspace_overlap = sorted(known_workspace_members & (forbid_ext_prod | {"tokenizers"}))
+    if ext_workspace_overlap:
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml (MOD-01): external-only crate(s) {ext_workspace_overlap} must NEVER be declared as workspace crates"
+        )
+
+    for prod_crate, prod_deps in allowed_map.items():
+        if prod_deps is not None and not _is_str_list(prod_deps):
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): production crate `{prod_crate}` dependencies must be a list of crate-name strings, got {prod_deps!r}"
+            )
+            continue
+        prod_dep_set = set(prod_deps or [])
+        leaked_dev_bins = sorted(prod_dep_set & dev_only_bins)
+        if leaked_dev_bins:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): production crate `{prod_crate}` must NEVER allow dev-only binary crate(s) {leaked_dev_bins}"
+            )
+        leaked_dev_crates = sorted(prod_dep_set & (all_dev_only_names - dev_only_bins))
+        if leaked_dev_crates:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): production crate `{prod_crate}` must NEVER allow dev-only crate(s) {leaked_dev_crates} in production dependencies"
+            )
+        leaked_ext = sorted(prod_dep_set & forbid_ext_prod)
+        if leaked_ext:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): production crate `{prod_crate}` must NEVER allow forbidden external crate(s) {leaked_ext}"
+            )
+        undeclared = sorted(prod_dep_set - valid_workspace_dep_targets - dev_only_bins - forbid_ext_prod)
+        if undeclared:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): production crate `{prod_crate}` references undeclared workspace crate(s) {undeclared}"
+            )
+    cli_deps = dev_deps_map.get("unpolar-dev-cli") if isinstance(dev_deps_map, dict) else None
+    if not isinstance(cli_deps, dict):
+        errors.append(
+            "docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies must declare `unpolar-dev-cli`"
+        )
+    else:
+        expected_cli_default = {"unpolar-core", "unpolar-admission", "unpolar-arena"}
+        actual_default = cli_deps.get("default")
+        if not _is_str_list(actual_default) or set(actual_default) != expected_cli_default:
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.default must be exactly {sorted(expected_cli_default)} (zero ggml-sys/CMake), got {actual_default!r}"
+            )
+        expected_exact_list_edges = {
+            "feature_tokenizer": {"unpolar-tokenizer"},
+            "feature_runtime": {"unpolar-tokenizer", "unpolar-ggml-runtime", "backend-ggml-cpu"},
+            "feature_metal": {"unpolar-ggml-runtime", "backend-ggml-metal"},
+            "feature_debug_tap": {"unpolar-ggml-runtime"},
+            "feature_dev_telemetry": {"unpolar-ggml-runtime"},
+            "feature_strict_alloc_audit": {"unpolar-core", "unpolar-arena"},
+        }
+        for edge_key, req_crates in expected_exact_list_edges.items():
+            val = cli_deps.get(edge_key)
+            if not _is_str_list(val) or set(val) != req_crates:
+                errors.append(
+                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.{edge_key} must be exactly {sorted(req_crates)} (list of crate-name strings, no undeclared or oracle crates), got {val!r}"
+                )
+        actual_audit = cli_deps.get("feature_strict_alloc_audit")
+        hf_edge = cli_deps.get("feature_hf_oracle")
+        allowed_hf_oracle_external = {"tokenizers"}
+        if (
+            not isinstance(hf_edge, dict)
+            or not _is_str_list(hf_edge.get("workspace"))
+            or set(hf_edge.get("workspace") or []) != {"unpolar-tokenizer"}
+            or not _is_str_list(hf_edge.get("external_dev_only"))
+            or set(hf_edge.get("external_dev_only") or []) != allowed_hf_oracle_external
+        ):
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle must declare workspace `['unpolar-tokenizer']` and exact external_dev_only {sorted(allowed_hf_oracle_external)}"
+            )
+
+        # Validate EVERY declared feature edge across ALL dev_only_crate_dependencies entries for undeclared crates,
+        # and scope `external_dev_only` strictly to `unpolar-dev-cli.feature_hf_oracle` with validated string-list types.
+        if isinstance(dev_deps_map, dict):
+            for dev_crate, dev_cfg in dev_deps_map.items():
+                if not isinstance(dev_cfg, dict):
+                    errors.append(
+                        f"docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies.{dev_crate} must be a mapping"
+                    )
+                    continue
+                for feat_key, feat_val in dev_cfg.items():
+                    if dev_crate == "unpolar-dev-cli" and feat_key == "feature_hf_oracle":
+                        if not isinstance(feat_val, dict):
+                            errors.append(
+                                "docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle must be a mapping with `workspace` and `external_dev_only` lists"
+                            )
+                            continue
+                        extra_keys = sorted(set(feat_val.keys()) - {"workspace", "external_dev_only"})
+                        if extra_keys:
+                            errors.append(
+                                f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle has unexpected keys {extra_keys}"
+                            )
+                        ws_list = feat_val.get("workspace")
+                        ext_list = feat_val.get("external_dev_only")
+                        if not _is_str_list(ws_list):
+                            errors.append(
+                                "docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle.workspace must be a list of crate-name strings"
+                            )
+                        else:
+                            bin_targets = sorted(set(ws_list) & dev_only_bins)
+                            if bin_targets:
+                                errors.append(
+                                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle.workspace cannot depend on dev-only binary crate(s) {bin_targets}"
+                                )
+                            bad_ws = sorted(set(ws_list) - valid_workspace_dep_targets - dev_only_bins)
+                            if bad_ws:
+                                errors.append(
+                                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle.workspace references undeclared workspace crate(s) {bad_ws}"
+                                )
+                        if not _is_str_list(ext_list):
+                            errors.append(
+                                "docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle.external_dev_only must be a list of crate-name strings"
+                            )
+                        else:
+                            bad_ext = sorted(set(ext_list) - allowed_hf_oracle_external)
+                            if bad_ext:
+                                errors.append(
+                                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.feature_hf_oracle.external_dev_only contains unapproved external crate(s) {bad_ext}"
+                                )
+                    elif _is_str_list(feat_val):
+                        bin_targets = sorted(set(feat_val) & dev_only_bins)
+                        if bin_targets:
+                            errors.append(
+                                f"docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies.{dev_crate}.{feat_key} cannot depend on dev-only binary crate(s) {bin_targets}"
+                            )
+                        bad_targets = sorted(set(feat_val) - valid_workspace_dep_targets - dev_only_bins)
+                        if bad_targets:
+                            errors.append(
+                                f"docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies.{dev_crate}.{feat_key} references undeclared workspace crate(s) {bad_targets}"
+                            )
+                    else:
+                        errors.append(
+                            f"docs/specs/engine-build-config.example.yaml (MOD-01): dev_only_crate_dependencies.{dev_crate}.{feat_key} must be a list of workspace crate-name strings (external_dev_only is allowed ONLY on unpolar-dev-cli.feature_hf_oracle), got {feat_val!r}"
+                        )
+
+        # Reject self-loops and dependency cycles across ALL declared workspace + dev-only crate edges.
+        full_graph: dict[str, set[str]] = {
+            c: ({d for d in (deps or []) if isinstance(d, str)} & known_workspace_members)
+            for c, deps in allowed_map.items()
+            if isinstance(deps, list) or deps is None
+        }
+        if isinstance(dev_deps_map, dict):
+            for dev_crate, dev_cfg in dev_deps_map.items():
+                edges = full_graph.setdefault(dev_crate, set())
+                if not isinstance(dev_cfg, dict):
+                    continue
+                for feat_val in dev_cfg.values():
+                    if isinstance(feat_val, list):
+                        edges.update({d for d in feat_val if isinstance(d, str)} & known_workspace_members)
+                    elif isinstance(feat_val, dict) and isinstance(feat_val.get("workspace"), list):
+                        edges.update({d for d in feat_val["workspace"] if isinstance(d, str)} & known_workspace_members)
+        visit_state: dict[str, int] = {}
+        reported_cycles: set[tuple[str, ...]] = set()
+
+        def _detect_cycles(node: str, path: list[str]) -> None:
+            visit_state[node] = 1
+            for nxt in sorted(full_graph.get(node) or set()):
+                st = visit_state.get(nxt, 0)
+                if st == 1:
+                    idx = path.index(nxt)
+                    cyc = tuple(path[idx:] + [nxt])
+                    if cyc not in reported_cycles:
+                        reported_cycles.add(cyc)
+                        errors.append(
+                            f"docs/specs/engine-build-config.example.yaml (MOD-01): dependency cycle detected: {' -> '.join(cyc)}"
+                        )
+                elif st == 0:
+                    _detect_cycles(nxt, path + [nxt])
+            visit_state[node] = 2
+
+        for start_node in sorted(full_graph.keys()):
+            if visit_state.get(start_node, 0) == 0:
+                _detect_cycles(start_node, [start_node])
+
+        # Verify transitive dependency closure (across both allowed_crate_dependencies and dev_only_crate_dependencies)
+        # of all pure/tokenizer/audit CLI features never reaches ggml-sys, unpolar-ggml-spi, or undeclared workspace nodes.
+        def _transitive_deps(seeds: list[str], *, allow_external: bool = False) -> tuple[set[str], set[str]]:
+            seen: set[str] = set()
+            unknown: set[str] = set()
+            stack = list(seeds)
+            while stack:
+                cur = stack.pop()
+                if cur in seen:
+                    continue
+                seen.add(cur)
+                if cur not in known_workspace_members:
+                    if not (allow_external and cur in allowed_hf_oracle_external):
+                        unknown.add(cur)
+                    continue
+                raw_allowed = allowed_map.get(cur)
+                next_nodes = [d for d in raw_allowed if isinstance(d, str)] if isinstance(raw_allowed, list) else []
+                if isinstance(dev_deps_map, dict) and isinstance(dev_deps_map.get(cur), dict):
+                    dev_default = dev_deps_map[cur].get("default")
+                    if isinstance(dev_default, list):
+                        next_nodes.extend(d for d in dev_default if isinstance(d, str))
+                for nxt in next_nodes:
+                    if nxt not in seen:
+                        stack.append(nxt)
+            return seen, unknown
+
+        pure_cli_edges: list[tuple[str, list[str], bool]] = []
+        if _is_str_list(actual_default):
+            pure_cli_edges.append(("default", actual_default, False))
+        if _is_str_list(cli_deps.get("feature_tokenizer")):
+            pure_cli_edges.append(("feature_tokenizer", cli_deps["feature_tokenizer"], False))
+        if _is_str_list(actual_audit):
+            pure_cli_edges.append(("feature_strict_alloc_audit", actual_audit, False))
+        if isinstance(hf_edge, dict) and _is_str_list(hf_edge.get("workspace")):
+            pure_cli_edges.append(("feature_hf_oracle.workspace", hf_edge["workspace"], False))
+        if isinstance(hf_edge, dict) and _is_str_list(hf_edge.get("external_dev_only")):
+            pure_cli_edges.append(("feature_hf_oracle.external_dev_only", hf_edge["external_dev_only"], True))
+        for edge_name, edge_seeds, allow_ext in pure_cli_edges:
+            closure, unknown = _transitive_deps(edge_seeds, allow_external=allow_ext)
+            leaked = sorted(closure & {"ggml-sys", "unpolar-ggml-spi"})
+            if leaked:
+                errors.append(
+                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.{edge_name} transitively reaches forbidden native crate(s) {leaked}"
+                )
+            if unknown:
+                errors.append(
+                    f"docs/specs/engine-build-config.example.yaml (MOD-01): unpolar-dev-cli.{edge_name} reaches undeclared crate(s) {sorted(unknown)}"
+                )
+
     for prof_name in ("ios-decision", "macos-decision", "macos-cpu-ref"):
         prof = (build.get("profiles") or {}).get(prof_name) or {}
         cpu_isa = prof.get("cpu_isa") or {}
@@ -88,11 +367,18 @@ def _check_modularity_policy(build: dict[str, Any]) -> list[str]:
             errors.append(
                 f"docs/specs/engine-build-config.example.yaml ({prof_name}): Apple Silicon R2 must set `cpu_isa.runtime_dispatch: []`, got {cpu_isa.get('runtime_dispatch')!r}"
             )
-    forbidden_rel = set((build.get("toolchain") or {}).get("forbidden_release_features") or [])
-    for req_feat in ("debug-tap", "dev-telemetry"):
+    raw_forbidden_rel = (build.get("toolchain") or {}).get("forbidden_release_features")
+    if not _is_str_list(raw_forbidden_rel):
+        errors.append(
+            f"docs/specs/engine-build-config.example.yaml (BUILD-01): toolchain.forbidden_release_features must be a list of strings, got {raw_forbidden_rel!r}"
+        )
+        forbidden_rel: set[str] = set()
+    else:
+        forbidden_rel = set(raw_forbidden_rel)
+    for req_feat in ("debug-tap", "dev-telemetry", "strict-alloc-audit"):
         if req_feat not in forbidden_rel:
             errors.append(
-                f"docs/specs/engine-build-config.example.yaml (BUILD-01): toolchain.forbidden_release_features must include `{req_feat}` (zero dev-only instrumentation in shipped release binaries)"
+                f"docs/specs/engine-build-config.example.yaml (BUILD-01): toolchain.forbidden_release_features must include `{req_feat}` (zero dev-only instrumentation or fail-closed alloc audit in shipped release binaries)"
             )
     return errors
 
@@ -191,6 +477,7 @@ def _check_r2_anti_regression_specs(root: Path, load_yaml: Callable[[Path], Any]
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-formal" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-classification" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-arch-sync" / "SKILL.md",
+        root / "agents" / "unpolar-inference" / ".agents" / "skills" / "verify-engine-dev" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "engine-perf-matrix" / "SKILL.md",
         root / "agents" / "unpolar-inference" / ".agents" / "skills" / "opt-hillclimb" / "SKILL.md",
     ] + [
