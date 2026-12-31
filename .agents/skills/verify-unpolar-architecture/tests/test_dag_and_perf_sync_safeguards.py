@@ -165,12 +165,30 @@ class DagDanglingDependencyTests(unittest.TestCase):
                 ("R8-02", ["R8-01"]),
                 ("R8-SEC-IMPL-01", ["R8-02"]),
                 ("R8-SEC-07", ["R8-SEC-IMPL-01"]),
+                ("R8-05", ["R8-SEC-07"]),
             ):
                 _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
             r2_tasks = va.parse_tasks_dir(r2_dir)
             r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
             errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
             self.assertEqual(errs, [])
+
+    def test_given_r8_05_missing_r8_sec_07_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            r2_dir = root / "docs" / "r2-delivery" / "tasks"
+            for cid, deps in (
+                ("R8-01", []),
+                ("R8-02", ["R8-01"]),
+                ("R8-SEC-IMPL-01", ["R8-02"]),
+                ("R8-SEC-07", ["R8-SEC-IMPL-01"]),
+                ("R8-05", ["R8-02"]),
+            ):
+                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
+            r2_tasks = va.parse_tasks_dir(r2_dir)
+            r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
+            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
+            self.assertTrue(any("R8-05" in e and "R8-SEC-07" in e for e in errs), msg=errs)
 
 
 class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):

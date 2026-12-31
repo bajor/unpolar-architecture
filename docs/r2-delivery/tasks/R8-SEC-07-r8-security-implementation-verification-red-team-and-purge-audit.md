@@ -57,12 +57,13 @@ crash, or GDPR Art. 7(3) cancellation (`REQ-EPHEMERAL-TRAINING-TRANSFER`,
    - **Cross-service unlinkability proof (`R8-SEC-01`):** audit **all**
      service boundaries together — billing/payment records, control-plane /
      orchestrator state and logs, refund/withholding reconciliation records,
-     and compute worker inputs/logs — verifying that the `R8-SEC-01`/`R8-SEC-06`
-     unlinkability boundary holds across services (no retained link tying a
-     payment identity/receipt to plaintext posts, filters, or personalized
-     model weights across control-plane or refund logs) and explicitly
-     distinguishing permitted unlinkable refund reconciliation from disclosed
-     residual correlation risks.
+     and compute worker inputs/logs — verifying that the combined records
+     **cannot deterministically join a payment identity or receipt to a
+     specific training job (encrypted or plaintext), user export, or delivered
+     model** outside the reconciliation data explicitly permitted by
+     `R8-SEC-01` and `R8-SEC-06`, while clearly distinguishing permitted
+     unlinkable refund reconciliation from disclosed residual correlation
+     risks.
    - **Training-only isolation, operator exclusion & egress proof (`R8-SEC-03`):**
      verify reproducible worker-image build digest matches published Apache-2.0
      source (`OSS-01`), verify **every host/stage processing plaintext user
@@ -125,7 +126,9 @@ crash, or GDPR Art. 7(3) cancellation (`REQ-EPHEMERAL-TRAINING-TRANSFER`,
 
 Do not start before `R8-SEC-06`, `R8-02`, `R8-03`, `R8-04`, and every
 `R8-SEC-IMPL-*` card materialized by `R8-SEC-06` are `Done`. Any surviving
-derived artifact or canary byte, plaintext leak to edge/orchestrator/logs/storage,
+recoverable derived artifact (including any undeleted delivery object or any
+retained ciphertext lacking verified destruction of its ephemeral volatile
+key), any surviving canary byte, plaintext leak to edge/orchestrator/logs/storage,
 accepted substituted return key or cross-worker/cross-job output, broken
 attestation or operator-exclusion check on any plaintext host, non-allowlisted
 outbound egress, or unresolved critical/high audit finding blocks `R8-SEC-07`

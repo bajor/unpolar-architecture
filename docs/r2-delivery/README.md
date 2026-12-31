@@ -859,8 +859,9 @@ paid-feature ban exclusively to offer an optional **one-time pay-per-run**
 export + personalized fine-tuning workflow (`PAID-01`, `EPH-01`). Because R8 is
 the sole optional release where sensitive GDPR Art. 9 user data is transmitted
 to developer-operated servers (R1–R7 keep zero developer collection, zero
-automatic upload, and zero external pipeline processing), its security track
-(`R8-SEC-01`..`R8-SEC-07`) is the crux of R8:
+automatic upload, and zero external developer/cloud pipeline processing of app
+user data or personal exports), its security track (`R8-SEC-01`..`R8-SEC-07`)
+is the crux of R8:
 five open-ended security analyses (`R8-SEC-01`..`R8-SEC-05`) author concrete
 follow-up implementation tickets (`R8-SEC-IMPL-*`), materialized and wired into
 the R8 DAG by owner gate `R8-SEC-06` before `R8-01` locks pricing/schemas/DPIA,
