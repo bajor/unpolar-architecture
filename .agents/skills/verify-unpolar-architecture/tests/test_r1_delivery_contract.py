@@ -114,7 +114,7 @@ def parse_active_r1_tasks(root: Path) -> dict[str, list[str]]:
                     deps = [d.strip().strip('"').strip("'") for d in inner.split(",") if d.strip()]
                 else:
                     fm[key] = val.strip('"').strip("'")
-        if fm.get("status") in {"Planned", "Done"}:
+        if fm.get("status") in {"Planned", "Done", "STOP"}:
             active_deps[fm["id"]] = deps
     return active_deps
 
