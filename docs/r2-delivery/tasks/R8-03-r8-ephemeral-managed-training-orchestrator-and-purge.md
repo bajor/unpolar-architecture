@@ -21,8 +21,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
 
 ## Read first
 
-- [Task R8-01](R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md)
-  and [Task R8-02](R8-02-r8-headless-containerized-r7-pipeline-parity.md)
+- [Task R8-01](R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md),
+  [Task R8-02](R8-02-r8-headless-containerized-r7-pipeline-parity.md),
+  and [Task R8-SEC-06](R8-SEC-06-r8-security-synthesis-and-implementation-backlog-expansion.md)
+  (R8 security invariants and all `R8-SEC-IMPL-*` cards targeting
+  `unpolar-premium`)
 - [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)
 - [PAID-01, EPH-01 and OSS-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
 - [Section 31.9: Processing authority](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
@@ -71,7 +74,11 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
      temporary weights immediately upon job completion, failure, or mid-run
      cancellation (zero post-run retention), and purge the delivered artifact
      immediately after verified download or expiry of the short bounded TTL
-     locked in `R8-01`, writing a content-free purge audit record.
+     locked in `R8-01`, writing a content-free purge audit record, and enforce
+     every ingress-encryption, unlinkability, compute-isolation, operator-lockout,
+     dead-man's-switch, and zero-retention control materialized by `R8-SEC-06`
+     (verified adversarially in
+     [R8-SEC-07](R8-SEC-07-r8-security-implementation-verification-red-team-and-purge-audit.md)).
 
 ## Verification and acceptance
 
