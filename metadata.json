@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB653RKZTR0J18BBKBY5990Y",
+  "strategy": "manual-commit",
+  "branch": "docs/r8-security-analysis-tickets",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md",
+    "docs/r2-delivery/tasks/R8-02-r8-headless-containerized-r7-pipeline-parity.md",
+    "docs/r2-delivery/tasks/R8-03-r8-ephemeral-managed-training-orchestrator-and-purge.md",
+    "docs/r2-delivery/tasks/R8-SEC-01-r8-security-threat-model-and-payment-data-unlinkability.md",
+    "docs/r2-delivery/tasks/R8-SEC-02-r8-security-e2e-cryptographic-ingress-and-model-delivery.md",
+    "docs/r2-delivery/tasks/R8-SEC-03-r8-security-confidential-compute-isolation-and-operator-exclusion.md",
+    "docs/r2-delivery/tasks/R8-SEC-04-r8-security-zero-retention-cryptographic-erasure-and-forensics.md",
+    "docs/r2-delivery/tasks/R8-SEC-05-r8-security-adversarial-ml-input-hardening-and-abuse-defense.md",
+    "docs/r2-delivery/tasks/R8-SEC-06-r8-security-synthesis-and-implementation-backlog-expansion.md",
+    "docs/r2-delivery/tasks/R8-SEC-07-r8-security-implementation-verification-red-team-and-purge-audit.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
