@@ -131,19 +131,22 @@ Legend: `->` or host heading indicates where commands execute.
 
 ## Enforcement
 
-- `unpolar-architecture`:
-  - [`.agents/skills/linux-offload/SKILL.md`](../../.agents/skills/linux-offload/SKILL.md)
-    and `scripts/rex_offload.py` with unit tests in
-    `.agents/skills/linux-offload/tests/test_rex_offload.py` enforce fail-closed
-    `UNPOLAR_LINUX_HOST` resolution, local direct execution on Linux, warm-cache
-    `flock` sync, and zero hardcoded hostnames.
+- Gate **`OFFLOAD-01`** in [section 20](../20-enforcement.md):
+  - `unpolar-architecture`: `.githooks/pre-push` and `.github/workflows/ci.yml`
+    (`specs` job) run `.agents/skills/linux-offload/tests/test_rex_offload.py`,
+    enforcing fail-closed `UNPOLAR_LINUX_HOST` resolution, direct Linux
+    execution, warm-cache `flock` sync, zero-`eval` path expansion, NUL-safe
+    deletions, `--mac-preflight` local-Rust rejection, and `> 12h` low-disk
+    auto-pruning.
   - [device-reachability.example.yaml](../specs/device-reachability.example.yaml)
     (`DEV-REACH-01`) keeps `linux-opt-host` registered with `transport:
     "ssh_or_rex"` and zero private hostnames or paths (`HYG-01`, A1).
 - Sibling repositories (`unpolar`, `unpolar-inference`, `unpolar-sites`,
-  `unpolar-performance`, `unpolar-website`):
-  - Provide `tools/rex-offload` and `Makefile` `offload-*` targets wired to
-    `$UNPOLAR_LINUX_HOST`, and document the Mac-vs-Linux split in root
+  `unpolar-performance`, `unpolar-website`, `unpolar-models-metrics`):
+  - Provide `tools/rex-offload` and `Makefile` auto-offload + `mac-preflight`
+    prerequisites on Apple-native build/test targets (`check-apple`,
+    `apple-test`, `apple-smoke`, `check-swift`, `check-r1-performance`,
+    `check-live-sites`, `pdf`), and document the Mac-vs-Linux split in root
     `AGENTS.md`.
 
 ## Trade-offs and consequences

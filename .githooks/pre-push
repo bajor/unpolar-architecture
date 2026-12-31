@@ -18,6 +18,7 @@ else
   PROOF_BASE="/tmp"
 fi
 
+python3 -m unittest discover -s "$REPO_ROOT/.agents/skills/linux-offload/tests" -p "test_*.py" </dev/null
 python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py" all \
   --evidence-dir "$PROOF_BASE/verify-unpolar-architecture-proof" </dev/null
 python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
