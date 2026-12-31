@@ -221,6 +221,174 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("MOD-01" in e and "unpolar-tokenizer" in e for e in errs), f"Expected MOD-01 error, got {errs}")
 
+    def test_seeded_dev_cli_isolation_breach_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            text = cfg.read_text(encoding="utf-8")
+            mutated = (
+                text.replace(
+                    "    unpolar-admission: [unpolar-core]",
+                    "    unpolar-admission: [unpolar-core, unpolar-dev-cli, tokenizers]",
+                )
+                .replace(
+                    "      default: [unpolar-core, unpolar-admission, unpolar-arena]",
+                    "      default: [unpolar-core, unpolar-admission, unpolar-arena, ggml-sys]",
+                )
+                .replace(
+                    "      feature_metal: [unpolar-ggml-runtime, backend-ggml-metal]",
+                    "      feature_metal: [unpolar-ggml-runtime]",
+                )
+                .replace(
+                    "        external_dev_only: [tokenizers]",
+                    "        external_dev_only: [tokenizers, backend-ggml-cdua]",
+                )
+                .replace(
+                    "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi]",
+                    "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi, undeclared-crate]\n      feature_illegal_oracle:\n        workspace: [unpolar-core]\n        external_dev_only: [tokenizers]",
+                )
+                .replace(
+                    "    unpolar-testkit:",
+                    "    unclassified-dev-helper:\n      default: [unpolar-core]\n    unpolar-testkit:",
+                )
+                .replace(
+                    "    unpolar-ffi: [unpolar-core,",
+                    "    unpolar-ffi: [unclassified-dev-helper, unpolar-core,",
+                )
+                .replace(
+                    "      feature_runtime: [unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu]",
+                    "      feature_runtime: [unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu, tokenizers]\n      feature_extra_bogus: [undeclared-crate]\n      feature_self_cycle: [unpolar-dev-cli]",
+                )
+                .replace(
+                    "      feature_strict_alloc_audit: [unpolar-core, unpolar-arena]",
+                    "      feature_strict_alloc_audit: [unpolar-core, unpolar-arena, unpolar-ggml-runtime]",
+                )
+            )
+            self.assertNotEqual(mutated, text)
+            cfg.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("unpolar-admission" in e and "unpolar-dev-cli" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-admission" in e and "tokenizers" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-ffi" in e and "unclassified-dev-helper" in e for e in errs), errs)
+            self.assertTrue(any("dev_only_crate_dependencies keys" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-testkit.feature_illegal_oracle" in e and "external_dev_only is allowed ONLY" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-dev-cli.default" in e for e in errs), errs)
+            self.assertTrue(any("feature_runtime" in e and "tokenizers" in e for e in errs), errs)
+            self.assertTrue(any("feature_hf_oracle" in e and "backend-ggml-cdua" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-testkit.feature_ggml_spi" in e and "undeclared-crate" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-dev-cli.feature_extra_bogus" in e and "undeclared-crate" in e for e in errs), errs)
+            self.assertTrue(any("dependency cycle detected" in e and "unpolar-dev-cli -> unpolar-dev-cli" in e for e in errs), errs)
+            self.assertTrue(any("feature_metal" in e and "backend-ggml-metal" in e for e in errs), errs)
+            self.assertTrue(any("feature_strict_alloc_audit" in e and "transitively reaches" in e for e in errs), errs)
+
+        # Malformed non-string list element (YAML mapping inside feature_runtime), dev-only crate targeting CLI binary,
+        # and malformed registry shapes (mapping or list-containing-mapping in dev_only_binaries) must fail MOD-01 cleanly without TypeError:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            text = cfg.read_text(encoding="utf-8")
+            mutated = text.replace(
+                "      feature_runtime: [unpolar-tokenizer, unpolar-ggml-runtime, backend-ggml-cpu]",
+                "      feature_runtime: [unpolar-tokenizer, {bad: map}, unpolar-dev-cli]",
+            ).replace(
+                "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi]",
+                "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi, unpolar-dev-cli]",
+            )
+            self.assertNotEqual(mutated, text)
+            cfg.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("feature_runtime" in e and "crate-name strings" in e for e in errs), errs)
+            self.assertTrue(any("unpolar-testkit.feature_ggml_spi" in e and "dev-only binary crate" in e for e in errs), errs)
+            self.assertTrue(any("dependency cycle detected" in e and "unpolar-dev-cli -> unpolar-dev-cli" in e for e in errs), errs)
+
+        for bad_reg_value in ("{unpolar-dev-cli: false}", "[{bad: map}]"):
+            with tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                _copy_arch_subset(root)
+                cfg = root / "docs/specs/engine-build-config.example.yaml"
+                text = cfg.read_text(encoding="utf-8")
+                mutated = text.replace(
+                    "  dev_only_binaries: [unpolar-dev-cli]",
+                    f"  dev_only_binaries: {bad_reg_value}",
+                )
+                self.assertNotEqual(mutated, text)
+                cfg.write_text(mutated, encoding="utf-8")
+                errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+                self.assertTrue(any("dev_only_binaries" in e and "list of strings" in e for e in errs), errs)
+
+        # External-crate-spoofed-as-workspace AND prod+dev dual-classification proofs:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            text = cfg.read_text(encoding="utf-8")
+            mutated = text.replace(
+                "    unpolar-core: []",
+                "    tokenizers: []\n    unpolar-dev-cli: []\n    unpolar-core: []",
+            ).replace(
+                "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi]",
+                "      feature_ggml_spi: [unpolar-core, unpolar-ggml-spi, tokenizers]",
+            )
+            self.assertNotEqual(mutated, text)
+            cfg.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(
+                any("external-only crate(s)" in e and "tokenizers" in e for e in errs),
+                errs,
+            )
+            self.assertTrue(
+                any("both production allowed_crate_dependencies and dev-only registries" in e and "unpolar-dev-cli" in e for e in errs),
+                errs,
+            )
+
+        # Indirect transitive closure & undeclared workspace node proof:
+        # 1. unpolar-tokenizer -> unpolar-ggml-runtime leaks ggml-sys to feature_tokenizer
+        # 2. unpolar-admission -> unpolar-testkit (with testkit.default -> unpolar-ggml-spi) + undeclared backend-ggml-cuda
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            cfg = root / "docs/specs/engine-build-config.example.yaml"
+            text = cfg.read_text(encoding="utf-8")
+            mutated = (
+                text.replace(
+                    "    unpolar-tokenizer: [unpolar-core]",
+                    "    unpolar-tokenizer: [unpolar-core, unpolar-ggml-runtime]",
+                )
+                .replace(
+                    "    unpolar-admission: [unpolar-core]",
+                    "    unpolar-admission: [unpolar-core, unpolar-testkit, backend-ggml-cuda]",
+                )
+                .replace(
+                    "      default: [unpolar-core]  # ZERO ggml-sys/CMake",
+                    "      default: [unpolar-core, unpolar-ggml-spi]  # ZERO ggml-sys/CMake",
+                )
+            )
+            self.assertNotEqual(mutated, text)
+            cfg.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(
+                any("unpolar-dev-cli.feature_tokenizer transitively reaches forbidden native crate" in e for e in errs),
+                errs,
+            )
+            self.assertTrue(
+                any("unpolar-admission" in e and "unpolar-testkit" in e for e in errs),
+                errs,
+            )
+            self.assertTrue(
+                any("unpolar-admission" in e and "undeclared workspace crate" in e and "backend-ggml-cuda" in e for e in errs),
+                errs,
+            )
+            self.assertTrue(
+                any("unpolar-dev-cli.default reaches undeclared crate" in e and "backend-ggml-cuda" in e for e in errs),
+                errs,
+            )
+            self.assertTrue(
+                any("unpolar-dev-cli.default transitively reaches forbidden native crate" in e for e in errs),
+                errs,
+            )
+
     def test_seeded_stale_tcb_path_and_sync_commit_drift_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -372,7 +540,7 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             _copy_arch_subset(root)
             cfg = root / "docs/specs/engine-build-config.example.yaml"
             txt = cfg.read_text(encoding="utf-8")
-            mutated = txt.replace("[debug-tap, dev-telemetry]", "[debug-tap]")
+            mutated = txt.replace("[debug-tap, dev-telemetry, strict-alloc-audit]", "[debug-tap]")
             self.assertNotEqual(mutated, txt)
             cfg.write_text(mutated, encoding="utf-8")
             abi = root / "docs/specs/unpolar-ffi-abi.md"
@@ -380,6 +548,7 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             abi.write_text(abi_txt.replace("timings_out != NULL", "timings_out_ignored"), encoding="utf-8")
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
             self.assertTrue(any("forbidden_release_features" in e and "dev-telemetry" in e for e in errs), errs)
+            self.assertTrue(any("forbidden_release_features" in e and "strict-alloc-audit" in e for e in errs), errs)
             self.assertTrue(any("timings_out != NULL" in e for e in errs), errs)
 
 

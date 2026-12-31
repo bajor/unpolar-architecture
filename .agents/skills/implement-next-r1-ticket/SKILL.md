@@ -42,7 +42,7 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
   `docs/r1-handoff-<id>` / `docs/r1-stop-<id>`, and R1 `floor-mobile`-only
   informational `PERF-09` (`ADR-0073`).
 - **R2 (`--release R2`):** Engine-first Free R2 (`ADR-0074`..`ADR-0085`,
-  `ADR-0094`..`ADR-0096`): owns the 25 R2 cards in `docs/r2-delivery/tasks/`
+  `ADR-0094`..`ADR-0096`): owns the 28 R2 cards in `docs/r2-delivery/tasks/`
   plus `O12a`–`O12d`/`O12`/`O14`/`O15` in `docs/optimization-delivery/tasks/`;
   enforces `MOD-01`, `BUILD-01`, `TOK-02`, `FORM-01`, `FORM-02`, `TCB-01`,
   `CLASS-01`, `PERF-13`, `OPT-GUARD-01`, `DEV-REACH-01`, `DEAD-01`,
