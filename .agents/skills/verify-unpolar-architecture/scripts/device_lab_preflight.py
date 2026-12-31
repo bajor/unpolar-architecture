@@ -28,9 +28,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+FLOOR_MOBILE_PRIORITY: tuple[str, ...] = ("iPhone18,4", "iPad15,3")
 FLOOR_MOBILE_PRODUCT_TYPES: dict[str, dict[str, str]] = {
-    "iPad15,3": {"device_class": "floor-ipad", "marketing_name": "iPad Air M3", "role": "default"},
-    "iPhone18,4": {"device_class": "floor-iphone", "marketing_name": "iPhone Air", "role": "optional_substitute"},
+    "iPhone18,4": {"device_class": "floor-iphone", "marketing_name": "iPhone Air", "os_name": "iOS", "role": "default"},
+    "iPad15,3": {"device_class": "floor-ipad", "marketing_name": "iPad Air M3", "os_name": "iPadOS", "role": "fallback"},
 }
 FLOOR_MAC_PRODUCT_TYPE = "Mac16,12"
 
@@ -109,21 +110,38 @@ def _is_physical_mobile_candidate(device: dict[str, Any]) -> bool:
     return product_type in FLOOR_MOBILE_PRODUCT_TYPES
 
 
-def select_physical_floor_mobile(devicectl_payload: dict[str, Any]) -> dict[str, Any] | None:
-    """Select an available physical floor-mobile device; never accept a simulator."""
+def ordered_physical_floor_mobile_candidates(devicectl_payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return paired physical floor-mobile candidates ordered iPhone Air first, iPad Air M3 fallback."""
     devices = (devicectl_payload.get("result") or {}).get("devices") or []
     candidates = [d for d in devices if _is_physical_mobile_candidate(device=d)]
     candidates.sort(
         key=lambda d: (
-            0 if (d.get("hardwareProperties") or {}).get("productType") == "iPad15,3" else 1,
+            FLOOR_MOBILE_PRIORITY.index(str((d.get("hardwareProperties") or {}).get("productType") or ""))
+            if str((d.get("hardwareProperties") or {}).get("productType") or "") in FLOOR_MOBILE_PRIORITY
+            else len(FLOOR_MOBILE_PRIORITY),
             0 if (d.get("connectionProperties") or {}).get("pairingState") == "paired" else 1,
         )
     )
-    for dev in candidates:
-        cp = dev.get("connectionProperties") or {}
-        if cp.get("pairingState") == "paired" and cp.get("tunnelState") != "unavailable":
-            return dev
-    return None
+    return [
+        dev
+        for dev in candidates
+        if (dev.get("connectionProperties") or {}).get("pairingState") == "paired"
+        and (dev.get("connectionProperties") or {}).get("tunnelState") != "unavailable"
+    ]
+
+
+def select_physical_floor_mobile(
+    devicectl_payload: dict[str, Any],
+    *,
+    preferred_product_type: str | None = None,
+) -> dict[str, Any] | None:
+    """Select one available physical floor-mobile device (iPhone Air first, iPad Air M3 fallback); never a simulator."""
+    paired = ordered_physical_floor_mobile_candidates(devicectl_payload=devicectl_payload)
+    if preferred_product_type:
+        for dev in paired:
+            if (dev.get("hardwareProperties") or {}).get("productType") == preferred_product_type:
+                return dev
+    return paired[0] if paired else None
 
 
 def parse_ios_destination_eligibility(
@@ -168,13 +186,20 @@ def _evaluate_floor_mobile(
     ddi_probe: dict[str, Any],
     lock_state_probe: dict[str, Any],
     app_data_export_probe: dict[str, Any],
+    selected_mobile_product_type: str | None = None,
 ) -> dict[str, Any]:
-    dev = select_physical_floor_mobile(devicectl_payload=devicectl_payload)
+    dev = select_physical_floor_mobile(
+        devicectl_payload=devicectl_payload,
+        preferred_product_type=selected_mobile_product_type,
+    )
     if dev is None:
-        action = "Connect and unlock the paired iPad Air M3 (iPad15,3) via USB cable or same-LAN Wi-Fi with auto-lock disabled."
+        action = (
+            "Connect and unlock the paired iPhone Air (iPhone18,4) or fallback iPad Air M3 (iPad15,3) "
+            "via USB cable or same-LAN Wi-Fi with auto-lock disabled."
+        )
         return {
             "device_id": "floor-mobile",
-            "device_class": "floor-ipad",
+            "device_class": "floor-iphone",
             "is_simulator": False,
             "status": RowStatus.BLOCKED.value,
             "product_type": None,
@@ -185,7 +210,7 @@ def _evaluate_floor_mobile(
             "subchecks": {
                 "connection": SubCheck(
                     status=RowStatus.BLOCKED,
-                    observed="No paired, reachable physical floor-mobile device (iPad15,3 or iPhone18,4) found; simulators rejected.",
+                    observed="No paired, reachable physical floor-mobile device (iPhone18,4 or iPad15,3) found; simulators rejected.",
                     next_owner_action=action,
                 ).to_dict()
             },
@@ -197,6 +222,8 @@ def _evaluate_floor_mobile(
     cp = dev.get("connectionProperties") or {}
     product_type = str(hw.get("productType"))
     meta = FLOOR_MOBILE_PRODUCT_TYPES[product_type]
+    device_name = meta["marketing_name"]
+    os_name = meta["os_name"]
     transport = str(cp.get("transportType") or "unknown")
     os_ver = str(dp.get("osVersionNumber") or "unknown")
     os_build = str(dp.get("osBuildUpdate") or "unknown")
@@ -211,24 +238,24 @@ def _evaluate_floor_mobile(
             if conn_ok
             else f"physical {product_type} unreachable via {transport} (CoreDevice tunnel failed; stale pairing cache)"
         ),
-        next_owner_action=None if conn_ok else "Connect paired iPad Air M3 via USB cable or same-LAN local network.",
+        next_owner_action=None if conn_ok else f"Connect paired {device_name} via USB cable or same-LAN local network.",
     )
     subchecks["pairing"] = SubCheck(
         status=RowStatus.READY if cp.get("pairingState") == "paired" else RowStatus.BLOCKED,
         observed=f"pairingState={cp.get('pairingState')}",
-        next_owner_action=None if cp.get("pairingState") == "paired" else "Pair and trust iPad Air M3 with this lab Mac.",
+        next_owner_action=None if cp.get("pairingState") == "paired" else f"Pair and trust {device_name} with this lab Mac.",
     )
     dev_mode_ok = dp.get("developerModeStatus") == "enabled"
     subchecks["developer_mode"] = SubCheck(
         status=RowStatus.READY if dev_mode_ok else RowStatus.BLOCKED,
         observed=f"developerModeStatus={dp.get('developerModeStatus')}",
-        next_owner_action=None if dev_mode_ok else "Enable Developer Mode on iPad Air M3 under Settings > Privacy & Security.",
+        next_owner_action=None if dev_mode_ok else f"Enable Developer Mode on {device_name} under Settings > Privacy & Security.",
     )
     unlocked_ok = bool(lock_state_probe.get("unlocked_since_boot")) and not bool(lock_state_probe.get("passcode_required"))
     subchecks["lock_state"] = SubCheck(
         status=RowStatus.READY if unlocked_ok else RowStatus.BLOCKED,
         observed=f"unlockedSinceBoot={lock_state_probe.get('unlocked_since_boot')}, passcodeRequired={lock_state_probe.get('passcode_required')}",
-        next_owner_action=None if unlocked_ok else "Unlock iPad Air M3 and disable Auto-Lock during device-lab sessions.",
+        next_owner_action=None if unlocked_ok else f"Unlock {device_name} and disable Auto-Lock during device-lab sessions.",
     )
     ddi_ok = bool(ddi_probe.get("is_usable")) and bool(ddi_probe.get("content_is_compatible"))
     xcode_dest_ok = bool(ios_destination_probe.get("eligible"))
@@ -236,7 +263,7 @@ def _evaluate_floor_mobile(
     subchecks["os_sdk_compatibility"] = SubCheck(
         status=RowStatus.READY if os_sdk_ok else RowStatus.BLOCKED,
         observed=(
-            f"iPadOS {os_ver} ({os_build}); DDI usable={ddi_probe.get('is_usable')} "
+            f"{os_name} {os_ver} ({os_build}); DDI usable={ddi_probe.get('is_usable')} "
             f"compatible={ddi_probe.get('content_is_compatible')}; "
             f"xcodebuild iOS destination eligible={xcode_dest_ok}"
             + (f" ({ios_destination_probe.get('error')})" if ios_destination_probe.get("error") else "")
@@ -369,6 +396,7 @@ def evaluate_readiness(probes: dict[str, Any]) -> dict[str, Any]:
         ddi_probe=probes["ddi"],
         lock_state_probe=probes["lock_state"],
         app_data_export_probe=probes["app_data_export"],
+        selected_mobile_product_type=probes.get("selected_mobile_product_type"),
     )
     floor_mac = _evaluate_floor_mac(mac_probe=probes["floor_mac"])
     all_ready = floor_mobile["status"] == RowStatus.READY.value and floor_mac["status"] == RowStatus.READY.value
@@ -669,18 +697,40 @@ def collect_live_probes(
                 subprocess.run(["xcrun", "devicectl", "list", "devices", "--json-output", str(dc_json)], capture_output=True, check=False)
                 devicectl_payload = json.loads(dc_json.read_text(encoding="utf-8")) if dc_json.exists() else {"result": {"devices": []}}
 
-            selected = select_physical_floor_mobile(devicectl_payload=devicectl_payload)
-            if selected is not None:
-                selected_device_ids = {
-                    str(selected.get("identifier") or ""),
-                    str((selected.get("hardwareProperties") or {}).get("udid") or ""),
-                }
-                if fake_devicectl_path is None:
-                    lock_state_probe, ddi_probe, log_collect_probe, app_data_probe = _probe_live_floor_mobile(
-                        selected=selected,
-                        td_path=td_path,
+            candidates = ordered_physical_floor_mobile_candidates(devicectl_payload=devicectl_payload)
+            selected_mobile_product_type: str | None = None
+            ios_eligible, ios_error = False, "no paired physical floor-mobile device found"
+            if fake_devicectl_path is not None:
+                selected = candidates[0] if candidates else None
+                if selected is not None:
+                    selected_mobile_product_type = str((selected.get("hardwareProperties") or {}).get("productType") or "")
+                    selected_device_ids = {
+                        str(selected.get("identifier") or ""),
+                        str((selected.get("hardwareProperties") or {}).get("udid") or ""),
+                    }
+                ios_eligible, ios_error = _probe_xcode_destination_ios(selected_device_ids=selected_device_ids)
+            else:
+                for idx, candidate in enumerate(candidates):
+                    cand_ids = {
+                        str(candidate.get("identifier") or ""),
+                        str((candidate.get("hardwareProperties") or {}).get("udid") or ""),
+                    }
+                    c_lock, c_ddi, c_log, c_export = _probe_live_floor_mobile(selected=candidate, td_path=td_path)
+                    c_elig, c_err = _probe_xcode_destination_ios(selected_device_ids=cand_ids)
+                    c_ready = (
+                        bool(c_lock.get("reachable"))
+                        and bool(c_lock.get("unlocked_since_boot"))
+                        and not bool(c_lock.get("passcode_required"))
+                        and bool(c_ddi.get("is_usable"))
+                        and bool(c_ddi.get("content_is_compatible"))
+                        and c_elig
                     )
-            ios_eligible, ios_error = _probe_xcode_destination_ios(selected_device_ids=selected_device_ids)
+                    if idx == 0 or c_ready or (c_lock.get("reachable") and not lock_state_probe.get("reachable")):
+                        selected_mobile_product_type = str((candidate.get("hardwareProperties") or {}).get("productType") or "")
+                        lock_state_probe, ddi_probe, log_collect_probe, app_data_probe = c_lock, c_ddi, c_log, c_export
+                        ios_eligible, ios_error = c_elig, c_err
+                    if c_ready:
+                        break
 
         with device_lock.hold_device_lock(device=device_lock.FloorDeviceClass.FLOOR_MAC, lock_dir=lock_dir):
             macos_eligible = _probe_xcode_destination_macos()
@@ -704,6 +754,7 @@ def collect_live_probes(
         return {
             "generated_at_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "devicectl": devicectl_payload,
+            "selected_mobile_product_type": selected_mobile_product_type,
             "ddi": ddi_probe,
             "lock_state": lock_state_probe,
             "wireless_log_collect": log_collect_probe,
@@ -713,8 +764,8 @@ def collect_live_probes(
                 "eligible": ios_eligible,
                 "error": ios_error,
                 "next_owner_action": (
-                    "Download and install the iOS 26.5 platform component in Xcode > Settings > Components "
-                    "so `xcodebuild` marks iPad Air M3 eligible."
+                    "Download and install the matching iOS platform component in Xcode > Settings > Components "
+                    "so `xcodebuild` marks floor-mobile (iPhone Air or fallback iPad Air M3) eligible."
                     if not ios_eligible
                     else None
                 ),

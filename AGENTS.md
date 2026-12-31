@@ -59,8 +59,10 @@ permanently live and is never archived; after each architecture update,
    `OPT-01`, `OPT-GUARD-01`, `DEV-REACH-01`, `CLASS-01`) — developed and screened in
    parallel on `linux-opt-host` (`execution_host: linux-opt-host`, `R3-00a`,
    `R3-00b`, `R3-02`..`R3-05`), and authoritatively verified and shipped **only
-   on Mac (`floor-mac` Metal/CPU) and iPad (`floor-mobile` `iPad Air M3` ARM64
-   CPU + `078p`)** (`execution_host: floor-mac`, `R3-01`, `R3-06`, `R3-07b`,
+   on Mac (`floor-mac` Metal/CPU) and one Apple mobile floor device (`floor-mobile`:
+   `iPhone Air` first, `iPad Air M3` fallback, ARM64 CPU + `078p`,
+   [ADR-0099](docs/adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md))**
+   (`execution_host: floor-mac`, `R3-01`, `R3-06`, `R3-07b`,
    `R3-08`) with zero Windows/Android variants tested in R3 while preserving
    `MOD-01` and `x86_64-unknown-linux-gnu` architectural portability (producing
    measured Apple optimization evidence for the performance report).

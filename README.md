@@ -22,7 +22,9 @@ R1 is inference only, and imported sites and model import are deferred to R2
 after R1's authorized release and ships before the mid-2027 milestone; after R1 the
 [optimization program](docs/34-inference-optimization.md) measures and
 improves the engine on the required mobile floor device (`floor-mobile`,
-defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)), card by card
+defaulting to `iPhone Air` first and falling back to `iPad Air M3` per
+[ADR-0065](docs/adr/0065-single-mobile-floor-device.md) and
+[ADR-0099](docs/adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md)), card by card
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
 <https://bajor.github.io/unpolar-performance/plan.html>. Since 2026-12-21
