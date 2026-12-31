@@ -262,3 +262,21 @@ deliberate-failure demonstrations: wrong destination, empty tests, crash,
 stale screenshot, empty trace export and a seeded performance defect must
 produce nonpassing results. None of these has run yet; they are acceptance
 work for tasks `017a`, `022`, and `P17` in [the R1 backlog](r1-delivery/README.md).
+
+## 22.6 Mac-only boundary and Rex Linux offload (`ADR-0100`)
+
+**[owner decision, 2026-12-31, [ADR-0100](adr/0100-mac-free-rust-and-rex-linux-offload.md)]**
+Reserve `floor-mac` strictly for the Apple-native workflows above (`xcodebuild`,
+Apple Swift/iOS/iPadOS/macOS SDK builds and tests, Safari extensions, Metal,
+iOS Simulator, physical `floor-mobile` devices, and Apple signing/release).
+Keep zero local Rust toolchain (`rustc`, `cargo`, `rustup`, `rust-analyzer`,
+`rust-analyzer-mcp`) on `floor-mac`, and offload all Rust workloads and all
+Linux-testable checks (Python, Node/TypeScript/pnpm/Vitest/ESLint, static site
+builds, architecture/contract validation, and portable repo checks) to
+`linux-opt-host` over Rex (`$UNPOLAR_LINUX_HOST`) via
+[linux-offload](../.agents/skills/linux-offload/SKILL.md) and each repository's
+`tools/rex-offload` / `Makefile` auto-offload targets. Before running
+Apple-native builds or tests on `floor-mac`, run `tools/rex-offload
+--mac-preflight` (verifying zero local Rust and auto-pruning stale `> 12h`
+artifacts/caches whenever free disk space drops below `15 GiB`, failing closed
+under `5 GiB`).

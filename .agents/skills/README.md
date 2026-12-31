@@ -32,3 +32,6 @@ repository:
   budget parity against `docs/specs/budgets.example.yaml`, runs `make check` in
   `../unpolar-performance`, and requires syncing via `refresh-limits` when out
   of sync.
+- [`linux-offload`](linux-offload/SKILL.md): offloads all Rust workloads and all
+  Linux-testable checks from macOS (`floor-mac`) to `linux-opt-host` over Rex
+  (`$UNPOLAR_LINUX_HOST`), keeping only Apple-native work on Mac (`ADR-0100`).

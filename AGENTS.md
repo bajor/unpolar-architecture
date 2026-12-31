@@ -237,6 +237,7 @@ optimization backlog changes its week or gets a record, update them there.
 
 This repository currently holds the local workflow and verification skills
 [`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md),
+[`linux-offload`](.agents/skills/linux-offload/SKILL.md),
 [`verify-unpolar-architecture`](.agents/skills/verify-unpolar-architecture/SKILL.md),
 and [`verify-performance-sync`](.agents/skills/verify-performance-sync/SKILL.md)
 under `.agents/skills/` (`.claude/skills` links to it, and Antigravity CLI `agy`,
@@ -244,6 +245,17 @@ Codex, and Pi discover `.agents/skills/` natively). Which harness reads which
 path, and the evidence, is in
 [section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill only under
 `.agents/skills/`.
+
+**Mac-free Rust and Rex Linux offload (`ADR-0100`).** Per
+[ADR-0100](docs/adr/0100-mac-free-rust-and-rex-linux-offload.md), `floor-mac`
+carries zero local Rust toolchain (`rustc`, `cargo`, `rustup`, `rust-analyzer`,
+`rust-analyzer-mcp`). Offload all Rust workloads and all Linux-testable checks
+(Python, Node/TypeScript/pnpm/Vitest/ESLint, static site builds, architecture
+validation, and `check-fast-portable`) from `floor-mac` to `linux-opt-host`
+over Rex (`$UNPOLAR_LINUX_HOST`) via `make offload-*` /
+[`.agents/skills/linux-offload/SKILL.md`](.agents/skills/linux-offload/SKILL.md),
+keeping strictly Apple-native builds, Safari/Metal/Simulator checks, and
+physical `floor-mobile` verification on `floor-mac`.
 
 <!-- entire-agent:begin -->
 Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
