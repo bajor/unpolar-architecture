@@ -900,9 +900,16 @@ def check_r2_dag_and_readme(
             if dep_card and dep_card.get("status") in {"Withdrawn", "Merged"}:
                 errors.append(f"Deferred R1-dir card `{cid}` depends on `{dep_card.get('status')}` card `{dep}`")
 
-    # R8-SEC-06 / R8-SEC-07 invariant: every non-Withdrawn materialized R8-SEC-IMPL-* card
-    # must have a dependency path from R8-01 (no start before design/legal gate) and be
-    # directly listed in R8-SEC-07's depends_on (no release bypass of security closure).
+    # R8-SEC-06 / R8-SEC-07 invariant: R8-05 must depend on R8-SEC-07 (no release
+    # bypass of security audit), and every non-Withdrawn materialized R8-SEC-IMPL-*
+    # card must have a dependency path from R8-01 (no start before design/legal gate)
+    # and be directly listed in R8-SEC-07's depends_on.
+    if "R8-05" in r2_tasks and "R8-SEC-07" in r2_tasks:
+        r8_05_deps = set(r2_tasks["R8-05"]["deps"])
+        if "R8-SEC-07" not in r8_05_deps:
+            errors.append(
+                "R8 release gate `R8-05` is missing `R8-SEC-07` in depends_on (R8-SEC-06/07 no-release-bypass gate)"
+            )
     r8_sec_impl_cards = sorted(
         cid for cid, cdata in r2_tasks.items()
         if cid.startswith("R8-SEC-IMPL-") and cdata.get("status") != "Withdrawn"

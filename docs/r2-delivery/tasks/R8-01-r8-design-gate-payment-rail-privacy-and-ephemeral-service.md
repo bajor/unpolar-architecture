@@ -140,11 +140,14 @@ begins.
      `withholding_code` following `R7-01` precedence (`insufficient_pairs` > `meas04_and_teacher_failed` > `meas04_degraded` >
      `teacher_verification_failed`), and model download manifest compatible
      with `ModelArtifactSource` (`BYOM-04` / `077`).
-   - Decide R8 bundle authentication/provenance (keeping offline `MODEL-06`
-     project release keys off any online R8 server: e.g., digest-verified
-     user-personalized provenance badge vs dedicated short-lived transport MAC)
-     and confirm `PRIV-03` App Group `Sensitive/` storage + `041a` local reset
-     for `PaidJobSession`, `PerRunTransferConsent`, and staged downloads.
+   - Require the attested worker-and-job cryptographic return authentication
+     binding locked in `R8-SEC-02` / `R8-SEC-06` in `r7-training-job.schema.json`
+     (keeping offline `MODEL-06` project release keys off any online R8 server;
+     treat the UI user-personalized provenance badge strictly as separate
+     provenance metadata, never as a substitute for attested worker/job
+     authentication), and confirm `PRIV-03` App Group `Sensitive/` storage +
+     `041a` local reset for `PaidJobSession`, `PerRunTransferConsent`, and
+     staged downloads.
 4. **R8 legal, third-party post-author GDPR Art. 6/9, processor, and Apple App Privacy clearance (`LEGAL-01`):**
    - Draft and approve R8 Terms of Use, Privacy Policy, per-run transfer
      consent wording (explicitly disclosing political-opinion GDPR Art. 9

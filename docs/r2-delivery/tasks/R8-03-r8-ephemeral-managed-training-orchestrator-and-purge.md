@@ -43,14 +43,15 @@ Local-Teacher Verification Report, and enforces verified zero-retention purge
    - Accept TLS 1.3 encrypted `r6-local-export.schema.json` uploads with exact
      SHA-256 digest verification and strict payload bounds matching
      `r7-training-job.schema.json`.
-   - Dispatch an isolated single-user ephemeral worker enforcing a
-     **default-deny outbound network firewall/policy** following `R8-01`
-     (allowlisting strictly the internal orchestrator callback channel for
-     progress/artifact return and, if two-stage Linux GPU + macOS topology is
-     used, the authenticated per-job inter-stage channel — zero public internet
-     access and zero connections outside that allowlist, plus verified
-     operator exclusion and VM/snapshot wipe/reset between jobs if an
-     operator-excluded macOS stage is admitted by `R8-SEC-06`/`R8-01`)
+   - Dispatch an isolated single-user ephemeral worker enforcing **verified
+     operator exclusion during execution on every plaintext-processing host or
+     stage** (`R8-SEC-03`/`R8-SEC-06`) and a **default-deny outbound network
+     firewall/policy** following `R8-01` (allowlisting strictly the internal
+     orchestrator callback channel for progress/artifact return and, if
+     two-stage Linux GPU + operator-excluded macOS topology is used, the
+     authenticated per-job inter-stage channel — zero public internet access
+     and zero connections outside that allowlist, plus verified VM/snapshot
+     wipe/reset between jobs on any macOS stage admitted by `R8-SEC-06`/`R8-01`)
      executing **only** the pinned public `R8-02` offline,
      zero-external-LLM-API runner from `github.com/bajor/unpolar-post-training`
      with mandatory `local-training scrub` and the complete `R8-01`

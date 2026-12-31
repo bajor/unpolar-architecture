@@ -12,8 +12,9 @@ status: Deferred
 **[user requirement, 2026-12-31 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Security is the core architectural problem of Release **R8**: across R1–R7,
 there is zero developer collection, zero automatic upload, and zero external
-developer/cloud pipeline processing (`REQ-NO-COLLECTION`; R7 permits only
-user-directed local self-export for strictly local on-machine tooling),
+developer/cloud pipeline processing of app user data or personal exports
+(`REQ-NO-COLLECTION`; R6 trains only on public open datasets, and R7 permits
+only user-directed local self-export for strictly local on-machine tooling),
 whereas R8 is the sole optional release where GDPR Art. 9 special-category
 user data (disliked posts, paired OK posts, active filter snapshots, and
 third-party post-author text) is transmitted to developer-operated servers for
