@@ -102,16 +102,19 @@ Post-R1 delivery is split into seven clean releases
   `MEAS-04`, zero external LLM APIs and zero pipeline uploads) in
   `github.com/bajor/unpolar-post-training`
   ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-- **R8 — sketch (Optional one-time paid automated personalized training —
-  after R7, gated by `R8-01`):** optional **one-time pay-per-run** (never a
-  subscription, zero paywalling of core or R1–R7 DIY capabilities) convenience
-  automation of the exact same public R7 export + personalized fine-tuning
-  pipeline (`R8-01` hard design/pricing/legal gate, `R8-02` pinned headless
-  runner parity in `unpolar-post-training`, `R8-03` ephemeral managed service
-  & zero-retention purge in `unpolar-premium`, `R8-04` isolated `paid-training`
-  checkout/preview/per-run GDPR Art. 9 consent/upload/delivery client in
-  `unpolar`, and `R8-05` E2E parity, purge audit & release sign-off;
-  `PAID-01`, `EPH-01`,
+- **R8 — sketch (Security-first optional one-time paid automated personalized
+  training — after R7, gated by `R8-SEC-06` and `R8-01`):** optional
+  **one-time pay-per-run** (never a subscription, zero paywalling of core or
+  R1–R7 DIY capabilities) convenience automation of the exact same public R7
+  export + personalized fine-tuning pipeline, anchored by its core **R8
+  security analysis -> dynamic implementation backlog -> verification track
+  (`R8-SEC-01`..`R8-SEC-07`)**: five foundational security analyses
+  (`R8-SEC-01`..`R8-SEC-05`) that author concrete follow-up implementation
+  tickets (`R8-SEC-IMPL-*`), materialized and wired into the R8 DAG by owner
+  gate `R8-SEC-06` before `R8-01` locks pricing/schemas/DPIA, followed by
+  `R8-02`..`R8-04` (+ materialized `R8-SEC-IMPL-*` cards), adversarial red-team
+  & forensic zero-retention audit gate `R8-SEC-07`, and `R8-05` release
+  sign-off (`PAID-01`, `EPH-01`,
   [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
 Until R1's release no card here runs
 ([ADR-0055](../adr/0055-inference-only.md)). R2 focuses on the project's own Rust engine of track ENG **[user requirement,
@@ -162,7 +165,8 @@ card `P2-01` and loops L3 and L4 remain withdrawn; R7 ([ADR-0087](../adr/0087-r5
 introduces the free, local-only opt-in pair collection, AI attribution, and
 generalization-guarded fine-tuning track (`R7-01`..`R7-07`), and R8 ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
 sketches an optional one-time paid automation of that exact R7 pipeline
-(`R8-01`..`R8-05`).
+anchored by its security analysis and verification track (`R8-SEC-01`..`R8-SEC-07`
++ dynamically spawned `R8-SEC-IMPL-*` cards, plus `R8-01`..`R8-05`).
 
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
 for R2–R8 ([ADR-0049](../adr/0049-training-ships-in-r2.md), [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). It is not evidence
@@ -335,8 +339,9 @@ differences:
    starts before both `R4-08` and `BYOM-01` close
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
    No R6 card starts before R5 ships, no R7 card starts before R6 ships
-   and `R7-01` is owner-approved, and no R8 card starts before R7 ships and
-   `R8-01` is owner-approved. No release has subscriptions, background
+   and `R7-01` is owner-approved, and no R8 implementation card starts before
+   R7 ships, `R8-SEC-01`..`R8-SEC-06` close (materializing the `R8-SEC-IMPL-*`
+   security backlog), and `R8-01` is owner-approved. No release has subscriptions, background
    developer telemetry/collection, iCloud sync, or in-app training, and R1–R7
    have zero paid/billing/upload code
    ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
@@ -391,6 +396,7 @@ product-side measurement records live under `performance/measurements/` (not
 | D (R6) | D-01, D-02 and D-03 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02 and D-03; the owner creates the public Hugging Face repositories |
 | R7-COL (R7) | R7-01 (hard R7 design gate, owner approval) to R7-04 | `github.com/bajor/unpolar-architecture` (R7-01), `github.com/bajor/unpolar` (R7-02..R7-04: opt-in toggle, subtle dislike icon + random previous OK post + active filter snapshot, bounded cap `N` store, user-only Data Collection UI with readiness indicator at `>= M_min`, local self-export + "Copy AI instructions" under `URL-01`) |
 | R7-FT (R7) | R7-05 to R7-07 | `github.com/bajor/unpolar-post-training` (R7-05 strictly local off-app AI pair-to-question labeling `ATTR-01`, R7-06 multi-domain generalization & local teacher verification guard `MEAS-04`, R7-07 E2E strictly local off-app personal fine-tuning workflow + `decisions qualify` + offline import — zero external LLM APIs and zero pipeline uploads) |
+| R8-SEC (R8, sketch — crux of R8) | R8-SEC-01..R8-SEC-05 (five security analyses that spawn follow-up `R8-SEC-IMPL-*` tickets), R8-SEC-06 (owner gate: synthesis & backlog expansion), materialized `R8-SEC-IMPL-*` cards, and R8-SEC-07 (owner gate: security closure, red-team & forensic zero-retention audit) | `github.com/bajor/unpolar-architecture` (`R8-SEC-01`..`R8-SEC-06`), `github.com/bajor/unpolar-premium` (`R8-SEC-07`), and target repos assigned to each `R8-SEC-IMPL-*` card materialized in `R8-SEC-06` |
 | R8-SVC (R8, sketch) | R8-01 (hard R8 design/pricing/legal gate, owner approval) to R8-03 | `github.com/bajor/unpolar-architecture` (R8-01), `github.com/bajor/unpolar-post-training` (R8-02 pinned headless parity runner `PAID-01`), `github.com/bajor/unpolar-premium` (R8-03 ephemeral managed automation backend & zero-retention purge `PAID-01`/`EPH-01`; external service, never a build dependency of `unpolar`) |
 | R8-APP (R8, sketch) | R8-04 to R8-05 (owner release gate) | `github.com/bajor/unpolar` (R8-04 isolated `paid-training` one-time checkout, per-run GDPR Art. 9 transfer consent, TLS upload & `ModelArtifactSource` handoff; R8-05 E2E parity, purge audit & release qualification) |
 
@@ -515,17 +521,36 @@ R7 (opt-in local pair collection, AI attribution & gen guard, after R6):
               +---------------> [R7-04] <---------------+
                                 (export + URL-01)
 
-R8 (sketch: optional one-time paid auto personalized training, after R7):
-[R7-04] + [R7-07] --> [R8-01] (HARD R8 DESIGN GATE, owner approval)
-                         |
-                         +--> [R8-02] (public R7 pipeline parity, PAID-01)
-                         |       |
-                         |       v
-                         +--> [R8-03] (ephemeral backend & purge, EPH-01)
-                         |       |  \
-                         |       v   \
-                         +--> [R8-04] +--> [R8-05] (E2E parity & sign-off)
-                              (app checkout/upload)
+R8 (sketch: security-first optional one-time paid auto training, after R7):
+[R7-04] + [R7-07] --> [R8-SEC-01] (threat model & payment/data unlinkability)
+                           |
+    +--------------+-------+-------+--------------+
+    v              v               v              v
+[R8-SEC-02]    [R8-SEC-03]     [R8-SEC-04]    [R8-SEC-05]
+(E2E crypto)   (TEE/enclave)   (0-retention)  (abuse/adv ML)
+    |              |               |              |
+    +--------------+-------+-------+--------------+
+                           v
+                      [R8-SEC-06] (OWNER GATE: security synthesis &
+                           |       materialize R8-SEC-IMPL-* cards)
+                           v
+                       [R8-01] (HARD R8 DESIGN GATE: pricing, schemas, DPIA)
+                           |
+         +-----------------+-----------------+
+         v                 |                 v
+      [R8-02]              |         [R8-SEC-IMPL-*] (spawned by R8-SEC-01..06
+      (R7 parity)          |          and wired into R8-02..04 & R8-SEC-07)
+         |                 |                 |
+         v                 v                 |
+      [R8-03] --------> [R8-04]              |
+      (ephemeral svc)   (app client)         |
+         \                 |                 /
+          +----------------+----------------+
+                           v
+                      [R8-SEC-07] (OWNER GATE: security impl verification,
+                           |       red-team & forensic zero-retention audit)
+                           v
+                       [R8-05] (E2E parity, legal & release sign-off)
 
 Not drawn: imported sites (080..082a) moved to R1 per ADR-0098. Card 071
 stays in R1 inference; late R1 071c creates unpolar-post-training solely for
@@ -825,20 +850,33 @@ features, zero developer collection, zero iCloud sync, zero in-app training
 - [R7-06 R7 fine-tuning generalization and anti-forgetting guard (`MEAS-04`)](tasks/R7-06-r7-fine-tuning-generalization-and-anti-forgetting-guard.md)
 - [R7-07 R7 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide](tasks/R7-07-r7-end-to-end-user-finetuning-workflow-and-qualification.md)
 
-### R8. Optional one-time paid automated personalized training (R8 — sketch)
+### R8. Security-first optional one-time paid automated personalized training (R8 — sketch)
 
-**[user requirement, 2026-12-26 UTC; Sketch / Deferred to R8; [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
+**[user requirement, 2026-12-26 UTC; security analysis track added 2026-12-31 UTC; Sketch / Deferred to R8; [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Opens sketch Release **R8** strictly after R7, amending `ADR-0081`'s blanket
 paid-feature ban exclusively to offer an optional **one-time pay-per-run**
 (never a subscription) convenience automation of the exact same public R7
-export + personalized fine-tuning workflow (`PAID-01`, `EPH-01`), gated by
-hard owner design card `R8-01` (all core and R1–R7 DIY capabilities remain
-permanently free and open source):
+export + personalized fine-tuning workflow (`PAID-01`, `EPH-01`). Because R8 is
+the sole release where sensitive GDPR Art. 9 user data leaves the device for
+our servers, its security track (`R8-SEC-01`..`R8-SEC-07`) is the crux of R8:
+five open-ended security analyses (`R8-SEC-01`..`R8-SEC-05`) author concrete
+follow-up implementation tickets (`R8-SEC-IMPL-*`), materialized and wired into
+the R8 DAG by owner gate `R8-SEC-06` before `R8-01` locks pricing/schemas/DPIA,
+and verified adversarially in `R8-SEC-07` before `R8-05` ships (all core and
+R1–R7 DIY capabilities remain permanently free and open source):
 
+- [R8-SEC-01 Security analysis: end-to-end threat model, trust boundaries, payment-to-data unlinkability, and scrub placement (`EPH-01`)](tasks/R8-SEC-01-r8-security-threat-model-and-payment-data-unlinkability.md) *(spawns `R8-SEC-IMPL-*` drafts)*
+- [R8-SEC-02 Security analysis: end-to-end cryptographic ingress, attestation-bound encryption, and encrypted personalized-model delivery (`EPH-01`)](tasks/R8-SEC-02-r8-security-e2e-cryptographic-ingress-and-model-delivery.md) *(spawns `R8-SEC-IMPL-*` drafts)*
+- [R8-SEC-03 Security analysis: confidential compute, single-tenant worker isolation, reproducible builds, and operator exclusion (`EPH-01`)](tasks/R8-SEC-03-r8-security-confidential-compute-isolation-and-operator-exclusion.md) *(spawns `R8-SEC-IMPL-*` drafts)*
+- [R8-SEC-04 Security analysis: zero-retention lifecycle, cryptographic erasure, volatile execution, and forensic non-recoverability (`EPH-01`)](tasks/R8-SEC-04-r8-security-zero-retention-cryptographic-erasure-and-forensics.md) *(spawns `R8-SEC-IMPL-*` drafts)*
+- [R8-SEC-05 Security analysis: adversarial ML, malicious-input hardening, supply-chain integrity, and payment/compute abuse defense (`EPH-01`, `PAID-01`)](tasks/R8-SEC-05-r8-security-adversarial-ml-input-hardening-and-abuse-defense.md) *(spawns `R8-SEC-IMPL-*` drafts)*
+- [R8-SEC-06 Security synthesis, owner architecture lock, and follow-up implementation backlog expansion (`EPH-01`)](tasks/R8-SEC-06-r8-security-synthesis-and-implementation-backlog-expansion.md) **(HARD R8 SECURITY GATE, owner gate — materializes `R8-SEC-IMPL-*` cards)**
 - [R8-01 R8 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance](tasks/R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md) **(HARD R8 BLOCKER, owner gate)**
 - [R8-02 R8 reproducible headless container & parity contract for the public R7 fine-tuning pipeline (`PAID-01`)](tasks/R8-02-r8-headless-containerized-r7-pipeline-parity.md)
 - [R8-03 R8 ephemeral managed training automation service, one-time payment verification, and zero-retention purge (`PAID-01`, `EPH-01`)](tasks/R8-03-r8-ephemeral-managed-training-orchestrator-and-purge.md)
 - [R8-04 R8 in-app one-time checkout, per-run consented upload, job status, and local model import (`PAID-01`, `EPH-01`, `FREE-01`)](tasks/R8-04-r8-app-one-time-checkout-consented-upload-and-delivery.md)
+- *(Open slot — populated by `R8-SEC-06`)* Concrete `R8-SEC-IMPL-*` security implementation & verification cards derived from `R8-SEC-01`..`R8-SEC-05`
+- [R8-SEC-07 Security implementation closure, adversarial red-team, attestation, and forensic zero-retention audit (`EPH-01`, `SEC-01`)](tasks/R8-SEC-07-r8-security-implementation-verification-red-team-and-purge-audit.md) **(HARD R8 PRE-RELEASE SECURITY GATE, owner gate)**
 - [R8-05 R8 end-to-end parity, zero-retention purge audit, legal sign-off, and release qualification (`PAID-01`, `EPH-01`, `LEGAL-01`, `APP-01`)](tasks/R8-05-r8-end-to-end-parity-privacy-and-release-qualification.md) **(owner gate)**
 
 ## Later loops

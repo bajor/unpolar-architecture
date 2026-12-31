@@ -110,7 +110,9 @@ permanently live and is never archived; after each architecture update,
    teacher verification guard (`MEAS-04`, zero pipeline uploads) in
    `github.com/bajor/unpolar-post-training`. **R8 (sketch)**
    ([ADR-0088](docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-   gated by `R8-01`) amends ADR-0081's blanket paid-feature ban strictly to
+   gated by `R8-SEC-06` and `R8-01`, anchored by security analyses
+   `R8-SEC-01`..`R8-SEC-05` spawning `R8-SEC-IMPL-*` cards and audited in
+   `R8-SEC-07`) amends ADR-0081's blanket paid-feature ban strictly to
    offer an optional **one-time paid** (never a subscription) convenience
    automation of the exact same public R7 export + personalized fine-tuning
    pipeline (`PAID-01`) using strictly **local self-hosted open-weights teacher

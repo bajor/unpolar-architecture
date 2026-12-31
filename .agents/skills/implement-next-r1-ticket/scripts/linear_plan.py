@@ -81,6 +81,7 @@ R7_MILESTONES = {
     "R7-FT": "R7-FT · AI pair attribution and generalization guard",
 }
 R8_MILESTONES = {
+    "R8-SEC": "R8-SEC · Security analyses, zero-retention controls & adversarial audit",
     "R8-SVC": "R8-SVC · Design gate & ephemeral paid training automation service",
     "R8-APP": "R8-APP · In-app one-time purchase, consented upload & model delivery",
 }

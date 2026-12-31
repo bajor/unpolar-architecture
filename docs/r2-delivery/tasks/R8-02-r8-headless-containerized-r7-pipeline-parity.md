@@ -19,6 +19,9 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
 ## Read first
 
 - [Task R8-01](R8-01-r8-design-gate-payment-rail-privacy-and-ephemeral-service.md)
+  and [Task R8-SEC-06](R8-SEC-06-r8-security-synthesis-and-implementation-backlog-expansion.md)
+  (R8 security invariants and any `R8-SEC-IMPL-*` cards targeting
+  `unpolar-post-training`)
 - [Task R7-07](R7-07-r7-end-to-end-user-finetuning-workflow-and-qualification.md)
 - [ADR-0082](../../adr/0082-dense-models-only-no-moe.md),
   [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
@@ -79,7 +82,11 @@ for free themselves (`REQ-PAID-PARITY-OPEN-PIPELINE`, `PAID-01`).
      (with a seeded outbound-socket attempt failing), and zero hidden flags or
      proprietary code paths.
    - Ensure zero raw user post text, filter text, or vocabulary token strings /
-     frequency tables are written into structured job logs or telemetry output.
+     frequency tables are written into structured job logs or telemetry output,
+     and integrate all `unpolar-post-training` security hardening controls
+     materialized in `R8-SEC-06` (reproducible image digests, unsafe
+     deserialization ban, teacher prompt-injection guards, and volatile
+     scratch handling).
 
 ## Verification and acceptance
 
