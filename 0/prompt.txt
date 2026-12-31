@@ -1,0 +1,9 @@
+zobacz na tickety ktore teraz sa inolemntoeane i generlanie na tickety tutaj. dewelopowane jest to na tym maku. powiedz czeku to woono idzie, czy sam mak jesst sporym bottleneckiem?
+
+---
+
+tylko mow nienkoduj
+
+---
+
+zrkb to i usun wszystko zwiazane z rustem z trgo kompa, napisz ze jesli cos z tustem trzeba robic to wysylany ta ro ite na dostepny homelab (zobacz na skill rex i komphter o nazwie homelab) - jesli potrzebujesz zatrzymaj i zapytaj mnie o instrucje - zrefsktoruj wszystkie repa tutsj pod to, zebysmy tych rzeczh ba maku nie robili. z tego maka odinstaluj rjsta i mcp rust i wszystkie rustowe toole. ustaw to tak ze nie yylo rust tylko wszystko co mozna na linuxie orzestestowx offloadowac do tego komputera homelab przez rexa    dodatkowo poszuakj  co usunac i zwonii miejsce na tym maku (wszyskie stareze niz 6h artefskty rtc kozesz usunac)
