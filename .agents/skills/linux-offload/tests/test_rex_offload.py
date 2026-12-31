@@ -93,6 +93,8 @@ class TestRexOffload(unittest.TestCase):
         self.assertIn("-e target", script)
         self.assertIn("-e .venv", script)
         self.assertIn("deleted.z", script)
+        self.assertIn("sync_manifest.json", script)
+        self.assertIn("__UNPOLAR_POST_SYNC_EOF__", script)
         self.assertIn('"+HEAD:refs/offload/head"', script)
         self.assertNotIn("eval echo", script)
         self.assertIn("cargo test --workspace", script)
@@ -141,6 +143,7 @@ class TestRexOffload(unittest.TestCase):
         self.assertEqual(rex_offload.run_mac_preflight(min_free_gib=4.0, critical_free_gib=5.0), 2)
         with (
             mock.patch.object(rex_offload.sys, "platform", "darwin"),
+            mock.patch.dict(rex_offload.os.environ, {"GITHUB_ACTIONS": ""}, clear=False),
             mock.patch.object(
                 rex_offload.shutil,
                 "which",
@@ -253,6 +256,114 @@ class TestRexOffload(unittest.TestCase):
             self.assertEqual(calls, [("rex-offload-mkdir", "s-owned"), ("rex-offload-cleanup", "s-owned")])
             self.assertIn(["rex", "-S", "linux-host", "kill", "s-owned"], cmd_calls)
             self.assertTrue(any(c[:4] == ["rex", "cp", "-s", "s-owned"] for c in cmd_calls))
+
+    def test_mac_preflight_skips_rust_ban_on_github_actions_runner(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(rex_offload.sys, "platform", "darwin"),
+            mock.patch.dict(rex_offload.os.environ, {"GITHUB_ACTIONS": "true"}, clear=False),
+            mock.patch.object(rex_offload.shutil, "which", return_value="/Users/runner/.cargo/bin/cargo"),
+            mock.patch.object(rex_offload, "free_gib", return_value=25.0),
+        ):
+            rc = rex_offload.run_mac_preflight(home=Path(tmp))
+        self.assertEqual(rc, 0)
+
+    def test_post_sync_verify_passes_and_fails_closed_on_all_drift_modes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            local_repo = base / "local"
+            remote_repo = base / "remote"
+            stage = base / "stage"
+            local_repo.mkdir()
+            stage.mkdir()
+
+            def git(repo: Path, *args: str) -> None:
+                subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+            git(local_repo, "init", "-q")
+            git(local_repo, "config", "user.email", "test@example.com")
+            git(local_repo, "config", "user.name", "Test")
+            (local_repo / "keep.txt").write_text("v1\n", encoding="utf-8")
+            (local_repo / "drop.txt").write_text("bye\n", encoding="utf-8")
+            (local_repo / "slot").write_text("old-file\n", encoding="utf-8")
+            (local_repo / "run.sh").write_text("#!/bin/sh\necho 1\n", encoding="utf-8")
+            git(local_repo, "add", ".")
+            git(local_repo, "commit", "-qm", "init")
+            subprocess.run(["git", "clone", "-q", str(local_repo), str(remote_repo)], check=True)
+
+            # Mutate local working tree: modify file, chmod +x, add symlink, delete file, replace file with dir.
+            (local_repo / "keep.txt").write_text("v2\n", encoding="utf-8")
+            (local_repo / "run.sh").chmod(0o755)
+            (local_repo / "link.txt").symlink_to("keep.txt")
+            (local_repo / "drop.txt").unlink()
+            (local_repo / "slot").unlink()
+            (local_repo / "slot").mkdir()
+            (local_repo / "slot" / "nested.txt").write_text("inside\n", encoding="utf-8")
+
+            head, _, has_delta, has_deleted = rex_offload.stage_sync_payload(local_repo, stage)
+            self.assertTrue(has_delta and has_deleted)
+            manifest_path = stage / "sync_manifest.json"
+            self.assertTrue(manifest_path.is_file())
+
+            # Apply exact sync steps to remote_repo.
+            for raw in (stage / "deleted.z").read_bytes().split(b"\0"):
+                if raw:
+                    target = remote_repo / os.fsdecode(raw)
+                    if target.is_file() or target.is_symlink():
+                        target.unlink()
+            subprocess.run(["tar", "-xzf", str(stage / "delta.tar.gz"), "-C", str(remote_repo)], check=True)
+            # Warm cache untracked dir on remote must be tolerated.
+            (remote_repo / "node_modules").mkdir()
+            (remote_repo / "node_modules" / "cached.js").write_text("ok\n", encoding="utf-8")
+
+            def run_verify() -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [sys.executable, "-c", rex_offload.POST_SYNC_VERIFY_PY, str(manifest_path)],
+                    cwd=remote_repo,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            ok = run_verify()
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+
+            # 1) Content drift must fail closed.
+            (remote_repo / "keep.txt").write_text("CORRUPTED\n", encoding="utf-8")
+            res = run_verify()
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("sha256 mismatch", res.stderr)
+            (remote_repo / "keep.txt").write_text("v2\n", encoding="utf-8")
+
+            # 2) Executable bit drift must fail closed.
+            (remote_repo / "run.sh").chmod(0o644)
+            res = run_verify()
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("exec bit mismatch", res.stderr)
+            (remote_repo / "run.sh").chmod(0o755)
+
+            # 3) Leftover deleted file must fail closed.
+            (remote_repo / "drop.txt").write_text("resurrected\n", encoding="utf-8")
+            res = run_verify()
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("deleted path still exists", res.stderr)
+            (remote_repo / "drop.txt").unlink()
+
+            # 4) Unexpected extra untracked file on remote must fail closed.
+            (remote_repo / "rogue.txt").write_text("stale\n", encoding="utf-8")
+            res = run_verify()
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("unexpected extra remote dirty paths", res.stderr)
+            (remote_repo / "rogue.txt").unlink()
+
+            # 5) HEAD mismatch must fail closed.
+            git(remote_repo, "config", "user.email", "test@example.com")
+            git(remote_repo, "config", "user.name", "Test")
+            git(remote_repo, "commit", "--allow-empty", "-qm", "drift-head")
+            res = run_verify()
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("HEAD mismatch", res.stderr)
+            git(remote_repo, "reset", "--hard", head)
 
 
 if __name__ == "__main__":

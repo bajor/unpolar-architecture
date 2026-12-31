@@ -62,11 +62,15 @@ Repository `Makefile` convenience targets wrap the same helper (`tools/rex-offlo
 2. **Fail-closed host resolution:** On macOS, missing `UNPOLAR_LINUX_HOST` (and
    no `--host`), unreachable Rex host, or failed sync fails loudly with a
    non-zero exit code. No private hostnames are hardcoded in git (`HYG-01`).
-3. **Exact workspace fidelity with warm caches:** Syncs local `HEAD` (via
-   minimal `git bundle`) and dirty working-tree delta (`tar.gz` + deleted-file
-   manifest) over `rex cp` into an `flock`-serialized cache directory
-   (`$HOME/.cache/unpolar-offload/<repo>`) on `linux-opt-host`, preserving warm
-   `target/`, `node_modules/`, `.venv/`, and `.pytest_cache/` without mutating
-   `$HOME/repos/<repo>`.
+3. **Exact workspace fidelity with warm caches and hard post-sync verification:**
+   Syncs local `HEAD` (via minimal `git bundle`) and dirty working-tree delta
+   (`tar.gz` + deleted-file manifest) over `rex cp` into an `flock`-serialized
+   cache directory (`$HOME/.cache/unpolar-offload/<repo>`) on `linux-opt-host`,
+   preserving warm `target/`, `node_modules/`, `.venv/`, and `.pytest_cache/`
+   without mutating `$HOME/repos/<repo>`. Before executing the remote command,
+   a fail-closed post-sync verifier checks `sync_manifest.json` on the remote
+   host: exact `HEAD` commit SHA, SHA-256 + executable bit of every synced
+   regular file, symlink target SHA-256, absence of deleted paths (including
+   file-to-directory replacements), and zero unexpected dirty/untracked paths.
 4. **Clean teardown:** Returns the exact untruncated remote output and exit
    code and always closes its temporary Rex window and staging directory.
