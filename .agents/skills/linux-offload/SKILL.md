@@ -39,9 +39,10 @@ whenever `UNPOLAR_LINUX_HOST` is set (set `UNPOLAR_LOCAL_ONLY=1` only as an
 offline emergency override). You can also invoke the helper directly:
 
 ```sh
-python3 .agents/skills/linux-offload/scripts/rex_offload.py -- make check-fast-portable
-python3 .agents/skills/linux-offload/scripts/rex_offload.py -- cargo test --workspace
-python3 .agents/skills/linux-offload/scripts/rex_offload.py -- pnpm test
+python3 .agents/skills/linux-offload/scripts/rex_offload.py -- make check-local
+python3 .agents/skills/linux-offload/scripts/rex_offload.py --repo-dir ../unpolar-inference -- make check-fast-portable-local
+python3 .agents/skills/linux-offload/scripts/rex_offload.py --repo-dir ../unpolar-inference -- cargo test --workspace
+python3 .agents/skills/linux-offload/scripts/rex_offload.py --repo-dir ../unpolar-sites -- pnpm test
 ```
 
 Repository `Makefile` convenience targets wrap the same helper (`tools/rex-offload`):

@@ -79,6 +79,7 @@ jobs:
                           or path.startswith(".githooks/")
                           or path.startswith(".github/workflows/")
                           or path == ".github/actionlint.yaml"
+                          or path == "Makefile"
                       ):
                           set_all_true()
                           break
@@ -212,7 +213,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify specs, REQs, formatting, and contract tests
-        run: python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py specs
+        run: |
+          python3 -m unittest discover -s .agents/skills/linux-offload/tests -p "test_*.py"
+          python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py specs
 
   dag:
     name: "dag (next_ticket.py --check + verify_architecture.py dag)"
