@@ -155,8 +155,20 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    touched paths), run `git status --short --branch` and `git fetch origin`, and preserve
    unrelated work (use a separate git worktree if another branch is dirty).
 
-## Phase 2 — Hardware and Test Device Policy (iPhone Air First, iPad Air M3 Fallback, Single Device)
+## Phase 2 — Hardware and Test Device Policy (iPhone Air First, iPad Air M3 Fallback, Single Device, Rex Linux Offload)
 
+0. **Mac-free Rust, Rex Linux offload, and Mac disk preflight (`ADR-0100`):**
+   Never install or run Rust (`rustc`, `cargo`, `rustup`, `rust-analyzer`) on
+   `floor-mac`. Offload all Rust tasks and all Linux-testable host checks
+   (Python, Node/TS/pnpm/Vitest/ESLint, architecture/site/performance checks,
+   `check-fast-portable`) from `floor-mac` to `linux-opt-host` via Rex
+   (`$UNPOLAR_LINUX_HOST` through `tools/rex-offload` or auto-offloading
+   `Makefile` targets), reserving `floor-mac` exclusively for Apple-native
+   builds, Swift Apple SDKs, Safari, Metal, Simulator, and physical
+   `floor-mobile` verification. Before running Apple-native builds/tests on
+   `floor-mac`, run `tools/rex-offload --mac-preflight` (enforces zero local
+   Rust and auto-prunes stale `> 12h` caches/artifacts when free disk space is
+   `< 15 GiB`, failing closed `< 5 GiB`).
 1. Follow `ADR-0065`, `ADR-0073`, and `ADR-0099`: in **R1**, physical `PERF-09`
    and `perf-check` runs require only **one** `floor-mobile` device (preferring
    `iPhone Air`, `iPhone18,4` first, falling back to `iPad Air M3`, `iPad15,3`

@@ -152,7 +152,19 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
 6. Run the maintained relevant local CI gate, not just a smoke test. Once present,
    this includes `make check-fast`, `make check`, and the task's native, fixture
    or performance commands. Every native command uses an explicit destination.
-7. For Apple and Safari tasks, follow the mandatory 3-stage verification
+7. **Mac-free Rust, Rex Linux offload, and Mac disk preflight (`ADR-0100`):**
+   Never install or run a local Rust toolchain (`rustc`, `cargo`, `rustup`,
+   `rust-analyzer`) on `floor-mac`. Offload all Rust workloads and all
+   Linux-testable checks (Python, Node/TypeScript/pnpm/Vitest/ESLint,
+   architecture/contract checks, static site builds, `check-fast-portable`) to
+   `linux-opt-host` via Rex (`$UNPOLAR_LINUX_HOST`, `tools/rex-offload`, and
+   auto-offloading `Makefile` targets) so `floor-mac` stays dedicated to
+   Apple-native builds, Safari, Metal, Simulator, and physical `floor-mobile`
+   runs. Before executing Apple-native builds/tests on `floor-mac`, run
+   `tools/rex-offload --mac-preflight` to enforce zero local Rust and
+   auto-prune stale `> 12h` artifacts/caches whenever disk space is low
+   (`< 15 GiB`, hard fail `< 5 GiB`).
+8. For Apple and Safari tasks, follow the mandatory 3-stage verification
    sequence: (1) run fast host checks (SwiftPM, Vitest, Python), then (2) run
    simulator `xcodebuild` build and unit/layout checks, then (3) run physical
    verification on **one** `floor-mobile` device — **`iPhone Air` (`iPhone18,4`)

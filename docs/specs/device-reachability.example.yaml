@@ -76,6 +76,8 @@ devices:
     native_driver_hosts: ["floor-mac"]
     local_probe_from_driver_host:
       - "xcrun devicectl list devices --json-output (pairingState=paired, developerModeStatus=enabled, unlockedSinceBoot=true, isSimulator=false)"
+  # Also serves as the mandatory Rex offload host ($UNPOLAR_LINUX_HOST) for all
+  # Rust workloads and all Linux-testable checks offloaded from floor-mac (ADR-0100).
   linux-opt-host:
     os: linux
     arch: x86_64
