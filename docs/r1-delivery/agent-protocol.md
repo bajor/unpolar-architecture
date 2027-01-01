@@ -180,22 +180,31 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    drift checks, and `.githooks/pre-push` scopes `check-pre-push-apple` and
    `make check-e2e` strictly to affected targets).
    For Apple and Safari tasks that *do* require runtime verification, follow
-   the mandatory 3-stage verification sequence: (1) run fast host checks
-   (SwiftPM, Vitest, Python), then (2) run simulator `xcodebuild` build and
-   unit/layout checks, then (3) run physical verification on **one**
-   `floor-mobile` device — **`iPhone Air` (`iPhone18,4`) first, falling back to
-   `iPad Air M3` (`iPad15,3`)** if `iPhone Air` is unavailable
-   ([ADR-0099](../adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md);
-   connected via USB cable or over the local network with auto-lock disabled;
-   keep Mac and mobile device on the same LAN without AP isolation for wireless
-   runs) — and `floor-mac` when required by the task. Do not spend physical
-   device cycles before stages 1 and 2 pass, and do not run physical hardware
-   tests on tickets that only need host or Simulator checks. Record unavailable
-   and documented remote-only checks separately. When neither physical `iPhone
+   the mandatory 3-stage verification sequence scoped to the card's required
+   platforms and device matrix: (1) run fast host checks (SwiftPM, Vitest,
+   Python), then (2) run simulator/local `xcodebuild` build and unit/layout
+   checks (targeted platform commands for single-platform iteration, or the
+   shared `make check-pre-push-apple` / `make check-apple` gate which checks
+   both macOS and iOS Simulator targets when triggered), then (3) run physical
+   verification strictly for the platforms and devices required by the card —
+   skipping physical mobile devices on macOS-only cards (e.g. `041c`),
+   preserving explicit multi-device baseline matrices where required (e.g.
+   `065a` Mac + iPhone + iPad per
+   [ADR-0099](../adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md)
+   Decision 1), and applying the single-device `floor-mobile` preference
+   (**`iPhone Air` (`iPhone18,4`) first, falling back to `iPad Air M3`
+   (`iPad15,3`)** if `iPhone Air` is unavailable; connected via USB cable or
+   over the local network with auto-lock disabled; keep Mac and mobile device
+   on the same LAN without AP isolation for wireless runs) whenever the card
+   calls for one mobile floor device, plus `floor-mac` when required by the
+   task. Do not spend physical device cycles before stages 1 and 2 pass, and
+   do not run physical hardware tests on tickets that only need host or
+   Simulator checks. Record unavailable and documented remote-only checks
+   separately. When a mobile check is required and neither physical `iPhone
    Air` nor physical `iPad Air M3` is available, run the task's functional
-   device checks on the Mac's iOS Simulator (`iPhone Air`, or `iPad Air 11-inch
-   (M3)` for iPad-specific layout checks) and record them as `simulated`; the
-   checks listed in point 2 of
+   device checks on the Mac's iOS Simulator (`iPhone Air`, or `iPad Air
+   11-inch (M3)` for iPad-specific layout checks) and record them as
+   `simulated`; the checks listed in point 2 of
    [ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)
    never fall back.
 
