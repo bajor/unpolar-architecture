@@ -192,19 +192,18 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    preserving explicit multi-device baseline matrices where required (e.g.
    `065a` Mac + iPhone + iPad per
    [ADR-0099](../adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md)
-   Decision 1), and applying the single-device `floor-mobile` preference
-   (**`iPhone Air` (`iPhone18,4`) first, falling back to `iPad Air M3`
-   (`iPad15,3`)** if `iPhone Air` is unavailable; connected via USB cable or
-   over the local network with auto-lock disabled; keep Mac and mobile device
-   on the same LAN without AP isolation for wireless runs) whenever the card
-   calls for one mobile floor device, plus `floor-mac` when required by the
-   task. Do not spend physical device cycles before stages 1 and 2 pass, and
-   do not run physical hardware tests on tickets that only need host or
-   Simulator checks. Record unavailable and documented remote-only checks
-   separately. When a mobile check is required and neither physical `iPhone
-   Air` nor physical `iPad Air M3` is available, run the task's functional
-   device checks on the Mac's iOS Simulator (`iPhone Air`, or `iPad Air
-   11-inch (M3)` for iPad-specific layout checks) and record them as
+   Decision 1), and following
+   [`implement-next-r1-ticket`](../../.agents/skills/implement-next-r1-ticket/SKILL.md)
+   Phase 2 Stage 3 for interchangeable single-`floor-mobile` device selection
+   (never substituting `iPhone Air` when a card pins specific hardware or a
+   memory tier such as `078p`'s 8 GB requirement), plus `floor-mac` when
+   required by the task. Do not spend physical device cycles before stages 1
+   and 2 pass, and do not run physical hardware tests on tickets that only need
+   host or Simulator checks. Record unavailable and documented remote-only
+   checks separately. When a mobile check is required and neither physical
+   `iPhone Air` nor physical `iPad Air M3` is available, run the task's
+   functional device checks on the Mac's iOS Simulator (`iPhone Air`, or `iPad
+   Air 11-inch (M3)` for iPad-specific layout checks) and record them as
    `simulated`; the checks listed in point 2 of
    [ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)
    never fall back.
