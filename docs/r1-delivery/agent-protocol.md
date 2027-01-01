@@ -164,20 +164,35 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    `tools/rex-offload --mac-preflight` to enforce zero local Rust and
    auto-prune stale `> 12h` artifacts/caches whenever disk space is low
    (`< 15 GiB`, hard fail `< 5 GiB`).
-8. For Apple and Safari tasks, follow the mandatory 3-stage verification
-   sequence: (1) run fast host checks (SwiftPM, Vitest, Python), then (2) run
-   simulator `xcodebuild` build and unit/layout checks, then (3) run physical
-   verification on **one** `floor-mobile` device — **`iPhone Air` (`iPhone18,4`)
-   first, falling back to `iPad Air M3` (`iPad15,3`)** if `iPhone Air` is
-   unavailable ([ADR-0099](../adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md);
+8. **Ticket-scoped verification relevance gate [owner decision, 2027-01-01]:**
+   Run Simulator `xcodebuild` (`check-apple`, `apple-test`, `apple-smoke`),
+   local `npx e2e` (`make check-e2e`), and physical `floor-mobile` / `floor-mac`
+   tests **only on tickets where they make sense** — i.e. changes that affect
+   Apple app UI, shell, Safari Web Extension, Xcode project/Swift dependencies,
+   `tests/e2e/**`, model/inference runtime, or `device_perf: true` hot paths.
+   Skip physical device runs, Simulator builds, and `npx e2e` completely on
+   docs-only, skills-only, CI workflow, Python tooling (`tools/repo/**`), or
+   pure non-Apple TypeScript tickets (local `.githooks/pre-commit` keeps
+   `check-apple --staged` strictly to fast `project.yml`/`Unpolar.xcodeproj`
+   drift checks, and `.githooks/pre-push` scopes `check-pre-push-apple` and
+   `make check-e2e` strictly to affected targets).
+   For Apple and Safari tasks that *do* require runtime verification, follow
+   the mandatory 3-stage verification sequence: (1) run fast host checks
+   (SwiftPM, Vitest, Python), then (2) run simulator `xcodebuild` build and
+   unit/layout checks, then (3) run physical verification on **one**
+   `floor-mobile` device — **`iPhone Air` (`iPhone18,4`) first, falling back to
+   `iPad Air M3` (`iPad15,3`)** if `iPhone Air` is unavailable
+   ([ADR-0099](../adr/0099-mobile-floor-preference-iphone-air-then-ipad-air-m3.md);
    connected via USB cable or over the local network with auto-lock disabled;
    keep Mac and mobile device on the same LAN without AP isolation for wireless
-   runs) — and `floor-mac`. Do not spend physical device cycles before stages 1
-   and 2 pass. Record unavailable and documented remote-only checks separately.
-   When neither physical `iPhone Air` nor physical `iPad Air M3` is available,
-   run the task's functional device checks on the Mac's iOS Simulator
-   (`iPhone Air`, or `iPad Air 11-inch (M3)` for iPad-specific layout checks)
-   and record them as `simulated`; the checks listed in point 2 of
+   runs) — and `floor-mac` when required by the task. Do not spend physical
+   device cycles before stages 1 and 2 pass, and do not run physical hardware
+   tests on tickets that only need host or Simulator checks. Record unavailable
+   and documented remote-only checks separately. When neither physical `iPhone
+   Air` nor physical `iPad Air M3` is available, run the task's functional
+   device checks on the Mac's iOS Simulator (`iPhone Air`, or `iPad Air 11-inch
+   (M3)` for iPad-specific layout checks) and record them as `simulated`; the
+   checks listed in point 2 of
    [ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)
    never fall back.
 
