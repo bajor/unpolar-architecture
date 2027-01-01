@@ -188,7 +188,7 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    |---|---|---|---|---|
    | Docs-only, skills-only, CI workflows, Python tooling (`tools/repo/**`) unrelated to Apple/E2E runners, pure non-Apple TS | Required (portable) | **Skip** | **Skip** | **Skip** |
    | Pure SwiftPM domain / shared-contracts (no app UI, extension, or Xcode target changes) | Required (portable + `check-swift`) | **Skip** unless transitive app target behavior changed | **Skip** unless app behavior changed | **Skip** |
-   | Apple app UI, shell, Safari extension, `project.yml`, `Unpolar.xcodeproj`, `Package.swift`/`Package.resolved`, Apple/E2E runners (`tools/repo/e2e_runner.py`), E2E recipes/hooks (`Makefile`, `.githooks/pre-push`), `tests/e2e/**`, or app/E2E dependency bumps (`@unpolar/sites`, `e2e`, `@e2e-dev/*`) | Required | Required (targeted platform `xcodebuild` / `apple-test` / `apple-smoke` for single-platform iteration; shared `make check-pre-push-apple` / `make check-apple` validates both macOS and iOS Simulator targets when triggered) | Required **only** for the affected platform (`ios` vs `macos`) | Follow card's device matrix: skip mobile on macOS-only cards (e.g. `041c`); physical-first for applicable mobile functional checks (`ADR-0078` point 1; Simulator fallback only when neither device is reachable); mandatory with no fallback for `ADR-0078` point 2 checks |
+   | Apple app UI, shell, Safari extension, `project.yml`, `Unpolar.xcodeproj`, `Package.swift`/`Package.resolved`, Apple/E2E runners (`tools/repo/e2e_runner.py`), E2E recipes/hooks (`Makefile`, `.githooks/pre-push`), `tests/e2e/**`, or app/E2E dependency bumps (`@unpolar/sites`, `e2e`, `@e2e-dev/*`) | Required | Required (targeted platform `xcodebuild` / `apple-test` / `apple-smoke` or `make check-apple`; `make check-pre-push-apple` counts only when it actually executes `make check-apple`) | Required **only** for the affected platform (`make check-e2e-ios` / `make check-e2e-macos` directly when `Makefile`/hook/runner/dependency edits would be skipped by `make check-e2e`, plus dispatch verification when hook or selector changes) | Follow card's device matrix: skip mobile on macOS-only cards (e.g. `041c`); physical-first for applicable mobile functional checks (`ADR-0078` point 1; Simulator fallback only when neither device is reachable); mandatory with no fallback for `ADR-0078` point 2 checks |
    | Performance / inference / model-runtime / `device_perf: true` hot paths / release qualification | Required | Required | Only if app UI/E2E affected | **Required** (single `floor-mobile` in R1; `floor-mobile` + `floor-mac` in R2; preserve explicit multi-device card matrices such as `065a` Mac + iPhone + iPad per `ADR-0099` Decision 1) |
 
    Follow the mandatory **3-stage verification sequence** strictly for tickets
@@ -199,20 +199,25 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
      checks before touching physical hardware (macOS Debug unit + XCUITest runs
      in GitHub Actions `macos-26` CI and locally when the Mac GUI session is
      unlocked).
-   - **Stage 3 — Physical device (`iPhone Air` first, `iPad Air M3` fallback; single device only):**
-     Only after Stages 1 and 2 pass, discover physical devices dynamically via
-     `xcrun devicectl list devices` (or the `mobilebuild` MCP `list_devices`
-     tool):
-     - Select **at most one** paired physical mobile device in strict priority
-       order (`ADR-0099`):
+   - **Stage 3 — Physical device (governed by the card's required device matrix; single-device `iPhone Air` -> `iPad Air M3` priority when one mobile floor device is required):**
+     Only after Stages 1 and 2 pass, run physical checks strictly for the
+     platforms and devices required by the card (skip physical mobile devices
+     on macOS-only cards such as `041c`; preserve explicit multi-device
+     baselines such as `065a` Mac + iPhone + iPad per `ADR-0099` Decision 1).
+     When the card calls for physical mobile verification, discover physical
+     devices dynamically via `xcrun devicectl list devices` (or the
+     `mobilebuild` MCP `list_devices` tool):
+     - For standard single-floor-mobile runs (all R1/R2 cards outside explicit
+       multi-device baseline cards like `065a`), select **at most one** paired
+       physical mobile device in strict priority order (`ADR-0099`):
        1. **`iPhone Air` (`iPhone18,4`)** if paired, unlocked, Developer Mode
           enabled, and reachable (USB cable or local network via `devicectl` /
           Xcode wireless debugging — never require USB-only cabling, except
           unplugged local-network runs for battery/Power Profiler).
        2. **`iPad Air M3` (`iPad15,3`)** only when `iPhone Air` is unavailable
           (unpaired, offline, locked, or ineligible).
-     - Test on **only one** mobile device per run; never run duplicate passes on
-       both physical mobile devices.
+     - Do not run duplicate passes on both physical mobile devices unless the
+       card's explicit device matrix requires both (e.g. `065a`).
      - Keep **auto-lock disabled** on the active device during runs; for
        wireless runs keep the Mac and mobile device on the **same LAN without
        AP isolation**.
@@ -251,7 +256,7 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    and `npx e2e` runs execute only on tickets whose scope justifies them):
    - Local repo gates (`make check-fast`, `make check`, SwiftPM/Xcodebuild/Vitest targets,
      and every verification skill whose documented scope actually matches the changed files).
-   - Physical `floor-mobile` (`iPhone Air` first, `iPad Air M3` fallback; single device) / Mac tests **only** when the card exercises Apple/Safari/hardware/device-perf behavior (or the Phase 2 simulator fallback for functional checks under `ADR-0078`/`ADR-0099`); skip physical device and E2E runs explicitly on unrelated tooling, docs, CI, skills, or pure non-Apple tickets.
+   - Physical device tests following the card's required device matrix (skip mobile on macOS-only cards; preserve explicit multi-device baselines like `065a`; use single-device `floor-mobile` `iPhone Air` first / `iPad Air M3` fallback for standard mobile checks, or the Phase 2 simulator fallback for functional checks under `ADR-0078`/`ADR-0099`) **only** when the card exercises Apple/Safari/hardware/device-perf behavior; skip physical device and E2E runs explicitly on unrelated tooling, docs, CI, skills, or pure non-Apple tickets.
    - Record exact commands, destinations (model name, not raw UDIDs in shared docs;
      `simulated` with simulator device type and runtime for fallback runs),
      results, and any unavailable/remote-only checks.
