@@ -78,7 +78,8 @@ points in R1 where those app behaviors land, and executed **only locally on
      `.githooks/pre-push` must explicitly run the affected platform suite
      (`make check-e2e-ios` and/or `make check-e2e-macos`, not solely the
      auto-skipping `make check-e2e` dispatcher) and verify dispatch behavior
-     separately when the hook or selector changes (and may be auto-selected via
+     separately when the hook, `Makefile` dispatcher recipe, or selector changes
+     (and may be auto-selected via
      dependency-aware matching in `e2e_runner.py`), while unrelated edits to
      those files continue to skip):
      - runs `make check-e2e-ios` when any app/harness root file above,
