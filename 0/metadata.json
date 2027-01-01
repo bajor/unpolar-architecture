@@ -1,0 +1,36 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB80MAXSRR4JH16S7P3EPYKW",
+  "session_id": "7dc03915-a2c8-417a-bd69-d4f1c532641a",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T06:57:37.732561Z",
+  "branch": "docs/r1-handoff-041",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md",
+    "docs/r1-delivery/tasks/041-bdd-agreement-and-withdrawal-ui.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "9e9613dfdf19",
+  "checkpoint_transcript_start": 1015,
+  "transcript_lines_at_start": 1015,
+  "redaction": {
+    "replacements": 129,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 130,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
