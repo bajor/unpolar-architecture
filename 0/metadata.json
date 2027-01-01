@@ -1,0 +1,30 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB8Q2JFSTNQMPD2DP8T8JN1K",
+  "session_id": "0ea4a536-1bdd-4659-9dfd-568879e00ba3",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T13:29:53.289643Z",
+  "branch": "docs/r1-handoff-041a",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/tasks/041a-app-shell-setup-and-reset.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "63169e81e69c",
+  "redaction": {
+    "replacements": 119,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 122,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
