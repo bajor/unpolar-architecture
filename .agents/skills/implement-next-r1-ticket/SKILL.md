@@ -186,10 +186,10 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
 
    | Ticket / Change Scope | Host checks (Python / TS / SwiftPM) | Simulator `xcodebuild` (`check-apple`, `apple-test`, `apple-smoke`) | Local `npx e2e` (`make check-e2e`) | Physical `floor-mobile` (`iPhone Air` -> `iPad Air M3`) |
    |---|---|---|---|---|
-   | Docs-only, skills-only, CI workflows, Python tooling (`tools/repo/**`), pure non-Apple TS | Required (portable) | **Skip** | **Skip** | **Skip** |
+   | Docs-only, skills-only, CI workflows, Python tooling (`tools/repo/**`) unrelated to Apple/E2E runners, pure non-Apple TS | Required (portable) | **Skip** | **Skip** | **Skip** |
    | Pure SwiftPM domain / shared-contracts (no app UI, extension, or Xcode target changes) | Required (portable + `check-swift`) | **Skip** unless transitive app target behavior changed | **Skip** unless app behavior changed | **Skip** |
-   | Apple app UI, shell, Safari extension, `project.yml`, `Unpolar.xcodeproj`, `Package.swift`/`Package.resolved`, or `tests/e2e/**` | Required | Required (only affected platform / `check-pre-push-apple`) | Required **only** for the affected platform (`ios` vs `macos`) | Only when card explicitly exercises physical hardware/extension/lifecycle/inference (`ADR-0078` point 2) |
-   | Performance / inference / model-runtime / `device_perf: true` hot paths / release qualification | Required | Required | Only if app UI/E2E affected | **Required** (single `floor-mobile` in R1; `floor-mobile` + `floor-mac` in R2) |
+   | Apple app UI, shell, Safari extension, `project.yml`, `Unpolar.xcodeproj`, `Package.swift`/`Package.resolved`, Apple/E2E runners (`tools/repo/e2e_runner.py`), `tests/e2e/**`, or app/E2E dependency bumps (`@unpolar/sites`, `e2e`, `@e2e-dev/*`) | Required | Required (only affected platform / `check-pre-push-apple`) | Required **only** for the affected platform (`ios` vs `macos`) | Physical-first for applicable functional device checks (`ADR-0078` point 1; Simulator fallback only when neither device is reachable); mandatory with no fallback for `ADR-0078` point 2 checks |
+   | Performance / inference / model-runtime / `device_perf: true` hot paths / release qualification | Required | Required | Only if app UI/E2E affected | **Required** (single `floor-mobile` in R1; `floor-mobile` + `floor-mac` in R2; preserve explicit multi-device card matrices such as `065a` Mac + iPhone + iPad per `ADR-0099` Decision 1) |
 
    Follow the mandatory **3-stage verification sequence** strictly for tickets
    that fall into the Apple/mobile rows above:

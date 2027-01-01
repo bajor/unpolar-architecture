@@ -67,10 +67,16 @@ points in R1 where those app behaviors land, and executed **only locally on
      so E2E, Simulator, and device checks execute only on tickets where they
      make sense: ignoring unrelated `root_set` and build-script/tooling files
      such as `AGENTS.md`, `.agents/**`, `licenses.yaml`, `docs/**`, `Makefile`,
-     `package.json`, `pnpm-lock.yaml`, and `.githooks/pre-push` so non-app
-     pushes never fire GUI suites, while still triggering on app- and
-     harness-defining root files `e2e.config.ts`, `project.yml`,
-     `*.xcodeproj/**`, `Package.swift`, and `Package.resolved`):
+     `.githooks/pre-push`, and unrelated `package.json`/`pnpm-lock.yaml` edits
+     so non-app pushes never fire GUI suites, while still triggering on app-
+     and harness-defining root files `e2e.config.ts`, `project.yml`,
+     `*.xcodeproj/**`, `Package.swift`, and `Package.resolved`; changes that
+     update app-bundled or E2E harness dependencies in
+     `package.json`/`pnpm-lock.yaml` — such as `@unpolar/sites`, `e2e`,
+     `@e2e-dev/mobile`, or `@e2e-dev/desktop` — or alter
+     `tools/repo/e2e_runner.py` must exercise the affected `make check-e2e-*`
+     suite explicitly and may be auto-selected via dependency-aware matching in
+     `e2e_runner.py`):
      - runs `make check-e2e-ios` when any app/harness root file above,
        `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
        whose transitive affected modules include `platform-apple-ios` changed;
