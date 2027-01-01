@@ -183,9 +183,10 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    the mandatory 3-stage verification sequence scoped to the card's required
    platforms and device matrix: (1) run fast host checks (SwiftPM, Vitest,
    Python), then (2) run simulator/local `xcodebuild` build and unit/layout
-   checks (targeted platform commands for single-platform iteration, or the
-   shared `make check-pre-push-apple` / `make check-apple` gate which checks
-   both macOS and iOS Simulator targets when triggered), then (3) run physical
+   checks (targeted platform commands for single-platform iteration, or
+   `make check-apple`; `make check-pre-push-apple` counts for Stage 2 only when
+   it actually executes `make check-apple`, otherwise run `make check-apple` or
+   the required platform command directly), then (3) run physical
    verification strictly for the platforms and devices required by the card —
    skipping physical mobile devices on macOS-only cards (e.g. `041c`),
    preserving explicit multi-device baseline matrices where required (e.g.
