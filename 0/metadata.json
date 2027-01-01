@@ -1,0 +1,29 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB7C6D2PA5YENPWPSYFJ5KYQ",
+  "session_id": "7dc03915-a2c8-417a-bd69-d4f1c532641a",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T01:00:29.988065Z",
+  "branch": "docs/r1-handoff-041-blocked",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "60e579844c2f",
+  "redaction": {
+    "replacements": 127,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 129,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
