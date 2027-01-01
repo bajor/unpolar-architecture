@@ -1,0 +1,36 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB9EGXSSBARGMWFMGB1WDT3C",
+  "session_id": "f89c06a5-f30b-4206-a573-a36b12a75ff9",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T20:19:40.214083Z",
+  "branch": "docs/r1-handoff-041b",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md",
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/agent-protocol.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "28ea6b4491cd",
+  "checkpoint_transcript_start": 869,
+  "transcript_lines_at_start": 869,
+  "redaction": {
+    "replacements": 23,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 22,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
