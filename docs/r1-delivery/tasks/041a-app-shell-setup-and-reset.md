@@ -3,7 +3,10 @@ id: "041a"
 trail: E
 repository: github.com/bajor/unpolar
 depends_on: ["040a", "041"]
-status: Planned
+status: Done
+completed_at: 2027-01-01
+completed_commit: "883dbea9ee6c92376ba98a7414ed134ee2727df8"
+completed_ref: "https://entire.com/gh/bajor/-/trails/368/changes/unpolar/67"
 ---
 # 041a. Build the app shell, Safari setup guide, model-prep UX and local reset
 
