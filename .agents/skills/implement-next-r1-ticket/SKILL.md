@@ -177,7 +177,22 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
    `PERF-R2-01` onward), **both `floor-mobile` (`iPhone Air` first, `iPad Air M3`
    fallback) AND `floor-mac` (`Mac16,12`) are mandatory blocking `PERF-09` and
    `PERF-13` devices**.
-2. Follow the mandatory **3-stage verification sequence** for Apple/mobile work:
+2. **Ticket-scoped verification relevance gate [owner decision, 2027-01-01]:**
+   Do **not** run physical device builds/tests, iOS/macOS Simulator `xcodebuild`
+   suites (`make check-apple`, `make apple-test`, `make apple-smoke`), or local
+   `npx e2e` suites (`make check-e2e`) on every ticket indiscriminately — run
+   them **only when the ticket actually makes sense for that verification
+   tier**:
+
+   | Ticket / Change Scope | Host checks (Python / TS / SwiftPM) | Simulator `xcodebuild` (`check-apple`, `apple-test`, `apple-smoke`) | Local `npx e2e` (`make check-e2e`) | Physical `floor-mobile` (`iPhone Air` -> `iPad Air M3`) |
+   |---|---|---|---|---|
+   | Docs-only, skills-only, CI workflows, Python tooling (`tools/repo/**`), pure non-Apple TS | Required (portable) | **Skip** | **Skip** | **Skip** |
+   | Pure SwiftPM domain / shared-contracts (no app UI, extension, or Xcode target changes) | Required (portable + `check-swift`) | **Skip** unless transitive app target behavior changed | **Skip** unless app behavior changed | **Skip** |
+   | Apple app UI, shell, Safari extension, `project.yml`, `Unpolar.xcodeproj`, `Package.swift`/`Package.resolved`, or `tests/e2e/**` | Required | Required (only affected platform / `check-pre-push-apple`) | Required **only** for the affected platform (`ios` vs `macos`) | Only when card explicitly exercises physical hardware/extension/lifecycle/inference (`ADR-0078` point 2) |
+   | Performance / inference / model-runtime / `device_perf: true` hot paths / release qualification | Required | Required | Only if app UI/E2E affected | **Required** (single `floor-mobile` in R1; `floor-mobile` + `floor-mac` in R2) |
+
+   Follow the mandatory **3-stage verification sequence** strictly for tickets
+   that fall into the Apple/mobile rows above:
    - **Stage 1 — Host checks:** Run SwiftPM (`swift test`), Vitest, and Python
      gates on the local host.
    - **Stage 2 — Simulator `xcodebuild`:** Run simulator build and unit/layout
@@ -231,11 +246,12 @@ Respect the active release's scope rules (`--release R1`, `--release R2`, or `--
 2. Implement the minimal, correct scope of the card's `## Deliver` section and its
    inline `<ID>-bdd` behavioral scenarios as native tests, obeying the target repo's
    `AGENTS.md` and type/architecture rules.
-3. Run all applicable verification checks on the final edits:
+3. Run all applicable verification checks on the final edits (following the
+   Phase 2 **ticket-scoped verification relevance gate** so device, Simulator,
+   and `npx e2e` runs execute only on tickets whose scope justifies them):
    - Local repo gates (`make check-fast`, `make check`, SwiftPM/Xcodebuild/Vitest targets,
-     and every applicable verification skill in the target repository).
-   - Physical `floor-mobile` (`iPhone Air` first, `iPad Air M3` fallback; single device) / Mac tests when the card exercises Apple/Safari/device behavior,
-     or the Phase 2 simulator fallback for functional checks (`ADR-0078`, `ADR-0099`).
+     and every verification skill whose documented scope actually matches the changed files).
+   - Physical `floor-mobile` (`iPhone Air` first, `iPad Air M3` fallback; single device) / Mac tests **only** when the card exercises Apple/Safari/hardware/device-perf behavior (or the Phase 2 simulator fallback for functional checks under `ADR-0078`/`ADR-0099`); skip physical device and E2E runs explicitly on unrelated tooling, docs, CI, skills, or pure non-Apple tickets.
    - Record exact commands, destinations (model name, not raw UDIDs in shared docs;
      `simulated` with simulator device type and runtime for fallback runs),
      results, and any unavailable/remote-only checks.

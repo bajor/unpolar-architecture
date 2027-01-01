@@ -63,20 +63,26 @@ points in R1 where those app behaviors land, and executed **only locally on
      `release.yml`) may invoke `make check-e2e`, `make check-e2e-ios`,
      `make check-e2e-macos`, or `npx e2e`.
    - `make check-e2e` selects suites strictly from directly changed files and
-     non-`root_set` affected modules (ignoring unrelated `root_set` files such
-     as `AGENTS.md`, `.agents/**`, `licenses.yaml`, or `docs/**` so non-app
+     non-`root_set` affected modules (amended 2027-01-01 per owner instruction
+     so E2E, Simulator, and device checks execute only on tickets where they
+     make sense: ignoring unrelated `root_set` and build-script/tooling files
+     such as `AGENTS.md`, `.agents/**`, `licenses.yaml`, `docs/**`, `Makefile`,
+     `package.json`, `pnpm-lock.yaml`, and `.githooks/pre-push` so non-app
      pushes never fire GUI suites, while still triggering on app- and
      harness-defining root files `e2e.config.ts`, `project.yml`,
-     `*.xcodeproj/**`, `Package.swift`, `Package.resolved`, `package.json`,
-     `pnpm-lock.yaml`, `Makefile`, and `.githooks/pre-push`):
-     - runs `make check-e2e-ios` when any shared app/harness root file above,
+     `*.xcodeproj/**`, `Package.swift`, and `Package.resolved`):
+     - runs `make check-e2e-ios` when any app/harness root file above,
        `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
        whose transitive affected modules include `platform-apple-ios` changed;
-     - runs `make check-e2e-macos` when any shared app/harness root file above,
+     - runs `make check-e2e-macos` when any app/harness root file above,
        `tests/e2e/helpers/**`, `tests/e2e/macos/**`, or any non-`root_set` file
        whose transitive affected modules include `platform-apple-macos` changed.
-     Docs-only, unrelated `root_set`, and non-app pushes skip cleanly with an
-     explicit notice.
+     Docs-only, unrelated `root_set`, tooling, and non-app pushes skip cleanly
+     with an explicit notice. Likewise, `.githooks/pre-commit` keeps
+     `check-apple --staged` to fast static `project.yml`/`Unpolar.xcodeproj`
+     drift checks only, and `.githooks/pre-push` scopes `make check` Apple,
+     Swift, and model steps (`make check-pre-push-apple`) strictly to affected
+     targets.
    - When an app suite is selected on macOS, missing local prerequisites
      (`npx e2e doctor`, iOS Simulator/device per
      [ADR-0078](0078-simulator-fallback-for-functional-device-checks.md), or
