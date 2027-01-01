@@ -1,0 +1,21 @@
+/implement-next-r1-ticket --id 041b Communicate in English.
+
+---
+
+can do you this fix for me
+
+---
+
+can e2e be fun on linux?
+
+---
+
+ok lets run e2e only on windows and cut these npx e2e tests that are designed to be run on this device (only from npx e2e fromwrok)
+
+---
+
+sorry on lon linux (homelab rex, use /rex skill)
+
+---
+
+ok lset do it like this - lets have this test keps on this mac as planned initally - but refactor prepush precommit and others. dont run tests on devices for all tickets and e2e tests etc, but only for these tickets that it amkes sense - mention this epxlicitly n these vericiaton skills or whevever its metnioned so we only eeecut these when it mames snes
