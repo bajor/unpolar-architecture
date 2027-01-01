@@ -3,7 +3,10 @@ id: "072a"
 trail: I
 repository: github.com/bajor/unpolar
 depends_on: ["071a", "078b", "039", "040a"]
-status: Planned
+status: Done
+completed_at: 2027-01-01
+completed_commit: "ce2468a4fb8a235ed337869f36a72c8f5912be7b"
+completed_ref: "https://entire.com/gh/bajor/-/trails/365/changes/unpolar/64"
 ---
 # 072a. Pin the engine and serve decisions through the port
 
