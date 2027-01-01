@@ -169,10 +169,13 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    local `npx e2e` (`make check-e2e`), and physical `floor-mobile` / `floor-mac`
    tests **only on tickets where they make sense** — i.e. changes that affect
    Apple app UI, shell, Safari Web Extension, Xcode project/Swift dependencies,
-   `tests/e2e/**`, model/inference runtime, or `device_perf: true` hot paths.
+   `tests/e2e/**`, Apple/E2E verification runners (`tools/repo/e2e_runner.py`),
+   app/E2E package dependencies (`@unpolar/sites`, `e2e`, `@e2e-dev/*`),
+   model/inference runtime, or `device_perf: true` hot paths.
    Skip physical device runs, Simulator builds, and `npx e2e` completely on
-   docs-only, skills-only, CI workflow, Python tooling (`tools/repo/**`), or
-   pure non-Apple TypeScript tickets (local `.githooks/pre-commit` keeps
+   docs-only, skills-only, CI workflow, unrelated Python tooling
+   (`tools/repo/**` outside Apple/E2E runners), or pure non-Apple TypeScript
+   tickets (in `github.com/bajor/unpolar`, local `.githooks/pre-commit` keeps
    `check-apple --staged` strictly to fast `project.yml`/`Unpolar.xcodeproj`
    drift checks, and `.githooks/pre-push` scopes `check-pre-push-apple` and
    `make check-e2e` strictly to affected targets).
