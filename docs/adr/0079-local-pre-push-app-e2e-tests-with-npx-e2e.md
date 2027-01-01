@@ -73,10 +73,11 @@ points in R1 where those app behaviors land, and executed **only locally on
      `*.xcodeproj/**`, `Package.swift`, and `Package.resolved`; changes that
      update app-bundled or E2E harness dependencies in
      `package.json`/`pnpm-lock.yaml` — such as `@unpolar/sites`, `e2e`,
-     `@e2e-dev/mobile`, or `@e2e-dev/desktop` — or alter
-     `tools/repo/e2e_runner.py` must exercise the affected `make check-e2e-*`
-     suite explicitly and may be auto-selected via dependency-aware matching in
-     `e2e_runner.py`):
+     `@e2e-dev/mobile`, or `@e2e-dev/desktop` — alter `tools/repo/e2e_runner.py`,
+     or modify the `check-e2e*` recipes in `Makefile` or their invocation in
+     `.githooks/pre-push` must explicitly run the affected `make check-e2e*`
+     entry point (and may be auto-selected via dependency-aware matching in
+     `e2e_runner.py`), while unrelated edits to those files continue to skip):
      - runs `make check-e2e-ios` when any app/harness root file above,
        `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
        whose transitive affected modules include `platform-apple-ios` changed;
