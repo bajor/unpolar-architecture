@@ -5,9 +5,12 @@ trail: R7-COL
 release: R7
 repository: github.com/bajor/unpolar
 depends_on: ["R7-02"]
-status: Deferred
+status: Withdrawn
 ---
 # R7-03. R7 bounded local pair store (`N` pairs), Data Collection UI, progress counter, and fine-tuning readiness indicator
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Local pair collection, AI attribution, and personal fine-tuning are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Builds the durable, bounded App Group `Sensitive/` storage for up to `N`

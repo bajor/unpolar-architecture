@@ -8,9 +8,12 @@ depends_on: ["R4-01"]
 owner_gate: false
 execution_host: "any_with_bridge"
 required_devices: ["floor-android"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-06. Android `arm64` Rust engine profile (`android-decision`), 16 KiB page alignment, and `floor-android` `PERF-13` baseline
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 Builds, qualifies, and locks per-configuration `PERF-13` baselines in

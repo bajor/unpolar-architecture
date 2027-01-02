@@ -2,7 +2,7 @@
 type: Issue
 id: "REL-R2-01"
 trail: R2-REL
-release: R2
+release: R3
 repository: github.com/bajor/unpolar
 depends_on: ["ENG-05b", "O15", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"]
 owner_gate: true

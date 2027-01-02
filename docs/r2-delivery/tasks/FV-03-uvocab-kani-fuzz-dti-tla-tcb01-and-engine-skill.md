@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-03", "ENG-04b", "FV-02", "PERF-R2-02"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # FV-03. `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill
 

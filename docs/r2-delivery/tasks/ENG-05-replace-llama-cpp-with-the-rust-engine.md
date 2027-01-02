@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "ENG-04c", "CLASS-R2-01", "ENG-06", "PERF-R2-02", "FV-03", "DEAD-R2-01", "ARCH-SYNC-R2-01"]
 owner_gate: true
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-05. Replace llama.cpp with the project's own Rust engine on existing kernels
 

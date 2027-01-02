@@ -1,23 +1,23 @@
-# Formal same-model engine classification parity contract (CLASS-01, R2 and R3+; ADR-0096).
+# Formal same-model engine classification parity contract (CLASS-01, R3; ADR-0096, ADR-0101).
 # Copy and pin into github.com/bajor/unpolar-inference at `formal/engine-classification-parity.yaml`
-# under POL-01 protection in R2 card CLASS-R2-01 (outside `contract/` so reference metadata updates
+# under POL-01 protection in R3 card CLASS-R2-01 (outside `contract/` so reference metadata updates
 # stay POL-01-gated without forcing a breaking MODEL-08 contract/VERSION MAJOR bump).
 schema_version: 1
 gate: CLASS-01
-activation_release: R2
+activation_release: R3
 # Scope: governs explicitly declared (model_id, quantization, reference_file) tuples whose
-# immutable b12110 baseline was frozen before ENG-05 removed llama.cpp. R4 platforms validate
-# those same tuples in cross_backend mode; new models introduced in R5+ (BYOM) or R6+ (L0/L2
-# fine-tuning) are governed by MODEL-03/MODEL-05/BYOM-01/MEAS-01 rather than b12110 anchors.
-applies_to_releases: [R2, R3, R4]
+# immutable b12110 baseline is frozen before any R3 engine cutover or optimization. Custom
+# dense models introduced in post-optimization R3 BYOM are governed by MODEL-03/MODEL-05/
+# BYOM-01 rather than b12110 anchors (ADR-0101).
+applies_to_releases: [R3]
 canonical_path_in_inference: formal/engine-classification-parity.yaml
 checker_command: "cargo xtask verify-classification"
 skill_path: ".agents/skills/verify-engine-classification/SKILL.md"
 evidence_archive_dir: "docs/measurements/classification-parity"  # append-only (never under POL-01 manual approval)
 
-# Non-chaining anchor rule: every R2, R3, and R4 engine build on declared models MUST be compared
+# Non-chaining anchor rule: every R3 engine build on declared models MUST be compared
 # directly against the immutable POL-01-protected llama.cpp b12110 baseline frozen in CLASS-R2-01
-# (before ENG-05 removes llama.cpp), NEVER chained against a prior R2/R3 step.
+# (before any R3 cutover or optimization), NEVER chained against a prior R3 step.
 reference_anchor:
   baseline_engine: "llama.cpp b12110"
   frozen_by_card: "CLASS-R2-01"
@@ -183,7 +183,7 @@ invariants:
     # docs/measurements/classification-parity/ (NEVER in POL-01-protected SKILL.md),
     # bound to opt-trial-guard.example.yaml's deterministic code_tree_hash.
     evidence_hash_algorithm: "sha256(sorted(git ls-tree -r --full-tree HEAD) excluding docs/measurements/ and perf/trials/)"
-    require_matching_code_tree_hash_on_branches: ["main", "promote/r3-*", "promote/r4-*"]
+    require_matching_code_tree_hash_on_branches: ["main", "promote/r3-*"]
     on_opt_branches_verify_schema_and_seeded_only: true
     covered_paths:
       - "crates/unpolar-core/src/**"

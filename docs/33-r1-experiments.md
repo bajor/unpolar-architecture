@@ -433,16 +433,17 @@ Persistent macOS XPC service (`app.unpolar.macos.inference-xpc`) qualification:
 
 ## 33.16 Julia-1 on Core ML in the handler
 
-**Deferred to R5 as Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only.md),
+**Deferred to R3 (post-optimization) as optional Core ML / ANE (`MLState`) fallback backend ([ADR-0055](adr/0055-inference-only.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)):**
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):**
 evaluating a Core ML / Apple Neural Engine (`MLState`) fallback backend (or
 alternative encoder such as Julia-1) behind `DecisionEngine` / `InferencePort`
-is scoped to R5 ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md),
-gated by `BYOM-01`). R1 uses `llama.cpp` exclusively (`pico-t` CPU on
-iOS/iPadOS; stock `pico` Metal in persistent XPC service on macOS). Historical
-experiment notes remain below for R5 reference.
+is scoped to R3 after `O15` ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md),
+gated by `BYOM-01`, non-blocking for the June 2027 DSS presentation). R1 uses
+`llama.cpp` exclusively (`pico-t` CPU on iOS/iPadOS; stock `pico` Metal in
+persistent XPC service on macOS). Historical experiment notes remain below for
+R3 reference.
 
 - **Pass.** Outputs within MODEL-05's 0.01 of the reference, and a kernel peak
   at most `124 MiB` in three fresh processes. No answer is compared with

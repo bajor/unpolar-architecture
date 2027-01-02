@@ -5,9 +5,12 @@ trail: R8-SEC
 release: R8
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["R7-04", "R7-07"]
-status: Deferred
+status: Withdrawn
 ---
 # R8-SEC-01. R8 security analysis: end-to-end threat model, trust boundaries, payment-to-data unlinkability, and scrub placement (`EPH-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-31 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Security is the core architectural problem of Release **R8**: across R1–R7,

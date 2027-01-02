@@ -2,7 +2,7 @@
 type: Issue
 id: "OPT-GUARD-R2-01"
 trail: R2
-release: R2
+release: R3
 repository: github.com/bajor/unpolar-inference
 depends_on: ["PERF-R2-02", "FV-03", "CLASS-R2-01"]
 owner_gate: false

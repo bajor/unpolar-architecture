@@ -8,9 +8,12 @@ depends_on: ["REL-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"]
 owner_gate: false
 execution_host: "linux-opt-host"
 required_devices: ["linux-opt-host"]
-status: Deferred
+status: Withdrawn
 ---
 # R3-00a. Linux multi-track optimization supervisor (`next-ticket-r3`) and host provisioning on Ryzen 5 2600X / RTX 2060 server
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 performance research (R2-01, R2-02) and decision-driven R3 (R3-DEC-01, R3-DEC-02, O05..O15).
+
 
 **[design choice]** Reuse the R2 Linux build and verification setup, then
 calibrate parallel work and benchmark isolation on the actual host.

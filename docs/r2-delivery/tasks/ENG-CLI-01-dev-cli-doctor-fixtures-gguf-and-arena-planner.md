@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "ENG-02a", "FV-02", "ENG-04"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-CLI-01. Dev CLI (`unpolar-dev`): toolchain `doctor`, synthetic `gen-fixture`, zero-weight `inspect-gguf`, and Static Arena `plan-arena`
 

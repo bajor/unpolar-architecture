@@ -2,9 +2,10 @@
 id: "O11"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O04"]
-status: Planned
+depends_on: ["O04", "R3-DEC-02"]
+status: Deferred
 week: "T15, 2027-03-15"
+release: R3
 ---
 # O11. Try a smaller recurrent state and KV cache against the drift budget
 
@@ -41,6 +42,11 @@ against the 0.01 budget.
    `sha256`, `upstream_pr`, since stock `ggml b12110` GDN operates in `F32`):
    M1, M2, M3, and the patch's size.
 3. For each, the gate decisions that changed on the MODEL-05 fixtures.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** numerical drift sweep (`MODEL-05`) comparing F16 GDN state / 8-bit KV cache against F32 reference across EN+PL fixtures and allocation/arena sizing math.
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative on-device `MODEL-05` (`<= 0.01`), M1 latency, and M2 peak footprint verification; adopt only after Apple measurement.
 
 ## Acceptance
 

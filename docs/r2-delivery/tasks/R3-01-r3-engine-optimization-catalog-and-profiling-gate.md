@@ -8,9 +8,12 @@ depends_on: ["REL-R2-01", "R3-00b"]
 owner_gate: true
 execution_host: "floor-mac"
 required_devices: ["floor-mac", "floor-mobile", "linux-opt-host"]
-status: Deferred
+status: Withdrawn
 ---
 # R3-01. R3 Apple-first engine optimization catalog freeze, post-R2 profiling, future cross-platform compatibility rules, and `OPT-01` prioritization gate
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 performance research (R2-01, R2-02) and decision-driven R3 (R3-DEC-01, R3-DEC-02, O05..O15).
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); HARD R3 PRE-IMPLEMENTATION DESIGN & CATALOG GATE; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md)]**
 No R3 implementation card (`R3-02`..`R3-08`) may start until this catalog audit,

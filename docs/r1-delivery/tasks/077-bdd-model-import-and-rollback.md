@@ -5,7 +5,7 @@ repository: github.com/bajor/unpolar
 depends_on: ["077"]
 verifies: "077"
 status: Deferred
-release: R5
+release: R3
 ---
 # 077-bdd. Gherkin scenarios for 077: Model import, choice and rollback
 

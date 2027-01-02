@@ -1,12 +1,12 @@
-# Example R2 supported tokenizer manifest (ADR-0074, ADR-0084, ADR-0085, gate TOK-02).
+# Example R3 supported tokenizer manifest (conditional on R3-DEC-01 = YES; ADR-0074, ADR-0084, ADR-0085, ADR-0101, gate TOK-02).
 # Canonical location in github.com/bajor/unpolar-inference: contract/supported-tokenizers.yaml
 # Protected path (POL-01) and contract artifact (changes to supported families bump contract/VERSION under MODEL-08).
-# Defines the closed R2 allowlist of tokenizer families, pre-tokenizer schemas,
+# Defines the closed R3 allowlist of tokenizer families, pre-tokenizer schemas,
 # Unicode normalization pin, differential oracle pin, and 3-tier TOK-02 compatibility
 # checks (including semantic Tier 3 prompt-fit verification without MODEL-05 coupling).
-# Not used in R1 (ADR-0055).
+# Not used in R1 or R2 (ADR-0055, ADR-0101).
 schema_version: 1
-release: R2
+release: R3
 canonical_path_in_inference: contract/supported-tokenizers.yaml
 
 unicode_pin:
@@ -22,7 +22,7 @@ oracle_pin:
 
 supported_families:
   - id: tok-bpe-bytelevel
-    activation_release: R2
+    activation_release: R3
     uvocab_format_version: 1
     uvocab_magic: "UVOCAB01"
     pretokenizers:
@@ -64,12 +64,12 @@ supported_families:
         - "Single-token option-marker lookup (`A`/`B` or calibrated option IDs) matches `tokenizer.json` and `uvocab` v1 bit-for-bit"
         - "No MODEL-05 logit or runtime inference dependency inside TOK-02"
 
-  # R5+ future families (deferred; rejected by R2 build config and TOK-02):
+  # Post-optimization R3 BYOM families (deferred until BYOM-01..BYOM-07; rejected before BYOM activates):
   - id: tok-unigram-spm
-    activation_release: R5
+    activation_release: R3
     pretokenizers: [metaspace]
     normalizers: [nfkc, nfc]
   - id: tok-wordpiece
-    activation_release: R5
+    activation_release: R3
     pretokenizers: [bert]
     normalizers: [nfc]

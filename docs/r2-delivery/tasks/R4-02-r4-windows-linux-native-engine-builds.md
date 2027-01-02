@@ -8,9 +8,12 @@ depends_on: ["R4-01"]
 owner_gate: false
 execution_host: "any_with_bridge"
 required_devices: ["floor-windows", "floor-linux"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-02. Native Rust engine builds, backend adapters, and `PERF-13` baselines for Windows 11 and Linux (inheriting R3 optimized engine)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 Builds, qualifies, and locks per-configuration `PERF-13` baselines in

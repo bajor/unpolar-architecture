@@ -5,7 +5,7 @@ trail: FV
 repository: github.com/bajor/unpolar
 depends_on: ["BYOM-04"]
 status: Deferred
-release: R5
+release: R3
 ---
 # FV-04. Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/perf-matrix-record.schema.json",
-  "title": "Unpolar R2 Engine Performance Matrix Record (PERF-13 / HIST-01)",
-  "description": "Normative JSON Schema for per-(configuration x language) measurement records emitted by `cargo xtask perf-matrix run` (`record_stage: \"raw\"`) and evaluated by `cargo xtask perf-matrix compare` (`record_stage: \"scored\"`) under gates PERF-13, HIST-01, MOD-01, and TCB-01 (ADR-0076, ADR-0080, ADR-0084, ADR-0085).",
+  "title": "Unpolar R3 Engine Performance Matrix Record (PERF-13 / HIST-01)",
+  "description": "Normative JSON Schema for Apple per-(configuration x language) measurement records emitted by `cargo xtask perf-matrix run` (`record_stage: \"raw\"`) and evaluated by `cargo xtask perf-matrix compare` (`record_stage: \"scored\"`) under gates PERF-13, HIST-01, MOD-01, and TCB-01 (ADR-0076, ADR-0080, ADR-0084, ADR-0085, ADR-0101).",
   "type": "object",
   "additionalProperties": false,
   "$defs": {
@@ -143,7 +143,7 @@
         "certified_arena_mib": {
           "type": ["number", "null"],
           "minimum": 0,
-          "description": "steady_arena_mib + compute_arena_mib certified by verify_plan; required non-null on ios-decision and macos-decision, null allowed on non-TCB profiles (macos-cpu-ref, linux-cuda, windows-cuda)."
+          "description": "steady_arena_mib + compute_arena_mib certified by verify_plan; required non-null on ios-decision and macos-decision, null allowed on non-TCB profiles (macos-cpu-ref)."
         },
         "measured_residual_mib": {
           "type": ["number", "null"],
@@ -278,14 +278,13 @@
     "configuration_id": { "type": "string", "minLength": 1 },
     "profile": {
       "type": "string",
-      "enum": ["ios-decision", "macos-decision", "macos-cpu-ref", "linux-cuda", "windows-cuda"]
+      "enum": ["ios-decision", "macos-decision", "macos-cpu-ref"]
     },
     "backend": {
       "type": "string",
       "enum": [
         "backend-ggml-cpu",
         "backend-ggml-metal",
-        "backend-ggml-cuda",
         "backend-coreml-ane"
       ]
     },

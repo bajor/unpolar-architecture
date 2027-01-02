@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-04c. Layer-by-layer `DebugTap` tensor parity verification before R2 engine switchover
 

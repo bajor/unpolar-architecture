@@ -1,4 +1,4 @@
-# Reference GitHub Actions Model Artifact Preflight workflow for github.com/bajor/unpolar (R5+).
+# Reference GitHub Actions Model Artifact Preflight workflow for github.com/bajor/unpolar (R3 BYOM+).
 # ADR-0092: zero self-hosted runners. Physical floor-mobile / floor-mac Metal & PERF qualification runs
 # locally via `device-perf` skill under `tools/device-lock`; GitHub-hosted CI verifies digests,
 # schemas, host validity, and committed local qualification evidence before opening protected PRs.
@@ -25,7 +25,7 @@ permissions:
 
 env:
   UNPOLAR_TIER: model-artifact
-  UNPOLAR_RELEASE: R5
+  UNPOLAR_RELEASE: R3
   MODEL_RELEASE_URL: ${{ inputs.model_release_url }}
   MODEL_RELEASE_SHA256: ${{ inputs.model_release_sha256 }}
   MODEL_PROFILE: ${{ inputs.model_profile }}

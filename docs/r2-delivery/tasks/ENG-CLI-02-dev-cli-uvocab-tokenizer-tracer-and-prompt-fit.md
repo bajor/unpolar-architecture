@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-CLI-01", "ENG-03"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-CLI-02. Dev CLI (`unpolar-dev`): `.uvocab` v1 inspector, interactive tokenizer tracer / HF-diff, and EN+PL `prompt-fit` debugger
 

@@ -5,9 +5,12 @@ trail: R8-SVC
 release: R8
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["R8-01"]
-status: Deferred
+status: Withdrawn
 ---
 # R8-02. R8 reproducible headless container & parity contract for the public R7 fine-tuning pipeline (`PAID-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Packages the exact existing Apache-2.0 R7 user fine-tuning pipeline in

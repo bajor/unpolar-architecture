@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1–R8 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1–R3 delivery cards from their frontmatter (ADR-0101)."""
 
 from __future__ import annotations
 
@@ -16,13 +16,8 @@ from next_ticket import DEFAULT_ROOT, load_handoff, load_tasks  # noqa: E402
 BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference"
-R2_PROJECT = "R2 — own Rust engine"
-R3_PROJECT = "R3 — engine optimization (Apple-first, open-source catalog)"
-R4_PROJECT = "R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization"
-R5_PROJECT = "R5 — BYOM, ANE and imported sites"
-R6_PROJECT = "R6 — open model tuning and CUDA"
-R7_PROJECT = "R7 — local opt-in collection, AI attribution and fine-tuning"
-R8_PROJECT = "R8 — optional one-time paid automated personalized training"
+R2_PROJECT = "R2 — performance research"
+R3_PROJECT = "R3 — decision and optimizations"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -48,47 +43,22 @@ R1_MILESTONES = {
     "H": "H · Release",
 }
 R2_MILESTONES = {
-    "R2": "OPS · R2 start gates and perf matrix",
-    "ENG": "ENG · Own Rust engine",
-    "FV": "FV · Formal verification, Static Arena and TCB",
-    "O": "OPT · Post-cutover R2 optimization",
-    "R2-REL": "REL · R2 release sign-off",
+    "R2-RES": "R2-RES · Open-source engine review and final performance research report",
+    "O": "OPT · Baseline, profiling, bound analysis and memory map",
 }
 R3_MILESTONES = {
-    "R3-CORE": "R3-CORE · Optimization catalog gate, Linux CPU/GDN/memory/threading and Apple closure",
-    "R3-BACKENDS": "R3-BACKENDS · macOS Metal optimizations",
-}
-R4_MILESTONES = {
-    "R4-PLAT": "R4-PLAT · Chrome & Firefox limits study, desktop/Android engine, Vulkan/Android opt and closure",
-    "R4-EXT": "R4-EXT · Chrome & Firefox MV3 extensions, unpolar-host, Android app and E2E",
-}
-R5_MILESTONES = {
-    "BYOM": "BYOM · Custom model import",
-    "I": "BYOM · Custom model import",
-    "FV": "FV · Product formal verification (BYOM)",
-    "ANE": "ANE · Core ML / ANE fallback",
-    "J": "J · Imported sites",
-}
-R6_MILESTONES = {
-    "ENG": "ENG · Windows and Linux CUDA builds",
-    "L0": "L0 · Training, first loop",
-    "L1": "L1 · Training, sweeps",
-    "D": "D · Public models",
-    "I": "TRN · Training repository",
-}
-R7_MILESTONES = {
-    "R7-COL": "R7-COL · Local opt-in collection and self-export",
-    "R7-FT": "R7-FT · AI pair attribution and generalization guard",
-}
-R8_MILESTONES = {
-    "R8-SEC": "R8-SEC · Security analyses, zero-retention controls & adversarial audit",
-    "R8-SVC": "R8-SVC · Design gate & ephemeral paid training automation service",
-    "R8-APP": "R8-APP · In-app one-time purchase, consented upload & model delivery",
+    "R3-DEC": "R3-DEC · Rust engine decision gate and post-decision backlog reconciliation",
+    "O": "OPT · R2-ranked optimization experiments",
+    "R2": "OPS · R3 engine verification gates and performance matrix",
+    "ENG": "ENG · Conditional Rust engine (gated by R3-DEC-01)",
+    "FV": "FV · Formal verification, Static Arena and TCB",
+    "R2-REL": "REL · R3 engine cutover sign-off",
+    "BYOM": "BYOM · Post-optimization custom dense model import",
+    "I": "BYOM · Post-optimization custom dense model import",
+    "ANE": "ANE · Optional Core ML / ANE backend",
+    "J": "BYOM · Post-optimization Safari recheck",
 }
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
-
-
-R2_OPT_MIRRORED_IDS = {"O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15"}
 
 
 def load_cards(root: Path) -> dict[str, dict[str, Any]]:
@@ -99,8 +69,7 @@ def load_cards(root: Path) -> dict[str, dict[str, Any]]:
     opt_dir = root / "docs" / "optimization-delivery" / "tasks"
     if opt_dir.is_dir():
         for card in load_tasks(root, opt_dir).values():
-            if card["id"] in R2_OPT_MIRRORED_IDS:
-                cards[card["id"]] = {**card, "source": "opt", "release": "R2"}
+            cards[card["id"]] = {**card, "source": "opt"}
     return cards
 
 
@@ -110,45 +79,25 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 def project_of(card: dict[str, Any]) -> str:
     rel = card.get("release")
-    if rel == "R8":
-        return R8_PROJECT
-    if rel == "R7":
-        return R7_PROJECT
-    if rel == "R6":
-        return R6_PROJECT
-    if rel == "R5":
-        return R5_PROJECT
-    if rel == "R4":
-        return R4_PROJECT
     if rel == "R3":
         return R3_PROJECT
     if rel == "R2":
         return R2_PROJECT
-    if card["source"] == "r1" and card["status"] != "Deferred":
+    if card["source"] == "r1" and card["status"] != "Deferred" and rel in (None, "", "R1"):
         return R1_PROJECT
-    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release in {{R2, R3, R4, R5, R6, R7, R8}}")
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) has invalid release {rel!r}; expected R1, R2, or R3")
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
     rel = card.get("release")
-    if rel == "R8":
-        return R8_MILESTONES[trail]
-    if rel == "R7":
-        return R7_MILESTONES[trail]
-    if rel == "R6":
-        return R6_MILESTONES[trail]
-    if rel == "R5":
-        return R5_MILESTONES[trail]
-    if rel == "R4":
-        return R4_MILESTONES[trail]
     if rel == "R3":
         return R3_MILESTONES[trail]
     if rel == "R2":
         return R2_MILESTONES[trail]
-    if card["source"] == "r1" and card["status"] != "Deferred":
+    if card["source"] == "r1" and card["status"] != "Deferred" and rel in (None, "", "R1"):
         return R1_MILESTONES[trail]
-    raise ValueError(f"Card {card['id']!r} ({card['status']}) lacks an explicit release for milestone mapping")
+    raise ValueError(f"Card {card['id']!r} ({card['status']}) has invalid release {rel!r} for milestone mapping")
 
 
 def resolve_dependency(dep: str, cards: dict[str, dict[str, Any]]) -> str | None:

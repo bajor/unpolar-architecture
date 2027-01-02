@@ -3,8 +3,9 @@ id: "O02"
 trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["O01"]
-status: Planned
+status: Deferred
 week: "T06, 2027-01-11"
+release: R2
 ---
 # O02. Profile where the time of one item goes
 
@@ -37,6 +38,11 @@ that dequantization is a large share at `n_ubatch` 64.
 ## Stop conditions
 
 A profile run's numbers never replace M1: profiling slows the decode.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64` `AVX2`/`FMA`):** verify profiling instrumentation, counter aggregation, and flamegraph/phase-timing scripts (output parity only; x86 operation shares are a hypothesis, not an iPad result).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative M6 time profile (matrix products, dequantization, Gated DeltaNet, attention, norms, threading, overhead) on physical Apple Silicon.
 
 ## Acceptance
 

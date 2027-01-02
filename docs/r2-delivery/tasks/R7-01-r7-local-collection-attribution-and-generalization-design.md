@@ -6,9 +6,12 @@ release: R7
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["D-03", "ENG-R6-01"]
 owner_gate: true
-status: Deferred
+status: Withdrawn
 ---
 # R7-01. R7 design gate: local pair schema, cap `N`, readiness threshold `M_min`, attribution and generalization contract
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Local pair collection, AI attribution, and personal fine-tuning are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Hard pre-implementation design gate for Release **R7**. Finalizes and obtains

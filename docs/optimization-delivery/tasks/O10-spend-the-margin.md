@@ -2,9 +2,10 @@
 id: "O10"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O04", "O07"]
-status: Planned
+depends_on: ["O04", "O07", "R3-DEC-02"]
+status: Deferred
 week: "T14, 2027-03-08"
+release: R3
 ---
 # O10. Decide what the freed memory buys
 
@@ -38,6 +39,11 @@ adopted build, and how many more tokens of a Polish post each `n_ctx` reads.
    owner sets for admitted devices below the floor (29.3).
 2. A recommendation for the envelope, as a separate reviewed change to
    `contract/profiles.yaml`, with the 33.7 window it allows.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** verify `n_ubatch` / context-size config plumbing, `PromptFitPort` checks, and `MODEL-05` parity.
+- **Apple device (`floor-mobile`):** authoritative M1 latency vs M2 `phys_footprint` (`< 115 MiB` real-load gate `078p` / `124 MiB` cap) reinvestment measurement; adopt only after Apple measurement.
 
 ## Acceptance
 

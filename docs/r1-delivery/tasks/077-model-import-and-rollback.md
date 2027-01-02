@@ -2,9 +2,9 @@
 id: "077"
 trail: I
 repository: github.com/bajor/unpolar
-depends_on: ["076", "BYOM-01", "R4-08"]
+depends_on: ["076", "BYOM-01", "O15"]
 status: Deferred
-release: R5
+release: R3
 ---
 # 077. Import a user's model, choose per platform and roll back
 

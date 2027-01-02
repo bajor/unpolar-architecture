@@ -8,9 +8,12 @@ depends_on: ["R4-02", "R4-03"]
 owner_gate: false
 execution_host: "any_with_bridge"
 required_devices: ["floor-windows", "floor-linux", "floor-mac"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-04. Windows 11, Linux, and macOS Chrome & Firefox desktop builds, installers, and E2E qualification
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md) and swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
 Packages, qualifies, and verifies the desktop Google Chrome and desktop Mozilla

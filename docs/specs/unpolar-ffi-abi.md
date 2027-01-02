@@ -163,7 +163,7 @@ All structs use explicit padding so no uninitialized padding bytes exist:
 #[repr(C)] struct UnpolarCapabilities {
     uint32_t struct_size;     // sizeof(UnpolarCapabilities)
     uint32_t abi_version;     // UNPOLAR_FFI_ABI_VERSION
-    uint32_t backends_mask;   // bit0=cpu, bit1=accel, bit2=metal, bit3=cuda
+    uint32_t backends_mask;   // bit0=cpu, bit1=accel, bit2=metal, bit3=reserved
     uint32_t tokenizers_mask; // bit0=tok-bpe-bytelevel
     uint32_t isa_flags;       // bit0=dotprod, bit1=i8mm, bit2=sme
     uint32_t max_options;     // 5
@@ -307,7 +307,8 @@ All structs use explicit padding so no uninitialized padding bytes exist:
   `BasalFormat2` prompt rendering, `\u{200B}` neutralization on untrusted post
   bytes (`DEC-01`), and `OptionLogits::into_probs` calibration live
   authoritatively in `crates/unpolar-core` (not duplicated in Swift
-  `DecisionKit`, so R4's Rust `unpolar-host` reuses the exact same logic).
+  `DecisionKit`, keeping one deterministic Rust authority if `R3-DEC-01`
+  approves the Rust engine).
   Tokenization splits strictly at trusted special-token boundaries
   (`<|im_start|>`, `<|im_end|>`, `<think>`, `</think>` — which never BPE-merge
   across boundaries in Hugging Face `tokenizers`), running NFC + `qwen2` BPE
@@ -329,8 +330,8 @@ Layer counts are derived dynamically from `AdmittedModel` GGUF metadata
 (`block_count` and `full_attention_interval`, requiring
 `full_attention_interval >= 2 && block_count >= full_attention_interval &&
 block_count % full_attention_interval == 0` and agreeing with optional
-`qwen35.attention.recurrent_layers`, so larger Qwen3.5 variants in R5 work
-without changing the formula; for R2 `pico`/`pico-t`, `24 / 4 = 6` GQA and
+`qwen35.attention.recurrent_layers`, so larger Qwen3.5 variants in post-optimization
+R3 BYOM work without changing the formula; for `pico`/`pico-t`, `24 / 4 = 6` GQA and
 `18` GDN). **Unified KV rule:** GQA prefix KV entries `[0..P)` are strictly
 read-only during question evaluation (`QuestionGraph` writes `[P..P+Q)` and
 reads `[0..P+Q)` in one unified buffer), so only the recurrent GDN layers need
@@ -339,8 +340,7 @@ default in R2; `gdn_slot_count = 3` only for
 `PrefixReuseStrategy::SystemPrefix3Slot` selected via
 `UnpolarEngineConfig.prefix_reuse_strategy = 1`, which `verify_profile_policy`
 rejects fail-closed unless the profile declares `allow_system_prefix_slot: true`
-— `false` on `ios-decision` and `macos-cpu-ref`, `true` on `macos-decision` and
-opt-in R4 desktop profiles), while the GQA layers use **1 unified KV
+— `false` on `ios-decision` and `macos-cpu-ref`, `true` on `macos-decision`), while the GQA layers use **1 unified KV
 buffer** (`12.00 MiB` on `ios-decision` at `n_ctx = 1024`, `24.00 MiB` on
 `macos-decision` at `n_ctx = 2048`):
 

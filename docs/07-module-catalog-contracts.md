@@ -4,17 +4,11 @@ status: Proposed
 ---
 # 7. Contract-first component specification
 
-**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
-In R1–R6 no release has a collection, sync, export, billing, or personal-training
-contract; R7 introduces opt-in local-only pair collection and user self-export
-contracts (`r5-local-pair-store.schema.json`, `r6-local-export.schema.json`,
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-and R8 sketches an optional one-time paid (never subscription) ephemeral
-automated training transfer contract (`r7-training-job.schema.json`, gated by
-`R8-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
-CloudKit sync and subscriptions remain forbidden in every release.
-`ModelArtifactSource` is the single import path for the project's releases,
-external/R7 dense models, and R8 delivered personalized models.
+**[user requirement, 2026-12-21 UTC; amended 2027-01-01 by ADR-0101]**
+Across all releases (R1–R3), no release has a collection, sync, export,
+billing, or training contract. CloudKit sync, paid features, and model training
+remain forbidden in every release. `ModelArtifactSource` (R3 post-optimization
+BYOM) is the single import path for user-imported dense models.
 
 **[design choice]** These are normative language-neutral contracts for subsequent
 schema and binding PRs, not implemented APIs. Each feature owns its contracts
@@ -31,39 +25,33 @@ Invariants are enforced at construction in every language.
 The [secure delivery protocol](32-secure-training-model-delivery.md) owns the
 release wire schema, signed release trust and installation.
 Contracts apply at their [scheduled release](25-roadmap.md#254-releases-after-bootstrap):
-R1 is inference only, R2 ships the project's own modular Rust engine,
-compatible custom dense model import ships to everyone in R5 (gated by
-`BYOM-01`), the project's training contracts (`local-training`) apply from
-R6, R7 adds opt-in local pair collection and strictly local off-app personal
-fine-tuning contracts (`R7-01`, `ADR-0087`), and R8 sketches optional one-time
-paid
-ephemeral automation contracts (`R8-01`, `ADR-0088`).
+**R1** is inference only plus primitive imported site documents; **R2** is
+performance research (reports only, zero code changes); **R3** opens with the
+Rust-vs-`llama.cpp` decision (`R3-DEC-01`), executes Apple optimizations, and
+after `O15` adds custom dense model import (`BYOM-01`..`BYOM-07`, non-blocking
+for DSS June 2027).
 
 The design uses domain-specific types, validated construction and separation of
 pure decisions from effect interpretation, consistent with suitable ideas in
 [Alexander Granin's functional design materials](https://github.com/graninas/Functional-Design-and-Architecture).
 This is a scoped design choice, not adoption of a free-monad framework or a claim
 that advanced type machinery is required in Swift, TypeScript or Python.
-In R2 ([ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
-[ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md),
-card [ENG-02a](r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md)),
+**If `R3-DEC-01 = YES` (Rust engine, [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md))**,
 the same pragmatic type-level discipline applies to the `#![no_std]` +
 `#![forbid(unsafe_code)]` Rust inference crates (`unpolar-core`,
-`unpolar-admission`): validated domain newtypes (`Bytes(u64)`,
-profile-parameterized `Alignment` [`Cpu64 | Page4K | Page16K`], `TokenId`,
-`SeqId`, `Logit(f32)`, `TempScale(f32)`, `FiniteProb` normalizing `-0.0 -> +0.0`,
-`VerifiedSha256`, `VocabDigest`-tagged `BoundedTokens`/`VerifiedQuestion`) for
-domain quantities and IDs, the `AdmittedModel` -> `UnverifiedPlan` ->
-`verify_plan` -> `VerifiedPlan` -> owning `BoundArena::try_alloc_once(plan)`
-witness chain, the `EngineSession<'a, E: ModelExecutor, S>` typestate over
-`Idle | Prefilled | Dirty` storing `SessionInner<'a, E> { needs_reset: bool }`
-(without an `Option` wrapper) so `Drop` cleanly resets KV/Gated DeltaNet
-buffers on abnormal drop without `unsafe` or `E0509` (paired with `HotPathHook`), sum types (`Provenance`, `Calibration`) plus
-Cargo-feature backend isolation instead of `bool` flags, and the versioned
-cross-platform C ABI (`UNPOLAR_STATUS_*` codes, `UnpolarByteSource`,
-caller-owned error buffer, cooperative `cancel_flag`) specified in
-`docs/specs/unpolar-ffi-abi.md` (while avoiding `const generic` tensor
-dimensions `[B, H, D]`).
+`unpolar-admission`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md),
+[ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md),
+card [ENG-02a](r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md)):
+validated domain newtypes (`Bytes(u64)`, profile-parameterized `Alignment`
+[`Cpu64 | Page4K | Page16K`], `TokenId`, `SeqId`, `Logit(f32)`,
+`TempScale(f32)`, `FiniteProb` normalizing `-0.0 -> +0.0`, `VerifiedSha256`,
+`VocabDigest`-tagged `BoundedTokens`/`VerifiedQuestion`), the `AdmittedModel`
+-> `UnverifiedPlan` -> `verify_plan` -> `VerifiedPlan` -> owning
+`BoundArena::try_alloc_once(plan)` witness chain, the `EngineSession<'a, E:
+ModelExecutor, S>` typestate over `Idle | Prefilled | Dirty`, sum types
+(`Provenance`, `Calibration`) plus Cargo-feature backend isolation instead of
+`bool` flags, and the versioned C ABI (`docs/specs/unpolar-ffi-abi.md`). If
+`R3-DEC-01 = NO`, those Rust crates are withdrawn by `R3-DEC-02`.
 
 ## Common contract vocabulary
 
@@ -163,7 +151,7 @@ dimensions `[B, H, D]`).
 provenance)` or `Unavailable(reason)`.
 `probabilities` holds one model probability per answer of the question
 as asked, in the order asked (using the stock primary's calibration
-temperatures in R1 stock `pico-t`, and refit calibration for R6 trained models,
+temperatures in R1 stock `pico-t`,
 [ADR-0064](adr/0064-architecture-review-hardening.md)); a probability for an
 answer the question does not list cannot be constructed. `FilterGate.covers`
 matches them to `AnswerId`s only through a question whose question digest
@@ -205,8 +193,7 @@ Device-local settings (R1+): committed atomically per device; never synced
 | Boundary | State owner / cancellation | Retry and idempotency | Security and privacy |
 |---|---|---|---|
 | Extraction/inference/presentation | Page session owner; cancel on stale generation, navigation, disable, or deadline (per `lateDecisionAction`, [ADR-0097](adr/0097-r1-advanced-inference-settings-and-local-tuning-stats.md)) | Bounded read retries; dedup by full semantic key; stale-generation/revision/revoked results never apply; post-timeout results follow `lateDecisionAction` (`keepVisibleCacheOnly` default suppresses dimming; `dimWhenReady` permits dimming only while sighting/generation/revision/non-revealed state stay current) | Validate hostile page messages; no raw text in logs; no network capability in pure core |
-| Import/validation/activation | Device-local model owner; a canceled import or stage cannot activate | Reuse verified immutable blobs; activation compare-and-swap on expected generation | Project signer key shipped in the app, or an external model under section 36 with explicit user confirmation; archive traversal/expansion/tensor limits; reject executable payloads |
-| Training (R6) | The project running the public Apache-2.0 CLI (`local-training`); cancellation records incomplete output and prevents publication | Stable run inputs/seed; never silently resume with changed data; deterministic metadata where feasible | Least-privilege local files; approved public datasets only (OPEN-01); device and license checks |
+| Import/validation/activation | Device-local model owner; a canceled import or stage cannot activate | Reuse verified immutable blobs; activation compare-and-swap on expected generation | Project signer key shipped in the app, or an external dense model under section 36 (R3 post-optimization BYOM) with explicit user confirmation; archive traversal/expansion/tensor limits; reject executable payloads |
 
 Cancellation cannot erase an already committed effect. A response states whether
 an operation committed before cancellation. Effect execution rechecks authority

@@ -1,16 +1,16 @@
-# Machine-readable autonomous optimization hill-climbing guardrail (OPT-GUARD-01, R2+)
-# and R3/R4 Linux multi-track optimization host contract (ADR-0094, ADR-0095).
+# Machine-readable autonomous optimization hill-climbing guardrail (OPT-GUARD-01, R3)
+# and `homelab` (`linux-opt-host`) screening host contract (ADR-0094, ADR-0095, ADR-0100, ADR-0101).
 # Copy and pin into github.com/bajor/unpolar-inference as `perf/opt-trial-guard.yaml`
-# under POL-01 protection in R2 card OPT-GUARD-R2-01 (rulesets operationalized in RULESET-R2-01).
+# under POL-01 protection in R3 card OPT-GUARD-R2-01 (rulesets operationalized in RULESET-R2-01).
 schema_version: 1
 gate: OPT-GUARD-01
-activation_release: R2
+activation_release: R3
 canonical_path_in_inference: perf/opt-trial-guard.yaml
 trial_runner_command: "cargo xtask opt-trial"
 skill_path: ".agents/skills/opt-hillclimb/SKILL.md"
 frontier_branch: "opt/linux-frontier"
 rejected_archive_branch: "opt/rejected-trials"
-promotion_branch_pattern: "promote/r<2|3|4>-<YYYY-MM-DD>"  # outside opt/* so R2 O12a / R3-07b / R4-05 POL-01 config/patch/TCB promotions work cleanly
+promotion_branch_pattern: "promote/r3-<YYYY-MM-DD>"  # outside opt/* so R3 Apple POL-01 config/patch/TCB promotions work cleanly
 authoritative_branch: "main"
 
 # Anti-tamper policy enforced strictly on `opt/*` branches (never interfering with
@@ -27,9 +27,7 @@ anti_tamper:
   branch_prefixes:
     - "opt/"
   promotion_branch_prefixes:
-    - "promote/r2-"  # R2 O12a/O12 owner-gated POL-01 promotion for ggml.patches[] / engine-build-config.yaml / hardware-tcb.yaml / n_ubatch
-    - "promote/r3-"  # R3-07b Apple Mac+iPad promotion with POL-01 allowlist strictly for engine-build-config.yaml
-    - "promote/r4-"  # R4-05 multi-OS Vulkan/Android promotion with POL-01 allowlist strictly for engine-build-config.yaml
+    - "promote/r3-"  # R3 Apple Mac+iPad promotion with POL-01 allowlist strictly for engine-build-config.yaml / ggml.patches[] / hardware-tcb.yaml
   integration_and_archive_branches:
     - "opt/linux-frontier"
     - "opt/rejected-trials"
@@ -41,7 +39,7 @@ anti_tamper:
   forbid_branch_deletion_on_opt_branches_in_ruleset: true
   restrict_promote_branches_to_owner_in_ruleset: true
   forbid_force_push_and_deletion_on_promote_branches_in_ruleset: true
-  promotion_branch_regex: "^promote/r[234]-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  promotion_branch_regex: "^promote/r3-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
   forbidden_paths_on_opt_branches:
     - "xtask/**"
     - "tools/**"
@@ -85,7 +83,7 @@ code_tree_hash_algorithm: "sha256(sorted(git ls-tree -r --full-tree HEAD) exclud
 # into the raw record / verdict after implementation and measurement (`trial_verdict_required_fields`).
 trial_manifest_required_fields:
   - trial_id
-  - catalog_source  # e.g. "open-source-inference-engines@<40-char-sha>:<engine>:T<n>" (R4) or "O12:<lead>" (R2)
+  - catalog_source  # e.g. "open-source-inference-engines@<40-char-sha>:<engine>:T<n>" (R2-01/R3) or "O12:<lead>"
   - hypothesis
   - target_metric  # one of: M1_latency, M2_memory, M5_energy
   - predicted_delta
@@ -140,37 +138,33 @@ verification_tiers:
     gates: [PERF-13, TCB-01, CLASS-01, DEV-REACH-01]
     class01_command_linux_full: "cargo xtask verify-classification --mode linux-screening"
     class01_command_apple_full: "cargo xtask verify-classification --mode full-models --device <floor-mac|floor-mobile>"
-    r3_additional_gates: [OPT-01]  # activated strictly when UNPOLAR_RELEASE >= R3 (swapped from R4 by ADR-0095)
+    r3_additional_gates: [OPT-01]  # active in R3 optimization trials (ADR-0101)
     pareto_acceptance_rule:
       require_targeted_improvement_beyond_noise_band: true
       allow_any_required_row_regression: false
       allow_language_regression: false  # en and pl both non-regressing
       allow_cumulative_anchor_breach: false
       archive_rejected_record_always: true
-      rejected_record_archive_path: "docs/measurements/rejected/"  # committed append-only on opt/rejected-trials (R2/R3/R4) or opt/linux-frontier (R3/R4) before worktree cleanup
+      rejected_record_archive_path: "docs/measurements/rejected/"  # committed append-only on opt/rejected-trials or opt/linux-frontier before worktree cleanup
 
-# Dedicated Linux optimization server sizing (ADR-0094, ADR-0095, R3-00a).
-# Distinct from no-dGPU `floor-linux` laptop (section 37): screening only, never sole merge authority.
+# Dedicated Linux screening and CI offload host (`homelab`, ADR-0094, ADR-0100, ADR-0101).
+# Screening and correctness only — timings and memory are hypotheses, never sole adoption authority.
 linux_opt_host:
   host_id: "linux-opt-host"
   role: "screening_host_never_deciding"
   hardware:
     cpu: "AMD Ryzen 5 2600X (6 cores / 12 threads, Zen+, 2 x 3-core CCX, AVX2/FMA)"
     motherboard: "MSI B450 Tomahawk (MS-7C02)"
-    ram_gib: 32
+    ram_gib: 31
     ram_speed_mts: 2666
-    gpu: "NVIDIA RTX 2060 (6 GiB VRAM, Turing TU106, Vulkan 1.3 coopmat1)"
+    gpu: "NVIDIA RTX 2060 (6 GiB VRAM, Turing TU106; not a product target)"
     storage: "Crucial P3 Plus 4 TB NVMe (PCIe 3.0 x4)"
   shared_caches:
     sccache_enabled: true
     shared_cargo_home: true
     per_worktree_target_dir: true
   phase_concurrency:
-    osie_analysis_r3_00b:
-      max_parallel_tracks: 4
-      git_merge_lock_slots: 1
-      estimated_ram_per_track_gib: 1.5
-    opt_implementation_r3_r4:
+    opt_implementation_r3:
       default_parallel_tracks: 3
       ram_guarded_fallback_tracks: 2
       fallback_trigger_avail_ram_gib_lt: 8.0
@@ -179,25 +173,23 @@ linux_opt_host:
       cargo_build_jobs_when_formal_active: 2
       formal_lock_slots: 2
       bench_lock_slots: 1
-      vulkan_lock_slots: 1
-      vulkan_vram_cap_gib: 4.5
       frontier_merge_lock_slots: 1
       sibling_quiescence_mode: "cooperative_pause_new_launches_and_compile_jobs_only_never_sigstop_active_kani_or_tsan"
       cpu_bench_affinity_discovery: "physical_cores_from_sysfs_thread_siblings_list_and_single_ccx_option"
       thermal_canary_band_pct: 5.0
 
-# Two-stage promotion and mandatory 3-repo documentation closure (ADR-0094, ADR-0095).
+# Two-stage Apple promotion and mandatory 3-repo documentation closure (ADR-0094, ADR-0095, ADR-0101).
 promotion_and_documentation:
   stage1_linux_frontier_auto_merge:
     target_branch: "opt/linux-frontier"
     execution_host: "linux-opt-host"  # verified via DEV-REACH-01 (Mac-only Metal/iPad tickets never run here)
     require_rebase_and_reverify_on_move: true
     sync_linear_and_push: true
-    metal_r3_06_path: "opt/metal-* branches run locally on floor-mac under DEV-REACH-01 + tools/device-lock and join promotion directly in R3-07b"
+    metal_path: "opt/metal-* branches run locally on floor-mac under DEV-REACH-01 + tools/device-lock and join Apple promotion directly"
   stage2_r3_apple_authoritative_promotion:
     promotion_branch: "promote/r3-<YYYY-MM-DD>"  # outside opt/* so POL-01 owner-approved engine-build-config.yaml scoping flags work
     target_branch: "main"
-    execution_host: "floor-mac"  # verified via DEV-REACH-01 (Mac + iPad only in R3; zero Windows/Android variants tested in R3)
+    execution_host: "floor-mac"  # verified via DEV-REACH-01 (Apple Mac + iPhone Air / iPad Air M3 only)
     execution_hosts:
       - "floor-mobile (iPhone Air first, iPad Air M3 fallback; iOS/iPadOS ARM64 CPU + iOS-only 078p < 115 MiB)"
       - "floor-mac (Mac16,12, macOS Metal + macos-cpu-ref)"
@@ -205,18 +197,6 @@ promotion_and_documentation:
     required_gates: [PERF-13, TCB-01, MODEL-05, CLASS-01, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, DEV-REACH-01]
     ios_only_real_load_gate: "078p"  # applies to ios-decision (floor-mobile): < 115 MiB peak phys_footprint, 0 Jetsam kills
     auto_bisect_on_any_apple_regression: true
-  stage2_r4_multi_os_authoritative_promotion:
-    promotion_branch: "promote/r4-<YYYY-MM-DD>"  # R4-05 Vulkan/Android optimization pass
-    target_branch: "main"
-    execution_hosts:
-      - "floor-mobile (iPhone Air first, iPad Air M3 fallback; iOS/iPadOS ARM64 CPU + iOS-only 078p < 115 MiB)"
-      - "floor-mac (Mac16,12, macOS Metal + macos-cpu-ref)"
-      - "floor-linux (no-dGPU Linux x86_64 laptop, distinct from RTX 2060 screening server)"
-      - "floor-windows (no-dGPU Windows 11 x64 laptop)"
-      - "floor-android (Android arm64 CPU 16 KiB pages, when admitted by R4-01)"
-    runner_policy: "local-only physical devices (ADR-0092: zero self-hosted GH runners)"
-    required_gates: [PERF-13, TCB-01, MODEL-05, CLASS-01, MOD-01, BUILD-01, FORM-01, FORM-02, OPT-01, PLAT-01, DEV-REACH-01]
-    auto_bisect_on_any_os_regression: true
   required_three_repo_documentation_on_merge:
     - repository: "github.com/bajor/unpolar-inference"
       artifacts:
@@ -226,9 +206,9 @@ promotion_and_documentation:
         - "verify-engine-arch-sync when topology/kernels change (ARCH-SYNC-01)"
     - repository: "github.com/bajor/unpolar-architecture"
       artifacts:
-        - "docs/38-r4-engine-optimization.md adopted/rejected ledger entry"
+        - "docs/34-inference-optimization.md experiment ledger entry (adopted or rejected)"
         - "ADR/budget update if any envelope or patch cap changed"
     - repository: "github.com/bajor/unpolar-performance"
       artifacts:
-        - "refresh-limits + bro-visual-review (raporty.html, postep.html, silnik-r2.html)"
+        - "refresh-limits + bro-visual-review (raporty.html, postep.html, plan.html)"
         - "make build && make check && push main"

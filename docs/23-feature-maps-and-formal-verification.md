@@ -37,21 +37,23 @@ hides regressions.
 
 ## 23.3 Formal checks (FORM-01)
 
-**[design choice, amended by [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)]**
-Formal checks (`FORM-01`, plus R2 `FORM-02` and `TCB-01`) are applied pragmatically where tests reach the least and a bug
-breaks hard runtime safety or memory bounds, without introducing interactive
-theorem-prover friction (`Charon`/`Aeneas`/`Lean 4` on production Rust is
-explicitly rejected in `ADR-0080`). In R1 (`025`), `make check-formal-canary`
-verifies the pinned JRE/TLC toolchain against a minimal canary specification on
-`ubuntu-latest`. In R2+, formal verification spans three complementary gates:
+**[design choice, amended by [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md) and [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)]**
+Formal checks (`FORM-01`, plus conditional R3 Rust `FORM-02`, `TCB-01`, and
+`CLASS-01` if `R3-DEC-01 = YES`) are applied pragmatically where tests reach
+the least and a bug breaks hard runtime safety or memory bounds, without
+introducing interactive theorem-prover friction (`Charon`/`Aeneas`/`Lean 4` on
+production Rust is explicitly rejected in `ADR-0080`). In R1 (`025`),
+`make check-formal-canary` verifies the pinned JRE/TLC toolchain against a
+minimal canary specification on `ubuntu-latest`. In R3, formal verification
+spans:
 
-1. **`FORM-01` (TLA+ / TLC via `/statechart`) — three production state machines (the capture and sync model is withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):**
+1. **`FORM-01` (TLA+ / TLC via `/statechart`) — product BYOM models (`FV-04`, post-optimization) plus conditional Rust engine model (`FV-03`, if `R3-DEC-01 = YES`):**
 
-| Model (R2+) | Owner / card | Invariants |
+| Model (R3) | Owner / card | Invariants |
 |---|---|---|
-| `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `ENG-04b` | Interleavings of the 9 `ADR-0085` actions (`PrefillChunk`, `EvalChunk`, `seq_copy`, `LangSwitchReprefill`, `AbortToDirty`, `SupersedeTimeout`, `Reset`, `Evict`, `Reload`) enforce the 4 invariants `NoEvalOnDirtyArena`, `Seq0MatchesActiveItemAndLang`, `MonotonicGenerationNoStaleWrite`, and `CleanAfterResetOrEvict` (zero cross-item KV/GDN state leak and no stale generation writing results) |
-| `ByomJetsamProbe.tla` (`unpolar`) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and enforces `NoAutoResumeCrashLoop` (refuses automatic resume on next launch so zero crash loop can occur, while allowing an explicit user-initiated retry after warning) |
-| `ModelActivationRollback.tla` (`model-management`) | `FV-04` / `077`, `BYOM-04` | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
+| `EngineSessionIsolation.tla` (`unpolar-inference`, conditional on `R3-DEC-01 = YES`) | `FV-03` / `ENG-04b` | Interleavings of the 9 `ADR-0085` actions (`PrefillChunk`, `EvalChunk`, `seq_copy`, `LangSwitchReprefill`, `AbortToDirty`, `SupersedeTimeout`, `Reset`, `Evict`, `Reload`) enforce the 4 invariants `NoEvalOnDirtyArena`, `Seq0MatchesActiveItemAndLang`, `MonotonicGenerationNoStaleWrite`, and `CleanAfterResetOrEvict` |
+| `ByomJetsamProbe.tla` (`unpolar`, post-optimization BYOM) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and enforces `NoAutoResumeCrashLoop` |
+| `ModelActivationRollback.tla` (`model-management`, post-optimization BYOM) | `FV-04` / `077`, `BYOM-04` | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
 version, and stored in the owning feature/repository directory. A model run
@@ -60,7 +62,7 @@ records its bounds and fails on timeout, zero explored states, or a stale
 Swift/Rust transition (`PROP-01`): the model checks the interleavings, the
 property test checks the code.
 
-2. **`FORM-02` (`Kani` + `Miri` + `ASan`/`UBSan`/`TSan` + `cargo-fuzz` corpus in `unpolar-inference`, cards `ENG-02a`, `FV-02`, `FV-03`):**
+2. **`FORM-02` (conditional on `R3-DEC-01 = YES` — `Kani` + `Miri` + `ASan`/`UBSan`/`TSan` + `cargo-fuzz` corpus in `unpolar-inference`, cards `ENG-02a`, `FV-02`, `FV-03`):**
    verifies the Rust engine's pure dual-threshold integer `Bytes(u64)` plan
    validator (`verify_plan`), pragmatic type-level design (`ENG-02a` `trybuild`
    compile-fail tests), thin `unsafe` shell (`crates/unpolar-ggml-runtime`
@@ -81,7 +83,7 @@ property test checks the code.
    Every `kani::assume(...)` must cite an explicit contract invariant (`LINT-01`,
    `POL-01`).
 
-3. **`TCB-01` (blocking hardware TCB residual calibration + C/C++ `libmalloc` guard, cards `FV-03`, `PERF-R2-02`):**
+3. **`TCB-01` (conditional on `R3-DEC-01 = YES` — blocking hardware TCB residual calibration + C/C++ `libmalloc` guard, cards `FV-03`, `PERF-R2-02`):**
    connects static Arena bounds to physical hardware on empty-cache `bench/`
    runs (`result_cache_bytes = 0`) by checking
    `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`,
@@ -94,11 +96,11 @@ property test checks the code.
    against `POL-01`-protected [`formal/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 
-4. **`CLASS-01` (blocking same-model engine classification parity verification, card `CLASS-R2-01`, R2 and R3+, [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md)):**
+4. **`CLASS-01` (conditional on `R3-DEC-01 = YES` — blocking same-model engine classification parity verification, card `CLASS-R2-01`, [ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md)):**
    bridges memory/session safety (`FORM-01`/`FORM-02`/`TCB-01`) to end-to-end
    real-model classification correctness on the exact same R1 bundled models
-   (`basal-omni-pico` and `pico-t`), comparing every post-engine R2, R3, and R4
-   build directly against immutable `llama.cpp b12110` references frozen in
+   (`basal-omni-pico` and `pico-t`), comparing every post-engine R3 build
+   directly against immutable `llama.cpp b12110` references frozen in
    `CLASS-R2-01` (`perf/parity-ref-b12110-{floor-mac,floor-mobile,linux-x86_64}.jsonl`,
    never chaining across steps) under `POL-01`-protected
    [`formal/engine-classification-parity.yaml`](specs/engine-classification-parity.example.yaml):

@@ -2,9 +2,9 @@
 type: Issue
 id: "BMB-R5-01"
 trail: J
-release: R5
+release: R3
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["BMB-R2-01", "R4-08"]
+depends_on: ["BMB-R2-01", "O15"]
 owner_gate: false
 status: Deferred
 ---

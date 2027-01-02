@@ -5,7 +5,7 @@ trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "ENG-05b", "BYOM-05", "ANE-01", "082a", "FV-04"]
 owner_gate: false
-status: Deferred
+status: Withdrawn
 release: R6
 ---
 # ENG-R6-01. Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R6)

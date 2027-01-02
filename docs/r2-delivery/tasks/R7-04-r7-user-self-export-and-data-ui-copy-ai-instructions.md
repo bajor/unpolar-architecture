@@ -5,9 +5,12 @@ trail: R7-COL
 release: R7
 repository: github.com/bajor/unpolar
 depends_on: ["R7-03", "R7-07"]
-status: Deferred
+status: Withdrawn
 ---
 # R7-04. R7 Data Collection UI: user-only local self-export and "Copy AI instructions" button (`URL-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Local pair collection, AI attribution, and personal fine-tuning are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md), [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Adds user-only local self-export (with exact preview, digest, and explicit

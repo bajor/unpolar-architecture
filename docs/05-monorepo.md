@@ -30,9 +30,9 @@ break?" has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
 | `unpolar` | GitHub, `github.com/bajor/unpolar`, public (Entire Trails on `gh/bajor`) | Product: Apple app, Safari extension, shared `content-filtering` host, contracts, perf harness, repo tooling, app-specific skills and GitHub Actions workflows. Pins `unpolar-inference` by tag in `Package.resolved` directly over public HTTPS (`https://github.com/bajor/unpolar-inference.git`, [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)), pins `@unpolar/sites` by immutable HTTPS GitHub Release tarball in `package.json` / `pnpm-lock.yaml` from `github.com/bajor/unpolar-sites` ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract, no site plugin source and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
-| `unpolar-sites` | GitHub, `github.com/bajor/unpolar-sites`, public (Entire Trails on `gh/bajor`; [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | The `SitePlugin` contract (`packages/contract`, versioned `VERSION`) and bundled R1 site plugins (`plugins/x` with `twitter.com` -> `x.com` canonical alias and `mobile.x.com`/`www.x.com`; `plugins/instagram` Home/permalink scope and `EmptyText` vs `Degraded`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) with synthetic DOM fixtures; publishes immutable `vMAJOR.MINOR.0` native GitHub Releases (`unpolar-sites-vMAJOR.MINOR.0.tgz`, `SHA256SUMS`, `release.json` with `req_tags` for offline `TRACE-01`) on every green `main` directly via `GITHUB_TOKEN` (`REL-02`). Imported site-document schema/validator/engine, `documents/`, and `plugins/youtube` stay deferred to R5+ (`ADR-0055`, `ADR-0084`) | [template](../agents/unpolar-sites/AGENTS.md) |
+| `unpolar-sites` | GitHub, `github.com/bajor/unpolar-sites`, public (Entire Trails on `gh/bajor`; [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md), [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) | The `SitePlugin` contract (`packages/contract`, versioned `VERSION`), bundled R1 site plugins (`plugins/x` with `twitter.com` -> `x.com` canonical alias and `mobile.x.com`/`www.x.com`; `plugins/instagram` Home/permalink scope and `EmptyText` vs `Degraded`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), and the R1 imported site-document schema/validator/engine + `documents/` (`ADR-0098`) with synthetic DOM fixtures; publishes immutable `vMAJOR.MINOR.0` native GitHub Releases (`unpolar-sites-vMAJOR.MINOR.0.tgz`, `SHA256SUMS`, `release.json` with `req_tags` for offline `TRACE-01`) on every green `main` directly via `GITHUB_TOKEN` (`REL-02`). `plugins/youtube` remains unscheduled | [template](../agents/unpolar-sites/AGENTS.md) |
 | `unpolar-inference` | GitHub, `github.com/bajor/unpolar-inference`, public (Entire Trails on `gh/bajor`) | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes native GitHub Releases (`llamacpp-*` zipped XCFrameworks, derived R1 `pico-t` bundle, qualified manifests, and `vMAJOR.MINOR.0` DecisionKit releases on every green `main`, a contract raise as a MAJOR, `MODEL-08`, `REL-02`) directly via `GITHUB_TOKEN` ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
-| `unpolar-post-training` (historically `unpolar-training`) | GitHub, `github.com/bajor/unpolar-post-training`, public (Entire Trails on `gh/bajor`; [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)) | Post-training and training repository, Apache-2.0. **Late R1 (`071c`, `071d`, `071f`, weight-preserving only):** deterministic BPE EN+PL 40k vocabulary trimming and single-step BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization via `ops/runpod/` on `runpod.com` ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)), canonical Apache-2.0 PL+EN golden benchmark corpus, and Mac-only public Hugging Face publication (`ops/publish-hf`) of qualified R1 `pico-t` artifacts. **R6 (`ADR-0036`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):** the project's open model tuning with the full `local-training` framework (`scrub`, `train`, `derive`, `measure`, `check`, `package`) on openly licensed public datasets, pinning `unpolar-inference` in `model-import.lock.json` (`MODEL-08`, `TOOL-01`, `OPEN-01`) | [template](../agents/unpolar-post-training/AGENTS.md) ([R6 notes](../agents/unpolar-training/AGENTS.md)) |
+| `unpolar-post-training` (historically `unpolar-training`) | GitHub, `github.com/bajor/unpolar-post-training`, public (Entire Trails on `gh/bajor`; [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)) | R1 weight-preserving quantization repository only (Apache-2.0; all model training and fine-tuning are permanently withdrawn by `ADR-0101`). **Late R1 (`071c`, `071d`, `071f`, weight-preserving only):** deterministic BPE EN+PL 40k vocabulary trimming and single-step BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization via `ops/runpod/` on `runpod.com` ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)), canonical Apache-2.0 PL+EN golden benchmark corpus, and Mac-only public Hugging Face publication (`ops/publish-hf`) of qualified R1 `pico-t` artifacts | [template](../agents/unpolar-post-training/AGENTS.md) |
 | `unpolar-architecture` | GitHub, `github.com/bajor/unpolar-architecture`, public (Entire Trails on `gh/bajor`) | Live project-wide architecture orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)): holds architecture docs (`docs/`), ADRs, `REQ-*` table (`docs/02`), specs, agent templates, cross-repo backlogs (`r1-delivery`, `r2-delivery`, `optimization-delivery`), `HANDOFF.md`, and orchestration/verification skills. Never archived; `unpolar` syncs read-only reference files via `architecture.lock.json` | [AGENTS.md](../AGENTS.md) |
 | `skills` | GitHub, `github.com/bajor/skills` (`bajor/agents`), public | Source of truth for generic skills. Copied into product repos with a lock file | Its own repository policy |
 | `github-workflows` | GitHub, `github.com/bajor/github-workflows`, public | Generic CI checks (`HYG-01`: portable `checks/secrets.sh` and `checks/repo-hygiene.sh` with `--staged` and cached `gitleaks`, plus GitHub composite actions and reusable workflow `.github/workflows/hygiene.yml`). Pinned by release tag and full commit SHA ([ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | Its own repository policy |
@@ -192,34 +192,27 @@ messaging (section 5.6).
 `modules.yaml` is the single source for ownership and dependencies. Example:
 [modules.example.yaml](specs/modules.example.yaml).
 
-**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md) and [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
-The example is the free R2/R5 target, not the R1 bootstrap input.
+**[design choice, amended by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)]**
+The example is the free R3 target, not the R1 bootstrap input.
 Root `target_tier` is protected independently of `target_release` and stays
-`Free` across R1–R7 (zero paid features, zero billing/StoreKit code in R1–R7)
-and `FreePlusPaidAutomation` in R8 (enabling only the optional one-time
-pay-per-run `paid-training` client module, with zero subscriptions and zero
-paywalling of any R1–R7 capability, gated by `R8-01`). R1 is strictly inference-only
-(`ADR-0055`, plus R1 primitive imported sites per `ADR-0098`), R2 ships the project's own Rust engine (`ADR-0075`, `ADR-0084`),
-R5 adds BYOM custom model import and Core ML ANE (`ADR-0071`,
-`ADR-0084`), R6 is the project's open model tuning and full CUDA builds, R7
-adds opt-in local-only pair collection (`local-collection`) and strictly local
-off-app personal fine-tuning (`ADR-0087`), and R8 sketches optional one-time
-paid automation
-(`paid-training`, `ADR-0088`).
-Root `target_release` is the protected current milestone (`R1`, `R2`, `R5`, `R6`, `R7`, or `R8`).
+`Free` across all releases (`R1`, `R2`, `R3` — zero paid features, zero
+billing/StoreKit code in any release). **R1** is inference-only plus primitive
+imported sites (`ADR-0055`, `ADR-0098`); **R2** is performance research
+(reports only, zero product/engine code changes); **R3** opens with the
+Rust-vs-`llama.cpp` decision (`R3-DEC-01`), runs Apple optimizations, and
+after `O15` adds BYOM custom dense model import and optional Core ML ANE
+(`ADR-0071`, `ADR-0101`).
+Root `target_release` is the protected current milestone (`R1`, `R2`, or `R3`
+only; zero releases after R3).
 The live registry lists only implemented requirement portions and real
-imports: no release has a legacy `feedback-collection`, `device-sync` or
-`training-export` module, a CloudKit dependency, subscription billing, or an
-in-app training module
-([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
-[ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)),
-`local-collection` is admitted strictly in R7+, `paid-training` is admitted
-strictly in R8, and its `model-management` edge appears
-only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
-those edges only
-when their capability ships. `release` means the module's first functionality,
+imports: no release has `feedback-collection`, `device-sync`,
+`training-export`, `local-collection`, `paid-training`, a CloudKit dependency,
+billing/StoreKit, or an in-app training module
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)),
+and its `model-management` edge appears only when inference ships
+([ADR-0034](adr/0034-inference-ships-in-r1.md)); add those edges only when
+their capability ships. `release` means the module's first functionality,
 not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 
 | Field | Meaning | Rule |
@@ -231,7 +224,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
 | `extra_inputs` | Additional repo-relative glob paths read by this module (`docs` or generator modules such as `website`) | Triggers `tools/repo affected` selection for this module when matched, without changing `OWN-01` ownership of those paths |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
-| `release` | `R1`, `R2`, `R5`, `R6`, `R7`, or `R8` | Unreleased modules may exist only as empty skeletons; `R1` is inference-only plus primitive imported sites (`ADR-0055`, `ADR-0098`), `R2` ships the own Rust engine (`ADR-0075`, `ADR-0084`), `R5` adds BYOM and Core ML ANE (`ADR-0071`, `ADR-0084`), `R6` adds full CUDA builds and import of the project's openly tuned releases (`ADR-0081`, `ADR-0084`), `R7` adds opt-in local-only pair collection and local self-export (`ADR-0087`), and `R8` sketches optional one-time paid automation of the R7 personalized training pipeline (`ADR-0088`); R1–R7 are 100% free and R8 has zero subscriptions |
+| `release` | `R1`, `R2`, or `R3` | Unreleased modules may exist only as empty skeletons; `R1` is inference-only plus primitive imported sites (`ADR-0055`, `ADR-0098`), `R2` is performance research (reports only, zero code changes), and `R3` is decision, Apple optimizations, and post-optimization BYOM + optional Core ML ANE (`ADR-0101`); every release is 100% free and open source |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
 | `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and `release` of each bundled plugin pinned from `@unpolar/sites` (`github.com/bajor/unpolar-sites` GitHub Releases in `package.json` / `pnpm-lock.yaml`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). Name, patterns, canonical domain aliases and reads come from that pinned package's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from the pinned package's `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` in required permissions and exact `"optional_host_permissions": ["https://*/*"]` in R1 (SITE-01, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)); [section 6](06-plugin-architecture.md#site-plugins) |
 

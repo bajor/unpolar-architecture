@@ -6,9 +6,12 @@ release: R8
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["R7-04", "R7-07", "R8-SEC-06"]
 owner_gate: true
-status: Deferred
+status: Withdrawn
 ---
 # R8-01. R8 design gate: one-time pricing, payment rail, ephemeral service architecture, and legal/privacy clearance
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Hard pre-implementation owner design gate for Release **R8**, building on the

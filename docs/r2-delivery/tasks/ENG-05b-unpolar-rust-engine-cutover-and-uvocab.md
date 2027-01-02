@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar
 depends_on: ["ENG-05", "ENG-06"]
 owner_gate: true
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-05b. Product cutover in `unpolar`: MAJOR `DecisionKit` bump, `BasalRuntime` removal, macOS XPC & `.uvocab` v1 provisioning
 

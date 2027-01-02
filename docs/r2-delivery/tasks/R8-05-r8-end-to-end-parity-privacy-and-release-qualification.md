@@ -6,9 +6,12 @@ release: R8
 repository: github.com/bajor/unpolar
 depends_on: ["R8-03", "R8-04", "R8-SEC-07"]
 owner_gate: true
-status: Deferred
+status: Withdrawn
 ---
 # R8-05. R8 end-to-end parity, zero-retention purge audit, legal sign-off, and release qualification (`PAID-01`, `EPH-01`, `LEGAL-01`, `APP-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Sketch / Deferred to R8; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 End-to-end release qualification and owner sign-off gate for Release **R8**,

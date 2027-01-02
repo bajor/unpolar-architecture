@@ -4,10 +4,12 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["O07"]
 optional_inputs: ["O05", "O08"]  # skippable after 2027-03-01 calendar cutoff (ADR-0085)
-status: Planned
+status: Withdrawn
 week: "T13, 2027-03-01"
 ---
 # O09. Gate G1: patch llama.cpp or write an engine
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 final research report [`R2-02`](../../r2-delivery/tasks/R2-02-performance-research-report.md) and R3 owner decision gate [`R3-DEC-01`](../../r2-delivery/tasks/R3-DEC-01-rust-engine-decision-gate.md), which reopens the Rust engine vs `llama.cpp` decision.
 
 **Decided by [ADR-0075](../../adr/0075-r2-rust-engine.md)
 [design choice, derived from the user requirement of 2026-12-18 UTC].**

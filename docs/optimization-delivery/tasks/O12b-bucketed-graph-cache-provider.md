@@ -4,8 +4,9 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
 optional_inputs: ["O09"]
-status: Planned
+status: Deferred
 week: "after ENG-05, before O12 closure and the mid-2027 milestone (ADR-0075)"
+release: R3
 ---
 # O12b. Data-driven `BucketedGraphCacheProvider` on `ENG-04b`'s `GraphProvider` seam
 
@@ -72,3 +73,8 @@ data** so zero cache complexity or extra arena memory is added if
 Do not start before `ENG-05` and `OPT-GUARD-R2-01` are `Done`. Never add
 dynamic unbounded graph caching or skip `compute_arena_bytes` budgeting in
 `verify_plan`.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** Rust unit/property tests, `Kani`/`Miri`/zero-alloc checks, and `graph_bind_us` microbenchmarks (hypothesis only).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative `PhaseTimingsUs.graph_bind_us` gate (`>= 3%` or `>= 10 ms`), M1/M2/M3 measurement, and adoption decision.

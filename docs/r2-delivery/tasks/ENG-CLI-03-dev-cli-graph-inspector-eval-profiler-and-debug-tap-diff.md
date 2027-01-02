@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-CLI-02", "ENG-04b", "ENG-04c"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-CLI-03. Dev CLI (`unpolar-dev`): `ggml` graph & placement inspector (`inspect-graph`), pure-Rust `eval`, 7-phase `profile`, and standalone `debug-tap-diff`
 

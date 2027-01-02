@@ -87,7 +87,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `statechart` | TLA+ checking and plain-language counterexample charts for the 3 production state machines (`FORM-01`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)) |
 | `create-formal-verification-skill` | Generate repo-local formal verification skills (`verify-engine-formal` in `unpolar-inference`, `verify-product-formal` in `unpolar`) with coverage maps, rebase-invariant `covered_tree_sha256` tracking, and seeded-break proof (`FV-01`, `FV-03`, `FV-04`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)) |
 | `maintain-formal-verification-skill` | Anti-drift upkeep loop auditing diffs past `covered_tree_sha256` to keep `FORM-01` TLA+ models and `FORM-02` Kani/Miri harnesses synchronized with changed code (`FV-01`, `FV-03`, `FV-04`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)) |
-| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b, 066d and 036b in R1; 066e deferred to R6) and the `metrics-history` skills (task 069a in R1; 066f deferred to R6) |
+| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b, 066d and 036b in R1) and the `metrics-history` skill (task 069a in R1) |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
 | `tdd` | Regression tests for bug fixes |
 
@@ -113,121 +113,47 @@ would crowd agent context), personal and unrelated skills, and
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
-| `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), `unpolar-sites` (task 036d), and deferred R6 `unpolar-post-training` (task 066j) |
-| `verify-r1-boundaries` | Pre-push anti-drift guard in `github.com/bajor/unpolar` (task `P03e`, updated in `082a` per [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)): fails before push on R2+ scope leaks (`MetricKit` in `.appex`, `StoreKit` / billing / `paid-training` which stay banned across R1–R7 per [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)), on manifest host-permission drift (enforcing exact `"optional_host_permissions": ["https://*/*"]` and zero `<all_urls>` in required permissions per `SITE-01`/`SITE-02`), and on app code no release may hold (`CloudKit`, `NLTagger`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), local `features/content-filtering/sites/` plugin code, non-HTTPS `@unpolar/sites` pins, direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
-| `verify-product-formal` *(R5)* | Local formal verification skill in `github.com/bajor/unpolar` generated via `create-formal-verification-skill` (card `FV-04`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)): runs the 2 product TLA+ models (`ByomJetsamProbe`, `ModelActivationRollback`) via `/statechart` (`FORM-01`), tracks rebase-invariant `covered_tree_sha256`, and enforces seeded-break verification |
+| `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), and `unpolar-sites` (task 036d) |
+| `verify-r1-boundaries` | Pre-push anti-drift guard in `github.com/bajor/unpolar` (task `P03e`, updated in `082a` per [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)): fails before push on scope leaks (`MetricKit` in `.appex`, `StoreKit` / billing / `paid-training` / `local-collection` which stay banned across all releases per [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)), on manifest host-permission drift (enforcing exact `"optional_host_permissions": ["https://*/*"]` and zero `<all_urls>` in required permissions per `SITE-01`/`SITE-02`), and on app code no release may hold (`CloudKit`, `NLTagger`, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), local `features/content-filtering/sites/` plugin code, non-HTTPS `@unpolar/sites` pins, direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
+| `verify-product-formal` *(R3 post-optimization BYOM)* | Local formal verification skill in `github.com/bajor/unpolar` generated via `create-formal-verification-skill` (card `FV-04`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md), [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)): runs the 2 product TLA+ models (`ByomJetsamProbe`, `ModelActivationRollback`) via `/statechart` (`FORM-01`), tracks rebase-invariant `covered_tree_sha256`, and enforces seeded-break verification |
 | `add-feature-module` *(optional draft / R2+)* | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
 | `add-site-plugin` *(optional draft / R2+)* | Author a bundled site plugin in `github.com/bajor/unpolar-sites`, release to `github.com/bajor/unpolar-sites`, and bump the pinned `@unpolar/sites` package + `modules.yaml` `sites` entry in `github.com/bajor/unpolar` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) *(optional draft / R2+)* | Validate a release candidate through `decisions check`: MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, LIC-01, and load increment |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) *(optional draft)* | Re-measure the handler limit and memory charging after a major OS upgrade or on a new device class |
 | `safari-extension-debug` *(optional draft)* | Attach to the extension process, read logs, reproduce message-path failures |
 
-The inference and sites repositories (and, once created in R6, the training
-repository) keep their own local skills under their own `.agents/skills/`, by
-these same rules, and vendor generic skills with their own locks
-(`036a` + `036f` in `unpolar-sites`).
+The inference and sites repositories keep their own local skills under their
+own `.agents/skills/`, by these same rules, and vendor generic skills with
+their own locks (`036a` + `036f` in `unpolar-sites`).
 `github.com/bajor/unpolar-architecture` stays permanently alive as the project
 orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
-and holds its own local skills (`implement-next-r1-ticket`,
+and holds its own local skills (`implement-next-r1-ticket`, `linux-offload`,
 `verify-unpolar-architecture`, and `verify-performance-sync`). Each code
 repository also holds its own pre-push `verify-performance-sync` skill against
 `github.com/bajor/unpolar-performance` (task `P03d` in `unpolar`, `066i` in
-`unpolar-inference`, `036d` in `unpolar-sites`, deferred `066j` in R6), plus
-its pre-push anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
+`unpolar-inference`, `036d` in `unpolar-sites`), plus its pre-push anti-drift
+guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
 `verify-inference-contract` via `066k` in `unpolar-inference`;
-`verify-sites-contract` via `036e` in `unpolar-sites`), and the public
-website `github.com/bajor/unpolar-website` adds root `AGENTS.md` + `verify-website-sync`
-in task `061c`. From the start of R2, `unpolar`, `unpolar-inference` and
-`unpolar-sites` each hold a pre-push `verify-dead-code` skill that scans the
-whole repository for unreached code and unused dependencies (gate `DEAD-01`,
-card
-[DEAD-R2-01](r2-delivery/tasks/DEAD-R2-01-dead-code-verification-skill.md)),
-and `unpolar-inference` extends its existing `verify-performance-sync` pre-push
-script with `verify-engine-arch-sync` keeping
-`unpolar-performance/src/silnik-r2.html` synchronized with `unpolar-inference`
-as the authoritative source of truth for engine architecture and diagrams (gate
-`ARCH-SYNC-01`, card
-[ARCH-SYNC-R2-01](r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md); draft at
-[`agents/unpolar-inference/.agents/skills/verify-engine-arch-sync/`](../agents/unpolar-inference/.agents/skills/verify-engine-arch-sync/SKILL.md)).
-Each code repository also holds its own advisory
-`architecture-diagram` skill over its own manifests and `docs/diagrams/`
-(tasks `P03b`, `066d`, and `036b` in R1; `066e` deferred to R6), and the inference repository
-(plus training in R6) holds a `metrics-history` skill recording metrics with
-the UTC time and measured commit on `main`, nightly, release and `perf/*`
-builds (HIST-01, task 069a in R1; 066f deferred to R6;
-[ADR-0064](adr/0064-architecture-review-hardening.md)), and an advisory/weekly
-`perf-report` skill reporting that history's values and commits in
-`unpolar-performance` (PERF-12, task 066g in R1; 066h deferred to R6), from R2
-a `verify-engine-dev` skill generated via `create-verification-skill` (card
-[ENG-CLI-01](r2-delivery/tasks/ENG-CLI-01-dev-cli-doctor-fixtures-gguf-and-arena-planner.md))
-and kept current via `maintain-verification-skill` (cards
-[ENG-CLI-02](r2-delivery/tasks/ENG-CLI-02-dev-cli-uvocab-tokenizer-tracer-and-prompt-fit.md)
-and
-[ENG-CLI-03](r2-delivery/tasks/ENG-CLI-03-dev-cli-graph-inspector-eval-profiler-and-debug-tap-diff.md))
-driving the strictly dev-only `unpolar-dev` CLI (`doctor`, `gen-fixture`,
-`inspect-gguf`, `plan-arena`, `inspect-uvocab`, `tokenize`, `prompt-fit`,
-`inspect-graph`, `eval`, `profile`, `debug-tap-diff`) for fast inner-loop
-substantive agent verification on `linux-opt-host` and `floor-mac` before
-running the formal verification skills generated via
-`create-formal-verification-skill` (`verify-engine-formal`,
-`verify-engine-classification`; draft at
-[`agents/unpolar-inference/.agents/skills/verify-engine-dev/`](../agents/unpolar-inference/.agents/skills/verify-engine-dev/SKILL.md)),
-an `engine-perf-matrix` skill that measures every engine
-configuration of the device pool against its own baseline before an engine
-change is pushed (PERF-13, `TCB-01`, card
-[PERF-R2-02](r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md);
-draft at
-[`agents/unpolar-inference/.agents/skills/engine-perf-matrix/`](../agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md)),
-an `opt-hillclimb` skill enforcing worktree-isolated autonomous performance
-hill-climbing with anti-tamper guards, pre-run predictions, serialized
-`bench-lock`, Pareto non-degradation, and mandatory 3-repo documentation on
-merge (`OPT-GUARD-01`, card
-[OPT-GUARD-R2-01](r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md),
-[ADR-0094](adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md);
-draft at
-[`agents/unpolar-inference/.agents/skills/opt-hillclimb/`](../agents/unpolar-inference/.agents/skills/opt-hillclimb/SKILL.md)),
-and a `verify-engine-formal` skill that runs `FORM-02` (`Kani` + `Miri` +
-split `ASan`+`UBSan` and `TSan` over the `ggml`/FFI/Swift boundary +
-`cargo-fuzz` / BPE differential corpus), `FORM-01`
-(`EngineSessionIsolation.tla`), rebase-invariant `covered_tree_sha256` drift
-checks, and `TCB-01` parity (including backend-aware `libmalloc`
-`malloc_statistics_t.size_in_use` and `ledger_phys_footprint` bounded-delta
-`delta(10->200) <= max_jitter_kib && delta(100->200) <= max_jitter_kib` guard); `FORM-02` runs in PR Stage `B`
-and via manual `verify-engine-formal` skill invocation whenever covered files
-change (never as a heavy local `pre-push` hook, card
-[FV-03](r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md),
-[ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
-[ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md);
-draft at
-[`agents/unpolar-inference/.agents/skills/verify-engine-formal/`](../agents/unpolar-inference/.agents/skills/verify-engine-formal/SKILL.md)),
-and a `verify-engine-classification` skill that runs blocking gate `CLASS-01`
-(`cargo xtask verify-classification`) immediately after writing the R2 Rust
-engine (`CLASS-R2-01`, gating `ENG-05` and `OPT-GUARD-R2-01`) and across every
-R3 optimization (`R3-02`..`R3-08`), verifying end-to-end functional sanity,
-exact post-NFC `.uvocab` v1 tokenization, non-chaining per-model and
-per-language (`en`/`pl`) classification parity & quality non-inferiority
-(`Flip Rate`: `0` outside the `0.01` threshold band, `<= 0.5%` raw same-device;
-`Delta Accuracy >= -0.01`, `Delta F1 >= -0.01`, `0` additional outside-band
-ground-truth errors, `Delta Brier <= +0.005`, `Delta ECE <= 0.005`, centered
-option-logit `<= 1e-2`), 1/3/9-question `seq_copy` and sequential
-order-invariance (zero cross-post bleed) on the exact same R1 bundled models
-(`basal-omni-pico` and `pico-t`) against frozen `llama.cpp b12110` references
-(`floor-mac`, `floor-mobile`, `linux-x86_64`), archiving `code_tree_hash`-bound
-append-only reports under `docs/measurements/classification-parity/` (never
-mutating `SKILL.md` on `opt/*`), plus 7 seeded negative proofs and automatic
-`DebugTap` fault localization on frozen probes & `DEC-01` prompts on failure (card
-[CLASS-R2-01](r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md),
-[ADR-0096](adr/0096-r2-r3-formal-engine-classification-parity-verification.md);
-draft at
-[`agents/unpolar-inference/.agents/skills/verify-engine-classification/`](../agents/unpolar-inference/.agents/skills/verify-engine-classification/SKILL.md)); the
-sites repository has no `metrics-history` or `perf-report` (`P01a`), because it
-has no performance source and plugins are measured inside `unpolar`. No local skill
+`verify-sites-contract` via `036e` in `unpolar-sites`), and the public website
+`github.com/bajor/unpolar-website` adds root `AGENTS.md` + `verify-website-sync`
+in task `061c`. Each code repository holds its own advisory
+`architecture-diagram` skill over its own manifests and `docs/diagrams/` (tasks
+`P03b`, `066d`, and `036b` in R1), and `unpolar-inference` holds a
+`metrics-history` skill (`HIST-01`, task `069a` in R1) and an advisory/weekly
+`perf-report` skill (`PERF-12`, task `066g` in R1). **Conditional on
+`R3-DEC-01 = YES` (Rust engine, [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):**
+R3 activates `verify-dead-code` (`DEAD-01`, `DEAD-R2-01`),
+`verify-engine-arch-sync` (`ARCH-SYNC-01`, `ARCH-SYNC-R2-01`),
+`verify-engine-dev` (`ENG-CLI-01..03`), `engine-perf-matrix` (`PERF-13`,
+`TCB-01`, `PERF-R2-02`), `opt-hillclimb` (`OPT-GUARD-01`, `OPT-GUARD-R2-01`),
+`verify-engine-formal` (`FORM-01`/`FORM-02`/`TCB-01`, `FV-03`), and
+`verify-engine-classification` (`CLASS-01`, `CLASS-R2-01`); if `R3-DEC-01 =
+NO`, `R3-DEC-02` reconciles or withdraws Rust-specific skills. The sites
+repository has no `metrics-history` or `perf-report` (`P01a`), because it has
+no performance source and plugins are measured inside `unpolar`. No local skill
 is shared between repositories: each is application-specific to the repository
-that holds it
-([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0037](adr/0037-inference-repository.md)). The inference repository's
-harness procedure for engine measurements belongs to it, not to this
+that holds it ([ADR-0037](adr/0037-inference-repository.md)). The inference
+repository's harness procedure for engine measurements belongs to it, not to this
 repository's `device-perf` skill, which measures the product's handler.
 
 The four performance skills are drafts stored at their target path under

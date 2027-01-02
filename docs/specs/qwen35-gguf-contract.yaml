@@ -83,7 +83,7 @@ required_metadata:
     type: uint32
     default_r2_expected: 24
     required: true
-    note: "Read dynamically by unpolar-admission and SteadyStateArena sizing (default 24 on R2 pico/pico-t; must satisfy full_attention_interval >= 2 && block_count >= full_attention_interval && block_count % full_attention_interval == 0 and match optional qwen35.attention.recurrent_layers so larger Qwen3.5 variants work in R5 without code changes)."
+    note: "Read dynamically by unpolar-admission and SteadyStateArena sizing (default 24 on pico/pico-t; must satisfy full_attention_interval >= 2 && block_count >= full_attention_interval && block_count % full_attention_interval == 0 and match optional qwen35.attention.recurrent_layers so larger Qwen3.5 variants work in post-optimization R3 BYOM without code changes)."
   qwen35.full_attention_interval:
     type: uint32
     default_r2_expected: 4
@@ -380,7 +380,7 @@ debug_tap:
 hybrid_state_slots:
   r2_default_total_gdn_slots: 2
   optional_total_gdn_slots: 3  # seq_sys + seq0 + seq1 under PrefixReuseStrategy::SystemPrefix3Slot (section 34.5 lead 7: 37-token system prefix; allowed iff profile declares allow_system_prefix_slot: true)
-  allow_system_prefix_slot_default: false  # fail-closed: ios-decision and macos-cpu-ref default false; macos-decision and opt-in R4 desktop profiles set true in engine-build-config.yaml
+  allow_system_prefix_slot_default: false  # fail-closed: ios-decision and macos-cpu-ref default false; macos-decision sets true in engine-build-config.yaml
   kv_unified_buffer: true
   slots:
     seq_sys:
@@ -408,7 +408,7 @@ compute_scratch_reservation:
     n_tokens: n_ubatch
     n_kv: n_ctx
     max_options: 5
-  graph_size_cap_formula: "64 * block_count"  # 1536 nodes for 24-layer R2 Qwen3.5 (~1,200-1,500 nodes); scales dynamically for larger R5 Qwen3.5 variants without code changes
+  graph_size_cap_formula: "64 * block_count"  # 1536 nodes for 24-layer Qwen3.5 (~1,200-1,500 nodes); scales dynamically for larger post-optimization R3 BYOM Qwen3.5 variants without code changes
   r2_default_graph_size_cap: 1536
   reservation_sequence:
     - "1. Build dry-run dominant graphs (QuestionGraph at n_tokens = n_ubatch, n_kv = n_ctx, max_options = 5, plus PrefillGraph at n_tokens = n_ubatch, n_kv = n_ctx) in ggml_context { no_alloc = true } and take the max."

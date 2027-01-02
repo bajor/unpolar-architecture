@@ -3,10 +3,13 @@ id: "066b"
 trail: I
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["066a", "BYOM-01", "BYOM-05"]
-status: Deferred
+status: Withdrawn
 release: R6
 ---
 # 066b. Extend `unpolar-post-training` with `local-training` skeleton and R6 contract pins (R6)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Post-R1 model training and open model tuning are withdrawn; R1 weight-preserving vocab trim and quantization (071c-071g, ADR-0077) remain unchanged.
+
 
 **Moved to R6 (formerly R3 in ADR-0081; renumbered by ADR-0084 and ADR-0089)** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), superseding the 2026-12-06 R2 deferral of [ADR-0055](../../adr/0055-inference-only.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5. **Note ([ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md), 2026-12-19 UTC):** late-R1 card [071c](071c-post-training-repository-and-runpod-runner.md) creates the canonical repository `github.com/bajor/unpolar-post-training` (formerly `unpolar-training`) for weight-preserving R1 post-training (BF16 vocab trim, single-step quantization on RunPod, and Hugging Face publication); in R6 this card extends that existing repository with the `local-training` fine-tuning skeleton and its pins (`product.lock.json`), and the L0 and L1 cards add `scrub`, `train` and `measure`.
 

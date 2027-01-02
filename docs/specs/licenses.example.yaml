@@ -1,9 +1,10 @@
 # Shape of a licenses.yaml register: root licenses.yaml in the product
-# repository for what the app ships, and the training repository's own for what
-# training and derivation read (ADR-0036). The full register is
-# docs/14-licensing-strategy.md; LIC-01 reads these files. Only approved inputs
-# may be read; conditional entries (R2+ GDPR review pending, ADR-0064) and
-# excluded entries are rejected by LIC-01 if referenced by any build or run.
+# repository for what the app ships, and the R1 post-training repository's own
+# for weight-preserving BF16 conversion and Q4 quantization (ADR-0036, ADR-0077,
+# ADR-0101). The full register is docs/14-licensing-strategy.md; LIC-01 reads
+# these files. Only approved inputs may be read; excluded entries are rejected
+# by LIC-01 if referenced by any build or run. Model training and fine-tuning
+# datasets/frameworks are permanently withdrawn (ADR-0101).
 inputs:
   - id: basal-omni-pico
     kind: model
@@ -39,64 +40,22 @@ inputs:
     notices: [Apache-2.0 NOTICE, Qwen attribution]
   - id: llama-cpp
     kind: runtime
-    scope: inference-and-training
+    scope: inference-and-post-training
     source: https://github.com/ggml-org/llama.cpp
     tag: b12110
     license: MIT
     status: approved
-    uses: [R1 on-device inference engine in DecisionKit, late-R1 071c/071d off-device BF16 conversion and Q4 quantization (ADR-0077), R6+ off-device Python GGUF converter in unpolar-post-training (ADR-0090)]
+    uses: [R1 on-device inference engine in DecisionKit, late-R1 071c/071d off-device BF16 conversion and Q4 quantization (ADR-0077), R3 upstreamable optimization path if R3-DEC-01 selects llama.cpp (ADR-0101)]
     notices: [MIT LICENSE]
   - id: basal-engine
     kind: tool
-    scope: inference-and-training
+    scope: inference
     source: https://github.com/rkinas/basal
     revision: 50ce7997520b336e214d6f916aa3e0e4ed83cdc7
     tag: v2.8.1
     license: Apache-2.0
     status: approved
-    uses: [R1 format-2 vector request bodies, R1 basal-selfcheck reference, R1 basal-serve reference, R1/optional basal-fuse-adapter and basal-export-gguf compatibility (decoupled from R2+ engine and R6+ training per ADR-0090)]
-    notices: [Apache-2.0 NOTICE]
-  # Approved in docs/14 register. Late-R1 071c's initial unpolar-post-training
-  # licenses.yaml explicitly lists Remek/basal-omni-pico, -GGUF, and llama.cpp
-  # b12110 (with Python post-training environment in uv.lock / pod image;
-  # [assumption] torch/transformers are expected in that runtime for BF16
-  # conversion); R6 adds explicit pytorch/hf-transformers/hf-peft/hf-trl
-  # entries to licenses.yaml when local-training activates (ADR-0055, ADR-0090).
-  - id: pytorch
-    kind: tool
-    scope: training-only
-    source: https://github.com/pytorch/pytorch
-    tag: pinned-in-unpolar-post-training-lockfile
-    license: BSD-3-Clause
-    status: approved
-    uses: [R6+ off-device open LoRA fine-tuning and derivation in unpolar-post-training (ADR-0090)]
-    notices: [BSD-3-Clause LICENSE]
-  - id: hf-transformers
-    kind: tool
-    scope: training-only
-    source: https://github.com/huggingface/transformers
-    tag: pinned-in-unpolar-post-training-lockfile
-    license: Apache-2.0
-    status: approved
-    uses: [R6+ off-device model loading, fine-tuning, and derivation in unpolar-post-training (ADR-0090)]
-    notices: [Apache-2.0 NOTICE]
-  - id: hf-peft
-    kind: tool
-    scope: training-only
-    source: https://github.com/huggingface/peft
-    tag: pinned-in-unpolar-post-training-lockfile
-    license: Apache-2.0
-    status: approved
-    uses: [R6+ off-device open LoRA fine-tuning and adapter merge in unpolar-post-training (ADR-0090)]
-    notices: [Apache-2.0 NOTICE]
-  - id: hf-trl
-    kind: tool
-    scope: training-only
-    source: https://github.com/huggingface/trl
-    tag: pinned-in-unpolar-post-training-lockfile
-    license: Apache-2.0
-    status: approved
-    uses: [R6+ off-device open LoRA fine-tuning orchestration in unpolar-post-training (ADR-0090)]
+    uses: [R1 format-2 vector request bodies, R1 basal-selfcheck reference, R1 basal-serve reference]
     notices: [Apache-2.0 NOTICE]
   # Bundled in the app: filter-settings derives each site pattern's
   # registrable domain from it (ADR-0045). Its test cases are CC0 fixtures.
@@ -108,35 +67,8 @@ inputs:
     status: approved
     uses: [registrable domain of site hosts]
     notices: [MPL-2.0 license text]
-  # Training-repository inputs only (never shipped in the product app; R2+):
-  - id: civil-comments
-    kind: dataset
-    scope: training-only
-    source: https://huggingface.co/datasets/google/civil_comments
-    license: CC0-1.0
-    status: conditional
-    reason: GDPR Art. 6/9 legal review and DPIA required under DATA-01 before R2 use (ADR-0064)
-    personal_data_scrub: required
-  # The retention suite of the measurement (section 8.9, ADR-0047): read by
-  # `measure` only; MEAS-01 fails a run that trains or calibrates on them.
-  - id: hatecheck-english
-    kind: dataset
-    scope: training-only
-    source: https://github.com/paul-rottger/hatecheck-data
-    revision: 3490854f969111a32c55c05f0d9788b471337fa9
-    license: CC-BY-4.0
-    status: approved
-    uses: [retention suite of the measurement]
-    notices: [CC BY 4.0 attribution]
-  - id: multilingual-hatecheck-polish
-    kind: dataset
-    scope: training-only
-    source: https://github.com/rewire-online/multilingual-hatecheck
-    revision: a03f2caf2023a402d85064bda243e46d280408f0
-    license: CC-BY-4.0
-    status: approved
-    uses: [retention suite of the measurement]
-    notices: [CC BY 4.0 attribution]
+  # Training-only frameworks and datasets (pytorch/peft/trl, civil-comments,
+  # HateCheck) were withdrawn permanently with model training by ADR-0101.
   - id: unpolar-synthetic-v1
     kind: corpus
     generated_by: Remek/basal-omni-1.1-max

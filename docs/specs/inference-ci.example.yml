@@ -274,18 +274,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Run OPT-GUARD-01 from a detached trusted merge-base worktree on opt/*, promote/r3-*, and promote/r4-*
+      - name: Run OPT-GUARD-01 from a detached trusted merge-base worktree on opt/* and promote/r3-*
         run: |
           set -euo pipefail
           HEAD_REF="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
           EXTRA_ARGS=()
-          if [[ "${HEAD_REF}" =~ ^promote/r[34]-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+          if [[ "${HEAD_REF}" =~ ^promote/r3-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
             EXTRA_ARGS+=(--allow-pol01-profile-scoping)
           elif [[ "${HEAD_REF}" == promote/* ]]; then
-            echo "OPT-GUARD-01 failed: '${HEAD_REF}' does not match ^promote/r[34]-YYYY-MM-DD$." >&2
+            echo "OPT-GUARD-01 failed: '${HEAD_REF}' does not match ^promote/r3-YYYY-MM-DD$." >&2
             exit 1
           elif [[ "${HEAD_REF}" != opt/* ]]; then
-            echo "OPT-GUARD-01 skipped: ref '${HEAD_REF}' is not an opt/* or dated promote/r<3|4>-YYYY-MM-DD branch."
+            echo "OPT-GUARD-01 skipped: ref '${HEAD_REF}' is not an opt/* or dated promote/r3-YYYY-MM-DD branch."
             exit 0
           fi
           BASE_REF="${GITHUB_BASE_REF:-main}"

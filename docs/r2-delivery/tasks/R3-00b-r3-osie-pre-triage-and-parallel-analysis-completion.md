@@ -8,9 +8,12 @@ depends_on: ["R3-00a"]
 owner_gate: false
 execution_host: "linux-opt-host"
 required_devices: ["linux-opt-host"]
-status: Deferred
+status: Withdrawn
 ---
 # R3-00b. Pre-triage and parallel completion of all relevant remaining `open-source-inference-engines` analyses (`N = 4` tracks on Linux)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 performance research (R2-01, R2-02) and decision-driven R3 (R3-DEC-01, R3-DEC-02, O05..O15).
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R3 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)]**
 Before freezing R3's candidate optimization queue in `R3-01`, complete the
