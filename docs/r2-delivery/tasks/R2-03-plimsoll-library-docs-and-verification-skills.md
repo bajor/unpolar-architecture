@@ -8,28 +8,32 @@ depends_on: ["065a"]
 owner_gate: false
 status: Deferred
 ---
-# R2-03. `plimsoll` library docs, `optimizations/` folder + metrics catalog, and pre-push skills (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`)
+# R2-03. `plimsoll` library docs, `optimizations/` folder + metrics catalog, visual/clarity standard, and 4 pre-push skills (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`, `DOCS-VISUAL-01`)
 
 **[user requirement, 2027-01-02 UTC; [ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)]**
 Documentation and verification tooling only (`no_runtime_code_changes: true`) —
 **zero changes to product or engine runtime code** (no edits to Swift/C++/Rust
 inference execution paths). Prepares **`plimsoll`** (currently hosted at
 `github.com/bajor/unpolar-inference` through R1/R2) with:
-1. comprehensive standalone public-library documentation as if external Apple
-   developers will adopt `plimsoll` directly in their own iOS, iPadOS, and
-   macOS apps and extensions;
+1. comprehensive, readable, visually polished standalone public-library
+   documentation as if external Apple developers will adopt `plimsoll` directly
+   in their own iOS, iPadOS, and macOS apps and extensions — written in the
+   **deep-dive visual style of `ipad-review-export`** (easy to absorb without
+   oversimplifying engineering depth, pairing short intuition-first prose with
+   monochrome *ink-on-paper* SVG diagrams and budget bars);
 2. a structured **`optimizations/`** folder where **every optimization**
    (both `Accepted` and `Rejected`, starting from the stock `llama.cpp b12110`
    baseline) lives in its own numbered subfolder with a complete, meaningful
-   metrics vector (`metrics.json`), human write-up (`README.md`), and
-   `evidence.json`, indexed by an auto-generated Table of Contents in
-   `optimizations/README.md` and a single-page trajectory dashboard with 5
-   global multi-metric SVG charts in the repository's root `README.md`; and
-3. three repo-local verification skills wired into `.githooks/pre-push` and
-   portable PR CI (`Stage: I`, active in R2+ regardless of the `R3-DEC-01`
-   outcome): **`verify-optimization-metrics`** (`OPT-METRICS-01`),
-   **`verify-optimization-docs`** (`DOCS-OPT-01`), and
-   **`verify-docs-code-sync`** (`DOCS-SYNC-01`).
+   metrics vector (`metrics.json`), deep-dive visual write-up (`README.md` +
+   optional `diagrams/*.svg`), and `evidence.json`, indexed by an auto-generated
+   Table of Contents in `optimizations/README.md` and a single-page trajectory
+   dashboard with 5 global multi-metric SVG charts in root `README.md`; and
+3. four non-overlapping repo-local verification skills wired into
+   `.githooks/pre-push` and portable PR CI (`Stage: I`, active in R2+
+   regardless of the `R3-DEC-01` outcome): **`verify-optimization-metrics`**
+   (`OPT-METRICS-01`), **`verify-optimization-docs`** (`DOCS-OPT-01`),
+   **`verify-docs-code-sync`** (`DOCS-SYNC-01`), and
+   **`verify-docs-visual-and-clarity`** (`DOCS-VISUAL-01`).
 
 ## Read first
 
@@ -37,8 +41,8 @@ inference execution paths). Prepares **`plimsoll`** (currently hosted at
   (R2 scope, `plimsoll` brand, and R3 decision/optimization rules)
 - [Section 2.0: Product intent and primitives guiding principle](../../02-product-business-architecture.md#20-product-intent-and-user-control)
 - [Section 20.3: Gate catalog](../../20-enforcement.md#203-gate-catalog)
-  (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`, `OPT-01`, `MODEL-05`,
-  `PERF-08`)
+  (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`, `DOCS-VISUAL-01`,
+  `OPT-01`, `MODEL-05`, `PERF-08`)
 - [Section 21: Skills](../../21-skills.md)
 - [Section 34: Inference optimization program](../../34-inference-optimization.md)
   (`M1`–`M6` baseline metrics and `homelab` vs Apple testing split)
@@ -60,12 +64,61 @@ inference execution paths). Prepares **`plimsoll`** (currently hosted at
 
 ## Deliver
 
-### 1. Comprehensive standalone public-library documentation for `plimsoll`
+### 1. Comprehensive standalone public-library documentation for `plimsoll` (deep-dive visual style)
 
 Authored in English matching `github.com/bajor/unpolar-inference`,
 self-contained for external Apple developers with zero `unpolar`-only
-assumptions, and clearly separating shipped R1 `llama.cpp` APIs from
-conditional R3 proposals:
+assumptions, clearly separating shipped R1 `llama.cpp` APIs from conditional R3
+proposals, and following the **deep-dive visual editorial standard** (modeled
+on `ipad-review-export` deep dive + `unpolar-performance`'s monochrome
+*ink-on-paper* SVG grammar — easy to absorb without dumbing down engineering
+depth):
+
+- **Deep-dive readability without oversimplification:**
+  - **Concept flow:** lead each numbered concept section with 2–4 plain,
+    causal sentences explaining *what problem is being solved and how the
+    mechanism works* before attaching exact systems/ML terminology (`mmap`,
+    `phys_footprint`, `Jetsam`, `Gated DeltaNet`, `seq_cp`, `XPC`), followed
+    immediately by its SVG diagram, code snippet, or contract table.
+  - **Mandatory engineering depth triad** for every design decision and every
+    optimization: (a) **Constraint** (platform rule, measured number, or limit
+    with unit), (b) **Trade-off & strongest rejected alternative** (what is
+    given up and why the best alternative lost), and (c) **Cap, headroom &
+    overflow behavior** (hard cap, measured value, remaining headroom, and
+    failure/fail-open behavior).
+  - **Clean pacing:** short scannable paragraphs (one thought per paragraph,
+    target `15–24` words/sentence, hard cap `<= 120` narrative words/paragraph),
+    moving raw `snake_case` field dumps and long ADR/gate ID lists into tables
+    or source footnotes instead of narrative prose.
+- **Monochrome *ink-on-paper* SVG visual standard (zero ASCII-art in `plimsoll`
+  library and optimization docs):**
+  - Every structural concept (process topology `.appex`/XPC, `mmap` vs
+    `phys_footprint`, hybrid 18 GDN + 6 Attention memory map, session
+    lifecycle, budget/headroom bars, and before/after optimization flows) is
+    drawn as a dedicated `.svg` figure (`docs/diagrams/*.svg`,
+    `optimizations/charts/opt-*.svg`, `optimizations/<NN>-*/diagrams/*.svg`)
+    with a takeaway caption directly beneath the embed stating *what the reader
+    should notice*.
+  - Strictly monochrome palette (`#1c1b19` ink, `#6f6b64` muted, `#a9a49b`
+    faint, `#e4e1da` rule, `#f6f5f2` wash, `#ffffff` paper — zero color
+    encoding, safe for print and color-vision accessibility), with an explicit
+    `<rect fill="#ffffff" width="100%" height="100%"/>` paper background inside
+    every SVG so dark ink remains crisp on GitHub Dark Mode, Light Mode, and
+    A4 print.
+  - Shared visual grammar: `.box` (controlled code/arena), `.wash` (external
+    process or clean `mmap` pages), 45° `#hatch` (memory counted in
+    `phys_footprint` / critical cost), `#dots` (external TCB / estimate),
+    `.ghost` (removed or rejected variant), solid arrows (primary flow), dashed
+    arrows (fallback / rejected trial / conditional R3), `3px` `.wall` (hard
+    limit), and explicit **budget bars** whenever a measured value presses
+    against a cap (`124 MiB`, `180 MiB`, `5,000 ms`, `1,024` tokens).
+  - Geometry & accessibility: `viewBox="0 0 700 H"` (`H <= 440` for conceptual
+    diagrams), safe margins `x in [20, 680]`, minimum font size `>= 10.5px`,
+    conceptual diagram density `<= 95` words (target `<= 75`), legend when
+    `>= 2` fill/line styles appear, unique `<defs>`/`<marker>` IDs, and
+    `<title>` + concise `<desc>` (`<= 80` words).
+
+Deliverables under root and `docs/`:
 
 - `README.md`: concise library overview (what `plimsoll` is — named after the
   Plimsoll load line below the iOS `Jetsam` ceiling — target workload: prefill
@@ -80,21 +133,32 @@ conditional R3 proposals:
   `optimizations/`.
 - `docs/getting-started.md`: step-by-step SwiftPM integration for iOS/iPadOS
   App Extensions (including Safari Web Extensions) and macOS persistent XPC
-  services, read-only bundled `mmap` model setup, and required build flags.
+  services, read-only bundled `mmap` model setup, required build flags, and a
+  monochrome SVG process-integration diagram (`docs/diagrams/integration-topology.svg`).
 - `docs/api-reference.md`: complete reference for every exported `public`
   declaration in shipped `Package.swift` library products (`DecisionKit`,
   `DecisionEngine`, `InferencePort`, model admission, calibration readout,
-  state-reuse lifecycle, cancellation, concurrency guarantees, and error codes).
+  state-reuse lifecycle with `docs/diagrams/session-lifecycle.svg`,
+  cancellation, concurrency guarantees, and error codes).
 - `docs/memory-and-limits.md`: exact memory physics (`180 MiB` iOS Jetsam
   ceiling, `124 MiB` cap, `< 115 MiB` real-load gate, `730 MiB` macOS XPC cap),
   `mmap` vs `phys_footprint`, `use_extra_bufts = false`, hybrid Gated DeltaNet
-  + KV cache math, and `contract/profiles.yaml` caps.
+  + KV cache math, `contract/profiles.yaml` caps, and monochrome SVG memory +
+  budget-bar figures (`docs/diagrams/memory-budget-bars.svg`,
+  `docs/diagrams/mmap-vs-footprint.svg`).
 - `docs/model-format.md`: model artifact contract (`contract/VERSION`),
   format-2 prompt/option-code contract, `pico`/`pico-t` vocab trimming and
-  quantization, calibration files, and dense-only admission rules.
-- `docs/architecture.md`: public library architecture overview linking
-  `docs/diagrams/architecture.svg` and cleanly separating shipped R1 components
-  from conditional R3 architecture (`R3-DEC-01`).
+  quantization, calibration files, dense-only admission rules, and a monochrome
+  SVG prompt/state-reuse figure (`docs/diagrams/format2-state-reuse.svg`).
+- `docs/architecture.md`: public library architecture overview embedding the
+  `DIAG-01`-generated `docs/diagrams/architecture.svg` (update the `DIAG-01`
+  documentation-tooling generator script — never hand-edit the SVG, zero
+  runtime code changes — so its output uses the monochrome *ink-on-paper*
+  palette and `#ffffff` backing while passing both `DIAG-01` and
+  `DOCS-VISUAL-01` as an auto-generated target-graph SVG) alongside a concise
+  conceptual overview diagram (`docs/diagrams/layer-overview.svg`, `700×H`),
+  cleanly separating shipped R1 components from conditional R3 architecture
+  (`R3-DEC-01`).
 
 ### 2. Repository `optimizations/` folder layout and meaningful metrics catalog
 
@@ -121,9 +185,10 @@ optimizations/
 │   ├── metrics.json                 # Baseline M1-M6 metrics vector
 │   └── evidence.json                # Links to M-2026-12-09 & 065a
 └── 01-<opt-id>-<slug>/              # One subfolder per trial
-    ├── README.md                    # Hypothesis, homelab/Apple, delta
+    ├── README.md                    # Deep-dive: intuition, constraint, delta
     ├── metrics.json                 # Trial M1-M6 metrics vector
-    └── evidence.json                # Commit SHA, record_path, profile
+    ├── evidence.json                # Commit SHA, record_path, profile
+    └── diagrams/                    # Optional before/after monochrome SVGs
 ```
 
 **Six measured metric families (`optimizations/metrics-schema.json`, mapped 1:1
@@ -228,7 +293,11 @@ whether `plimsoll` moves in the right direction):**
   connected markers for `Accepted` steps and hollow annotated markers off the
   active curve for `Rejected` steps, and annotate trade-offs cleanly.
 
-### 3. Three repo-local verification skills (`pre-push` + portable PR CI, `Stage: I`)
+### 3. Four non-overlapping repo-local verification skills (`pre-push` + portable PR CI, `Stage: I`)
+
+Each skill owns one orthogonal concern (metrics physics, optimization folder &
+chart generation, docs-vs-code contract parity, and deep-dive visual/clarity
+quality) and all four run under one fast portable command `make check-docs-all`:
 
 1. **Skill #1 — `verify-optimization-metrics` (gate `OPT-METRICS-01`):**
    - Add `.agents/skills/verify-optimization-metrics/SKILL.md` and
@@ -276,24 +345,31 @@ whether `plimsoll` moves in the right direction):**
      (with unit tests under `tests/`).
    - Provides three modes:
      - `--scaffold <NN> <opt-id> <slug>`: creates a compliant subfolder
-       `optimizations/<NN>-<opt-id>-<slug>/` with pre-populated `README.md`
-       (hypothesis, pre-run prediction, `homelab` vs Apple split, metric delta
-       table, trade-off analysis, verdict), `metrics.json`, and `evidence.json`.
+       `optimizations/<NN>-<opt-id>-<slug>/` with a deep-dive `README.md`
+       template (numbered sections: *1. Problem & Intuition*, *2. Visual
+       Before/After*, *3. Constraint, Trade-off & Rejected Alternative*,
+       *4. Cap, Headroom & Testing Split (`homelab` vs Apple)*, *5. Metrics
+       Delta & Verdict*), `metrics.json`, `evidence.json`, and an optional
+       `diagrams/` directory.
      - `--render` (invoked via `make opt-charts`): deterministically aggregates
        all `optimizations/<NN>-*/metrics.json` into `optimizations/trajectory.json`,
-       renders all 5 global SVG charts (`optimizations/charts/opt-*.svg`),
-       rewrites the generated Table of Contents block in
+       renders all 5 global monochrome *ink-on-paper* SVG charts
+       (`optimizations/charts/opt-*.svg`, with explicit `#ffffff` paper backing,
+       `viewBox="0 0 700 H"`, budget/cap wall lines, `>= 10.5px` fonts, and
+       legends), rewrites the generated Table of Contents block in
        `optimizations/README.md`, and rewrites the generated
        `<!-- opt-trajectory:begin/end -->` block in root `README.md` containing
-       **all 5 SVG embeds** (`![...](optimizations/charts/opt-*.svg)`) and the
-       series-matched delta table linking every optimization subfolder.
+       **all 5 SVG embeds** (`![...](optimizations/charts/opt-*.svg)`),
+       takeaway captions, and the series-matched delta table linking every
+       optimization subfolder.
      - `--check` (runs fail-closed in `.githooks/pre-push` and portable PR CI
        via `make check-docs-sync`):
        (a) enforces 1:1 bijection between `optimizations/<NN>-*/` subfolders,
        `optimizations/trajectory.json`, the Table of Contents in
        `optimizations/README.md`, and the summary table in root `README.md`
        (zero orphan folders, zero missing `README.md`/`metrics.json`/
-       `evidence.json`, zero broken `record_path` links);
+       `evidence.json`, zero broken `record_path` links; prose/deep-dive
+       section enforcement belongs solely to `DOCS-VISUAL-01`);
        (b) verifies byte-identical freshness of `optimizations/trajectory.json`,
        all 5 SVG charts (`optimizations/charts/opt-*.svg`), the generated ToC
        in `optimizations/README.md`, and the entire generated
@@ -335,16 +411,69 @@ whether `plimsoll` moves in the right direction):**
      - **Links & scope:** zero broken relative file links or `#anchor`
        fragments across `README.md`, `docs/**/*.md`, and `optimizations/**/*.md`,
        and zero conditional R3 designs described as already shipped.
+4. **Skill #4 — `verify-docs-visual-and-clarity` (gate `DOCS-VISUAL-01`):**
+   - Add `.agents/skills/verify-docs-visual-and-clarity/SKILL.md` (with
+     deep-dive editorial + *ink-on-paper* SVG references) and
+     `.agents/skills/verify-docs-visual-and-clarity/scripts/verify_docs_visual_and_clarity.py`
+     (with unit tests under `tests/`).
+   - Runs fail-closed in `.githooks/pre-push` and portable PR CI via
+     `make check-docs-visual` over **all** `plimsoll` library documentation
+     (`README.md`, `docs/**/*.md`, `docs/diagrams/*.svg`) and **all**
+     optimization docs & visuals (`optimizations/**/*.md`,
+     `optimizations/charts/*.svg`, `optimizations/*/diagrams/*.svg`):
+     - **Monochrome *ink-on-paper* SVG linter:** validates **every** color
+       property (`fill`, `stroke`, `color`, `stop-color`, `flood-color`,
+       `lighting-color`, inline `style="..."`, and `<style>` blocks) including
+       paint targets inside `<defs>`/`<pattern>`/`<linearGradient>`/
+       `<radialGradient>` referenced via `url(#...)` (rejecting any off-palette
+       resolved color or unvalidated `url(#...)` paint reference) against the
+       6-token monochrome palette (`#1c1b19`, `#6f6b64`, `#a9a49b`, `#e4e1da`,
+       `#f6f5f2`, `#ffffff`, plus `none`/`currentColor` when resolved `color`
+       is in-palette); requires explicit `#ffffff` paper backing (GitHub Dark
+       Mode + print safety); checks `viewBox="0 0 700 H"` (`H <= 440` and
+       `<= 95` words on conceptual diagrams, exempting auto-generated
+       `DIAG-01` target-graph SVGs such as `docs/diagrams/architecture.svg`
+       from the `700×440` and 95-word conceptual bounds while still enforcing
+       the monochrome palette and `#ffffff` backing), safe bounds
+       `x in [20, 680]`, font size `>= 10.5px`, legend when `>= 2` styles
+       appear, unique `<defs>`/`<marker>` IDs, and `<title>` + `<desc>`
+       (`<= 80` words).
+     - **No ASCII-art in `plimsoll` docs:** rejects fenced `text`/plain
+       ASCII-art diagrams (box-drawing characters `┌─│└├` or `-->`/`+---+`
+       arrows) inside `README.md`, `docs/**/*.md`, and `optimizations/**/*.md`
+       in `github.com/bajor/unpolar-inference`, requiring monochrome SVG
+       figures instead (leaving `unpolar-architecture`'s own `text`-block rule
+       untouched).
+     - **Deep-dive readability & visual-companion linter:** enforces short,
+       scannable narrative prose (`<= 120` words per narrative paragraph and
+       `<= 38` words per narrative sentence outside code blocks, tables, and
+       blockquotes), rejects raw `snake_case`/ADR-ID dumps (`> 3` raw tokens in
+       an introductory paragraph), requires a takeaway caption directly beneath
+       every embedded SVG, requires at least one SVG diagram in structural docs
+       (`docs/architecture.md`, `docs/memory-and-limits.md`,
+       `docs/getting-started.md`, `docs/model-format.md`) and in every
+       optimization subfolder whose change alters memory layout or execution
+       topology, and verifies that every `optimizations/<NN>-*/README.md`
+       explicitly contains its **Constraint**, **Trade-off / Rejected
+       alternative**, and **Cap / Headroom** sections without oversimplifying
+       technical substance.
+     - **Agent editorial workflow in `SKILL.md`:** documents the two-pass
+       editorial review modeled on `ipad-review-export` (deep dive, zero
+       oversimplification): Pass 1 (*intuition -> term -> visual ->
+       constraint/trade-off/headroom*) and Pass 2 (concise English clarity and
+       SVG visual inspection) before running `make check-docs-all`.
 
 ### 4. Hook & CI wiring plus seeded-break proofs
 
 - Wire `verify_optimization_metrics.py --check` (`OPT-METRICS-01`),
-  `verify_optimization_docs.py --check` (`DOCS-OPT-01`), and
-  `verify_docs_code_sync.py --check` (`DOCS-SYNC-01`) into `Makefile`
-  (`make check-opt-metrics` and `make check-docs-sync`, both invoked by
+  `verify_optimization_docs.py --check` (`DOCS-OPT-01`),
+  `verify_docs_code_sync.py --check` (`DOCS-SYNC-01`), and
+  `verify_docs_visual_and_clarity.py --check` (`DOCS-VISUAL-01`) into
+  `Makefile` (`make check-opt-metrics`, `make check-docs-sync`,
+  `make check-docs-visual`, aggregated by `make check-docs-all`, invoked by
   `make check-fast-portable`), `.githooks/pre-push`, and GitHub Actions
   portable PR CI (`ubuntu-latest`).
-- Run and record three seeded-break tests before closing the card:
+- Run and record four seeded-break tests before closing the card:
   (a) seed an anti-metric (`decode_tok_s`) or broken headroom arithmetic in a
   scratch `metrics.json` -> confirm `OPT-METRICS-01` fails closed naming the
   violation;
@@ -352,22 +481,32 @@ whether `plimsoll` moves in the right direction):**
   -> confirm `DOCS-OPT-01` fails closed;
   (c) rename a documented public symbol, add an undocumented exported symbol,
   or alter a cap in `contract/profiles.yaml` without updating docs -> confirm
-  `DOCS-SYNC-01` fails closed; revert all scratches and confirm green pass.
+  `DOCS-SYNC-01` fails closed;
+  (d) seed a non-palette color (direct `#ff0000` or via `<linearGradient>`
+  `stop-color`), missing `#ffffff` backing in an SVG, an ASCII-art block in
+  `docs/architecture.md`, or a `> 120`-word wall of text -> confirm
+  `DOCS-VISUAL-01` fails closed; also verify `make check-arch-diagram`
+  (`DIAG-01`) and `make check-docs-visual` (`DOCS-VISUAL-01`) both pass on the
+  freshly regenerated `docs/diagrams/architecture.svg`; revert all scratches
+  and confirm green pass.
 
 ## Acceptance
 
-- Standalone `plimsoll` library docs (`README.md` + 5 `docs/*.md`), the
-  `optimizations/` folder with `README.md` (auto-generated ToC),
-  `metrics-schema.json`, `trajectory.json`, `00-baseline-llamacpp-b12110/`
-  (seeded from verified stock `llama.cpp b12110` baselines), and all 5 global
-  SVG charts (`optimizations/charts/opt-*.svg`) embedded in root `README.md`
-  exist in `github.com/bajor/unpolar-inference` and cite only tagged facts.
+- Standalone `plimsoll` library docs (`README.md` + 5 `docs/*.md` + monochrome
+  `docs/diagrams/*.svg`), the `optimizations/` folder with `README.md`
+  (auto-generated ToC), `metrics-schema.json`, `trajectory.json`,
+  `00-baseline-llamacpp-b12110/` (seeded from verified stock `llama.cpp b12110`
+  baselines), and all 5 global monochrome *ink-on-paper* SVG charts
+  (`optimizations/charts/opt-*.svg`) embedded in root `README.md` exist in
+  `github.com/bajor/unpolar-inference`, follow the deep-dive visual standard
+  without oversimplifying engineering depth, and cite only tagged facts.
 - Zero changes to runtime inference code (`Sources/`, `ggml`, `contract/`).
-- All three skills (`verify-optimization-metrics` / `OPT-METRICS-01`,
-  `verify-optimization-docs` / `DOCS-OPT-01`, and `verify-docs-code-sync` /
-  `DOCS-SYNC-01`) pass unit tests on `homelab`, pass their seeded-break proofs,
-  and run in `.githooks/pre-push` and portable PR CI in
+- All four skills (`verify-optimization-metrics` / `OPT-METRICS-01`,
+  `verify-optimization-docs` / `DOCS-OPT-01`, `verify-docs-code-sync` /
+  `DOCS-SYNC-01`, and `verify-docs-visual-and-clarity` / `DOCS-VISUAL-01`) pass
+  unit tests on `homelab`, pass their seeded-break proofs, and run in
+  `.githooks/pre-push` and portable PR CI in
   `github.com/bajor/unpolar-inference` (`Stage: I`).
-- All three skills remain active in R3 regardless of the `R3-DEC-01` outcome
+- All four skills remain active in R3 regardless of the `R3-DEC-01` outcome
   (branch YES extends `DOCS-SYNC-01` to shipped Rust/FFI symbols; branch NO
   keeps it over `llama.cpp` + Swift `DecisionKit`).

@@ -39,20 +39,23 @@ which unlocks **R3** ([`R3-DEC-01`](tasks/R3-DEC-01-rust-engine-decision-gate.md
 3. Update this handoff state from `idle` to active R2 delivery and run
    `next_ticket.py --release R2 --check` and `verify_architecture.py all`.
 4. Execute `O01`–`O04`, `O13` (measurement only), `R2-01`, and `R2-03`
-   (`plimsoll` library docs, `optimizations/<NN>-<id>/` folder + metrics
-   catalog, and `OPT-METRICS-01`/`DOCS-OPT-01`/`DOCS-SYNC-01` skills), then
-   deliver [`R2-02`](tasks/R2-02-performance-research-report.md) for owner
-   sign-off. Do **not** modify product or engine runtime code during R2.
+   (`plimsoll` deep-dive visual library docs, `optimizations/<NN>-<id>/` folder
+   + metrics catalog, and `OPT-METRICS-01`/`DOCS-OPT-01`/`DOCS-SYNC-01`/
+   `DOCS-VISUAL-01` skills), then deliver
+   [`R2-02`](tasks/R2-02-performance-research-report.md) for owner sign-off.
+   Do **not** modify product or engine runtime code during R2.
 
 ## Session log
 
-- `2027-01-02`: Expanded `R2-03` with `plimsoll` standalone library docs,
-  the `optimizations/<NN>-<id>/` per-optimization folder + 6-family metrics
-  catalog + 5 global SVG trajectory charts (ToC in `optimizations/README.md`
-  and root `README.md`), and three `Stage: I` pre-push/CI skills
-  (`verify-optimization-metrics` / `OPT-METRICS-01`, `verify-optimization-docs`
-  / `DOCS-OPT-01`, and `verify-docs-code-sync` / `DOCS-SYNC-01`), gated before
-  `R2-02`.
+- `2027-01-02`: Expanded `R2-03` with deep-dive visual `plimsoll` library docs
+  (`ipad-review-export` clarity + monochrome *ink-on-paper* SVGs), the
+  `optimizations/<NN>-<id>/` per-optimization folder + 6-family metrics
+  catalog + 5 monochrome global SVG trajectory charts (ToC in
+  `optimizations/README.md` and root `README.md`), and four `Stage: I`
+  pre-push/CI skills (`verify-optimization-metrics` / `OPT-METRICS-01`,
+  `verify-optimization-docs` / `DOCS-OPT-01`, `verify-docs-code-sync` /
+  `DOCS-SYNC-01`, and `verify-docs-visual-and-clarity` / `DOCS-VISUAL-01`),
+  gated before `R2-02`.
 
 - `2027-01-01`: Refocused R2 into performance research (`O01`–`O04`, `O13`,
   `R2-01`, `R2-02`) and moved the Rust engine decision (`R3-DEC-01`/`R3-DEC-02`),

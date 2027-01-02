@@ -104,12 +104,18 @@ global multi-metric SVG charts embedded in the root `README.md`):
   generates `0` tokens), zero raw `RSS` as a substitute for `phys_footprint`,
   and zero `homelab` (`x86_64`) latency/memory values plotted inside Apple
   trajectory series.
-- **Automated enforcement (`Stage: I`, `.githooks/pre-push` + portable PR CI):**
-  `verify-optimization-metrics` (`OPT-METRICS-01`) validates every subfolder's
-  `metrics.json`, arithmetic invariants, and anti-metric bans;
-  `verify-optimization-docs` (`DOCS-OPT-01`) scaffolds subfolders, renders the
-  5 global SVG charts + `README.md` / `optimizations/README.md` tables, and
-  enforces 1:1 sync with changed measurements and optimization paths.
+- **Automated enforcement (`Stage: I`, `.githooks/pre-push` + portable PR CI
+  via `make check-docs-all`):** `verify-optimization-metrics` (`OPT-METRICS-01`)
+  validates every subfolder's `metrics.json`, arithmetic invariants, and
+  anti-metric bans; `verify-optimization-docs` (`DOCS-OPT-01`) scaffolds
+  subfolders, renders the 5 global monochrome SVG charts + `README.md` /
+  `optimizations/README.md` tables, and enforces 1:1 sync with changed
+  measurements and optimization paths; `verify-docs-code-sync` (`DOCS-SYNC-01`)
+  enforces bidirectional API/contract parity; and
+  `verify-docs-visual-and-clarity` (`DOCS-VISUAL-01`) enforces the deep-dive
+  readability standard (constraint/trade-off/headroom depth without walls of
+  text) and monochrome *ink-on-paper* SVG visual grammar across all `plimsoll`
+  library and optimization docs.
 
 ## 34.3 The baseline B0 and today's numbers
 

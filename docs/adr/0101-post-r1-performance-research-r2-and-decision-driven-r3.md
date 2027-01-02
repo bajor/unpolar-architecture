@@ -98,18 +98,21 @@ and linked from [`AGENTS.md`](../../AGENTS.md) as **guidance** (no gate):
      and commit SHAs.
    - Adds **`R2-03`**
      ([`R2-03`](../r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md),
-     **[user requirement, 2027-01-02 UTC]**): comprehensive standalone
+     **[user requirement, 2027-01-02 UTC]**): comprehensive deep-dive visual
      public-library documentation for **`plimsoll`** in
-     `github.com/bajor/unpolar-inference` (`README.md` + 5 `docs/*.md`), a
+     `github.com/bajor/unpolar-inference` (`README.md` + 5 `docs/*.md` +
+     monochrome *ink-on-paper* SVG figures modeled on `ipad-review-export`
+     deep-dive clarity without oversimplifying engineering depth), a
      structured `optimizations/<NN>-<id>/` folder with a 6-family meaningful
      metrics catalog (`optimizations/metrics-schema.json`), an auto-generated
-     Table of Contents (`optimizations/README.md`), and 5 global multi-metric
-     SVG trajectory charts embedded in root `README.md` (zero runtime code
-     changes), plus three repo-local verification skills wired into `pre-push`
-     and portable PR CI (`Stage: I`) — `verify-optimization-metrics`
-     (`OPT-METRICS-01`), `verify-optimization-docs` (`DOCS-OPT-01`), and
-     `verify-docs-code-sync` (`DOCS-SYNC-01`) — that stay active in R3
-     regardless of the `R3-DEC-01` outcome.
+     Table of Contents (`optimizations/README.md`), and 5 monochrome global
+     multi-metric SVG trajectory charts embedded in root `README.md` (zero
+     runtime code changes), plus four non-overlapping repo-local verification
+     skills wired into `pre-push` and portable PR CI (`Stage: I`) —
+     `verify-optimization-metrics` (`OPT-METRICS-01`),
+     `verify-optimization-docs` (`DOCS-OPT-01`), `verify-docs-code-sync`
+     (`DOCS-SYNC-01`), and `verify-docs-visual-and-clarity` (`DOCS-VISUAL-01`)
+     — that stay active in R3 regardless of the `R3-DEC-01` outcome.
    - Adds **`R2-02`**
      ([`R2-02`](../r2-delivery/tasks/R2-02-performance-research-report.md),
      `owner_gate: true`): final R2 research report ranking optimization areas by

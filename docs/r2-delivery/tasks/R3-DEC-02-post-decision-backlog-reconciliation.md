@@ -56,8 +56,9 @@ refresh their scope, dependencies, and priorities against the `R2-02` report:
    delivery and acceptance criteria to Apple profiles only (`ios-decision` and
    `macos-decision`), removing withdrawn Windows/Linux/Android deliverables and
    `R4-01` cap references (`ADR-0101`).
-7. **Gates & specs:** confirm `OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`
-   (extending `DOCS-SYNC-01` to Rust crate & C ABI public symbols), `BUILD-01`, `MOD-01`,
+7. **Gates & specs:** confirm `OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`,
+   `DOCS-VISUAL-01` (extending `DOCS-SYNC-01` to Rust crate & C ABI public
+   symbols), `BUILD-01`, `MOD-01`,
    `TOK-02`, `FORM-01`, `FORM-02`, `TCB-01`, `CLASS-01`, `PERF-13`,
    `OPT-GUARD-01`, `DEV-REACH-01`, and `ARCH-SYNC-01` as active R3 gates in
    `docs/20-enforcement.md` and `docs/specs/r2-delivery-contract.yaml`.
@@ -107,8 +108,8 @@ experiments strictly by the `R2-02` ranking:
      `TOK-02`, `FORM-01` (engine model; keep product TLA+ in `FV-04`),
      `FORM-02`, `TCB-01`, `CLASS-01`, `PERF-13`, `OPT-GUARD-01`,
      `DEV-REACH-01`, and `ARCH-SYNC-01`. Keep `OPT-METRICS-01`, `DOCS-OPT-01`,
-     `DOCS-SYNC-01`, `PERF-09`, `PERF-11`, `PERF-08`, `MODEL-05`, `OPT-01`,
-     `DEAD-01`, `REL-01`
+     `DOCS-SYNC-01`, `DOCS-VISUAL-01`, `PERF-09`, `PERF-11`, `PERF-08`,
+     `MODEL-05`, `OPT-01`, `DEAD-01`, `REL-01`
      (removing the `ENG-06` no-`llama.cpp` clause), and `CFG-01`.
    - Remove Rust-only specs from active validation (`r2_checks.py`,
      `engine-build-config.example.yaml`, `hardware-tcb.example.yaml`,
