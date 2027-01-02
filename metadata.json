@@ -3,9 +3,19 @@
   "checkpoint_id": "01MBATANZ8BB7ZFTMV8E5F47SG",
   "strategy": "manual-commit",
   "branch": "docs/r2-plimsoll-library-docs-and-skills",
-  "checkpoints_count": 1,
+  "checkpoints_count": 2,
   "files_touched": [
-    "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md"
+    "AGENTS.md",
+    "docs/02-product-business-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/25-roadmap.md",
+    "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
+    "docs/r2-delivery/HANDOFF.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/R2-02-performance-research-report.md",
+    "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md",
+    "docs/specs/r2-delivery-contract.yaml"
   ],
   "sessions": [
     {
@@ -13,6 +23,12 @@
       "transcript": "/0/full.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": "/0/prompt.txt"
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
   "redaction": {
