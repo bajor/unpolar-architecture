@@ -3,7 +3,7 @@
   "checkpoint_id": "01MBATANZ8BB7ZFTMV8E5F47SG",
   "strategy": "manual-commit",
   "branch": "docs/r2-plimsoll-library-docs-and-skills",
-  "checkpoints_count": 4,
+  "checkpoints_count": 5,
   "files_touched": [
     "AGENTS.md",
     "docs/02-product-business-architecture.md",
@@ -41,6 +41,12 @@
       "transcript": "/3/full.jsonl",
       "content_hash": "/3/content_hash.txt",
       "prompt": "/3/prompt.txt"
+    },
+    {
+      "metadata": "/4/metadata.json",
+      "transcript": "/4/full.jsonl",
+      "content_hash": "/4/content_hash.txt",
+      "prompt": "/4/prompt.txt"
     }
   ],
   "redaction": {
