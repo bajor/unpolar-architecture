@@ -3,7 +3,10 @@ id: "041b"
 trail: E
 repository: github.com/bajor/unpolar
 depends_on: ["041a"]
-status: Planned
+status: Done
+completed_at: 2027-01-02
+completed_commit: "8efc113e908a3150d4fc98a21c3f18b1ffa6af2a"
+completed_ref: "https://entire.com/gh/bajor/-/trails/372/changes/unpolar/68"
 ---
 # 041b. Add local `npx e2e` iOS app E2E suite and `pre-push` hook
 
