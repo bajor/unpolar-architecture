@@ -1,0 +1,171 @@
+You are a strict state classifier for an Antigravity CLI (agy) terminal session executing the `implement-next-r1-ticket` skill.
+Return ONLY a valid JSON object matching the schema. Write `reason` and `needs_human_summary` concisely in English.
+
+Classification rules (be conservative — when in doubt, always choose WAIT_USER):
+1. HARD_STOP:
+   - The agent reports a STOP condition, fatal wall, queue halt, or unrecoverable failure.
+2. WAIT_USER:
+   - The agent asks the user a question, asks for approval/decision/confirmation, hits an `owner_gate`, or asks for a physical/manual action (e.g. unlock iPad, enable Safari extension, OAuth login, provide credentials/input).
+   - The agent reports missing permissions, authentication error, quota/rate limit, or explicitly asks for human help.
+   - The terminal output is ambiguous or unsafe to nudge automatically.
+3. CLEAR_AND_NEXT:
+   - The agent clearly reports that the current ticket is completely finished: merged to main, `docs/r1-delivery/HANDOFF.md` updated, and ready for the next ticket.
+   - In multi-track runs, `handoff_state: "blocked"` for a DIFFERENT `active_task` does NOT block this track if `track_assigned_ticket` is already `Done` and this session reports its own ticket finished (even if the summary mentions the other blocked ticket under "Next Recommended Tickets").
+4. SEND_CONTINUE:
+   - ONLY when the agent stopped mid-task without asking the user anything (e.g. stated the next step and stalled, finished a subagent/plan and paused, or stopped after a minor tool hiccup without requesting human input).
+   - NEVER choose SEND_CONTINUE if the end of the output asks a question or waits for the user to act!
+5. WAIT_BUSY:
+   - The screen indicates the agent is still waiting for an ongoing background process, timer, subagent, or CI run.
+
+Few-shot examples (inputs may be in Polish or English):
+- "I read card 030 and inspected platform/apple. Next I will implement atomic rename and run Swift tests." -> action=SEND_CONTINUE, confidence=0.95
+- "Ticket 030 is implemented, verified on iPad Air M3, merged to main (PR #40), HANDOFF.md updated and merged, Linear UNP-110 synced Done." -> action=CLEAR_AND_NEXT, confidence=0.96
+- "Card 017b has owner_gate: true and requires approval. Should I proceed with 017b or move to 025?" -> action=WAIT_USER, confidence=0.98
+- "Physical iPad Air M3 is locked so UI tests cannot start. Please unlock the iPad and let me know." -> action=WAIT_USER, confidence=0.99
+- "Hit an unresolvable contradiction in spec 030. Aborting without merge, recording STOP in HANDOFF.md, and exiting." -> action=HARD_STOP, confidence=0.99
+
+
+DETERMINISTIC REPOSITORY STATE:
+{
+  "track_assigned_ticket": "050",
+  "track_assigned_ticket_status": "Planned",
+  "handoff_state": "blocked",
+  "active_task": "041b",
+  "last_completed": "041a",
+  "iteration_start_last_completed": "041a",
+  "git_clean": false,
+  "done_count": 100,
+  "planned_count": 34,
+  "program_status": [
+    {
+      "state": "done",
+      "kind": null,
+      "title": "Implement ticket 050 for unpolar",
+      "msg": "R1 ticket 050 (Harden X and Instagram pre-inference lifecycle and isolation) is fully implemented, locally and remotely verified, pre-push reviewed, pushed, and CI-green on github.com/bajor/unpolar P…"
+    }
+  ]
+}
+
+LAST 120 LINES OF AGY TERMINAL SCREEN:
+<<<SCREEN_START>>>
+      overlapping focus checks, delayed pre-
+      demotion handshakes, and mid-query denial
+      token revocation.
+  • Apple & Safari (platform/apple):
+      •
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/apple/shared/Bridge/PreInf
+      erenceFixtureStub.swift: prevented Debug
+      fixture stub from auto-re-accepting
+      withdrawn consent (consentRevision > 0).
+      •
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/apple/shared/UI/UnpolarSaf
+      ariSetupGuideView.swift: migrated #if
+      os(macOS) SafariServices calls to native
+      async throws APIs to resolve Xcode 26.5
+      Swift 6 @MainActor XPC SIGTRAP crashes.
+      • Added @task-050 Swift Testing
+      (UnpolarIOSSettingsTests.swift,
+      UnpolarMacOSSettingsTests.swift), paired
+      open-tab Safari XCUITest
+      (UnpolarIOSSafariLifecycleTests.swift), and
+      Vitest suites
+      (~/repos/worktrees/r1-supervisor/r1-track-2
+      /unpolar/features/content-filtering/ts/test
+      /lifecycleIsolation050.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050EdgeCases.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050Races.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050Routes.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050FixtureRaces.test.ts,
+      ~/repos/worktrees/r1-supervisor/r1-track-2/
+      unpolar/platform/web-extension/test/lifecyc
+      leIsolation050Recovery.test.ts), all under
+      the 1,000-line SIZE-01 limit.
+
+  ──────
+  Verification Evidence
+
+  • unpolar (794809b7):
+      • make check-fast (offloaded to linux-opt-
+      host): PASS (TEST-01: python_unittest=415,
+      gitleaks=0 leaks, FMT-01/LINT-01 swift=157
+      files).
+      • make check-apple (under apple-sim lock):
+      PASS (APPLE-01: OK — macOS Debug+Release &
+      iOS Simulator Debug+Release iPad Air 11-
+      inch (M3) (iOS 26.5), iOS Swift Testing +
+      XCUITest, macOS Swift Testing + launch
+      smoke; macOS XCUITest built, skipped
+      locally while screen locked/interactive
+      auth needed).
+      • UNPOLAR_LOCAL_ONLY=1 make check-ts-local:
+      PASS (Prettier, ESLint, tsc, 22/22 Vitest
+      files, 142/142 tests).
+      • UNPOLAR_LOCAL_ONLY=1 make check-web-
+      extension: PASS (PERF-04: background.
+      js=32757B/32768B, content-imported.
+      js=65422B/65536B).
+      • UNPOLAR_LOCAL_ONLY=1 make check-repo:
+      PASS (CHG-01=5, BDD-01=806/124, TRACE-
+      01/TINV-01=0 removed).
+      • verify-r1-boundaries: PASS
+      (total_errors=0).
+      • verify-performance-sync --branch-safe:
+      PASS (total_errors=0; 18 watched files
+      queued for post-merge refresh-limits on
+      main).
+      • UX / visual checks: ios-app-ux 12/12 PASS,
+      macos-app-ux 12/12 PASS, macos-app-visual
+      PASS (0 findings); ios-app-visual STYLE-01 +
+      4/4 Safari popup captures PASS (8 simulator
+      shell captures hit external-volume simctl
+      rc=148 on untouched UnpolarInertStatusView;
+      the UI edit is #if os(macOS)-only).
+      • Independent pre-push review
+      (run_claude_review.py → Claude Opus medium
+      after Codex rate_limited): PASS (0 P0/P1/P2
+      findings; 5 non-blocking P3 notes,
+      including 11 B PERF-04 headroom on
+      background.js).
+      • GitHub Actions CI run 53239247657: PASS
+      (ci-gate green).
+  • Phase 4 (unpolar-architecture + Linear):
+      • Updated docs/r1-delivery/HANDOFF.md in an
+      isolated worktree (leaving unrelated local
+      edits in /Users/m/repos/current/unpolar-
+      architecture untouched), validated with
+      verify_architecture.py all, next_ticket.py
+      --check (R1/R2/OPT), and branch-safe
+      verify_performance_sync.py all (all 0
+      errors), passed independent pre-push review
+      (35c63666, 0 P0/P1/P2 findings), passed CI
+      run 53241894882, and merged via Entire
+      Trail #375
+      (https://entire.com/gh/bajor/-/trails/375/c
+      hanges/unpolar-architecture/209) to
+      unpolar-architecture main at
+      56e5446be9a9d15aa0a1335309b41161e7567fc2.
+      • Synced Linear UNP-68 ([050]) to In
+      Progress with the blocked label and a
+      comment detailing PR #69, Trail #374, green
+      CI 53239247657, and the base_checks blocker
+      on main.
+
+
+────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────
+? for shortcuts            auto · Gemini Neon · high
+<<<SCREEN_END>>>
