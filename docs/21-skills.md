@@ -142,13 +142,18 @@ in task `061c`. Each code repository holds its own advisory
 `metrics-history` skill (`HIST-01`, task `069a` in R1) and an advisory/weekly
 `perf-report` skill (`PERF-12`, task `066g` in R1). In **R2 (`R2-03`,
 [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md))**,
-`unpolar-inference` (`plimsoll`) adds two pre-push and portable-CI verification
-skills that remain active across R3 regardless of the `R3-DEC-01` outcome:
-`verify-optimization-docs` (`DOCS-OPT-01`: scaffolds and enforces complete
-entries in `docs/optimizations.md` for every optimization experiment and
-measurement) and `verify-docs-code-sync` (`DOCS-SYNC-01`: enforces
-bidirectional consistency between `plimsoll` standalone library documentation,
-`Package.swift`, public APIs, and `contract/profiles.yaml`). **Conditional on
+`unpolar-inference` (`plimsoll`) adds three pre-push and portable-CI
+verification skills (`Stage: I`) that remain active across R3 regardless of the
+`R3-DEC-01` outcome: `verify-optimization-metrics` (`OPT-METRICS-01`: validates
+`optimizations/metrics-schema.json`, per-optimization `metrics.json` vectors,
+arithmetic invariants, anti-metric bans, and regression tracking),
+`verify-optimization-docs` (`DOCS-OPT-01`: scaffolds `optimizations/<NN>-<id>/`
+subfolders, renders the 5 global SVG trajectory charts and auto-generated
+Table of Contents in `optimizations/README.md` + root `README.md`, and enforces
+1:1 sync on every measurement/optimization diff), and `verify-docs-code-sync`
+(`DOCS-SYNC-01`: enforces bidirectional consistency between `plimsoll`
+standalone library documentation, `Package.swift`, shipped public APIs, and
+`contract/profiles.yaml`). **Conditional on
 `R3-DEC-01 = YES` (Rust engine, [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):**
 R3 activates `verify-dead-code` (`DEAD-01`, `DEAD-R2-01`),
 `verify-engine-arch-sync` (`ARCH-SYNC-01`, `ARCH-SYNC-R2-01`),

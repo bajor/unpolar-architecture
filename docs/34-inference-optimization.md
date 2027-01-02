@@ -81,6 +81,36 @@ compared and charted.
 Each metric has the noise threshold its history records (`HIST-01`, task `069a`).
 A difference inside the threshold is "no effect", whichever way it points.
 
+**[user requirement, 2027-01-02 UTC; card [`R2-03`](r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)]**
+In `github.com/bajor/unpolar-inference` (`plimsoll`), R2 card `R2-03`
+operationalizes `M1`–`M6` into a machine-validated metrics catalog
+(`optimizations/metrics-schema.json`) and a per-optimization subfolder layout
+(`optimizations/00-baseline-llamacpp-b12110/`, `optimizations/01-<id>-<slug>/`,
+with an auto-generated Table of Contents in `optimizations/README.md` and 5
+global multi-metric SVG charts embedded in the root `README.md`):
+- **Tracked sub-metrics (6 measured families mapped 1:1 to `M1`–`M6`; exact
+  schema field names are authored once in
+  [`R2-03`](r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
+  and `optimizations/metrics-schema.json`):** `M1` item latency/tail + cold
+  start, `M2` `phys_footprint` peak/steady + Jetsam headroom + `wired_mib` +
+  page faults + hot-path heap allocations + Jetsam kills, `M3` per-trial
+  `parity_reference` + `MODEL-05` max/p95 drift + centered option-logit error +
+  gate flips + non-finites, `M4` prefill rate + per-question cost + state-copy
+  and tokenizer/prompt overhead, `M5` per-item CPU user/sys time + CPU
+  utilization ratio + macOS GPU time + battery/Power Profiler energy + thermal
+  state/drift, and `M6` phase shares + effective memory bandwidth + artifact
+  and binary sizes.
+- **Explicitly excluded anti-metrics:** zero `decode tok/s` (`plimsoll`
+  generates `0` tokens), zero raw `RSS` as a substitute for `phys_footprint`,
+  and zero `homelab` (`x86_64`) latency/memory values plotted inside Apple
+  trajectory series.
+- **Automated enforcement (`Stage: I`, `.githooks/pre-push` + portable PR CI):**
+  `verify-optimization-metrics` (`OPT-METRICS-01`) validates every subfolder's
+  `metrics.json`, arithmetic invariants, and anti-metric bans;
+  `verify-optimization-docs` (`DOCS-OPT-01`) scaffolds subfolders, renders the
+  5 global SVG charts + `README.md` / `optimizations/README.md` tables, and
+  enforces 1:1 sync with changed measurements and optimization paths.
+
 ## 34.3 The baseline B0 and today's numbers
 
 **B0 (`B0-078` vs `B0-R1-065a`) [design choice].** The optimization trajectory

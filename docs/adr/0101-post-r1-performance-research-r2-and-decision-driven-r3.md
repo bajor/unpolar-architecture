@@ -100,11 +100,14 @@ and linked from [`AGENTS.md`](../../AGENTS.md) as **guidance** (no gate):
      ([`R2-03`](../r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md),
      **[user requirement, 2027-01-02 UTC]**): comprehensive standalone
      public-library documentation for **`plimsoll`** in
-     `github.com/bajor/unpolar-inference` (`README.md` plus `docs/getting-started.md`,
-     `docs/api-reference.md`, `docs/memory-and-limits.md`, `docs/model-format.md`,
-     `docs/optimizations.md`, and `docs/architecture.md`; zero runtime code
-     changes) and two repo-local verification skills wired into `pre-push` and
-     portable CI — `verify-optimization-docs` (`DOCS-OPT-01`) and
+     `github.com/bajor/unpolar-inference` (`README.md` + 5 `docs/*.md`), a
+     structured `optimizations/<NN>-<id>/` folder with a 6-family meaningful
+     metrics catalog (`optimizations/metrics-schema.json`), an auto-generated
+     Table of Contents (`optimizations/README.md`), and 5 global multi-metric
+     SVG trajectory charts embedded in root `README.md` (zero runtime code
+     changes), plus three repo-local verification skills wired into `pre-push`
+     and portable PR CI (`Stage: I`) — `verify-optimization-metrics`
+     (`OPT-METRICS-01`), `verify-optimization-docs` (`DOCS-OPT-01`), and
      `verify-docs-code-sync` (`DOCS-SYNC-01`) — that stay active in R3
      regardless of the `R3-DEC-01` outcome.
    - Adds **`R2-02`**
