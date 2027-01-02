@@ -608,9 +608,9 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
     if r2_contract_path.exists():
         contract = load_yaml(r2_contract_path)
         entry_prereqs = contract.get("entry_prerequisites") or {}
-        if entry_prereqs.get("reports_only_no_code_changes") is not True:
+        if entry_prereqs.get("no_runtime_code_changes") is not True:
             errors.append(
-                "docs/specs/r2-delivery-contract.yaml: entry_prerequisites.reports_only_no_code_changes must be true (ADR-0101)"
+                "docs/specs/r2-delivery-contract.yaml: entry_prerequisites.no_runtime_code_changes must be true (ADR-0101)"
             )
         known_ids: set[str] = set()
         owner_gate_cards: set[str] = set()
@@ -900,9 +900,14 @@ def check_r2_dag_and_readme(
             )
         repo = str(cdata.get("repository", ""))
         if rel == "R2":
-            if repo != "github.com/bajor/unpolar-architecture":
+            allowed_r2_repos = (
+                {"github.com/bajor/unpolar-inference"}
+                if cid == "R2-03"
+                else {"github.com/bajor/unpolar-architecture"}
+            )
+            if repo not in allowed_r2_repos:
                 errors.append(
-                    f"docs/r2-delivery/tasks/{cdata['file']} ({cid}): R2 research card must belong to `github.com/bajor/unpolar-architecture`, got `{repo}` (ADR-0101)"
+                    f"docs/r2-delivery/tasks/{cdata['file']} ({cid}): R2 card must belong to {sorted(allowed_r2_repos)}, got `{repo}` (ADR-0101)"
                 )
             if f"(tasks/{cdata['file']})" not in readme_text:
                 errors.append(f"R2 card `{cid}` (`{cdata['file']}`) missing link in docs/r2-delivery/README.md")
@@ -964,7 +969,7 @@ def check_r2_dag_and_readme(
     else:
         if r2_02.get("owner_gate") != "true":
             errors.append("R2 closure card `R2-02` must set `owner_gate: true` (ADR-0101)")
-        missing_r2_deps = {"R2-01", "O01", "O02", "O03", "O04", "O13"} - set(r2_02["deps"])
+        missing_r2_deps = {"R2-01", "R2-03", "O01", "O02", "O03", "O04", "O13"} - set(r2_02["deps"])
         if missing_r2_deps:
             errors.append(f"R2 closure card `R2-02` missing required dependencies {sorted(missing_r2_deps)} (ADR-0101)")
 

@@ -85,7 +85,7 @@ and linked from [`AGENTS.md`](../../AGENTS.md) as **guidance** (no gate):
    and R1 primitive imported site documents `080`–`082a`
    ([ADR-0098](0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
    R1 documentation fixes only stale references to later releases.
-2. **R2 — Performance research (reports only; zero product or engine code changes):**
+2. **R2 — Performance research and `plimsoll` library documentation (zero product or engine runtime code changes):**
    - Reuses existing measurement and diagnostic cards without creating
      duplicates: **`O01`** (baseline & cost model), **`O02`** (time profile),
      **`O03`** (bound analysis), **`O04`** (step-by-step memory map), and
@@ -96,12 +96,24 @@ and linked from [`AGENTS.md`](../../AGENTS.md) as **guidance** (no gate):
      `analyses/unpolar.toml`, and `unpolar/` page) identifying which techniques
      fit `pico-t`, iOS/iPadOS CPU, and macOS Metal, citing exact analysis links
      and commit SHAs.
+   - Adds **`R2-03`**
+     ([`R2-03`](../r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md),
+     **[user requirement, 2027-01-02 UTC]**): comprehensive standalone
+     public-library documentation for **`plimsoll`** in
+     `github.com/bajor/unpolar-inference` (`README.md` plus `docs/getting-started.md`,
+     `docs/api-reference.md`, `docs/memory-and-limits.md`, `docs/model-format.md`,
+     `docs/optimizations.md`, and `docs/architecture.md`; zero runtime code
+     changes) and two repo-local verification skills wired into `pre-push` and
+     portable CI — `verify-optimization-docs` (`DOCS-OPT-01`) and
+     `verify-docs-code-sync` (`DOCS-SYNC-01`) — that stay active in R3
+     regardless of the `R3-DEC-01` outcome.
    - Adds **`R2-02`**
      ([`R2-02`](../r2-delivery/tasks/R2-02-performance-research-report.md),
      `owner_gate: true`): final R2 research report ranking optimization areas by
      expected gain, cost, risk, and testability on `homelab`, with an
      evidence-backed recommendation on whether to build a Rust engine.
-   - R2 closes when `R2-02` is complete and approved by the owner.
+   - R2 closes when `R2-02` (after `O01`–`O04`, `O13`, `R2-01`, and `R2-03`) is
+     complete and approved by the owner.
 3. **R3 — Decision and optimizations (final planned release; no R4+):**
    - **Rescinds `ADR-0075`'s pre-committed Rust engine decision:** writing a
      Rust engine is no longer decided or required before the June 2027 talk;
@@ -193,16 +205,19 @@ and IDs (no card IDs are renamed):
   "R7" meant local pair collection + personal fine-tuning; "R8" meant optional
   one-time paid automated training.
 - **From 2027-01-01 onward (`ADR-0101`):** **R1** = Apple Safari inference +
-  primitive imported sites (unchanged); **R2** = Performance research (reports
-  only); **R3** = Decision on Rust engine + Apple optimizations + BYOM/ANE
+  primitive imported sites (unchanged); **R2** = Performance research,
+  `plimsoll` library docs, and verification skills (zero runtime code changes);
+  **R3** = Decision on Rust engine + Apple optimizations + BYOM/ANE
   after optimizations. No releases exist after R3.
 
 ## Consequences
 
 - `verify_architecture.py`, `r2_checks.py`, `next_ticket.py`, and
-  `linear_plan.py` enforce the 3-release boundary (`{R1, R2, R3}`), verify
-  that zero R2 cards mutate product or engine code, and ensure zero active
-  dependencies point to `Withdrawn` cards.
+  `linear_plan.py` enforce the 3-release boundary (`{R1, R2, R3}`), enforce
+  `no_runtime_code_changes: true` across R2 (`docs/specs/r2-delivery-contract.yaml`,
+  limiting R2 to research reports, measurement records, standalone `plimsoll`
+  library docs, and verification skills), and ensure zero active dependencies
+  point to `Withdrawn` cards.
 - `REL-01` rejects any `release` / `target_release` outside `{R1, R2, R3}` and
   forbids any paid, training, collection, iCloud sync, Windows, Android, or
   CUDA product code across all releases.

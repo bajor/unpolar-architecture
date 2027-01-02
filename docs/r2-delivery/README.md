@@ -5,13 +5,18 @@ Post-R1 delivery consists of **exactly two releases** — **R2** and **R3** (no
 releases exist after R3). Every release is 100% free and open source
 (Apache-2.0) and targets **iOS/iPadOS and macOS Safari only**.
 
-- **R2 — Performance research (immediately after R1 `065` and `065a`; reports
-  only, zero product or engine code changes):**
+- **R2 — Performance research (immediately after R1 `065` and `065a`; reports,
+  library docs, and doc-verification skills only — zero product or engine
+  runtime code changes):**
   reuses `O01`–`O04` and `O13` (diagnostic measurement only) under
   `docs/optimization-delivery/tasks/`, adds
   [`R2-01`](tasks/R2-01-open-source-inference-engines-review.md) (review of
   `github.com/bajor/open-source-inference-engines` for `pico-t`, iOS CPU, and
-  macOS Metal), and closes on owner-approved
+  macOS Metal), adds
+  [`R2-03`](tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
+  (comprehensive standalone library documentation for `plimsoll` plus pre-push
+  verification skills `verify-optimization-docs` / `DOCS-OPT-01` and
+  `verify-docs-code-sync` / `DOCS-SYNC-01`), and closes on owner-approved
   [`R2-02`](tasks/R2-02-performance-research-report.md) (`owner_gate: true`:
   ranked optimization areas by expected gain, cost, risk, and `homelab`
   testability, plus an evidence-backed recommendation on whether to build a
@@ -58,8 +63,11 @@ releases exist after R3). Every release is 100% free and open source
 Apply the R1 [agent protocol](../r1-delivery/agent-protocol.md), with these
 rules:
 
-1. **R2 starts only after R1 `065` and `065a` are `Done`.** R2 produces reports
-   and measurement records only — zero changes to product or engine code.
+1. **R2 starts only after R1 `065` and `065a` are `Done`.** R2 obeys
+   `no_runtime_code_changes: true` in
+   [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)
+   (reports, measurement records, standalone `plimsoll` library docs, and
+   verification skills only — zero changes to product or engine runtime code).
    Track progress in [`docs/r2-delivery/HANDOFF.md`](HANDOFF.md) under
    [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml).
 2. **R3 starts only after `R2-02` is owner-approved.** `R3-DEC-01` stops at the
@@ -77,7 +85,7 @@ rules:
 
 | Trail | Release | Tasks | Target repository |
 |---|---|---|---|
-| `R2-RES` | R2 | `R2-01` (OSIE review), `R2-02` (final research report, owner gate) | `github.com/bajor/unpolar-architecture` |
+| `R2-RES` | R2 | `R2-01` (OSIE review), `R2-03` (`plimsoll` library docs + `DOCS-OPT-01`/`DOCS-SYNC-01` skills), `R2-02` (final research report, owner gate) | `unpolar-architecture`, `unpolar-inference` |
 | `O` (R2) | R2 | `O01`, `O02`, `O03`, `O04`, `O13` (measurement/diagnostic only) | `github.com/bajor/unpolar-inference` |
 | `R3-DEC` | R3 | `R3-DEC-01` (Rust vs `llama.cpp` owner gate), `R3-DEC-02` (backlog reconciliation) | `github.com/bajor/unpolar-architecture` |
 | `R2` (ops in R3) | R3 | Common: `PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `BMB-R2-01`; Conditional Rust: `ARCH-SYNC-R2-01`, `PERF-R2-02`, `OPT-GUARD-R2-01`, `RULESET-R2-01`, `DEV-REACH-R2-01` | `unpolar`, `unpolar-inference`, `unpolar-architecture` |
@@ -92,13 +100,14 @@ rules:
 ```text
 Legend: --> must merge before.
 
-R2 (Performance research -- reports only, zero product/engine changes):
+R2 (Performance research -- reports, library docs & skills; zero runtime code):
 [065] (R1 released) -> [065a] (R1 baseline) + [078a]
    |
    +--> [O01 B0] --+--> [O02 profile] --> [O03 bounds] --+
    |               +--> [O04 memory] --------------------+
    |               +--> [O13 cold vs warm (diag only)] --+
    +--> [R2-01 OSIE review] -----------------------------+
+   +--> [R2-03 plimsoll docs + DOCS-OPT/SYNC skills] ----+
                                                          v
                                                [R2-02 final report] (owner)
                                                          |
@@ -136,7 +145,7 @@ R3 (Decision and optimizations):                         v
                                   --> [ANE-01] (owner) & [BMB-R5-01]
 ```
 
-## R2 — Performance research (reports only)
+## R2 — Performance research and `plimsoll` library docs (zero runtime code changes)
 
 - [O01 Record `B0-078` and fit the cost model on `floor-mobile`](../optimization-delivery/tasks/O01-baseline-and-cost-model.md)
 - [O02 Profile where the time of one item goes](../optimization-delivery/tasks/O02-time-profile.md)
@@ -144,6 +153,7 @@ R3 (Decision and optimizations):                         v
 - [O04 Account for the peak in the real handler, step by step](../optimization-delivery/tasks/O04-memory-by-step.md)
 - [O13 Diagnose fresh vs warm handler cost (measurement only)](../optimization-delivery/tasks/O13-fresh-and-warm.md)
 - [R2-01 Review `open-source-inference-engines` for `pico-t`, iOS CPU, and macOS Metal](tasks/R2-01-open-source-inference-engines-review.md)
+- [R2-03 Comprehensive `plimsoll` library documentation and pre-push docs/optimization verification skills (`DOCS-OPT-01`, `DOCS-SYNC-01`)](tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
 - [R2-02 Final R2 performance research report: ranked optimization areas and Rust engine recommendation](tasks/R2-02-performance-research-report.md) **(owner gate)**
 
 ## R3 — Decision and backlog reconciliation

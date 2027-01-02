@@ -1,5 +1,6 @@
 # Executable R2 delivery contract (ADR-0101).
-# Governs post-065a R2 performance research (reports only, zero product/engine code changes),
+# Governs post-065a R2 performance research, plimsoll library docs, and verification skills
+# (zero product/engine runtime code changes),
 # which unlocks R3 (Rust-vs-llama.cpp decision gate R3-DEC-01, Apple optimizations, and post-talk BYOM/ANE).
 schema_version: 2
 release: R2
@@ -7,11 +8,11 @@ release_name: "R2 — performance research"
 entry_prerequisites:
   r1_release_card: "065"
   r1_frozen_baseline_card: "065a"
-  reports_only_no_code_changes: true  # ADR-0101: R2 produces reports and measurements only
+  no_runtime_code_changes: true  # ADR-0101: R2 produces reports, plimsoll library docs, and verification skills only (zero runtime code changes)
 
 activation_checklist_after_065a:
   - "Confirm 065 (R1 TestFlight beta) and 065a (frozen B0-R1-065a baseline on unpolar-performance) are status: Done."
-  - "Flip all 7 R2 research cards listed in active_r2_cards below (O01, O02, O03, O04, O13 under docs/optimization-delivery/tasks/ and R2-01, R2-02 under docs/r2-delivery/tasks/) from status: Deferred to status: Planned."
+  - "Flip all 8 R2 research/documentation cards listed in active_r2_cards below (O01, O02, O03, O04, O13 under docs/optimization-delivery/tasks/ and R2-01, R2-03, R2-02 under docs/r2-delivery/tasks/) from status: Deferred to status: Planned."
   - "Update docs/r2-delivery/HANDOFF.md state from idle (awaiting 065a) to active R2 research."
   - "Run python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check and python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all."
 
@@ -31,8 +32,9 @@ active_r2_cards:
     - O03
     - O04
     - O13
-  catalog_and_final_report:
+  catalog_docs_and_final_report:
     - R2-01
+    - R2-03
     - R2-02
 
 owner_gates:
@@ -41,6 +43,8 @@ owner_gates:
 r2_gates:
   introduced_or_promoted:
     - OPT-01  # R2 OSIE review traceability & R3 Apple experiment discipline
+    - DOCS-OPT-01  # R2-03 verify-optimization-docs skill in unpolar-inference (plimsoll)
+    - DOCS-SYNC-01  # R2-03 verify-docs-code-sync pre-push skill in unpolar-inference (plimsoll)
     - CFG-01  # no iCloud/CloudKit sync across releases
   retired_in_r2:
     - PERF-07
@@ -68,4 +72,5 @@ exit_criteria:
   required_evidence:
     - "Physical Apple baselines and diagnostics O01, O02, O03, O04, and O13 (measurement only) are recorded with zero product or engine code changes."
     - "R2-01 review of github.com/bajor/open-source-inference-engines is committed with pinned commit SHAs and Apple CPU/Metal applicability."
+    - "R2-03 delivers standalone plimsoll library documentation plus pre-push verification skills verify-optimization-docs (DOCS-OPT-01) and verify-docs-code-sync (DOCS-SYNC-01) with zero engine runtime code changes."
     - "R2-02 final research report ranks optimization areas by expected gain, cost, risk, and homelab testability, states an evidence-backed recommendation on whether to build a Rust engine, and is explicitly approved by the owner."

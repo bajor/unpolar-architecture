@@ -46,6 +46,7 @@ def _write_card(
     *,
     release: str | None = None,
     owner_gate: bool = False,
+    repository: str = "github.com/bajor/unpolar-architecture",
 ) -> None:
     deps_yaml = ", ".join(f'"{d}"' for d in deps)
     extra = ""
@@ -58,7 +59,7 @@ def _write_card(
         f"---\n"
         f"type: Issue\n"
         f'id: "{card_id}"\n'
-        f"repository: github.com/bajor/unpolar-architecture\n"
+        f"repository: {repository}\n"
         f"{extra}"
         f"depends_on: [{deps_yaml}]\n"
         f"status: {status}\n"
@@ -197,10 +198,18 @@ class DagDanglingDependencyTests(unittest.TestCase):
             _write_card(opt_dir / "O15.md", "O15", "Deferred", ["R3-DEC-02"], release="R3")
             _write_card(r2_dir / "R2-01.md", "R2-01", "Deferred", ["001"], release="R2")
             _write_card(
+                r2_dir / "R2-03.md",
+                "R2-03",
+                "Deferred",
+                ["001"],
+                release="R2",
+                repository="github.com/bajor/unpolar-inference",
+            )
+            _write_card(
                 r2_dir / "R2-02.md",
                 "R2-02",
                 "Deferred",
-                ["R2-01", "O01", "O02", "O03", "O04", "O13"],
+                ["R2-01", "R2-03", "O01", "O02", "O03", "O04", "O13"],
                 release="R2",
                 owner_gate=True,
             )
@@ -217,6 +226,7 @@ class DagDanglingDependencyTests(unittest.TestCase):
                 "- [O04](../optimization-delivery/tasks/O04.md)\n"
                 "- [O13](../optimization-delivery/tasks/O13.md)\n"
                 "- [R2-01](tasks/R2-01.md)\n"
+                "- [R2-03](tasks/R2-03.md)\n"
                 "- [R2-02](tasks/R2-02.md)\n",
                 encoding="utf-8",
             )

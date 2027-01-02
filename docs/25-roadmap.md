@@ -22,11 +22,14 @@ with every optimization measured"*); revenue is not a goal.
   with `(i)` AI instructions ([ADR-0055](adr/0055-inference-only.md),
   [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md),
   [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
-- **R2 — Performance research:** reports only (zero product or engine code
+- **R2 — Performance research:** reports, standalone `plimsoll` library docs,
+  and pre-push verification skills (zero product or engine runtime code
   changes), reusing `O01`–`O04` and `O13` (measurement only), reviewing
-  `github.com/bajor/open-source-inference-engines` (`R2-01`), and closing with
-  owner approval of the final ranking and Rust-engine recommendation report
-  (`R2-02`).
+  `github.com/bajor/open-source-inference-engines` (`R2-01`), adding
+  comprehensive `plimsoll` library docs + `verify-optimization-docs`
+  (`DOCS-OPT-01`) and `verify-docs-code-sync` (`DOCS-SYNC-01`) (`R2-03`), and
+  closing with owner approval of the final ranking and Rust-engine
+  recommendation report (`R2-02`).
 - **R3 — Decision and optimizations:** opens with owner gate `R3-DEC-01`
   (deciding from `R2-02` whether to build a Rust engine or optimize `llama.cpp`
   with upstreamable patches, recorded in an ADR — rescinding `ADR-0075`'s
@@ -62,7 +65,7 @@ Legend: --> must merge before.
            R1: Apple Safari inference + primitive imported sites (065, 065a)
                                        |
                                        v
-           R2: Performance research (O01-O04, O13, R2-01 OSIE -> R2-02 gate)
+         R2: Research + plimsoll docs (O01-O04, O13, R2-01, R2-03 -> R2-02)
                                        |
                                        v
            R3: Decision (R3-DEC-01/02) -> Apple optimizations (O05..O15)
@@ -98,7 +101,8 @@ row below disagrees with a card, the card governs, and a PR label below names
 a bootstrap area, not a separate unit of work.
 
 The [post-R1 agent backlog](r2-delivery/README.md) splits delivery across **R2**
-(performance research: `O01`–`O04`, `O13`, `R2-01`, `R2-02`) and **R3**
+(performance research + `plimsoll` library docs/skills: `O01`–`O04`, `O13`,
+`R2-01`, `R2-03`, `R2-02`) and **R3**
 (decision `R3-DEC-01`/`R3-DEC-02`, conditional `ENG-*`/`FV-01..03`, R2-ranked
 experiments `O05`–`O15`, and post-optimization BYOM/ANE `BYOM-01`..`BYOM-07`,
 `077`, `FV-04`, `ANE-01`, `BMB-R5-01`).
@@ -183,7 +187,7 @@ platforms (CUDA, Windows, Android, Chrome, Firefox, or Linux product builds).
 | Release | Scope | Requirement coverage added |
 |---|---|---|
 | R1 | **Inference only + primitive imported sites [user requirement, 2026-12-06; amended 2026-12-30 by [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)] ([ADR-0055](adr/0055-inference-only.md)):** Apple apps and Safari extension; `consent` for the mandatory agreement; `filter-settings` and `content-filtering` for extraction and uniform removable site controls (bundled `x` and `instagram` defaults with **Restore defaults** plus user-pasted declarative JSON site documents `080`–`082a`, one adapter per registrable domain, in-app `(i)` AI authoring sheet with `URL-01`, authored in `github.com/bajor/unpolar-sites` and pinned over HTTPS, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)); `content-filtering` inference and dim/reveal ([ADR-0034](adr/0034-inference-ships-in-r1.md)); `filter-settings` user filters with the editor, "Try it" on text the user types or pastes, and the starter library; `model-management` with the decision engine pinned from `github.com/bajor/unpolar-inference` ([ADR-0037](adr/0037-inference-repository.md)), bundled prebuilt platform defaults (`basal-omni-pico-Q8_0` on macOS and `pico-t` on iOS/iPadOS, with late-R1 weight-preserving BF16 vocab trim + single-step Q4 quantization `071c`–`071g` per [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)), provenance and the atomic activation of a prepared default. **Executable delivery contract:** [r1-delivery-contract.md](r1-delivery/r1-delivery-contract.md) and [r1-delivery-contract.yaml](specs/r1-delivery-contract.yaml) map every R1 portion below to its owner, acceptance case, gate, and task card. **Website [user requirement, 2026-12-01; amended 2026-12-10]:** a static project website, built from the release's own files, that says plainly where the code is, how unpolar works, which licenses apply, how it uses data through the Privacy Policy as shipped, and publishes form-free testing invitations (static Apple TestFlight links in `065`, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)). **Release channel [user requirement, 2026-12-10]:** R1 concludes with an owner-authorized **Apple TestFlight external beta** release rather than public App Store submission ([ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); public App Store publication moves after R1 | REQ-AGENCY (filters and site controls), REQ-SITE-CHOICE (bundled defaults and imported documents), REQ-IMPORTED-SITES, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT (filters and imported sites), REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality, REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-MODEL-ATOMIC (prepared defaults), REQ-MODEL-CHOICE (stock defaults), REQ-ONE-TRAINING (derived iOS default), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS (state window and inference), REQ-COMMERCIAL-USE (bundled assets), REQ-CONFIG-SYNC (nothing syncs) |
-| R2 | **Performance research (immediately after R1 `065` and `065a`; reports only — zero product or engine code changes)** ([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md), [section 34](34-inference-optimization.md)): **100% Free & Open Source (Apache-2.0)** — measures and explains where time and memory actually go on Apple hardware before committing to an implementation path: reuses baseline and cost model (`O01`), item time profile (`O02`), roofline/bound analysis (`O03`), step-by-step Safari handler memory map (`O04`), and cold-vs-warm diagnostic measurement (`O13`, measurement only); adds the review of `github.com/bajor/open-source-inference-engines` (`R2-01`: which techniques fit `pico-t`, iOS CPU, and macOS Metal, with analysis links and commit SHAs); and closes with the owner-approved final research report (`R2-02`, `owner_gate: true`) ranking candidate optimization areas by expected gain, cost, risk, and `homelab` testability with an evidence-backed recommendation on whether to build a Rust engine. Governed by [`r2-delivery-contract.yaml`](specs/r2-delivery-contract.yaml) and [`r2-delivery/HANDOFF.md`](r2-delivery/HANDOFF.md) | REQ-EFFICIENCY (measured profile, bounds, and memory map), REQ-ENGINE-OPT-CATALOG (pinned OSIE review and ranked optimization report) |
+| R2 | **Performance research and `plimsoll` library documentation (immediately after R1 `065` and `065a`; zero product or engine runtime code changes)** ([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md), [section 34](34-inference-optimization.md)): **100% Free & Open Source (Apache-2.0)** — measures and explains where time and memory actually go on Apple hardware before committing to an implementation path: reuses baseline and cost model (`O01`), item time profile (`O02`), roofline/bound analysis (`O03`), step-by-step Safari handler memory map (`O04`), and cold-vs-warm diagnostic measurement (`O13`, measurement only); adds the review of `github.com/bajor/open-source-inference-engines` (`R2-01`: which techniques fit `pico-t`, iOS CPU, and macOS Metal, with analysis links and commit SHAs); adds comprehensive standalone public-library documentation for `plimsoll` plus two repo-local `pre-push`/CI verification skills (`R2-03`: `verify-optimization-docs` / `DOCS-OPT-01` and `verify-docs-code-sync` / `DOCS-SYNC-01`); and closes with the owner-approved final research report (`R2-02`, `owner_gate: true`) ranking candidate optimization areas by expected gain, cost, risk, and `homelab` testability with an evidence-backed recommendation on whether to build a Rust engine. Governed by [`r2-delivery-contract.yaml`](specs/r2-delivery-contract.yaml) and [`r2-delivery/HANDOFF.md`](r2-delivery/HANDOFF.md) | REQ-EFFICIENCY (measured profile, bounds, and memory map), REQ-ENGINE-OPT-CATALOG (pinned OSIE review, `plimsoll` library docs/skills `DOCS-OPT-01`/`DOCS-SYNC-01`, and ranked optimization report) |
 | R3 | **Decision and optimizations — plus BYOM/ANE after optimizations (final planned release; gated by `R3-DEC-01`)** ([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md), [section 34](34-inference-optimization.md), [section 36](36-custom-model-verification-and-import.md)): **100% Free & Open Source (Apache-2.0)** — opens with owner gate `R3-DEC-01` (deciding from `R2-02` whether to write a Rust engine or optimize `llama.cpp` with upstreamable patches, recorded in an ADR; rescinding `ADR-0075`'s pre-committed Rust decision) and `R3-DEC-02` (reconciling backlog, REQs, gates, and docs for the chosen branch). Until `R3-DEC-01` is decided, existing `ENG-*` and engine `FV-01`..`FV-03` cards stay unchanged in body as `Deferred` behind `R3-DEC-02`. Next executes the R2-ranked Apple optimization experiments (`O05`–`O08`, `O10`, `O11`, `O12a`–`O12d`, `O12`, `O14`, `O15`; one change, prediction first, negative results kept, `MODEL-05 <= 0.01` preserved, screened on `homelab` and accepted **only** after physical Apple `floor-mobile`/`floor-mac` measurement), feeding the June 2027 DSS talk. After `O15` (never blocking the talk), delivers **Bring Your Own Model (`BYOM-01`..`BYOM-07`, `077`, `FV-04`)** for any compliant dense model on iOS/iPadOS and macOS (dense-only per [ADR-0082](adr/0082-dense-models-only-no-moe.md)) and optional **Core ML / ANE (`ANE-01`)** + Safari recheck (`BMB-R5-01`). Imported site documents (`080`–`082a`) already shipped in R1 (`ADR-0098`) | REQ-EFFICIENCY (measured Apple speed/memory improvements under `OPT-01`), REQ-ENGINE-OPT-CATALOG (adopted/rejected Apple trials), REQ-USER-MODELS (R3 post-optimization BYOM), REQ-MODEL-CHOICE (imported dense models), REQ-FREE, REQ-OPEN-SOURCE |
 
 **Release names [user requirement, 2027-01-01 UTC; [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)].**
@@ -192,9 +196,12 @@ after R3):
 - **R1:** free Apple Safari local inference plus primitive removable site
   defaults and user-pasted imported site documents with `(i)` AI authoring
   instructions (`ADR-0055`, `ADR-0077`, `ADR-0098`).
-- **R2:** performance research — reports only (`O01`–`O04`, `O13` measurement
-  only, `R2-01` OSIE review, `R2-02` final ranked report and Rust
-  recommendation, `owner_gate: true`). Zero product or engine code changes.
+- **R2:** performance research and `plimsoll` library documentation (`O01`–`O04`,
+  `O13` measurement only, `R2-01` OSIE review, `R2-03` standalone `plimsoll`
+  library docs + `verify-optimization-docs` / `DOCS-OPT-01` +
+  `verify-docs-code-sync` / `DOCS-SYNC-01`, `R2-02` final ranked report and Rust
+  recommendation, `owner_gate: true`). Zero product or engine runtime code
+  changes.
 - **R3:** decision and optimizations — `R3-DEC-01` (owner decision on Rust vs
   `llama.cpp`, recorded in an ADR), `R3-DEC-02` (backlog reconciliation),
   conditional `ENG-*`/`FV-01..03` (if Rust is chosen) or upstreamable
@@ -218,7 +225,8 @@ text and card IDs (no card IDs are renamed):
   model tuning + CUDA; "R7" meant opt-in local pair collection + personal
   fine-tuning; "R8" meant optional one-time paid automated training.
 - **From 2027-01-01 onward (`ADR-0101`):** **R1** = Apple Safari inference +
-  primitive imported sites; **R2** = Performance research (reports only);
+  primitive imported sites; **R2** = Performance research, `plimsoll` library
+  docs, and verification skills (zero runtime code changes);
   **R3** = Decision on Rust engine + Apple optimizations + post-optimization
   BYOM/ANE. Former R4, R6, R7, and R8 are permanently `Withdrawn`.
 

@@ -230,10 +230,10 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
                 "R3 — decision and optimizations",
             },
         )
-        for r2id in ("O01", "O02", "O03", "O04", "O13", "R2-01", "R2-02"):
+        for r2id in ("O01", "O02", "O03", "O04", "O13", "R2-01", "R2-03", "R2-02"):
             self.assertIn(r2id, issues, f"Missing {r2id} in linear_plan.py output")
             self.assertEqual(issues[r2id]["project"], "R2 — performance research")
-        for dep in ("O01", "O02", "O03", "O04", "R2-01"):
+        for dep in ("O01", "O02", "O03", "O04", "O13", "R2-01", "R2-03"):
             self.assertIn(dep, issues["R2-02"]["blocked_by"])
         self.assertIn("owner-gate", issues["R2-02"]["labels"])
 
@@ -307,13 +307,13 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             contract = root / "docs/specs/r2-delivery-contract.yaml"
             txt = contract.read_text(encoding="utf-8")
             mutated = txt.replace(
-                "reports_only_no_code_changes: true",
-                "reports_only_no_code_changes: false",
+                "no_runtime_code_changes: true",
+                "no_runtime_code_changes: false",
             ).replace("    - O02\n", "    - O05\n")
             self.assertNotEqual(mutated, txt)
             contract.write_text(mutated, encoding="utf-8")
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
-            self.assertTrue(any("reports_only_no_code_changes" in e for e in errs), errs)
+            self.assertTrue(any("no_runtime_code_changes" in e for e in errs), errs)
             self.assertTrue(any("active_r2_cards" in e and "disagrees" in e for e in errs), errs)
 
     def test_seeded_mod01_forbidden_edge_fails(self) -> None:
