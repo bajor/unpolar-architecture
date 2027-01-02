@@ -1,0 +1,171 @@
+You are a strict state classifier for an Antigravity CLI (agy) terminal session executing the `implement-next-r1-ticket` skill.
+Return ONLY a valid JSON object matching the schema. Write `reason` and `needs_human_summary` concisely in English.
+
+Classification rules (be conservative — when in doubt, always choose WAIT_USER):
+1. HARD_STOP:
+   - The agent reports a STOP condition, fatal wall, queue halt, or unrecoverable failure.
+2. WAIT_USER:
+   - The agent asks the user a question, asks for approval/decision/confirmation, hits an `owner_gate`, or asks for a physical/manual action (e.g. unlock iPad, enable Safari extension, OAuth login, provide credentials/input).
+   - The agent reports missing permissions, authentication error, quota/rate limit, or explicitly asks for human help.
+   - The terminal output is ambiguous or unsafe to nudge automatically.
+3. CLEAR_AND_NEXT:
+   - The agent clearly reports that the current ticket is completely finished: merged to main, `docs/r1-delivery/HANDOFF.md` updated, and ready for the next ticket.
+   - In multi-track runs, `handoff_state: "blocked"` for a DIFFERENT `active_task` does NOT block this track if `track_assigned_ticket` is already `Done` and this session reports its own ticket finished (even if the summary mentions the other blocked ticket under "Next Recommended Tickets").
+4. SEND_CONTINUE:
+   - ONLY when the agent stopped mid-task without asking the user anything (e.g. stated the next step and stalled, finished a subagent/plan and paused, or stopped after a minor tool hiccup without requesting human input).
+   - NEVER choose SEND_CONTINUE if the end of the output asks a question or waits for the user to act!
+5. WAIT_BUSY:
+   - The screen indicates the agent is still waiting for an ongoing background process, timer, subagent, or CI run.
+
+Few-shot examples (inputs may be in Polish or English):
+- "I read card 030 and inspected platform/apple. Next I will implement atomic rename and run Swift tests." -> action=SEND_CONTINUE, confidence=0.95
+- "Ticket 030 is implemented, verified on iPad Air M3, merged to main (PR #40), HANDOFF.md updated and merged, Linear UNP-110 synced Done." -> action=CLEAR_AND_NEXT, confidence=0.96
+- "Card 017b has owner_gate: true and requires approval. Should I proceed with 017b or move to 025?" -> action=WAIT_USER, confidence=0.98
+- "Physical iPad Air M3 is locked so UI tests cannot start. Please unlock the iPad and let me know." -> action=WAIT_USER, confidence=0.99
+- "Hit an unresolvable contradiction in spec 030. Aborting without merge, recording STOP in HANDOFF.md, and exiting." -> action=HARD_STOP, confidence=0.99
+
+
+DETERMINISTIC REPOSITORY STATE:
+{
+  "track_assigned_ticket": "050",
+  "track_assigned_ticket_status": "Planned",
+  "handoff_state": "blocked",
+  "active_task": "041b",
+  "last_completed": "041a",
+  "iteration_start_last_completed": "041a",
+  "git_clean": false,
+  "done_count": 100,
+  "planned_count": 34,
+  "program_status": [
+    {
+      "state": "error",
+      "kind": null,
+      "title": "Implement ticket 050 for unpolar",
+      "msg": "There was a network issue connecting to the server, please try again."
+    }
+  ]
+}
+
+LAST 120 LINES OF AGY TERMINAL SCREEN:
+<<<SCREEN_START>>>
+  • Added strictly scoped 020a loopback domain
+  matching (isAllowedItemBatchDomain) in
+  nativeRelay.ts / fixtureLifecycleBackground.ts
+  so real ItemBatch messages emitted by
+  bootstrapFixtureSiteContentScript (x.com /
+  instagram.com from 127.0.0.1/fixture-
+  045a/<siteId>) relay through the fixture
+  background while rejecting cross-site domain
+  spoofing with origin_mismatch.
+  • Invalidated pre-focus handshakes when focus
+  arrives after visibilitychange -> visible
+  (pageActivation.ts), and kept degradedHref
+  armed across replacement handshakes so A->B->C
+  navigation cancels B and recovers on C
+  automatically.
+  • Added tabGen freshness gating on
+  ApplyStatusOptions /
+  refreshTrackedTabs("tabActivated") in
+  bridgeAdapter.ts so superseded
+  NeedsSafariAccess denials are discarded while
+  keeping PERF-04 green (background.
+  js=32757B/32768B, content-imported.
+  js=65515B/65536B).
+  • Added a structurally valid staleItemBatch050
+  sentinel check to UnpolarMacOSSettingsTests.
+  swift and extended the @device @task-050 paired
+  X<->Instagram 020a Safari journey in
+  UnpolarIOSSafariLifecycleTests.swift without
+  editing protected tools/repo/apple_verify.py.
+
+  All 18 Vitest files (116/116 tests) and FMT-
+  01/LINT-01 (swift) passed. Now committing under
+  the apple-sim lock (including full iOS + macOS
+  check-apple --staged) and running exact-HEAD
+  verification checks. Waiting for completion.
+
+○ Thought for 10.7s (Build targets and verifica...)
+● Ran (cd /Users/m/repos/w...) (ctrl+o to expand)
+
+  Commit 31cc3906372a2af2e2864351be70261179a3c7aa
+  landed with full APPLE-01: OK (macOS + iOS
+  Simulator builds, Swift Testing, and XCUITest
+  all passed) and all exact-HEAD TS (116/116
+  Vitest), repo, R1-boundary, and branch-safe
+  performance-sync checks passing. origin/main
+  has not moved. Now waiting for the independent
+  pre-push verification review via
+  run_claude_review.py.
+
+● Ran 1 command, checked 1... (ctrl+o to expand)
+
+  codex hit its rate limit and
+  run_claude_review.py fell back to claude --
+  model opus --effort medium. The review itself
+  completed and Claude's Stop hook
+  (harness_hooks.py stop) is finishing (or will
+  be bounded by run_claude_review.py's watchdog).
+  Waiting for task-718 to complete.
+
+───────────── Conversation compacted ──────────────
+
+○ Thought for 25.1s (Host health checks confirm...)
+● Explored 3 files (task-718.log, harness_hooks...)
+● Ran (cd /Users/m/repos/worktrees/r1-superviso...)
+● Explored 3 files (harness_hooks.py, run_claud...)
+● Ran (cd /Users/m/repos/w...) (ctrl+o to expand)
+
+  Running make check-fast (with Linux offload on
+  homelab) and checking Entire/GitHub CLI status
+  before re-running the independent pre-push
+  review on 31cc390.
+
+● Checked 1 task (task-741)
+● Explored 1 file (task-741.log)
+● Ran 4 commands (2 failed)
+● Explored 1 file (SKILL.md)
+● Ran 4 commands, checked 1... (ctrl+o to expand)
+
+  make check-fast is actively progressing on
+  homelab (portable static checks all passed, and
+  the Python/TS test suite is currently running).
+  Waiting for completion.
+
+○ Thought for 16.9s (Execution timeout paramete...)
+● Explored 1 file (agent-protocol.md)
+● Edited 1 file (review-050-r6.txt)
+● Ran (python3 /Users/m/re...) (ctrl+o to expand)
+
+  make check-fast passed cleanly on 31cc390 via
+  homelab (including TEST-01 415 Python tests,
+  PERF-04, SOURCE-QUALITY, FMT-01/LINT-01
+  (swift)). Now running the independent pre-push
+  review via run_claude_review.py (with an
+  extended Stop-hook timeout to accommodate
+  Linux-offloaded make check-fast). Waiting for
+  completion.
+
+● Explored 1 file (task-77...) (ctrl+o to expand)
+
+  codex hit its usage limit and
+  run_claude_review.py automatically fell back to
+  claude --model opus --effort medium; still
+  waiting for claude and its end-of-turn make
+  check-fast hook to finish.
+
+○ Thought for 3m 3s (Tab entry validation logic...)
+● Explored 6 files (output.txt, boundedObserver...)
+● Ran 2 commands (1 failed)
+… 37 more actions (18 reads, 10 edits, 9 command...
+● Explored 3 files (nativeTransport.ts, bridgeT...)
+● Edited 2 files (bridgeAd...) (ctrl+o to expand)
+
+⚠ There was a network issue connecting to the
+server, please try again.
+Error ID: a86ab363-4996-4b04-9ab7-d27c12976a07-862
+
+────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────
+? for shortcuts            auto · Gemini Neon · high
+<<<SCREEN_END>>>
