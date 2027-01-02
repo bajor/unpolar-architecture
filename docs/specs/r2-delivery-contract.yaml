@@ -43,7 +43,8 @@ owner_gates:
 r2_gates:
   introduced_or_promoted:
     - OPT-01  # R2 OSIE review traceability & R3 Apple experiment discipline
-    - DOCS-OPT-01  # R2-03 verify-optimization-docs skill in unpolar-inference (plimsoll)
+    - OPT-METRICS-01  # R2-03 verify-optimization-metrics skill in unpolar-inference (plimsoll)
+    - DOCS-OPT-01  # R2-03 verify-optimization-docs skill (optimizations/ subfolders + 5 SVG charts)
     - DOCS-SYNC-01  # R2-03 verify-docs-code-sync pre-push skill in unpolar-inference (plimsoll)
     - CFG-01  # no iCloud/CloudKit sync across releases
   retired_in_r2:
@@ -72,5 +73,5 @@ exit_criteria:
   required_evidence:
     - "Physical Apple baselines and diagnostics O01, O02, O03, O04, and O13 (measurement only) are recorded with zero product or engine code changes."
     - "R2-01 review of github.com/bajor/open-source-inference-engines is committed with pinned commit SHAs and Apple CPU/Metal applicability."
-    - "R2-03 delivers standalone plimsoll library documentation plus pre-push verification skills verify-optimization-docs (DOCS-OPT-01) and verify-docs-code-sync (DOCS-SYNC-01) with zero engine runtime code changes."
+    - "R2-03 delivers standalone plimsoll library documentation, the optimizations/<NN>-<id>/ folder + metrics catalog + 5 global SVG trajectory charts, and pre-push verification skills verify-optimization-metrics (OPT-METRICS-01), verify-optimization-docs (DOCS-OPT-01), and verify-docs-code-sync (DOCS-SYNC-01) with zero engine runtime code changes."
     - "R2-02 final research report ranks optimization areas by expected gain, cost, risk, and homelab testability, states an evidence-backed recommendation on whether to build a Rust engine, and is explicitly approved by the owner."

@@ -14,8 +14,10 @@ releases exist after R3). Every release is 100% free and open source
   `github.com/bajor/open-source-inference-engines` for `pico-t`, iOS CPU, and
   macOS Metal), adds
   [`R2-03`](tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
-  (comprehensive standalone library documentation for `plimsoll` plus pre-push
-  verification skills `verify-optimization-docs` / `DOCS-OPT-01` and
+  (comprehensive standalone library documentation for `plimsoll`, the
+  `optimizations/<NN>-<id>/` folder + meaningful metrics catalog + 5 global SVG
+  charts, and pre-push verification skills `verify-optimization-metrics` /
+  `OPT-METRICS-01`, `verify-optimization-docs` / `DOCS-OPT-01`, and
   `verify-docs-code-sync` / `DOCS-SYNC-01`), and closes on owner-approved
   [`R2-02`](tasks/R2-02-performance-research-report.md) (`owner_gate: true`:
   ranked optimization areas by expected gain, cost, risk, and `homelab`

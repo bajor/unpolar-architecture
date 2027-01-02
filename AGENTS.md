@@ -42,8 +42,10 @@ permanently live and is never archived; after each architecture update,
      (review of `github.com/bajor/open-source-inference-engines` for `pico-t`,
      iOS CPU, and macOS Metal), adds
      [`R2-03`](docs/r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
-     (comprehensive standalone `plimsoll` library docs + `verify-optimization-docs`
-     / `DOCS-OPT-01` + `verify-docs-code-sync` / `DOCS-SYNC-01`), and closes on
+     (comprehensive standalone `plimsoll` library docs, `optimizations/<NN>-<id>/`
+     folder + metrics catalog + 5 global SVG charts, and `verify-optimization-metrics`
+     / `OPT-METRICS-01` + `verify-optimization-docs` / `DOCS-OPT-01` +
+     `verify-docs-code-sync` / `DOCS-SYNC-01`), and closes on
      owner-approved
      [`R2-02`](docs/r2-delivery/tasks/R2-02-performance-research-report.md)
      (ranked optimization areas by expected gain, cost, risk, and `homelab`
