@@ -1,0 +1,39 @@
+tez zmien unpolar-inference na jakas innna nazwe i promuj to na stronie - (unpolar-website) nadaj jakaks nazwe inna niz unpolar - chce zeby to byl niezalezny elelement - nir win moze silnik do inferencji w przegladarka h? daj mi jakies pomysly. chce zeby cos zostalo z tego projektu co moge uzyc w innych i rozwijac sobie otynalizacje inferencji w jakims waskim obszarze i potrncjalnie byc go to dla tego obszaru
+
+---
+
+nazwa ballast,
+
+---
+
+ta strategia pierwsza, rekomendowana
+
+---
+
+reszta zeob wg rekomendacji
+
+---
+
+zmienmy nazwe z ballast bo to brzmi jakby najbairdeij optymslnie hylo elasnie ten ballast wyrzucic xD daj inna nazwe ale z followupem do jetsam
+
+---
+
+Zaplanuj też dla R2 comprehensive dokumentację dla tego silnika, tak jakby miała to być biblioteka używana przez innych. To jest skill weryfikacyjny, który dokumentuje wszystkie optymalizacje, i też skill, który sprawdza spójność dokumentacji z kodem przed pushem.
+
+---
+
+tex niece zacznie od obecbych pomiatow z llama cpp I poronynwania sie z nim - i kazda optymalizacja ma byc zmierzona i pokazana na wykresie co zmienila (najlepiej jeden globalny zestaw wylresoe dla kazdego z istotnyh parsmetrow i optymalizacje jako kolejne punkty ktore zmeiniaja te parametry (mniej memody minimaknie wicej cou, comoleiek ty to zaprojektuj ja nie wiem jak to dobrze srobic) ale chce miec jedna gloena strone - najlepiej w readme ktora pokazuje jak kolejna optymalizacjs wplywa na te pare
+tey
+
+---
+
+potrzebujemy jak najiwcej ale tylko sensownych matryk ktote maja senses do trwckoeania perfoamcnu tego silnika. clue tego projektu to beda optymalizacje musicmy wiedzidc cxy idziemy w dobra strone. zaplanuj skille weryfikscyjne pod trskowanie tych metryk z prepushem etc i synchronizacji dokumentacji tych optymalizacji, kazds musi hyc udekentkesna w repo
+jaki folder optymalizacje czy cos i kazds optymalzacjs e dlim podlfolferxe ze spisem trsci w teadme
+
+---
+
+cxy cos takiego nie wiem wymysl
+
+---
+
+tez te dokumentacje optymalizacji jak i calego silbika maja byc ladne, styl z ipad-review-export ale nie tak bardzo uproszczone ale latwe do przyswojenia - maja miec podobne visuale etc to jest bardzo wazne zsby byly zrlzumiale te dokumentacje i optozy optymalizacji - zoptymslijcuj checki i skille weryfikacyjne sprawdzjaxe to

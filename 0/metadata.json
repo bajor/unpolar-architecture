@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MBAW33BG63GZ0XWA7KNPV0J1",
+  "session_id": "b968c2a1-a27d-4fad-92fb-e74a56ab8764",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T09:36:02.15548Z",
+  "branch": "docs/r2-03-visual-and-clarity-skill",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "docs/02-product-business-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/25-roadmap.md",
+    "docs/34-inference-optimization.md",
+    "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
+    "docs/r2-delivery/HANDOFF.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/R2-02-performance-research-report.md",
+    "docs/r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md",
+    "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md",
+    "docs/specs/r2-delivery-contract.yaml"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "2eb700e811ed",
+  "checkpoint_transcript_start": 424,
+  "transcript_lines_at_start": 424,
+  "token_usage": {
+    "input_tokens": 3489,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 339481,
+    "output_tokens": 286,
+    "api_call_count": 1
+  },
+  "redaction": {
+    "replacements": 16,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 16,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
