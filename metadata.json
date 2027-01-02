@@ -1,0 +1,39 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MBA6M762800TZX20RW3X56FB",
+  "strategy": "manual-commit",
+  "branch": "docs/r1-handoff-050",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/HANDOFF.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 76446,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2536946,
+    "output_tokens": 27987,
+    "api_call_count": 22
+  },
+  "redaction": {
+    "replacements": 105,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 30,
+      "credentialed_uri": 0,
+      "entropy": 75,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
