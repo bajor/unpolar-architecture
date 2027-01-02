@@ -8,9 +8,12 @@ depends_on: ["R3-02", "R3-03", "R3-04", "R3-05", "R3-06"]
 owner_gate: true
 execution_host: "floor-mac"
 required_devices: ["floor-mac", "floor-mobile"]
-status: Deferred
+status: Withdrawn
 ---
 # R3-07b. Authoritative Apple (`Mac` + `iPad`) physical `PERF-13` promotion (`opt/linux-frontier -> main`), bisect guard, and 3-repo documentation closure
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 performance research (R2-01, R2-02) and decision-driven R3 (R3-DEC-01, R3-DEC-02, O05..O15).
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R3 Apple-only Mac+iPad verification by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)]**
 Authoritative **Mac + iPad** promotion gate moving Linux-server-screened

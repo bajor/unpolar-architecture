@@ -63,7 +63,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
     """Verify next_ticket.py R2/OPT selection, cross-release Done prereqs, and linear_plan.py R2 optimization mapping."""
 
     def test_r2_and_opt_check_pass_on_live_repo(self) -> None:
-        for rel in ("R1", "R2", "OPT"):
+        for rel in ("R1", "R2", "R3", "OPT"):
             proc = subprocess.run(
                 [sys.executable, str(NEXT_TICKET), "--root", str(REPO_ROOT), "--release", rel, "--check"],
                 capture_output=True,
@@ -76,7 +76,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
-            # Mark 065a Done, activate all 21 R2 cards to Planned, and mark PERF-R2-01 Done.
+            # Mark 065a Done, activate all 7 R2 performance-research cards to Planned, and mark R2-01 Done.
             _set_card_frontmatter(
                 root / "docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md",
                 {
@@ -86,21 +86,23 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
                     "completed_ref": '"https://github.com/bajor/unpolar/pull/999"',
                 },
             )
-            for p in (root / "docs/r2-delivery/tasks").glob("*.md"):
-                raw = p.read_text(encoding="utf-8")
-                if "release: R2" in raw and "status: Deferred" in raw:
-                    _set_card_frontmatter(p, {"status": "Planned"})
+            for tasks_dir in (root / "docs/r2-delivery/tasks", root / "docs/optimization-delivery/tasks"):
+                for p in tasks_dir.glob("*.md"):
+                    raw = p.read_text(encoding="utf-8")
+                    fm = raw.split("\n---\n", 1)[0]
+                    if "\nrelease: R2" in fm and "\nstatus: Deferred" in fm:
+                        _set_card_frontmatter(p, {"status": "Planned"})
             _set_card_frontmatter(
-                root / "docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md",
+                root / "docs/r2-delivery/tasks/R2-01-open-source-inference-engines-review.md",
                 {
                     "status": "Done",
                     "completed_at": "2027-01-02",
                     "completed_commit": '"fedcba9876543210fedcba9876543210fedcba98"',
-                    "completed_ref": '"https://github.com/bajor/unpolar/pull/1000"',
+                    "completed_ref": '"https://github.com/bajor/unpolar-architecture/pull/1000"',
                 },
             )
 
-            # --check must pass with Done PERF-R2-01 depending on cross-release R1 Done 065a.
+            # --check must pass with Done R2-01 depending on cross-release R1 Done 065a.
             chk = subprocess.run(
                 [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--check"],
                 capture_output=True,
@@ -109,43 +111,76 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
             )
             self.assertEqual(chk.returncode, 0, f"R2 active lifecycle --check failed: {chk.stderr or chk.stdout}")
 
-            # Explicit --id POL-R2-01 must resolve cross-release Done 065a cleanly (zero unmet_dependencies).
+            # Explicit --id O01 must resolve cross-release Done 065a cleanly (zero unmet_dependencies).
             sel = subprocess.run(
-                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--id", "POL-R2-01", "--json"],
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--id", "O01", "--json"],
                 capture_output=True,
                 text=True,
                 check=False,
             )
-            self.assertEqual(sel.returncode, 0, f"R2 --id POL-R2-01 failed: {sel.stderr or sel.stdout}")
+            self.assertEqual(sel.returncode, 0, f"R2 --id O01 failed: {sel.stderr or sel.stdout}")
             data = json.loads(sel.stdout)
-            self.assertEqual(data["next_ticket"]["id"], "POL-R2-01")
+            self.assertEqual(data["next_ticket"]["id"], "O01")
             self.assertEqual(data["next_ticket"]["unmet_dependencies"], [])
 
-    def test_r2_stop_marker_on_o12_halts_pipeline(self) -> None:
+            # Shared r2-delivery/HANDOFF.md tracking active R2 card O01 must not break `--release R3 --check`.
+            r2_handoff = root / "docs/r2-delivery/HANDOFF.md"
+            r2_handoff.write_text(
+                r2_handoff.read_text(encoding="utf-8").replace(
+                    "state: idle\nactive_task: null",
+                    'state: in_progress\nactive_task: "O01"',
+                ),
+                encoding="utf-8",
+            )
+            chk_r3 = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R3", "--check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk_r3.returncode, 0, f"R3 --check failed during active R2 handoff: {chk_r3.stderr or chk_r3.stdout}")
+
+    def test_r3_card_077_planned_does_not_leak_into_r1_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            _set_card_frontmatter(root / "docs/r1-delivery/tasks/077-model-import-and-rollback.md", {"status": "Planned"})
+            _set_card_frontmatter(root / "docs/r1-delivery/tasks/077-bdd-model-import-and-rollback.md", {"status": "Planned"})
+            chk_r1 = subprocess.run(
+                [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R1", "--check"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk_r1.returncode, 0, f"R1 --check failed when R3 card 077 became Planned: {chk_r1.stderr or chk_r1.stdout}")
+
+    def test_r2_stop_marker_on_o01_halts_pipeline(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
             _set_card_frontmatter(
-                root / "docs/optimization-delivery/tasks/O12-branch-work.md",
+                root / "docs/optimization-delivery/tasks/O01-baseline-and-cost-model.md",
                 {
                     "status": "STOP",
                     "stopped_at": "2027-02-01",
-                    "stopped_reason": '"Seeded R2 STOP test on O12"',
+                    "stopped_reason": '"Seeded R2 STOP test on O01"',
                 },
             )
             r2_readme = root / "docs/r2-delivery/README.md"
-            r2_readme.write_text(
-                r2_readme.read_text(encoding="utf-8").replace(
-                    "- [O12 Post-cutover",
-                    "- **[STOP]** [O12 Post-cutover",
-                ),
-                encoding="utf-8",
-            )
+            readme_lines = r2_readme.read_text(encoding="utf-8").splitlines()
+            patched = False
+            for idx, line in enumerate(readme_lines):
+                if "O01-baseline-and-cost-model.md" in line:
+                    readme_lines[idx] = line.replace("[O01", "**[STOP]** [O01", 1)
+                    patched = True
+                    break
+            self.assertTrue(patched, "Expected O01 link in docs/r2-delivery/README.md")
+            r2_readme.write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
             r2_handoff = root / "docs/r2-delivery/HANDOFF.md"
             r2_handoff.write_text(
                 r2_handoff.read_text(encoding="utf-8").replace(
                     "state: idle\nactive_task: null\nlast_completed: null\nstop_reason: null",
-                    'state: stopped\nactive_task: "O12"\nlast_completed: null\nstop_reason: "Seeded R2 STOP test on O12"',
+                    'state: stopped\nactive_task: "O01"\nlast_completed: null\nstop_reason: "Seeded R2 STOP test on O01"',
                 ),
                 encoding="utf-8",
             )
@@ -156,6 +191,18 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(chk.returncode, 0, f"R2 STOP check failed: {chk.stderr or chk.stdout}")
+            for sibling_rel in ("R3", "OPT"):
+                chk_sib = subprocess.run(
+                    [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", sibling_rel, "--check"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    chk_sib.returncode,
+                    0,
+                    f"{sibling_rel} --check failed when O01 has valid R2 STOP: {chk_sib.stderr or chk_sib.stdout}",
+                )
             sel = subprocess.run(
                 [sys.executable, str(NEXT_TICKET), "--root", str(root), "--release", "R2", "--json"],
                 capture_output=True,
@@ -165,7 +212,7 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
             self.assertEqual(sel.returncode, 3, f"Expected exit 3 on R2 STOP, got {sel.returncode}: {sel.stdout}")
             self.assertTrue(json.loads(sel.stdout)["halted"])
 
-    def test_linear_plan_includes_r2_optimization_cards_and_rel_r2_01_blocks_on_o15(self) -> None:
+    def test_linear_plan_models_three_releases_and_adr0101_gates(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(LINEAR_PLAN), "--root", str(REPO_ROOT)],
             capture_output=True,
@@ -174,28 +221,76 @@ class R2ToolingAndLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         issues: dict[str, dict[str, Any]] = {item["id"]: item for item in json.loads(proc.stdout)}
-        for oid in ("O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15"):
-            self.assertIn(oid, issues, f"Missing {oid} in linear_plan.py output")
-            self.assertEqual(issues[oid]["project"], "R2 — own Rust engine")
-        self.assertIn("O15", issues["REL-R2-01"]["blocked_by"])
-        self.assertIn("OPT-GUARD-R2-01", issues["REL-R2-01"]["blocked_by"])
-        self.assertIn("RULESET-R2-01", issues["REL-R2-01"]["blocked_by"])
-        self.assertIn("DEV-REACH-R2-01", issues["REL-R2-01"]["blocked_by"])
-        for sub_oid in ("O12a", "O12b", "O12c", "O12d"):
-            self.assertEqual(issues[sub_oid]["blocked_by"], ["ENG-05", "OPT-GUARD-R2-01"])
-        self.assertEqual(issues["O12"]["blocked_by"], ["ENG-05", "O12a", "O12b", "O12c", "O12d", "OPT-GUARD-R2-01"])
-        for r2id in ("CLASS-R2-01", "OPT-GUARD-R2-01", "RULESET-R2-01", "DEV-REACH-R2-01"):
-            self.assertIn(r2id, issues)
-            self.assertEqual(issues[r2id]["project"], "R2 — own Rust engine")
+        projects = {item["project"] for item in issues.values()}
+        self.assertEqual(
+            projects,
+            {
+                "R1 — inference",
+                "R2 — performance research",
+                "R3 — decision and optimizations",
+            },
+        )
+        for r2id in ("O01", "O02", "O03", "O04", "O13", "R2-01", "R2-02"):
+            self.assertIn(r2id, issues, f"Missing {r2id} in linear_plan.py output")
+            self.assertEqual(issues[r2id]["project"], "R2 — performance research")
+        for dep in ("O01", "O02", "O03", "O04", "R2-01"):
+            self.assertIn(dep, issues["R2-02"]["blocked_by"])
+        self.assertIn("owner-gate", issues["R2-02"]["labels"])
+
+        for r3id in (
+            "R3-DEC-01",
+            "R3-DEC-02",
+            "O05",
+            "O06",
+            "O07",
+            "O08",
+            "O10",
+            "O11",
+            "O12a",
+            "O12b",
+            "O12c",
+            "O12d",
+            "O12",
+            "O14",
+            "O15",
+            "ENG-01",
+            "ENG-05",
+            "CLASS-R2-01",
+            "OPT-GUARD-R2-01",
+            "RULESET-R2-01",
+            "DEV-REACH-R2-01",
+            "REL-R2-01",
+            "BYOM-01",
+            "077",
+            "ANE-01",
+        ):
+            self.assertIn(r3id, issues, f"Missing {r3id} in linear_plan.py output")
+            self.assertEqual(issues[r3id]["project"], "R3 — decision and optimizations")
+        self.assertIn("R2-02", issues["R3-DEC-01"]["blocked_by"])
+        self.assertIn("owner-gate", issues["R3-DEC-01"]["labels"])
+        self.assertIn("R3-DEC-01", issues["R3-DEC-02"]["blocked_by"])
+        self.assertIn("R3-DEC-02", issues["ENG-01"]["blocked_by"])
+        self.assertIn("O15", issues["BYOM-01"]["blocked_by"])
         self.assertIn("CLASS-R2-01", issues["ENG-05"]["blocked_by"])
         self.assertIn("CLASS-R2-01", issues["OPT-GUARD-R2-01"]["blocked_by"])
         self.assertIn("DEV-REACH-R2-01", issues["CLASS-R2-01"]["blocked_by"])
-        for r3id in ("R3-00a", "R3-00b", "R3-01", "R3-06", "R3-07b", "R3-08"):
-            self.assertIn(r3id, issues, f"Missing {r3id} in linear_plan.py output")
-            self.assertEqual(issues[r3id]["project"], "R3 — engine optimization (Apple-first, open-source catalog)")
-        for r4id in ("R4-01", "R4-02", "R4-03", "R4-04", "R4-05", "R4-06", "R4-07", "R4-08"):
-            self.assertIn(r4id, issues, f"Missing {r4id} in linear_plan.py output")
-            self.assertEqual(issues[r4id]["project"], "R4 — Chrome & Firefox (desktop + Android) limits, builds and optimization")
+        for withdrawn_id in (
+            "R3-00a",
+            "R3-01",
+            "R3-08",
+            "R4-01",
+            "R4-08",
+            "R7-01",
+            "R8-01",
+            "R8-SEC-01",
+            "L0-01",
+            "L1-01",
+            "D-01",
+            "ENG-R6-01",
+            "O09",
+            "066b",
+        ):
+            self.assertNotIn(withdrawn_id, issues, f"Withdrawn card {withdrawn_id} leaked into linear_plan.py")
 
 
 class R2ModularityAndAntiRegressionTests(unittest.TestCase):
@@ -204,6 +299,22 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
     def test_live_r2_checks_pass_cleanly(self) -> None:
         errs = r2_checks.check_r2_specs(root=REPO_ROOT, load_yaml=verify_architecture.ruby_load_yaml)
         self.assertEqual(errs, [], f"Live R2 checks failed: {errs}")
+
+    def test_seeded_r2_reports_only_and_roster_mismatch_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _copy_arch_subset(root)
+            contract = root / "docs/specs/r2-delivery-contract.yaml"
+            txt = contract.read_text(encoding="utf-8")
+            mutated = txt.replace(
+                "reports_only_no_code_changes: true",
+                "reports_only_no_code_changes: false",
+            ).replace("    - O02\n", "    - O05\n")
+            self.assertNotEqual(mutated, txt)
+            contract.write_text(mutated, encoding="utf-8")
+            errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
+            self.assertTrue(any("reports_only_no_code_changes" in e for e in errs), errs)
+            self.assertTrue(any("active_r2_cards" in e and "disagrees" in e for e in errs), errs)
 
     def test_seeded_mod01_forbidden_edge_fails(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -435,31 +546,30 @@ class R2ModularityAndAntiRegressionTests(unittest.TestCase):
             dr = root / "docs/specs/device-reachability.example.yaml"
             txt = dr.read_text(encoding="utf-8")
             mutated = txt.replace(
-                "    floor-android:\n      mode: direct_attached_or_bridge\n      transport: \"adb_usb_or_ssh_bridge\"\n      requires_bridge: null\n      fallback_bridges: [\"linux-opt-host\", \"floor-linux\", \"floor-windows\"]",
+                "    floor-mobile-second:\n      mode: direct_attached\n      transport: \"usb_or_localNetwork_devicectl\"\n      requires_bridge: null",
                 "",
                 1,
             )
             self.assertNotEqual(mutated, txt)
             dr.write_text(mutated, encoding="utf-8")
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
-            self.assertTrue(any("missing targets" in e and "floor-android" in e for e in errs), errs)
+            self.assertTrue(any("missing targets" in e and "floor-mobile-second" in e for e in errs), errs)
 
-        # 4. R3 card with floor-windows execution_host or forbidden Windows/Android device fails
+        # 4. Active R3 card with withdrawn floor-windows execution_host or required_devices fails
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _copy_arch_subset(root)
-            r3_02 = root / "docs/r2-delivery/tasks/R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md"
+            r3_dec = root / "docs/r2-delivery/tasks/R3-DEC-01-rust-engine-decision-gate.md"
             _set_card_frontmatter(
-                r3_02,
+                r3_dec,
                 {
                     "execution_host": '"floor-windows"',
                     "required_devices": '["linux-opt-host", "floor-windows"]',
                 },
             )
             errs = r2_checks.check_r2_specs(root=root, load_yaml=verify_architecture.ruby_load_yaml)
-            self.assertTrue(any("R3-02" in e and "execution_host" in e for e in errs), errs)
-            self.assertTrue(any("R3-02" in e and "floor-windows" in e and "required_devices" not in e for e in errs), errs)
-            self.assertTrue(any("R3-02" in e and "must not require Windows/Android device" in e for e in errs), errs)
+            self.assertTrue(any("R3-DEC-01" in e and "execution_host" in e for e in errs), errs)
+            self.assertTrue(any("R3-DEC-01" in e and "floor-windows" in e and "required_devices" in e for e in errs), errs)
 
     def test_seeded_classification_parity_missing_spec_fails(self) -> None:
         with tempfile.TemporaryDirectory() as td:

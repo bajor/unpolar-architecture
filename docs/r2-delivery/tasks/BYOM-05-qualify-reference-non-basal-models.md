@@ -5,7 +5,7 @@ trail: BYOM
 repository: github.com/bajor/unpolar
 depends_on: ["BYOM-04", "BYOM-06"]
 status: Deferred
-release: R5
+release: R3
 ---
 # BYOM-05. Floor-device qualification of reference non-basal custom models and negative suites
 

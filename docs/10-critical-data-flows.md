@@ -7,28 +7,21 @@ status: Proposed
 **[design choice]** Actors execute effects; domain functions only return immutable
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
-**[user requirement, 2026-12-21 UTC; amended 2026-12-24 and 2026-12-26 UTC]**
-R1 infers and presents local filtering. R2 ships the project's own Rust engine.
-R5 adds compliant custom dense model import (including non-basal models), Core
-ML ANE, and imported site documents. R6 adds full CUDA builds and the models
-the project tunes in the open on public datasets, which the user downloads as
-release files and imports. R7 adds explicit opt-in (`OFF` by default)
-local-only user pair collection, user-only local self-export, strictly local
-off-app AI pair-to-question labeling (`ATTR-01`), and strictly local off-app
-personal fine-tuning guarded by local multi-domain generalization & teacher
-verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads)
-([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-R8 sketches an optional one-time paid (never subscription) automation of that
-exact same R7 export + personalized fine-tuning pipeline with explicit per-run
-consent and immediate zero-retention purge
-([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
-No release has subscriptions, background developer collection/telemetry, iCloud
-sync, or in-app training, and R1–R7 make zero network requests for a model or
-user data ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)).
+**[user requirement, 2026-12-21 UTC; amended 2027-01-01 by ADR-0101]**
+**R1** infers and presents local filtering on Safari (iOS/iPadOS and macOS)
+with bundled defaults and user-pasted imported site documents. **R2** is
+performance research (reports only, zero product or engine code changes).
+**R3** opens with the Rust-vs-`llama.cpp` decision (`R3-DEC-01`), runs Apple
+optimizations, and after `O15` adds compliant custom dense model import (BYOM)
+and optional Core ML ANE without blocking the June 2027 DSS presentation.
+No release has paid features, subscriptions, data collection, telemetry,
+iCloud sync, or model training, and no release makes any network request for a
+model or user data
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
 
 ```text
-Legend: --> device-local flow; ..> a file the user moves (download, import)
+Legend: --> device-local flow; ..> a file the user moves (import)
         { } where it runs
 
 {device}
@@ -40,11 +33,8 @@ Legend: --> device-local flow; ..> a file the user moves (download, import)
 
 [sites, imported documents, filters] --> [device-local configuration]
 
-{project, R6}
-[public datasets] --> [scrub] --> [train, measure] --> [signed release]
-                                                              :
-{device}                                                      v
-[external model, R5] ..> [import: verify, probe] <.. [release file, R6]
+{device, R3 post-optimization BYOM}
+[external dense model] ..> [import: verify, probe]
                                    |
                          [stage --> activate / roll back]
 ```
@@ -98,86 +88,39 @@ degraded status, not a fabricated classification.
 
 ## Capture, synchronize and export
 
-Withdrawn for R1–R6 by
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-in R1–R6 no release captures, syncs, or exports what the user browses or marks.
-In **R7** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-explicit per-device opt-in (`OFF` by default) captures bounded local pairs in
-App Group `Sensitive/` with user-only local self-export (`LCOL-01`) and zero
-developer upload. In **R8 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md),
-gated by `R8-01`), an optional one-time paid run may upload the previewed R7
-export bundle strictly after fresh per-run GDPR Art. 9 transfer consent to an
-isolated, **egress-restricted** (default-deny outbound) ephemeral worker executing the pinned public
-`unpolar-post-training` R7 pipeline (`PAID-01`) with strictly **local
-self-hosted open-weights teacher models** for data labeling (`ATTR-01`) and
-fine-tuned model verification (`MEAS-04`) — zero external third-party LLM API
-calls — delivering the qualified dense bundle back into `ModelArtifactSource`
-and purging all uploaded/intermediate data immediately upon completion
-(`EPH-01`). CloudKit/iCloud synchronization stays forbidden in
-every release (`CFG-01`).
+Withdrawn across all releases by
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md):
+no release captures, syncs, exports, or uploads what the user browses or marks.
+CloudKit/iCloud synchronization stays forbidden in every release (`CFG-01`).
 
-## Train, validate, activate and roll back
+## Import, validate, activate and roll back (R3 post-optimization BYOM)
 
-1. **(R6, the project.)** The public framework in
-   `github.com/bajor/unpolar-post-training` (canonically renamed from
-   `unpolar-training` per
-   [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md))
-   reads only
-   approved, openly licensed public datasets at recorded revisions, scrubs
-   them with `local-training scrub`
-   ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora))
-   and sets the test items aside
-   ([section 8.8](08-ml-architecture.md#88-open-model-tuning-on-public-datasets),
-   [8.9](08-ml-architecture.md#89-measurement-against-the-original)).
-   No user data enters a run (REQ-OPEN-TRAINING).
-2. It trains a LoRA adapter for the Mac (primary) model using the pinned
-   open-source (`LIC-01`-approved permissive OSI) training toolchain
-   ([ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), merges the
-   adapter into the weights, exports them to a Q8_0 (or recipe quant) GGUF,
-   and refits the temperatures against that GGUF served by
-   `unpolar-inference`'s pinned `decisions` CLI on held-out calibration items.
-3. Produce a bounded non-executable artifact, its compatibility manifest,
-   datasheet, model card, signatures and all provenance digests as one tuple.
-   The iPhone and iPad artifact is then derived from the primary
-   ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and records the primary's digest.
-4. It measures each trained model against its original on the held-out
-   dataset items and the retention suite, and compares it on the same items
-   with the project's earlier releases, which decides nothing
-   ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
-   The project publishes a release only when the Mac model and its derived
-   iPhone and iPad model both pass the measurement and the device checks;
-   otherwise it publishes no release of that starting model and devices
-   keep the model they run (8.10 rule 4).
-5. The project signs the release with its key (MODEL-06) and publishes it
-   with the framework tag, recipe and constants, dataset revisions and
-   digests, run report and measurement record on its public Hugging Face
-   repository, linked from the website (track D, OPEN-01).
-6. **(The device.)** The user downloads the release file and imports it
-   through the file picker, AirDrop or the iCloud Drive file picker
-   (card `077`, `BYOM-04`); the app downloads nothing. Import treats the
-   artifact as hostile until signer trust, size/format limits,
-   weights/tokenizer/calibration/runtime/quantization, basal contract and
-   lineage pass ([section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust)).
-   A valid signature from an unknown key is not trusted provenance. Import
-   shows a measurement record when the release carries one and never
-   requires or judges it.
-7. Stage inactive. User activation atomically swaps a complete validated tuple
+<a id="train-validate-activate-and-roll-back"></a>
+Model training and fine-tuning are permanently withdrawn across all releases
+([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
+In R3 (post-optimization BYOM, after `O15` and `BYOM-01`):
+
+1. **(The device.)** The user imports a dense model file through the file
+   picker, AirDrop or the iCloud Drive file picker (card `077`, `BYOM-04`);
+   the app downloads nothing. Import treats the artifact as hostile until
+   size/format limits, weights/tokenizer/calibration/runtime/quantization,
+   declarative decision contract, dense-only check (`ADR-0082`), and on-device
+   qualification probe pass
+   ([section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust),
+   [section 36](36-custom-model-verification-and-import.md)).
+2. Stage inactive. User activation atomically swaps a complete validated tuple
    against the expected device-local generation. Newer inference work uses it;
    older results are stale. Keep the previous valid tuple recoverable.
-8. Rollback is an explicit local transition that restores the earlier compatible
+3. Rollback is an explicit local transition that restores the earlier compatible
    weights, calibration file and profile together. Revalidate current compatibility;
    an earlier validation is not perpetual authorization after a runtime change.
-   A user who wants a release the device no longer holds imports its file
-   again; it passes steps 6 and 7 as an explicit choice of that release,
-   never as an update.
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an
-explicit unavailable state; a bad base, contract, calibration file or lineage cannot activate; a failed
-project derivation, or a project model that fails the measurement against
-its original, publishes nothing; the app makes no network request for a
-model; changing or rolling back the Mac model leaves the iPhone and iPad model unchanged,
-and the reverse; rollback invalidates caches. Activations are local to the device.
+explicit unavailable state; a bad base, MoE model, contract, or calibration
+file cannot activate; the app makes no network request for a model; changing or
+rolling back the Mac model leaves the iPhone and iPad model unchanged, and the
+reverse; rollback invalidates caches. Activations are local to the device.
 
 ## Settings, erasure and additional sites
 
@@ -186,22 +129,20 @@ and the reverse; rollback invalidates caches. Activations are local to the devic
    question are stale. Activating another model invalidates older
    probabilities.
 2. Erasure is local reset or removal in Settings
-   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); in R1–R6
-   no collected row exists to remove, and in R7 single-pair delete, clear-all
-   and local reset also erase `LocalPairStore` and reset
-   `LocalCollectionChoice` to `off`
-   ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
-3. In R1 a new bundled site is added in `github.com/bajor/unpolar-sites`, published
-   as an immutable release to `github.com/bajor/unpolar-sites`, and
-   pinned in `github.com/bajor/unpolar` (`ADR-0038`,
-   [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), starting
-   on for every user who has not turned that site off, reading nothing until
-   Safari allows it ([section 6](06-plugin-architecture.md#choosing-sites)). From
-   R2,
-   the user adds a site themselves by pasting a site document into the app,
-   which validates it and saves it on; nothing is downloaded at run time
-   ([section 6](06-plugin-architecture.md#importing-a-site)). Removing an
-   imported site reveals what it dimmed.
+   ([section 9](09-data-architecture.md#erasure-retention-and-undo)); no
+   collected row exists in any release.
+3. In R1 a bundled site is authored in `github.com/bajor/unpolar-sites`,
+   published as an immutable release, and pinned in `github.com/bajor/unpolar`
+   (`ADR-0038`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)),
+   starting on for every user who has not turned that site off or removed it,
+   reading nothing until Safari allows it
+   ([section 6](06-plugin-architecture.md#choosing-sites)). Also from R1
+   ([ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)),
+   the user adds any site themselves by pasting a declarative JSON site
+   document into the app, which validates it and saves it on; nothing is
+   downloaded at run time
+   ([section 6](06-plugin-architecture.md#importing-a-site)). Removing any site
+   reveals what it dimmed without deleting its domain filter.
 4. Turning a site off, or all filtering off, commits a new preferences
    revision; each plugin reveals what it dimmed and stops, and older results
    are stale. Turning a site on starts a new page session; no earlier result

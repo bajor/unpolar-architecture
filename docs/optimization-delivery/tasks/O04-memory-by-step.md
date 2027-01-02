@@ -3,8 +3,9 @@ id: "O04"
 trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["O01"]
-status: Planned
+status: Deferred
 week: "T08, 2027-01-25"
+release: R2
 ---
 # O04. Account for the peak in the real handler, step by step
 
@@ -34,6 +35,11 @@ per `M-2026-12-09`). Predict the production Swift handler delta against the
 2. Each step matched to a ledger entry; any unexplained amount named as such.
 3. A ranked list of entries by margin they could free, each with the card
    that would test it (O07, O10, O11).
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** verify memory-ledger accounting scripts and allocation-trace parsers; Linux RSS/heap numbers are a hypothesis only and cannot model iOS Jetsam or Accelerate BLAS buffers.
+- **Apple device (`floor-mobile`):** authoritative step-by-step `phys_footprint` / `ledger_phys_footprint_peak` map inside the real `SafariWebExtensionHandler` under the `180.00 MiB` Jetsam / `124 MiB` cap.
 
 ## Acceptance
 

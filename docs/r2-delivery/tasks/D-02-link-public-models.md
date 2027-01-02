@@ -3,10 +3,13 @@ id: "D-02"
 trail: D
 repository: github.com/bajor/unpolar
 depends_on: ["D-01"]
-status: Deferred
+status: Withdrawn
 release: R6
 ---
 # D-02. Link the public models from the release and the website
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Open model tuning and fine-tuning loops are withdrawn.
+
 
 **Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 

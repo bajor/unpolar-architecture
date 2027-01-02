@@ -5,9 +5,12 @@ trail: R7-COL
 release: R7
 repository: github.com/bajor/unpolar
 depends_on: ["R7-01"]
-status: Deferred
+status: Withdrawn
 ---
 # R7-02. R7 opt-in toggle, subtle post-marking icon, random previous OK-post pairing, and active filter snapshot
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Local pair collection, AI attribution, and personal fine-tuning are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Implements the explicit opt-in local collection toggle (`OFF` by default) and

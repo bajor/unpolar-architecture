@@ -3,10 +3,10 @@ type: Issue
 id: "BYOM-01"
 trail: BYOM
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["065a"]
+depends_on: ["R3-DEC-02", "O15"]
 owner_gate: true
 status: Deferred
-release: R5
+release: R3
 ---
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 

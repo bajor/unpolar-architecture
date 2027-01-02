@@ -4,28 +4,20 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
-**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
-No release sends background or automatic user content to the developer, and no
-release syncs data via iCloud
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-In R1–R6 the app stores no browsed or marked content beyond the memory-only
-decision cache; in **R7** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-only when the user explicitly opts in (`OFF` by default), the app stores up to
-`N` local pairs `(disliked_post, random_previous_ok_post,
-active_filters_snapshot)` in App Group `Sensitive/` (`NSFileProtectionComplete`,
-backup-excluded), visible and exportable solely by the user with zero
-developer egress; and in **R8 (sketch)** ([ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)),
-only an explicit user-purchased, per-run-consented one-time automated training
-run transmits the previewed R7 export bundle over TLS 1.3 for isolated
-ephemeral execution and immediate zero-retention purge (`EPH-01`).
+**[user requirement, 2026-12-21 UTC; amended 2027-01-01 UTC by ADR-0101]**
+No release collects or sends user content to the developer, no release syncs
+data via iCloud, and no release trains or fine-tunes models
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
+In every release (**R1**, **R2**, **R3**) the app stores no browsed or marked
+content beyond the memory-only decision cache.
 The app persists the agreement, the site switches, the filters,
 `DecisionSettings`, `ImportedSiteRevision` (imported site documents and
 bundled-default removal tombstones, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)),
-`DeviceSiteState` and the preparation stamp from R1, from R5
-imported models and model choices, and from R7
-`LocalCollectionChoice` (`OFF` by default) and the bounded `LocalPairStore`
-(`<= N` opted-in pairs), all on the device as small atomic revisioned files (no SQLite WAL in the extension
-handler, preventing iOS `0xdead10cc` suspension kills under
+`DeviceSiteState` and the preparation stamp from R1, and from post-optimization
+**R3** (`BYOM-01`..`BYOM-07`) imported custom dense models and model choices,
+all on the device as small atomic revisioned files (no SQLite WAL in the
+extension handler, preventing iOS `0xdead10cc` suspension kills under
 `NSFileProtectionComplete`;
 [ADR-0055](adr/0055-inference-only.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). The probability
@@ -47,26 +39,19 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | InferenceRuntimeStats | content-filtering (sole writer `.appex` on iOS & macOS) / filter-settings (reader & prune), per device and never synced | Aggregate operational performance counters in generation-scoped `Sensitive/inference-stats-g<resetGeneration>.json` (8-bucket latency histogram, timeliness, cache/prefetch/throttle counts; zero wall-clock timestamps, zero browsing text/URLs/domains/filter names; `isExcludedFromBackup` on all platforms, `NSFileProtectionComplete` on iOS/iPadOS, non-printable; best-effort I/O silently ignoring lock error `257`/`ENOSPC`, [section 29.10](29-device-performance.md#2910-field-data-without-telemetry-and-local-tuning-statistics), [ADR-0097](adr/0097-r1-advanced-inference-settings-and-local-tuning-stats.md)) |
 | ImportedSiteRevision | filter-settings, per device and never synced | Immutable revision (`Sensitive/imported-sites.v1.json`, `PRIV-03`, R1+, [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) of the site documents the user pasted and bundled-default removal tombstones (`removedBundledSiteIds`): each imported document's exact bytes, `format`, SHA-256 (`SiteId`), name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it; at most 32 documents ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites); supersession pairs retired by [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)) |
-| Project training corpus and run (R6) | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Public dataset revisions and digests, the approved license entry, the scrub record of [section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora), the split plan and the run manifest; never a user's data ([section 8.8](08-ml-architecture.md#88-open-model-tuning-on-public-datasets), [8.9](08-ml-architecture.md#89-measurement-against-the-original), REQ-OPEN-TRAINING) |
-| ModelArtifact | model-management consumes the release file the user imports | Starting model, purpose, base lineage (registered basal base for R1–R5 project defaults; generalized dense provenance lineage from R5 for user imports and R6 for project releases/defaults per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md), plus any fused adapter), runtime/tokenizer/quantization, calibration file, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest and, for a model the pipeline trained, measurement record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
-| PreparationStamp | model-management, per device and never synced | 5-field stamp (`artifactDigest`, `ArtifactValidation` version, runtime binary digest, tokenizer digest, `n_ubatch`) written atomically in App Group `Sensitive/` so the handler maps read-only GGUF weights from `UnpolarBundledModel.framework`; from R2 (`ENG-05b`), `tokenizerDigest` binds `canonical_vocab_sha256` from the mapped `.uvocab` v1 header (`docs/specs/uvocab-v1-format.md`) |
+| ModelArtifact | model-management consumes the release file the user imports (R3 BYOM+) | Starting model, purpose, base lineage (registered basal base for R1 defaults; generalized dense provenance lineage in post-optimization R3 BYOM per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), runtime/tokenizer/quantization, calibration file, license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| PreparationStamp | model-management, per device and never synced | 5-field stamp (`artifactDigest`, `ArtifactValidation` version, runtime binary digest, tokenizer digest, `n_ubatch`) written atomically in App Group `Sensitive/` so the handler maps read-only GGUF weights from `UnpolarBundledModel.framework`; if R3 selects the Rust engine (`ENG-05b`), `tokenizerDigest` binds `canonical_vocab_sha256` from the mapped `.uvocab` v1 header (`docs/specs/uvocab-v1-format.md`) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
-| LocalCollectionChoice (R7) | local-collection, per device and never synced | Per-device opt-in flag (`off` by default) stored in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`, `LCOL-01`) |
-| LocalPairStore (R7) | local-collection, per device and never synced | Atomic revisioned file store in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, `PRIV-03`) holding up to `N` opted-in pairs `(disliked_post, random_previous_ok_post, active_filters_snapshot)` (`r5-local-pair-store.schema.json`, non-printable types, visible and exportable solely by the user, [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)) |
-| PaidJobSession & PerRunTransferConsent (R8 sketch) | paid-training, per device and never synced | Ephemeral receipt-bound job token, per-run GDPR Art. 9 transfer consent digest record, and staged downloaded personalized bundle stored strictly in App Group `Sensitive/` (`CompleteFileProtection`, backup-excluded, non-printable, `PRIV-03`, cleared on job completion/cancellation or local reset `041a`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)) |
 
 ## Capture and synchronization
 
-Withdrawn for R1–R6 by
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-in R1–R6 the app captures, stores and syncs no content the user browses or
-marks, and the only text read from a post is the bounded input of the
-[capture window](#capture-window), held in memory for inference.
-In **R7** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-explicit per-device opt-in (`LocalCollectionChoice`, `OFF` by default) enables
-bounded local-only pair capture (`<= N` pairs in App Group `Sensitive/`,
-`PRIV-03`, `LCOL-01`) with user-only inspection, deletion and self-export;
-CloudKit/iCloud synchronization remains forbidden in every release (`CFG-01`).
+Withdrawn permanently across all releases (**R1**, **R2**, **R3**) by
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md):
+the app captures, stores, exports, and syncs no browsed or marked user content
+in any release. The only text read from a post is the bounded input of the
+[capture window](#capture-window), held in memory for inference. CloudKit/iCloud
+synchronization remains forbidden in every release (`CFG-01`).
 
 ## Configuration sync and restorable history
 
@@ -144,14 +129,9 @@ writes use temp-file + `rename(2)` with `expectedRevision` compare-and-retry
 `ProcessInfo.performExpiringActivity`).
 Background scheduling is a platform opportunity, not a deadline guarantee.
 
-**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087 and ADR-0088]**
-In R1–R7 nothing in this table leaves the device to the developer (in R7 only
-an explicit user-confirmed local self-export writes opted-in pairs to a
-user-chosen destination via file picker/share sheet). In R8, only an explicit
-user-purchased, per-run-consented one-time automated training run transmits
-the previewed `r6-local-export.schema.json` bundle over TLS 1.3 to the
-ephemeral automation service, where it is purged immediately upon run
-completion (`EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+**[user requirement, 2026-12-21 UTC; amended 2027-01-01 by ADR-0101]**
+Across all releases (R1–R3), nothing in this table leaves the device to the
+developer or any third party; zero browsing data is stored or exported.
 
 | Data | Device persistence | Leaves the device | Development evidence |
 |---|---|---|---|
@@ -167,8 +147,7 @@ completion (`EPH-01`, [ADR-0088](adr/0088-r6-optional-paid-one-time-automated-pe
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | No | Synthetic only |
 | Model performance records (device cost only) | Yes, with the model they belong to | No | Synthetic only |
 | Measurement records and model cards (numbers and digests, no row text) | Yes, with the release they belong to | No: a record arrives inside its release | Synthetic only |
-| Model weights | Local artifact store | No; arrive via user import (R5–R7) or explicit R8 one-time paid run delivery | Approved public/synthetic artifacts only |
-| Opted-in local pairs & filter snapshots (`LocalPairStore`, R7+) | Yes, bounded `<= N` in App Group `Sensitive/` (`PRIV-03`, `OFF` by default) | No in R1–R7 (except explicit user-confirmed R7 local self-export); in R8 only via explicit user-purchased, per-run-consented ephemeral upload (`EPH-01`) | Synthetic only |
+| Model weights | Local artifact store | No; bundled in R1 or user-imported in R3 BYOM | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | Private access, redaction and retention policy |
 
 Filters, imported site documents, imported models, measurement records and
@@ -184,43 +163,31 @@ only HTTP code, and finds no transfer of user data and no model download.
 
 ## Erasure, retention and undo
 
-In R1–R6 there is no undo, collected row or retention policy
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md));
-erasure is local reset and removal in Settings. In **R7**
-([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-opted-in local pair capture supports atomic undo (`R7-02`), single-pair
-deletion, and "Delete all collected pairs" (`R7-03`).
+Across all releases (R1–R3) there is no collected row or retention policy
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md));
+erasure is local reset and removal in Settings.
 
 Local reset (task `041a`) atomically overwrites each `Sensitive/` entity file
 (`FilterRevision`, `DecisionSettings` with incremented `statsResetGeneration`,
 `UserPreferences`, `ImportedSiteRevision` clearing both `documents` and
 `removedBundledSiteIds` per [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md),
-`DeviceSiteState`, and unlinks prior
-`Sensitive/inference-stats-g*.json` files,
-from R7 `LocalCollectionChoice` reset to `off` and `LocalPairStore` emptied,
-and from R8 any `PaidJobSession`, `PerRunTransferConsent`, and staged R8
-download cleared) with a clean empty default state whose persisted revision counter is
+`DeviceSiteState`, and unlinks prior `Sensitive/inference-stats-g*.json` files)
+with a clean empty default state whose persisted revision counter is
 `previousRevision + 1` (removing prior sensitive data via atomic rename while
 preserving monotonic revision watermarks across app and extension restarts).
-Deleting filters, site configuration, or (R7) local pairs in Settings removes
-the device-local records.
+Deleting filters or site configuration in Settings removes the device-local
+records.
 
 ### Retention policy
 
-Withdrawn for R1–R6 by
-[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md):
-in R1–R6 the app keeps no collected rows, so nothing is retained or expires.
-In **R7** ([ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)),
-`LocalPairStore` is bounded by hard cap `N` pairs (exact full-store policy
-finalized in `R7-01`), with user-initiated single/bulk deletion and local
-reset.
+Withdrawn across all releases by
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md) and
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md):
+the app keeps no collected rows, so nothing is retained or expires.
 
-**Acceptance:** SEC-01 finds no persistence beyond the stores above (including
-R7+ `LCOL-01` stores when opted in) and the decision cache, zero background
-developer egress in any release (zero developer egress at all in R1–R7; in R8
-strictly gated by fresh per-run `EPH-01` consent), and no diagnostic content;
-PRIV-03 checks the protection class and backup flag of every sensitive store
-(including R7+ `LocalCollectionChoice` and `LocalPairStore`, and R8
-`PaidJobSession`, `PerRunTransferConsent`, and staged personalized models); local reset
-leaves every `Sensitive/` entity at its empty default with a higher revision,
-and no successful save is returned before the atomic rename.
+**Acceptance:** SEC-01 finds no persistence beyond the stores above and the
+decision cache, zero developer egress in any release, and no diagnostic
+content; PRIV-03 checks the protection class and backup flag of every sensitive
+store; local reset leaves every `Sensitive/` entity at its empty default with
+a higher revision, and no successful save is returned before the atomic rename.

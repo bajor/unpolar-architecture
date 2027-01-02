@@ -8,9 +8,12 @@ depends_on: ["R4-03", "R4-06"]
 owner_gate: false
 execution_host: "any_with_bridge"
 required_devices: ["floor-android"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-07. Android companion app, authenticated `127.0.0.1` loopback transport, Firefox for Android MV3 extension, and `floor-android` E2E
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
 Builds, hardens, and qualifies the **Android companion app** (foreground

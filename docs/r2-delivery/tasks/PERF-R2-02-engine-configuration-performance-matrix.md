@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "PERF-R2-01"]
 owner_gate: true
 status: Deferred
-release: R2
+release: R3
 ---
 # PERF-R2-02. Engine configuration matrix, device pool and the `engine-perf-matrix` skill (PERF-13)
 

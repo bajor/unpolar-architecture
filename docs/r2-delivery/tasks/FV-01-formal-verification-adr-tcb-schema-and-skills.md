@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-01"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # FV-01. Pin formal verification skills, `formal/hardware-tcb.yaml` schema, and `FORM-02` CI wiring
 

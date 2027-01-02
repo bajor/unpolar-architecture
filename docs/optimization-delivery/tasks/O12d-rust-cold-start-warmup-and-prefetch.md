@@ -4,8 +4,9 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
 optional_inputs: ["O13"]
-status: Planned
+status: Deferred
 week: "after ENG-05, before O12 closure and the mid-2027 milestone (ADR-0075)"
+release: R3
 ---
 # O12d. Rust cold-start warmup and bounded prefetch (`unpolar_engine_warmup` / `madvise`, `O13` carryover)
 
@@ -74,3 +75,8 @@ protecting iOS's `< 115 MiB` `078p` Jetsam ceiling.
 
 Do not start before `ENG-05` and `OPT-GUARD-R2-01` are `Done`. Never issue
 whole-file `MADV_WILLNEED` or `mlock` on `ios-decision`.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** FFI/ABI tests for `unpolar_engine_warmup`, bounded-prefetch logic, and sanitizer checks (Linux page-cache behavior is a hypothesis only).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative cold-start `ru_majflt`, `cold_to_warm_ratio`, Metal shader warmup, M1/M2/M5 measurements; adopt only after Apple measurement.

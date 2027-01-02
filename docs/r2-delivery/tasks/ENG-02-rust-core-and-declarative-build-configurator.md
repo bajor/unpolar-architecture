@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-01", "FV-01", "DEAD-R2-01"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-02. Shared Rust core workspace, declarative build configurator and `BUILD-01` checks
 

@@ -108,10 +108,9 @@ that owns its value; the product reads the inference file at the tag it pins.
 Inference budgets and model checks are due before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md),
 [ADR-0055](adr/0055-inference-only.md),
-[scope](20-enforcement.md#203-gate-catalog)). R1–R6 have no collection budgets, and no release has an on-device redactor
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
-R7 opt-in local pair storage bounds are sized in `R7-01`,
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)), and no standalone tokenizer runs beside the engine
+[scope](20-enforcement.md#203-gate-catalog)). No release (R1–R3) has collection budgets or an on-device redactor
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)), and no standalone tokenizer runs beside the engine
 ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
 
 | Profile | Limit basis | Peak footprint cap | Model artifact cap | Measured candidate |
@@ -334,8 +333,8 @@ the devices' identities stay in the table above.
 | `run` | Meaning | Example |
 |---|---|---|
 | `required` | Owned device; a run must exist for each declared language, and a regression, config-limit breach, missing run or missing baseline fails PERF-13 | `ios-decision` (`en`, `pl`) on `floor-mobile` (floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md)), `macos-decision` and `macos-cpu-ref` (`en`, `pl`) on `floor-mac` |
-| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod (R6 `ENG-R6-01`, [ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)) |
-| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda` (R6 `ENG-R6-01`, [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)); R4 `android-decision` (`R4-06`, [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md), [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md)) before owned `floor-android` joins the pool or if Android is owner-deferred in `R4-01` |
+| `optional` | Recorded and reported per language with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the fallback/other mobile floor device |
+| `build-only` | No device in the pool: BUILD-01 only, reported as not measured | Additional Apple build variants without a pooled device (non-Apple product targets — Windows, Android, CUDA — are withdrawn by [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)) |
 
 Each `(configuration × language)` row is compared only with its own baseline,
 under its profile's standalone caps and `n_ctx` / `min_post_token_allowance`
@@ -355,11 +354,11 @@ drift, and `MODEL-05`). Thus a
 faster configuration or faster language (such as English) never hides a slower
 one (such as Polish tokenizer inflation on `ios-decision`; gate PERF-13, card
 [PERF-R2-02](r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md)).
-A new platform or device class joins as `build-only` and becomes measured
-when an owned device joins the pool. Example: the owner's `floor-android` phone
-added in `R4-01` ([ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md), [ADR-0095](adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md))
-turns `android-decision` (`R4-06`) from `build-only` into `required` once the
-owner approves its first baseline.
+A new Apple device class joins as `build-only` and becomes measured when an
+owned device joins the pool. (Non-Apple product targets are permanently
+withdrawn by [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md);
+`homelab` screens correctness/microbenchmarks only and is never an adoption
+result.)
 
 ## 29.6 Enforcement by layer
 
@@ -534,10 +533,9 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
 2. Run shipped R1 workload cases: app launch/idle, extension-inert behavior,
    bridge, scrolling, settings, filter editing and inference cases as delivered
-   (R1–R6 have no collection or retained-data UI cases,
-   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md);
-   R7 opt-in local pair UI is bounded in `R7-01`/`R7-03`,
-   [ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+   (no release has collection or retained-data UI cases,
+   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+   [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
    Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
    energy and thermal behavior where applicable. Do not infer energy from simulator
    timing or claim yet-unshipped cases passed.

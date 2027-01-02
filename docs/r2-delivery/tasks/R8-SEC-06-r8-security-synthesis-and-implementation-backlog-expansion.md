@@ -6,9 +6,12 @@ release: R8
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["R8-SEC-01", "R8-SEC-02", "R8-SEC-03", "R8-SEC-04", "R8-SEC-05"]
 owner_gate: true
-status: Deferred
+status: Withdrawn
 ---
 # R8-SEC-06. R8 security synthesis, owner architecture lock, and follow-up implementation backlog expansion (`EPH-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-31 UTC; Sketch / Deferred to R8; HARD R8 SECURITY GATE; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Consolidates all five R8 security analyses (`R8-SEC-01`..`R8-SEC-05`), resolves

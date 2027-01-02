@@ -33,7 +33,7 @@ status: Planned
    single-post permalinks), plus R1 primitive imported site documents, removing
    and restoring default sites, the one-adapter-per-domain rule, and the `(i)`
    AI authoring prompt sheet ([ADR-0098](../../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
-   Leave out the R5 feature custom model import/rollback.
+   Leave out the R3 post-optimization feature custom model import/rollback.
 2. Explain device storage, backup exclusion, platform protection limits,
    and `uninstall/reinstall` behavior accurately (including macOS App Group
    persistence in `~/Library/Group Containers/` and running `041a`'s local

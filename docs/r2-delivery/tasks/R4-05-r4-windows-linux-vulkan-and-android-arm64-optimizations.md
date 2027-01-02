@@ -8,9 +8,12 @@ depends_on: ["R4-02", "R4-06"]
 owner_gate: false
 execution_host: "any_with_bridge"
 required_devices: ["linux-opt-host", "floor-windows", "floor-linux", "floor-android", "floor-mac", "floor-mobile"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-05. Windows 11 & Linux Vulkan backend optimizations (`coopmat`, pipeline cache) and Android `arm64` CPU optimization pass
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-27 UTC; moved to R4 multi-platform optimization pass by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md), [ADR-0094](../../adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md)]**
 Optimize the newly introduced R4 targets — `backend-ggml-vulkan` on

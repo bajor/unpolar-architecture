@@ -1,10 +1,11 @@
-# Example declarative R2 engine build configurator manifest (ADR-0074, ADR-0084, ADR-0085).
+# Example declarative R3 engine build configurator manifest (conditional on R3-DEC-01 = YES; ADR-0074, ADR-0084, ADR-0085, ADR-0101).
 # Validated by `cargo xtask check-config` + `cargo xtask check-modularity`
 # (`BUILD-01`, `MOD-01`) before compilation and verified against output binaries
-# after linking (`nm`, `otool -L`, `dumpbin`, `ldd`).
-# Not used in R1 (ADR-0055).
+# after linking (`nm`, `otool -L`). Apple product profiles only + dev-only
+# `linux-cpu-dev` screening on `homelab` (non-Apple product/CUDA targets withdrawn by ADR-0101).
+# Not used in R1 or R2 (ADR-0055, ADR-0101).
 schema_version: 1
-release: R2
+release: R3
 
 # Existing kernels only (ADR-0075, amended by ADR-0084, ADR-0085): every artifact
 # builds from the `ggml/` subtree of pinned `ggml-org/llama.cpp` via ONE shared
@@ -73,7 +74,7 @@ modularity_policy:
   dev_check_command: "cargo xtask dev-check --module <crate>"  # < 30 s per-module unit + unpolar-testkit contract + Miri + micro-bench + MOD-01
   enforce_independent_crate_compilation: true
   forbid_spi_reexports: true  # backend-ggml-* and unpolar-ggml-runtime must never `pub use unpolar_ggml_spi::*` (unpolar-ffi uses closed enum dispatch, never dyn GgmlBackendProvider)
-  r5_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # owner decision 2026-12-26: R2 adds only unpolar-ggml-spi; split GGUF/graph in R5 for BYOM
+  r3_byom_deferred_runtime_splits: [unpolar-gguf, unpolar-graph-qwen35]  # split GGUF/graph when post-optimization R3 BYOM activates
   dev_only_crates: [unpolar-testkit]  # shared contract suites; forbidden in all production [dependencies] and forbidden as dev-dep of unpolar-core (avoids Cargo duplicate-crate cycle)
   dev_only_binaries: [unpolar-dev-cli]  # standalone dev CLI (`unpolar-dev`, ENG-CLI-01..03); strictly forbidden across ALL dependency kinds (normal, dev, build) of every production crate and never linked into XCFrameworks (enforced by MOD-01 & BUILD-01)
   dev_only_binaries_forbidden_dep_kinds: [normal, dev, build]  # MOD-01 inspects [dependencies], [dev-dependencies], and [build-dependencies] in cargo metadata
@@ -243,7 +244,7 @@ profiles:
           options: { blas: apple-accelerate }  # required_links Accelerate + required_symbols ggml_backend_blas_init apply iff options.blas == apple-accelerate (O07-safe)
       optional_adapters:
         - name: backend-coreml-ane
-          activation_release: R5
+          activation_release: R3
       required_links:
         - Accelerate
       required_symbols:
@@ -274,9 +275,9 @@ profiles:
     contracts:
       decision_adapters:
         - name: basal-format-2
-          activation_release: R2
+          activation_release: R3
         - name: declarative-v2
-          activation_release: R5
+          activation_release: R3
       single_sequence_decode: true
       allow_system_prefix_slot: false  # fail-closed default: ios-decision rejects SystemPrefix3Slot (PlanReject::SystemPrefixSlotNotAllowed)
     pinned_default_model_check:
@@ -324,7 +325,7 @@ profiles:
           options: { blas: apple-accelerate }
       optional_adapters:
         - name: backend-coreml-ane
-          activation_release: R5
+          activation_release: R3
       required_links:
         - Accelerate
         - Metal
@@ -352,9 +353,9 @@ profiles:
     contracts:
       decision_adapters:
         - name: basal-format-2
-          activation_release: R2
+          activation_release: R3
         - name: declarative-v2
-          activation_release: R5
+          activation_release: R3
       single_sequence_decode: true
       allow_system_prefix_slot: true  # macos-decision permits optional SystemPrefix3Slot (37-token system prefix, section 34.5 lead 7)
     pinned_default_model_check:
@@ -415,9 +416,9 @@ profiles:
     contracts:
       decision_adapters:
         - name: basal-format-2
-          activation_release: R2
+          activation_release: R3
         - name: declarative-v2
-          activation_release: R5
+          activation_release: R3
       single_sequence_decode: true
       allow_system_prefix_slot: false
     dev_profile_cap:  # explicit reference-CPU ProfileCap source pinned by `ENG-CLI-01` (used across `ENG-CLI-01`..`ENG-CLI-03`; never borrows macos-decision Metal limits or certifies Apple release admission)
@@ -460,121 +461,10 @@ profiles:
     contracts:
       decision_adapters:
         - name: basal-format-2
-          activation_release: R2
+          activation_release: R3
       single_sequence_decode: true
       allow_system_prefix_slot: false
     dev_profile_cap:  # explicit dev-only ProfileCap source for Linux screening pinned by `ENG-CLI-01` (used across `ENG-CLI-01`..`ENG-CLI-03`; never borrows Apple caps or certifies Apple release admission)
       artifact_cap_mib: 1024
       plan_total_cap_mib: 2048
       allow_system_prefix_slot: false
-
-  # Full Windows/Linux CUDA builds and CI CUDA runners move to R6 (card ENG-R6-01, ADR-0084).
-  # In R2 (ENG-04), Rust core portability is checked via `cargo check --target x86_64-unknown-linux-gnu`.
-  windows-cuda:
-    activation_release: R6  # ENG-R6-01 (ADR-0084)
-    target_triples:
-      - x86_64-pc-windows-msvc
-    ci_runner: windows-latest
-    artifact_kind: cdylib-and-cli
-    abi: c-abi
-    packaging:
-      crt_linkage: "/MD"
-    cpu_isa:
-      baseline: "x86-64-v2"
-      ggml_native: false
-      runtime_dispatch: ["avx2", "avx512"]
-    backends:
-      enabled:
-        - name: backend-ggml-cuda
-        - name: backend-ggml-cpu
-          options: { blas: none }
-      cuda_archs:
-        - "80"
-        - "86"
-        - "89"
-        - "90"
-      required_links:
-        - cublas64_12.dll
-        - cudart64_12.dll
-      required_symbols:
-        - ggml_backend_cuda_init
-      forbidden_links:
-        - llama.dll
-        - llama.lib
-        - Metal
-        - MetalKit
-      forbidden_symbols:
-        - llama_model_
-        - llama_init_
-        - llama_decode
-        - llama_vocab_
-    tokenizers:
-      engines:
-        - tok-bpe-bytelevel
-      deferred_engines:
-        - tok-unigram-spm
-        - tok-wordpiece
-      single_vocab_ownership: true
-      vocab_load_mode: mmap-binary
-    contracts:
-      decision_adapters:
-        - name: basal-format-2
-          activation_release: R2
-        - name: declarative-v2
-          activation_release: R5
-      single_sequence_decode: true
-      allow_system_prefix_slot: false  # fail-closed default until R6 ENG-R6-01 measures and explicitly opts in
-
-  linux-cuda:
-    activation_release: R6  # ENG-R6-01 (ADR-0084)
-    target_triples:
-      - x86_64-unknown-linux-gnu
-    ci_runner: ubuntu-latest
-    artifact_kind: cdylib-and-cli
-    abi: c-abi
-    packaging:
-      cpp_stdlib: "libstdc++"
-    cpu_isa:
-      baseline: "x86-64-v2"
-      ggml_native: false
-      runtime_dispatch: ["avx2", "avx512"]
-    backends:
-      enabled:
-        - name: backend-ggml-cuda
-        - name: backend-ggml-cpu
-          options: { blas: none }
-      cuda_archs:
-        - "80"
-        - "86"
-        - "89"
-        - "90"
-      required_links:
-        - libcublas.so
-        - libcudart.so
-      required_symbols:
-        - ggml_backend_cuda_init
-      forbidden_links:
-        - libllama
-        - Metal
-        - MetalKit
-      forbidden_symbols:
-        - llama_model_
-        - llama_init_
-        - llama_decode
-        - llama_vocab_
-    tokenizers:
-      engines:
-        - tok-bpe-bytelevel
-      deferred_engines:
-        - tok-unigram-spm
-        - tok-wordpiece
-      single_vocab_ownership: true
-      vocab_load_mode: mmap-binary
-    contracts:
-      decision_adapters:
-        - name: basal-format-2
-          activation_release: R2
-        - name: declarative-v2
-          activation_release: R5
-      single_sequence_decode: true
-      allow_system_prefix_slot: false  # fail-closed default until R6 ENG-R6-01 measures and explicitly opts in

@@ -8,9 +8,12 @@ depends_on: ["R4-04", "R4-05", "R4-07"]
 owner_gate: true
 execution_host: "any_with_bridge"
 required_devices: ["floor-mac", "floor-mobile", "floor-linux", "floor-windows", "floor-android"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-08. R4 Chrome & Firefox release sign-off, store & app distribution (CWS, AMO, desktop, Android), limits publication, and R5 unlock
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md) and [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md) and swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R4; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
 Formal R4 release closure and owner sign-off gate verifying every admitted

@@ -3,10 +3,10 @@ type: Issue
 id: "ENG-01"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PERF-R2-01", "POL-R2-01", "CI-R2-01"]
+depends_on: ["R3-DEC-02", "PERF-R2-01", "POL-R2-01", "CI-R2-01"]
 owner_gate: true
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-01. Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership
 

@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "ARCH-SYNC-R2-01"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-02a. Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission` (R2)
 

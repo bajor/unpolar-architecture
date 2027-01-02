@@ -8,9 +8,12 @@ depends_on: ["R3-08"]
 owner_gate: true
 execution_host: "any_with_bridge"
 required_devices: ["floor-mac", "floor-windows", "floor-linux", "floor-android"]
-status: Deferred
+status: Withdrawn
 ---
 # R4-01. Desktop Chrome & Firefox (`Windows`, `Linux`, `macOS`) and Firefox for Android (`arm64`) limits study, hardware floors, and R4 build matrix gate
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Non-Apple product platforms (Windows, Linux product, Android, Chrome, Firefox) are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; amended 2026-12-27 UTC by [ADR-0093](../../adr/0093-r3-add-firefox-desktop-and-android-companion.md) and swapped to R4 by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); HARD R4 PRE-IMPLEMENTATION DESIGN & LIMITS GATE; [ADR-0089](../../adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md)]**
 No R4 implementation card (`R4-02`..`R4-08`) may start until this research and

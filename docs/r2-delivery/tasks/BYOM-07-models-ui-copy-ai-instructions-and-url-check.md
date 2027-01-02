@@ -2,7 +2,7 @@
 type: Issue
 id: "BYOM-07"
 trail: BYOM
-release: R5
+release: R3
 repository: github.com/bajor/unpolar
 depends_on: ["BYOM-04", "BYOM-06", "081"]
 status: Deferred

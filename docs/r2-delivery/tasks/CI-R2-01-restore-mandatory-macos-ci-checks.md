@@ -2,9 +2,9 @@
 type: Issue
 id: "CI-R2-01"
 trail: R2
-release: R2
+release: R3
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["065a"]
+depends_on: ["R3-DEC-02"]
 owner_gate: true
 status: Deferred
 ---

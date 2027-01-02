@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R2 cross-spec, MOD-01 modularity, hardware-TCB, anti-drift, and R2–R8 DAG checks."""
+"""R2/R3 cross-spec, MOD-01 modularity, hardware-TCB, anti-drift, and R1–R3 DAG checks (ADR-0101)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3, "R4": 4, "R5": 5, "R6": 6, "R7": 7, "R8": 8}
+RELEASE_ORDER = {"R1": 1, "R2": 2, "R3": 3}
+WITHDRAWN_PROFILES = {"windows-cuda", "linux-cuda"}
+WITHDRAWN_BACKENDS = {"backend-ggml-cuda"}
+WITHDRAWN_DEVICES = {"floor-windows", "floor-android", "floor-linux", "runpod-cuda"}
 
 REQUIRED_MOD01_CRATES = {
     "unpolar-core",
@@ -516,14 +519,26 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
     if build_path.exists():
         build = load_yaml(build_path)
         errors.extend(_check_modularity_policy(build))
+        profiles = build.get("profiles") or {}
+        for bad_prof in sorted(set(profiles.keys()) & WITHDRAWN_PROFILES):
+            errors.append(
+                f"docs/specs/engine-build-config.example.yaml: withdrawn non-Apple profile `{bad_prof}` must not be declared (ADR-0101)"
+            )
         if matrix_path.exists():
             matrix = load_yaml(matrix_path)
-            profiles = build.get("profiles") or {}
+            for bad_dev in sorted(set((matrix.get("device_pool") or {}).keys()) & WITHDRAWN_DEVICES):
+                errors.append(
+                    f"docs/specs/engine-perf-matrix.example.yaml: withdrawn device `{bad_dev}` must not appear in device_pool (ADR-0101)"
+                )
             for cfg in matrix.get("configurations") or []:
                 cid = cfg.get("id", "<unknown>")
                 prof_name = cfg.get("profile")
                 backend = cfg.get("backend")
                 tok = cfg.get("tokenizer")
+                if backend in WITHDRAWN_BACKENDS:
+                    errors.append(
+                        f"docs/specs/engine-perf-matrix.example.yaml ({cid}): withdrawn backend `{backend}` must not be declared (ADR-0101)"
+                    )
                 if prof_name not in profiles:
                     errors.append(
                         f"docs/specs/engine-perf-matrix.example.yaml ({cid}): unknown profile `{prof_name}` "
@@ -592,8 +607,14 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
 
     if r2_contract_path.exists():
         contract = load_yaml(r2_contract_path)
+        entry_prereqs = contract.get("entry_prerequisites") or {}
+        if entry_prereqs.get("reports_only_no_code_changes") is not True:
+            errors.append(
+                "docs/specs/r2-delivery-contract.yaml: entry_prerequisites.reports_only_no_code_changes must be true (ADR-0101)"
+            )
         known_ids: set[str] = set()
         owner_gate_cards: set[str] = set()
+        actual_r2_ids: set[str] = set()
         for d in (
             root / "docs" / "r1-delivery" / "tasks",
             root / "docs" / "r2-delivery" / "tasks",
@@ -608,6 +629,14 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                         known_ids.add(cid)
                         if re.search(r"^owner_gate:\s*true\b", raw, flags=re.M):
                             owner_gate_cards.add(cid)
+                        m_rel = re.search(r"^release:\s*[\"']?([^\"'\n]+)[\"']?", raw, flags=re.M)
+                        m_st = re.search(r"^status:\s*[\"']?([^\"'\n]+)[\"']?", raw, flags=re.M)
+                        if (
+                            m_rel
+                            and m_rel.group(1).strip() == "R2"
+                            and (not m_st or m_st.group(1).strip() != "Withdrawn")
+                        ):
+                            actual_r2_ids.add(cid)
         active_r2_ids: set[str] = set()
         for group, ids in (contract.get("active_r2_cards") or {}).items():
             for cid in ids or []:
@@ -616,6 +645,11 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                     errors.append(
                         f"docs/specs/r2-delivery-contract.yaml (active_r2_cards.{group}): unknown card `{cid}`"
                     )
+        if active_r2_ids != actual_r2_ids:
+            errors.append(
+                f"docs/specs/r2-delivery-contract.yaml: active_r2_cards {sorted(active_r2_ids)} "
+                f"disagrees with non-Withdrawn release: R2 cards {sorted(actual_r2_ids)} (ADR-0101)"
+            )
         declared_owner_gates = set(contract.get("owner_gates") or [])
         expected_r2_owner_gates = active_r2_ids & owner_gate_cards
         if declared_owner_gates != expected_r2_owner_gates:
@@ -624,10 +658,6 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                 f"disagrees with card frontmatter {sorted(expected_r2_owner_gates)}"
             )
         r2_gates_introduced = set((contract.get("r2_gates") or {}).get("introduced_or_promoted") or [])
-        if "MOD-01" not in r2_gates_introduced:
-            errors.append("docs/specs/r2-delivery-contract.yaml: `MOD-01` must be listed in `r2_gates.introduced_or_promoted`")
-        if "CLASS-01" not in r2_gates_introduced:
-            errors.append("docs/specs/r2-delivery-contract.yaml: `CLASS-01` must be listed in `r2_gates.introduced_or_promoted`")
         enf_path = root / "docs" / "20-enforcement.md"
         if enf_path.exists():
             enf_txt = enf_path.read_text(encoding="utf-8")
@@ -638,9 +668,9 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                         f"docs/specs/r2-delivery-contract.yaml: gate `{gid}` missing from docs/20-enforcement.md"
                     )
         closure_card = (contract.get("exit_criteria") or {}).get("closure_card")
-        if closure_card not in active_r2_ids:
+        if closure_card != "R2-02" or closure_card not in active_r2_ids:
             errors.append(
-                f"docs/specs/r2-delivery-contract.yaml: exit_criteria.closure_card `{closure_card}` not in active_r2_cards"
+                f"docs/specs/r2-delivery-contract.yaml: exit_criteria.closure_card must be `R2-02` and listed in active_r2_cards (got {closure_card!r})"
             )
 
     opt_guard_path = specs_dir / "opt-trial-guard.example.yaml"
@@ -679,6 +709,10 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
             if req_code not in codes:
                 errors.append(f"docs/specs/device-reachability.example.yaml: status_codes missing `{req_code}`")
         devices = dr.get("devices") or {}
+        for bad_dev in sorted(set(devices.keys()) & WITHDRAWN_DEVICES):
+            errors.append(
+                f"docs/specs/device-reachability.example.yaml: withdrawn non-Apple device `{bad_dev}` must not appear in devices (ADR-0101)"
+            )
         matrix = dr.get("reachability_matrix") or {}
         exec_hosts = [did for did, dinfo in devices.items() if isinstance(dinfo, dict) and dinfo.get("can_execute_agents") is True]
         for host in exec_hosts:
@@ -693,52 +727,38 @@ def check_r2_specs(root: Path, load_yaml: Callable[[Path], Any]) -> list[str]:
                 )
         if (dr.get("ticket_preflight_policy") or {}).get("verify_execution_host_match") is not True:
             errors.append("docs/specs/device-reachability.example.yaml: ticket_preflight_policy.verify_execution_host_match must be true")
-        if (dr.get("ticket_preflight_policy") or {}).get("honor_r4_01_android_deferral_flag") is not True:
-            errors.append("docs/specs/device-reachability.example.yaml: ticket_preflight_policy.honor_r4_01_android_deferral_flag must be true")
 
-        # Machine-check every R3/R4 task card's execution_host and required_devices against DEV-REACH-01.
+        # Machine-check every non-Withdrawn card that declares execution_host or required_devices against DEV-REACH-01.
         valid_devices = set(devices.keys())
-        valid_exec_hosts = set(exec_hosts)
-        r3_allowed_exec_hosts = {"floor-mac", "linux-opt-host"}
-        r3_forbidden_devices = {"floor-windows", "floor-android"}
-        tasks_dir = root / "docs" / "r2-delivery" / "tasks"
-        if tasks_dir.is_dir():
-            for p in sorted(tasks_dir.glob("R[34]-*.md")):
+        r3_allowed_exec_hosts = {"floor-mac", "linux-opt-host", "any_with_bridge"}
+        for tasks_dir in (root / "docs" / "r2-delivery" / "tasks", root / "docs" / "optimization-delivery" / "tasks"):
+            if not tasks_dir.is_dir():
+                continue
+            for p in sorted(tasks_dir.glob("*.md")):
                 raw = p.read_text(encoding="utf-8")
                 m_fm = re.match(r"^---\n(.*?)\n---\n", raw, flags=re.S)
                 if not m_fm:
-                    errors.append(f"docs/r2-delivery/tasks/{p.name}: missing YAML frontmatter (DEV-REACH-01)")
                     continue
                 fm_txt = m_fm.group(1)
+                m_st = re.search(r'^status:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
+                if m_st and m_st.group(1).strip() == "Withdrawn":
+                    continue
                 m_id = re.search(r'^id:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
-                m_rel = re.search(r'^release:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
                 m_host = re.search(r'^execution_host:\s*["\']?([^"\'\n]+)["\']?', fm_txt, flags=re.M)
                 m_devs = re.search(r'^required_devices:\s*\[([^\]]*)\]', fm_txt, flags=re.M)
                 cid = m_id.group(1).strip() if m_id else p.name
-                rel = m_rel.group(1).strip() if m_rel else ""
-                ehost = m_host.group(1).strip() if m_host else ""
-                if rel == "R3":
+                if m_host:
+                    ehost = m_host.group(1).strip()
                     if ehost not in r3_allowed_exec_hosts:
                         errors.append(
-                            f"docs/r2-delivery/tasks/{p.name} ({cid}): R3 card must declare execution_host in {sorted(r3_allowed_exec_hosts)}, got {ehost!r}"
+                            f"{p.relative_to(root)} ({cid}): execution_host must be in {sorted(r3_allowed_exec_hosts)}, got {ehost!r}"
                         )
-                elif rel == "R4":
-                    if ehost not in (valid_exec_hosts | {"any_with_bridge"}):
-                        errors.append(
-                            f"docs/r2-delivery/tasks/{p.name} ({cid}): R4 card must declare execution_host in {sorted(valid_exec_hosts | {'any_with_bridge'})}, got {ehost!r}"
-                        )
-                if m_devs is None:
-                    errors.append(f"docs/r2-delivery/tasks/{p.name} ({cid}): missing required_devices list (DEV-REACH-01)")
-                else:
+                if m_devs is not None:
                     raw_items = [x.strip().strip("\"'") for x in m_devs.group(1).split(",") if x.strip()]
                     for dev in raw_items:
                         if dev not in valid_devices:
                             errors.append(
-                                f"docs/r2-delivery/tasks/{p.name} ({cid}): unknown required_devices entry `{dev}` (not in device-reachability.example.yaml)"
-                            )
-                        if rel == "R3" and dev in r3_forbidden_devices:
-                            errors.append(
-                                f"docs/r2-delivery/tasks/{p.name} ({cid}): R3 card must not require Windows/Android device `{dev}` (ADR-0095)"
+                                f"{p.relative_to(root)} ({cid}): unknown or withdrawn required_devices entry `{dev}` (not in device-reachability.example.yaml)"
                             )
 
     cls_path = specs_dir / "engine-classification-parity.example.yaml"
@@ -863,7 +883,7 @@ def check_r2_dag_and_readme(
     r2_tasks: dict[str, dict[str, Any]],
     opt_tasks: dict[str, dict[str, Any]],
 ) -> list[str]:
-    """Validate R2–R8 DAG release boundaries, non-Withdrawn/non-Merged deps, and README parity."""
+    """Validate R1–R3 DAG release boundaries, ADR-0101 gates, non-Withdrawn/non-Merged deps, and README parity."""
     errors: list[str] = []
     all_cards = {**r1_tasks, **r2_tasks, **opt_tasks}
     r2_readme = root / "docs" / "r2-delivery" / "README.md"
@@ -874,10 +894,16 @@ def check_r2_dag_and_readme(
         if status == "Withdrawn":
             continue
         rel = cdata.get("release")
+        if rel not in RELEASE_ORDER or rel == "R1":
+            errors.append(
+                f"docs/r2-delivery/tasks/{cdata['file']} ({cid}): non-Withdrawn card must declare release in {{R2, R3}}, got {rel!r} (ADR-0101)"
+            )
         repo = str(cdata.get("repository", ""))
         if rel == "R2":
-            if repo and not repo.startswith("github.com/bajor/"):
-                errors.append(f"docs/r2-delivery/tasks/{cdata['file']} ({cid}): repository `{repo}` must use github.com/bajor/")
+            if repo != "github.com/bajor/unpolar-architecture":
+                errors.append(
+                    f"docs/r2-delivery/tasks/{cdata['file']} ({cid}): R2 research card must belong to `github.com/bajor/unpolar-architecture`, got `{repo}` (ADR-0101)"
+                )
             if f"(tasks/{cdata['file']})" not in readme_text:
                 errors.append(f"R2 card `{cid}` (`{cdata['file']}`) missing link in docs/r2-delivery/README.md")
         for dep in cdata["deps"]:
@@ -892,52 +918,80 @@ def check_r2_dag_and_readme(
                 if dep_rel in RELEASE_ORDER and RELEASE_ORDER[dep_rel] > RELEASE_ORDER[rel]:
                     errors.append(f"Card `{cid}` (release {rel}) depends on higher-release card `{dep}` ({dep_rel})")
 
+    for oid, odata in sorted(opt_tasks.items()):
+        status = odata.get("status")
+        if status == "Withdrawn":
+            continue
+        rel = odata.get("release")
+        if rel not in {"R2", "R3"}:
+            errors.append(
+                f"docs/optimization-delivery/tasks/{odata['file']} ({oid}): non-Withdrawn card must declare release in {{R2, R3}}, got {rel!r} (ADR-0101)"
+            )
+        if rel == "R2" and f"(../optimization-delivery/tasks/{odata['file']})" not in readme_text:
+            errors.append(
+                f"R2 optimization-research card `{oid}` (`{odata['file']}`) missing link in docs/r2-delivery/README.md"
+            )
+        for dep in odata["deps"]:
+            dep_card = all_cards.get(dep)
+            if not dep_card:
+                continue
+            dep_status = dep_card.get("status")
+            if dep_status in {"Withdrawn", "Merged"}:
+                errors.append(f"Optimization card `{oid}` ({status}) depends on `{dep_status}` card `{dep}`")
+            if rel in RELEASE_ORDER:
+                dep_rel = dep_card.get("release") or ("R1" if dep in r1_tasks and dep_status != "Deferred" else None)
+                if dep_rel in RELEASE_ORDER and RELEASE_ORDER[dep_rel] > RELEASE_ORDER[rel]:
+                    errors.append(f"Optimization card `{oid}` (release {rel}) depends on higher-release card `{dep}` ({dep_rel})")
+
     for cid, cdata in sorted(r1_tasks.items()):
         if cdata.get("status") != "Deferred":
             continue
+        rel = cdata.get("release")
+        if rel not in {"R2", "R3"}:
+            errors.append(
+                f"Deferred R1-dir card `{cid}` must declare release in {{R2, R3}}, got {rel!r} (ADR-0101)"
+            )
         for dep in cdata["deps"]:
             dep_card = all_cards.get(dep)
             if dep_card and dep_card.get("status") in {"Withdrawn", "Merged"}:
                 errors.append(f"Deferred R1-dir card `{cid}` depends on `{dep_card.get('status')}` card `{dep}`")
 
-    # R8-SEC-06 / R8-SEC-07 invariant: R8-05 must depend on R8-SEC-07 (no release
-    # bypass of security audit), and every non-Withdrawn materialized R8-SEC-IMPL-*
-    # card must have a dependency path from R8-01 (no start before design/legal gate)
-    # and be directly listed in R8-SEC-07's depends_on.
-    if "R8-05" in r2_tasks and "R8-SEC-07" in r2_tasks:
-        r8_05_deps = set(r2_tasks["R8-05"]["deps"])
-        if "R8-SEC-07" not in r8_05_deps:
-            errors.append(
-                "R8 release gate `R8-05` is missing `R8-SEC-07` in depends_on (R8-SEC-06/07 no-release-bypass gate)"
-            )
-    r8_sec_impl_cards = sorted(
-        cid for cid, cdata in r2_tasks.items()
-        if cid.startswith("R8-SEC-IMPL-") and cdata.get("status") != "Withdrawn"
-    )
-    if r8_sec_impl_cards:
-        r8_sec_07 = r2_tasks.get("R8-SEC-07")
-        r8_sec_07_deps = set(r8_sec_07["deps"]) if r8_sec_07 else set()
-        for impl_id in r8_sec_impl_cards:
-            seen: set[str] = set()
-            frontier = list(r2_tasks[impl_id]["deps"])
-            reaches_r8_01 = False
-            while frontier:
-                cur = frontier.pop()
-                if cur in seen:
-                    continue
-                seen.add(cur)
-                if cur == "R8-01":
-                    reaches_r8_01 = True
-                    break
-                if cur in r2_tasks:
-                    frontier.extend(r2_tasks[cur]["deps"])
-            if not reaches_r8_01:
+    # ADR-0101 structural invariants: R2 research closure -> R3-DEC-01 owner gate ->
+    # R3-DEC-02 backlog reconciliation -> conditional Rust engine (ENG-*) and R3 BYOM after O15.
+    r2_02 = r2_tasks.get("R2-02")
+    if not r2_02 or r2_02.get("status") == "Withdrawn":
+        errors.append("Missing required R2 closure card `R2-02` (ADR-0101)")
+    else:
+        if r2_02.get("owner_gate") != "true":
+            errors.append("R2 closure card `R2-02` must set `owner_gate: true` (ADR-0101)")
+        missing_r2_deps = {"R2-01", "O01", "O02", "O03", "O04", "O13"} - set(r2_02["deps"])
+        if missing_r2_deps:
+            errors.append(f"R2 closure card `R2-02` missing required dependencies {sorted(missing_r2_deps)} (ADR-0101)")
+
+    r3_dec_01 = r2_tasks.get("R3-DEC-01")
+    if not r3_dec_01 or r3_dec_01.get("status") == "Withdrawn":
+        errors.append("Missing required R3 decision gate card `R3-DEC-01` (ADR-0101)")
+    else:
+        if r3_dec_01.get("owner_gate") != "true":
+            errors.append("R3 decision gate card `R3-DEC-01` must set `owner_gate: true` (ADR-0101)")
+        if "R2-02" not in r3_dec_01["deps"]:
+            errors.append("R3 decision gate card `R3-DEC-01` must depend on `R2-02` (ADR-0101)")
+
+    r3_dec_02 = r2_tasks.get("R3-DEC-02")
+    if not r3_dec_02 or r3_dec_02.get("status") == "Withdrawn":
+        errors.append("Missing required R3 backlog reconciliation card `R3-DEC-02` (ADR-0101)")
+    elif "R3-DEC-01" not in r3_dec_02["deps"]:
+        errors.append("R3 backlog reconciliation card `R3-DEC-02` must depend on `R3-DEC-01` (ADR-0101)")
+
+    for eng_entry in ("ENG-01", "ENG-06"):
+        if eng_entry in r2_tasks and r2_tasks[eng_entry].get("status") != "Withdrawn":
+            if "R3-DEC-02" not in r2_tasks[eng_entry]["deps"]:
                 errors.append(
-                    f"R8 security card `{impl_id}` has no dependency path from `R8-01` (R8-SEC-06 gate)"
+                    f"Conditional Rust engine card `{eng_entry}` must depend on `R3-DEC-02` until decided (ADR-0101)"
                 )
-            if impl_id not in r8_sec_07_deps:
-                errors.append(
-                    f"R8 security card `{impl_id}` is missing from `R8-SEC-07` depends_on (R8-SEC-06/07 gate)"
-                )
+
+    if "BYOM-01" in r2_tasks and r2_tasks["BYOM-01"].get("status") != "Withdrawn":
+        if "O15" not in r2_tasks["BYOM-01"]["deps"]:
+            errors.append("Post-optimization card `BYOM-01` must depend on `O15` (ADR-0101)")
 
     return errors

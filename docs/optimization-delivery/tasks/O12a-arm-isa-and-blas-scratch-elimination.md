@@ -4,8 +4,9 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
 optional_inputs: ["O06", "O07", "O10"]
-status: Planned
+status: Deferred
 week: "after ENG-05, before O12 closure and the mid-2027 milestone (ADR-0075)"
+release: R3
 ---
 # O12a. ARM ISA (`O06`), `ggml-blas` `25.6 MiB` scratch elimination (`O07`), and `n_ubatch` headroom reinvestment (`O10`) on the Rust engine
 
@@ -106,3 +107,8 @@ Do not start before `ENG-05` and `OPT-GUARD-R2-01` are `Done`. Never write a
 hand-written kernel from scratch in R2, never exceed `max_active_patches: 5`
 without an owner ADR, never ship `i8mm`-only instructions without runtime
 dispatch on M1, and never relax `MODEL-05` or `115 MiB` `078p` caps.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64` `AVX2`/`FMA`):** Rust compilation, `MOD-01`/`BUILD-01`/`FORM-02` checks, `MODEL-05` parity, and x86 screening (cannot run ARM `dotprod`/`i8mm` or Apple Accelerate).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative ARM64 int8 / BLAS-scratch elimination M1/M2/M3 measurement under `< 115 MiB` `078p`; adopt only after Apple measurement.

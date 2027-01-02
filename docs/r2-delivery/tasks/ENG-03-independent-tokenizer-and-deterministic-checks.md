@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "ENG-02a"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-03. Independent selectable Rust tokenizer, Single Vocab Ownership and 3-tier compatibility checks (`TOK-02`)
 

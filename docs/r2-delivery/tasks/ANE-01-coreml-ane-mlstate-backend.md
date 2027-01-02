@@ -1,9 +1,9 @@
 ---
 id: "ANE-01"
 trail: ANE
-release: R5
+release: R3
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "ENG-03", "ENG-05", "R4-08"]
+depends_on: ["BYOM-01", "ENG-03", "ENG-05", "O15"]
 owner_gate: true
 status: Deferred
 ---

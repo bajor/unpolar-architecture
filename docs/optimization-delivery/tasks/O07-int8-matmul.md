@@ -2,9 +2,10 @@
 id: "O07"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O04", "O06"]
-status: Planned
+depends_on: ["O04", "O06", "R3-DEC-02"]
+status: Deferred
 week: "T11, 2027-02-15"
+release: R3
 ---
 # O07. Compare an int8 product with dequantize-and-SGEMM
 
@@ -36,6 +37,11 @@ ARM target.
 3. The build change, if adopted, as a reviewed change to the build table of
    [section 30.2](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope)
    and the contract's digests (PERF-08).
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64` `AVX2`/`FMA`):** functional correctness, `MODEL-05` parity vs PyTorch/CPU FP32 reference, allocation audits, and `x86_64` Q8_0 vs F32 dequant microbenchmarks (hypothesis only; cannot test ARM int8 `dotprod`/`i8mm` or Apple Accelerate AMX).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative M1 latency, M2 peak footprint (verifying removal of the `25.6 MiB` Accelerate BLAS scratch buffer), and `MODEL-05 <= 0.01` measurement; adopt only after Apple measurement.
 
 ## Acceptance
 

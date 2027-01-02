@@ -8,9 +8,12 @@ depends_on: ["R3-01"]
 owner_gate: false
 execution_host: "floor-mac"
 required_devices: ["floor-mac"]
-status: Deferred
+status: Withdrawn
 ---
 # R3-06. macOS Apple Metal backend optimizations: GDN fusions, command-buffer pipelining, and startup shader cache
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Superseded by R2 performance research (R2-01, R2-02) and decision-driven R3 (R3-DEC-01, R3-DEC-02, O05..O15).
+
 
 **[user requirement, 2026-12-27 UTC; swapped to R3 Apple-first by [ADR-0095](../../adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md); Deferred to R3; [ADR-0091](../../adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md); R3 Pillar 3 — Priority #3]**
 Third-priority R3 workstream ([section 38.1.1](../../38-r4-engine-optimization.md#3811-r3-north-star-ranked-4-pillar-priority-order-and-open-source-inference-engines-filter-playbook)):

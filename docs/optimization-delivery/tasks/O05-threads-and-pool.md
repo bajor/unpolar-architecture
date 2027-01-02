@@ -2,9 +2,10 @@
 id: "O05"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O02"]
-status: Planned
+depends_on: ["O02", "R3-DEC-02"]
+status: Deferred
 week: "T09, 2027-02-01"
+release: R3
 ---
 # O05. Choose the thread count and try a persistent thread pool
 
@@ -28,6 +29,11 @@ State whether you expect the readouts to stay bit-identical.
    and M3 with it.
 3. The envelope change, if adopted, as a separate reviewed change to
    `contract/profiles.yaml` (PERF-08 bounds the thread count).
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, Ryzen 5 2600X 6c/12t `x86_64`):** correctness, thread-safety (`TSan`), allocation checks, and threadpool-vs-per-split overhead microbenchmarks (hypothesis only; Zen+ CCX topology differs from Apple P/E cores).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative M1, M2, M3 (`MODEL-05`), and M5 thermal measurements across thread counts and persistent threadpool on Apple P-cores; adopt only after Apple measurement.
 
 ## Acceptance
 

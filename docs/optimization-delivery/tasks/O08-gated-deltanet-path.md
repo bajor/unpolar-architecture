@@ -2,9 +2,10 @@
 id: "O08"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["O02"]
-status: Planned
+depends_on: ["O02", "R3-DEC-02"]
+status: Deferred
 week: "T12, 2027-02-22"
+release: R3
 ---
 # O08. Measure the Gated DeltaNet prefill paths on the CPU
 
@@ -31,6 +32,11 @@ it.
 3. If neither path is fit for a batch-1 CPU prefill, record the gap as an
    upstream `ggml` PR candidate for `ggml.patches[]` (`ADR-0075`, `ADR-0084`;
    hand-written kernels from scratch remain forbidden).
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64` `AVX2`/`FMA`):** correctness, `MODEL-05` numerical parity between chunked and sequential Gated DeltaNet prefill paths, allocation checks, and x86 crossover microbenchmarks (hypothesis only).
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative M1/M2/M3 crossover measurement across `64..600` EN/PL tokens on physical Apple CPU and Metal; adopt only after Apple measurement.
 
 ## Acceptance
 

@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04", "ENG-03", "FV-02"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-04b. Qwen3.5 hybrid forward graph, 2-slot GDN+KV state layout, sliced `lm_head`, `TelemetrySink`, and centered-logit parity
 

@@ -3,10 +3,13 @@ id: "L0-05"
 trail: L0
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["L0-03", "ENG-R6-01"]
-status: Deferred
+status: Withdrawn
 release: R6
 ---
 # L0-05. Train, export and calibrate the Mac model
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Open model tuning and fine-tuning loops are withdrawn.
+
 
 **Moved to R6, 2026-12-21** ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): the project's open model tuning and the publication of its models ship in R6; this card does not run in R1, R2, R3, R4 or R5.
 

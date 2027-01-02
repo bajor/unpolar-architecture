@@ -5,9 +5,12 @@ trail: R7-FT
 release: R7
 repository: github.com/bajor/unpolar-post-training
 depends_on: ["R7-01", "R7-06"]
-status: Deferred
+status: Withdrawn
 ---
 # R7-07. R7 end-to-end strictly local (off-app) personal fine-tuning workflow, qualification, and offline import guide
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Local pair collection, AI attribution, and personal fine-tuning are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R7; [ADR-0087](../../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)]**
 Connects the full R7 user-owned, strictly local fine-tuning pipeline end to end

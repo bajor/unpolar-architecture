@@ -38,14 +38,28 @@ vps = _load_module(
 )
 
 
-def _write_card(path: Path, card_id: str, status: str, deps: list[str]) -> None:
+def _write_card(
+    path: Path,
+    card_id: str,
+    status: str,
+    deps: list[str],
+    *,
+    release: str | None = None,
+    owner_gate: bool = False,
+) -> None:
     deps_yaml = ", ".join(f'"{d}"' for d in deps)
+    extra = ""
+    if release:
+        extra += f"release: {release}\n"
+    if owner_gate:
+        extra += "owner_gate: true\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f"---\n"
         f"type: Issue\n"
         f'id: "{card_id}"\n'
         f"repository: github.com/bajor/unpolar-architecture\n"
+        f"{extra}"
         f"depends_on: [{deps_yaml}]\n"
         f"status: {status}\n"
         f"---\n"
@@ -122,16 +136,28 @@ class DagDanglingDependencyTests(unittest.TestCase):
     def test_given_optimization_card_on_deferred_r2_card_when_check_dag_runs_then_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = _create_minimal_repo(Path(tmpdir))
-            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Deferred", [])
-            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O12.md", "O12", "Planned", ["ENG-05"])
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Deferred", [], release="R3")
+            _write_card(
+                root / "docs" / "optimization-delivery" / "tasks" / "O12.md",
+                "O12",
+                "Planned",
+                ["ENG-05"],
+                release="R3",
+            )
             result = va.check_dag(root)
             self.assertFalse(any("O12" in e for e in result["errors"]), msg=result["errors"])
 
     def test_given_optimization_card_on_withdrawn_r2_card_when_check_dag_runs_then_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = _create_minimal_repo(Path(tmpdir))
-            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Withdrawn", [])
-            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O12.md", "O12", "Planned", ["ENG-05"])
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Withdrawn", [], release="R3")
+            _write_card(
+                root / "docs" / "optimization-delivery" / "tasks" / "O12.md",
+                "O12",
+                "Planned",
+                ["ENG-05"],
+                release="R3",
+            )
             result = va.check_dag(root)
             self.assertEqual(result["status"], "fail")
             self.assertTrue(
@@ -139,56 +165,79 @@ class DagDanglingDependencyTests(unittest.TestCase):
                 msg=result["errors"],
             )
 
-    def test_given_r8_sec_impl_card_missing_r8_01_or_r8_sec_07_wiring_when_check_dag_runs_then_fails(self) -> None:
+    def test_given_release_outside_r1_r3_or_missing_adr0101_gates_when_check_r2_dag_runs_then_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = _create_minimal_repo(Path(tmpdir))
             r2_dir = root / "docs" / "r2-delivery" / "tasks"
-            for cid, deps in (
-                ("R8-01", []),
-                ("R8-SEC-06", []),
-                ("R8-SEC-07", ["R8-SEC-06"]),
-                ("R8-SEC-IMPL-01", ["R8-SEC-06"]),
-            ):
-                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
+            _write_card(r2_dir / "R4-01.md", "R4-01", "Deferred", [], release="R4")
+            _write_card(r2_dir / "R2-01.md", "R2-01", "Deferred", [], release="R2")
+            _write_card(r2_dir / "R2-02.md", "R2-02", "Deferred", ["R2-01"], release="R2", owner_gate=False)
+            _write_card(r2_dir / "R3-DEC-01.md", "R3-DEC-01", "Deferred", [], release="R3", owner_gate=False)
+            _write_card(r2_dir / "R3-DEC-02.md", "R3-DEC-02", "Deferred", [], release="R3")
+            _write_card(r2_dir / "ENG-01.md", "ENG-01", "Deferred", [], release="R3")
+            _write_card(r2_dir / "BYOM-01.md", "BYOM-01", "Deferred", [], release="R3")
             r2_tasks = va.parse_tasks_dir(r2_dir)
             r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
             errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
-            self.assertTrue(any("R8-SEC-IMPL-01" in e and "R8-01" in e for e in errs), msg=errs)
-            self.assertTrue(any("R8-SEC-IMPL-01" in e and "R8-SEC-07" in e for e in errs), msg=errs)
+            self.assertTrue(any("R4-01" in e and "{R2, R3}" in e for e in errs), msg=errs)
+            self.assertTrue(any("R2-02" in e and "owner_gate" in e for e in errs), msg=errs)
+            self.assertTrue(any("R3-DEC-01" in e and "owner_gate" in e for e in errs), msg=errs)
+            self.assertTrue(any("R3-DEC-01" in e and "R2-02" in e for e in errs), msg=errs)
+            self.assertTrue(any("R3-DEC-02" in e and "R3-DEC-01" in e for e in errs), msg=errs)
+            self.assertTrue(any("ENG-01" in e and "R3-DEC-02" in e for e in errs), msg=errs)
+            self.assertTrue(any("BYOM-01" in e and "O15" in e for e in errs), msg=errs)
 
-    def test_given_r8_sec_impl_card_wired_between_r8_01_and_r8_sec_07_when_check_dag_runs_then_passes(self) -> None:
+    def test_given_valid_adr0101_r2_r3_chain_when_check_r2_dag_runs_then_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = _create_minimal_repo(Path(tmpdir))
             r2_dir = root / "docs" / "r2-delivery" / "tasks"
-            for cid, deps in (
-                ("R8-01", []),
-                ("R8-02", ["R8-01"]),
-                ("R8-SEC-IMPL-01", ["R8-02"]),
-                ("R8-SEC-07", ["R8-SEC-IMPL-01"]),
-                ("R8-05", ["R8-SEC-07"]),
-            ):
-                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
-            r2_tasks = va.parse_tasks_dir(r2_dir)
+            opt_dir = root / "docs" / "optimization-delivery" / "tasks"
+            for oid in ("O01", "O02", "O03", "O04", "O13"):
+                _write_card(opt_dir / f"{oid}.md", oid, "Deferred", ["001"], release="R2")
+            _write_card(opt_dir / "O15.md", "O15", "Deferred", ["R3-DEC-02"], release="R3")
+            _write_card(r2_dir / "R2-01.md", "R2-01", "Deferred", ["001"], release="R2")
+            _write_card(
+                r2_dir / "R2-02.md",
+                "R2-02",
+                "Deferred",
+                ["R2-01", "O01", "O02", "O03", "O04", "O13"],
+                release="R2",
+                owner_gate=True,
+            )
+            _write_card(r2_dir / "R3-DEC-01.md", "R3-DEC-01", "Deferred", ["R2-02"], release="R3", owner_gate=True)
+            _write_card(r2_dir / "R3-DEC-02.md", "R3-DEC-02", "Deferred", ["R3-DEC-01"], release="R3")
+            _write_card(r2_dir / "ENG-01.md", "ENG-01", "Deferred", ["R3-DEC-02"], release="R3")
+            _write_card(r2_dir / "ENG-06.md", "ENG-06", "Deferred", ["R3-DEC-02"], release="R3")
+            _write_card(r2_dir / "BYOM-01.md", "BYOM-01", "Deferred", ["O15"], release="R3")
+            (root / "docs" / "r2-delivery" / "README.md").write_text(
+                "# R2\n\n"
+                "- [O01](../optimization-delivery/tasks/O01.md)\n"
+                "- [O02](../optimization-delivery/tasks/O02.md)\n"
+                "- [O03](../optimization-delivery/tasks/O03.md)\n"
+                "- [O04](../optimization-delivery/tasks/O04.md)\n"
+                "- [O13](../optimization-delivery/tasks/O13.md)\n"
+                "- [R2-01](tasks/R2-01.md)\n"
+                "- [R2-02](tasks/R2-02.md)\n",
+                encoding="utf-8",
+            )
             r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
-            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
+            r2_tasks = va.parse_tasks_dir(r2_dir)
+            opt_tasks = va.parse_tasks_dir(opt_dir)
+            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks=opt_tasks)
             self.assertEqual(errs, [])
 
-    def test_given_r8_05_missing_r8_sec_07_when_check_dag_runs_then_fails(self) -> None:
+    def test_given_cross_directory_deferred_cycle_when_check_dag_runs_then_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = _create_minimal_repo(Path(tmpdir))
-            r2_dir = root / "docs" / "r2-delivery" / "tasks"
-            for cid, deps in (
-                ("R8-01", []),
-                ("R8-02", ["R8-01"]),
-                ("R8-SEC-IMPL-01", ["R8-02"]),
-                ("R8-SEC-07", ["R8-SEC-IMPL-01"]),
-                ("R8-05", ["R8-02"]),
-            ):
-                _write_card(r2_dir / f"{cid}.md", cid, "Deferred", deps)
-            r2_tasks = va.parse_tasks_dir(r2_dir)
-            r1_tasks = va.parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
-            errs = va.check_r2_dag_and_readme(root=root, r1_tasks=r1_tasks, r2_tasks=r2_tasks, opt_tasks={})
-            self.assertTrue(any("R8-05" in e and "R8-SEC-07" in e for e in errs), msg=errs)
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "BYOM-01.md", "BYOM-01", "Deferred", ["O15"], release="R3")
+            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O14.md", "O14", "Deferred", ["BYOM-01"], release="R3")
+            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O15.md", "O15", "Deferred", ["O14"], release="R3")
+            result = va.check_dag(root)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("Cross-backlog DAG cycle detected:" in e for e in result["errors"]),
+                msg=result["errors"],
+            )
 
 
 class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):

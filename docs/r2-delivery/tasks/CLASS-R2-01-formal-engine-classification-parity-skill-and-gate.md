@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04b", "ENG-04c", "FV-03", "DEV-REACH-R2-01"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # CLASS-R2-01. Formal same-model engine classification parity gate (`CLASS-01`) and `verify-engine-classification` skill for R2 and R3
 

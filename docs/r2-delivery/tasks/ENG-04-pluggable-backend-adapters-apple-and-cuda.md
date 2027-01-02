@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "FV-02"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-04. GGUF v3 `mmap` loader, `unpolar-ggml-runtime`, Apple backend adapters, threadpool/QoS, and Linux portability check
 

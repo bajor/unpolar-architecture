@@ -1,43 +1,27 @@
 # Agent execution protocol
 
-**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071,
-2026-12-21 UTC by ADR-0081, 2026-12-24 UTC by ADR-0084 / ADR-0085, and
-2026-12-26 UTC by ADR-0087 / ADR-0088]**
-R1 is inference-only ([ADR-0055](../adr/0055-inference-only.md)):
-a `Deferred` card cannot run in R1. **R2** is engine-first before the mid-2027 milestone, unblocked from `BYOM-01` (starting after R1's `065a` full-device
-baseline freeze,
-[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)). From
-**R5**, compliant custom model import (`BYOM`) is free and open source
-([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
-paired with Core ML `ANE-01` (imported site documents shipped in R1 per
-[ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)); no **R5**
-implementation card may start until the hard R5 pre-implementation design
-blocker [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-is completed and owner-approved. **R6** is the project's open model tuning
-(plus full `windows-cuda`/`linux-cuda` engine builds `ENG-R6-01`); its cards
-run only in R6 after R5. **R7** ([ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md))
-adds opt-in (`OFF` by default) local-only user pair collection, local
-self-export, strictly local off-app AI pair-to-question labeling (`ATTR-01`),
-and strictly local off-app personal fine-tuning guarded by local generalization
-& teacher verification (`MEAS-04`, zero external LLM APIs and zero pipeline uploads;
-gated by `R7-01`). **R8 (sketch)** ([ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md))
-adds an optional one-time paid (never subscription) automation of the exact
-same R7 personalized training workflow (gated by `R8-01`). No release has
-subscriptions, background developer collection, CloudKit/iCloud sync, or
-in-app training, and legacy `COL-01`..`COL-03` / `P2-01` remain `Withdrawn`
-([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-Older deferred steps never authorize R2–R8 capabilities inside R1.
+**[user requirement, 2026-12-06 UTC; amended 2027-01-01 UTC by ADR-0101]**
+R1 is inference-only plus primitive imported site documents ([ADR-0055](../adr/0055-inference-only.md),
+[ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)):
+a `Deferred` card cannot run in R1. **R2** is performance research (reports
+only, zero product or engine code changes, starting after R1 `065` and `065a`;
+[ADR-0101](../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
+**R3** is decision and optimizations (`R3-DEC-01` owner decision on Rust vs
+`llama.cpp`, `R3-DEC-02` backlog reconciliation, R2-ranked Apple optimization
+experiments `O05`–`O15`), followed after `O15` by compliant custom dense model
+import (`BYOM-01`..`BYOM-07`, `077`, `FV-04`) and optional Core ML `ANE-01`
+without blocking the June 2027 DSS talk. No releases exist after R3. No release
+has paid/Premium features, subscriptions, user data collection/telemetry,
+CloudKit/iCloud sync, model training/fine-tuning, or non-Apple product builds.
+Older deferred steps never authorize R2–R3 capabilities inside R1.
 
-**Release parameterization (`--release R1|R2|OPT`):** This protocol governs R1
-(`docs/r1-delivery/{README,HANDOFF,tasks}`), R2 (`docs/r2-delivery/{README,HANDOFF,tasks}`
-plus `O12`/`O14`/`O15` under [`r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)),
-and standalone pre-cutover optimization experiments (`--release OPT`, `O01..O11,
-O13` under `docs/optimization-delivery/`). When executing an **R2** card, apply
-the R2 guardrails (`MOD-01`, `BUILD-01`, `TOK-02`, `FORM-01`, `FORM-02`,
-`TCB-01`, `PERF-13`, `DEAD-01`, `ARCH-SYNC-01`, `CFG-01`, mandatory
-`floor-mobile` + `floor-mac` in blocking `PERF-09`, and `docs/r2-handoff-*` /
-`docs/r2-stop-*` branches) while preserving R1 imported site documents and still keeping R5 BYOM, R6
-training, R7 collection, and R8 paid automation strictly out of R2.
+**Release parameterization (`--release R1|R2|R3|OPT`):** This protocol governs
+R1 (`docs/r1-delivery/{README,HANDOFF,tasks}`), R2 (`docs/r2-delivery/` +
+`O01`–`O04`, `O13` under [`r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)),
+R3 (`docs/r2-delivery/` + `O05`–`O15`), and optimization cards (`--release OPT`).
+When executing an **R2** research card, make zero product or engine code
+changes. When executing an **R3** card, apply the active branch guardrails
+locked by `R3-DEC-01`/`R3-DEC-02` while preserving R1 imported site documents.
 
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
@@ -59,17 +43,16 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   it" on typed text, and the scheduled prebuilt defaults as its only model
   assets. Do not run a card whose status is `Deferred` or `Withdrawn`, and
   leave out the steps of a kept card that build or verify custom model import.
-  Keep `feedback-collection`, `device-sync`, `training-export`, training,
-  distillation, and CloudKit out of the app and its dependency closure in
-  every release, keep `local-collection` out of R1–R6 and `StoreKit` / billing
-  / `paid-training` out of R1–R7, and add no other model asset or invalid
-  `optional_host_permissions` entry (R1 requires exact `"optional_host_permissions":
-  ["https://*/*"]` per [ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md))
-  in R1 (REL-01, SITE-01, SITE-02,
+  Keep `feedback-collection`, `device-sync`, `training-export`, `local-collection`,
+  `paid-training`, `StoreKit`/billing, training, distillation, and CloudKit out
+  of the app and its dependency closure in every release, and add no other model
+  asset or invalid `optional_host_permissions` entry (R1 requires exact
+  `"optional_host_permissions": ["https://*/*"]` per
+  [ADR-0098](../adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md))
+  in R1 (`REL-01`, `SITE-01`, `SITE-02`,
   [ADR-0064](../adr/0064-architecture-review-hardening.md),
   [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-  [ADR-0087](../adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md),
-  [ADR-0088](../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)).
+  [ADR-0101](../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.
@@ -300,13 +283,12 @@ local commit SHA:
    `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
 3. **Hard Release Guardrails and `AGENTS.md`:** Confirm zero future-release
-   scope leaks (in R1: no R2–R8 features, `local-collection`, `paid-training`,
+   scope leaks (in R1: no R2–R3 features, `local-collection`, `paid-training`,
    or billing/StoreKit, while preserving exact `"optional_host_permissions":
-   ["https://*/*"]` per `ADR-0098`; in R2: no R5 BYOM, no R6 training, no R7
-   collection, no R8 paid automation, and `MOD-01` crate DAG isolation intact)
-   and zero scope no
-   release has (subscriptions, background developer collection, CloudKit/iCloud
-   sync, in-app training),
+   ["https://*/*"]` per `ADR-0098`; in R2: zero product or engine code changes;
+   in R3: follow `R3-DEC-01`/`R3-DEC-02` branch guardrails) and zero scope no
+   release has (Premium/paid features, subscriptions, user data collection,
+   CloudKit/iCloud sync, model training/fine-tuning, or non-Apple product builds),
    zero local `features/content-filtering/sites/` plugin code in
    `github.com/bajor/unpolar`, zero `LINT-01` inline suppressions, no unapproved
    protected-path changes, and

@@ -459,7 +459,7 @@ def check_dag(root: Path) -> dict[str, Any]:
     tasks = parse_tasks_dir(tasks_dir)
 
     next_ticket_script = root / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "next_ticket.py"
-    for rel_arg in ("R1", "R2", "OPT"):
+    for rel_arg in ("R1", "R2", "R3", "OPT"):
         proc = subprocess.run(
             [sys.executable, str(next_ticket_script), "--root", str(root), "--release", rel_arg, "--check"],
             capture_output=True,
@@ -479,8 +479,12 @@ def check_dag(root: Path) -> dict[str, Any]:
         errors.append(f"linear_plan.py failed (a card's trail may lack a Linear milestone): {(plan_proc.stderr or plan_proc.stdout).strip()[-400:]}")
 
     active_statuses = {"Planned", "Done", "Blocked", "STOP"}
-    active = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
-    planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
+    active = {
+        k: v
+        for k, v in tasks.items()
+        if v.get("status") in active_statuses and v.get("release") in (None, "", "R1")
+    }
+    planned = {k: v for k, v in active.items() if v.get("status") == "Planned"}
     readme_text = readme_path.read_text(encoding="utf-8")
     ordered_section = readme_text
     if "## Ordered tasks" in ordered_section:
@@ -552,22 +556,28 @@ def check_dag(root: Path) -> dict[str, Any]:
             if r2id not in r2_state:
                 r2_dfs(r2id, [r2id])
 
-        # ADR-0084 invariant: no R2 engine-first card may transitively depend on BYOM-01.
-        r2_engine_cards = {
-            cid for cid, cdata in r2_tasks.items()
+        # ADR-0101 invariant: no R2 research card may transitively depend on any R3 card.
+        r2_research_cards = {
+            cid: cdata
+            for cid, cdata in {**r2_tasks, **opt_tasks}.items()
             if cdata.get("status") != "Withdrawn" and cdata.get("release") == "R2"
         }
-        for r2_id in sorted(r2_engine_cards):
+        r3_card_ids = {
+            cid
+            for cid, cdata in {**tasks, **r2_tasks, **opt_tasks}.items()
+            if cdata.get("status") != "Withdrawn" and cdata.get("release") == "R3"
+        }
+        for r2_id in sorted(r2_research_cards):
             seen_deps: set[str] = set()
-            frontier = list(r2_tasks[r2_id]["deps"])
+            frontier = list(r2_research_cards[r2_id]["deps"])
             while frontier:
                 cur = frontier.pop()
                 if cur in seen_deps:
                     continue
                 seen_deps.add(cur)
-                if cur in {"BYOM-01", "R3-01", "R4-01"}:
+                if cur in r3_card_ids:
                     errors.append(
-                        f"R2 card `{r2_id}` transitively depends on `{cur}` (violates ADR-0084/ADR-0089/ADR-0091)"
+                        f"R2 research card `{r2_id}` transitively depends on R3 card `{cur}` (violates ADR-0101)"
                     )
                     break
                 if cur in r2_tasks:
@@ -600,8 +610,34 @@ def check_dag(root: Path) -> dict[str, Any]:
             opt_state[node] = "visited"
 
         for oid in sorted(opt_tasks):
+            if opt_tasks[oid].get("status") == "Withdrawn":
+                continue
             if oid not in opt_state:
                 opt_dfs(oid, [oid])
+
+    # Unified cross-directory cycle check across all non-Withdrawn/non-Merged cards (including Deferred).
+    combined_cards = {
+        cid: cdata
+        for cid, cdata in {**tasks, **r2_tasks, **opt_tasks}.items()
+        if cdata.get("status") not in {"Withdrawn", "Merged"}
+    }
+    comb_state: dict[str, str] = {}
+
+    def comb_dfs(node: str, stack: list[str]) -> None:
+        comb_state[node] = "visiting"
+        for dep in combined_cards[node]["deps"]:
+            if dep not in combined_cards:
+                continue
+            if comb_state.get(dep) == "visiting":
+                cycle = " -> ".join(stack[stack.index(dep) :] + [dep])
+                errors.append(f"Cross-backlog DAG cycle detected: {cycle}")
+            elif dep not in comb_state:
+                comb_dfs(dep, stack + [dep])
+        comb_state[node] = "visited"
+
+    for cid in sorted(combined_cards):
+        if cid not in comb_state:
+            comb_dfs(cid, [cid])
 
     return {
         "status": "ok" if not errors else "fail",
@@ -716,7 +752,11 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
     errors: list[str] = []
     tasks = parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
     active_statuses = {"Planned", "Done", "Blocked", "STOP"}
-    planned = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
+    planned = {
+        k: v
+        for k, v in tasks.items()
+        if v.get("status") in active_statuses and v.get("release") in (None, "", "R1")
+    }
     active_bdd = {f"{k}-bdd": tasks[f"{k}-bdd"] for k in planned if f"{k}-bdd" in tasks}
 
     # 1. R1 spec examples must not treat R2/Premium-only gates as active R1 checks

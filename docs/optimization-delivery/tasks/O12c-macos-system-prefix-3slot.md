@@ -3,8 +3,9 @@ id: "O12c"
 trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01"]
-status: Planned
+status: Deferred
 week: "after ENG-05, before O12 closure and the mid-2027 milestone (ADR-0075)"
+release: R3
 ---
 # O12c. 37-token static system prefix reuse (`SystemPrefix3Slot`) on `macos-decision` only
 
@@ -71,3 +72,8 @@ the `+19.27 MiB` 3rd GDN slot from breaching iOS's `< 115 MiB` `078p` gate).
 
 Do not start before `ENG-05` and `OPT-GUARD-R2-01` are `Done`. Never enable
 `allow_system_prefix_slot: true` on `ios-decision` in R2.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** unit tests for `SystemPrefix3Slot` isolation (`EngineSessionIsolation.tla`), fail-closed rejection on `ios-decision`, and `MODEL-05` parity.
+- **Apple device (`floor-mac` Metal + `floor-mobile` negative guard):** authoritative `macos-decision` M1/M2/M3 speedup measurement on 3 and 9 questions; adopt only after Apple measurement.

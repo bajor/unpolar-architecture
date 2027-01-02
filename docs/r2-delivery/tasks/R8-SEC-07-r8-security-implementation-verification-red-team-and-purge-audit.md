@@ -6,9 +6,12 @@ release: R8
 repository: github.com/bajor/unpolar-premium
 depends_on: ["R8-SEC-06", "R8-02", "R8-03", "R8-04"]
 owner_gate: true
-status: Deferred
+status: Withdrawn
 ---
 # R8-SEC-07. R8 security implementation closure, adversarial red-team, attestation, and forensic zero-retention audit (`EPH-01`, `SEC-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** All paid/Premium automated training features and R8 security/service cards are withdrawn.
+
 
 **[user requirement, 2026-12-31 UTC; Sketch / Deferred to R8; HARD R8 PRE-RELEASE SECURITY GATE; [ADR-0088](../../adr/0088-r6-optional-paid-one-time-automated-personalized-training.md)]**
 Open-ended verification and adversarial audit gate that closes **every

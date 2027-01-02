@@ -2,9 +2,10 @@
 id: "O01"
 trail: O
 repository: github.com/bajor/unpolar-inference
-depends_on: ["078a"]
-status: Planned
+depends_on: ["078a", "065a"]
+status: Deferred
 week: "T05, 2027-01-04"
+release: R2
 ---
 # O01. Record `B0-078` and fit the cost model on `floor-mobile`
 
@@ -57,6 +58,11 @@ numbers, and the result that would refute a linear `state_prefill(S)`.
 3. Fit `state_prefill(S)` and `c` per `n_ubatch`, and report where the curve
    departs from a line.
 4. Set each metric's noise threshold from the warm repetitions (HIST-01).
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, AMD Ryzen 5 2600X `x86_64` `AVX2`/`FMA` + RTX 2060):** verify benchmark harness scripts, JSON record schema, and cost-model fitting math (`item_ms = state_prefill(S) + N * c`). Any `homelab` timing is a sanity check only, never an iPad/Mac baseline.
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative measurement of `B0-078` / `B0-R1-065a` (M1, M2, M3, M4) inside the real Safari handler on `floor-mobile` and persistent XPC on `floor-mac`.
 
 ## Acceptance
 

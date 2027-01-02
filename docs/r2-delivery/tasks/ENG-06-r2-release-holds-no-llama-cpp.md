@@ -3,10 +3,10 @@ type: Issue
 id: "ENG-06"
 trail: ENG
 repository: github.com/bajor/unpolar
-depends_on: ["065a"]
+depends_on: ["R3-DEC-02"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # ENG-06. An R2 release cannot hold llama.cpp (REL-01 fixture)
 

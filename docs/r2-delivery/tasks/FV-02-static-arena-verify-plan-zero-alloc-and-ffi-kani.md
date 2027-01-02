@@ -6,7 +6,7 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02", "ENG-02a"]
 owner_gate: false
 status: Deferred
-release: R2
+release: R3
 ---
 # FV-02. Two-domain Static Arena (`verify_plan`), TLS fail-open `TrackingSystemAlloc`, backend-aware `libmalloc` guard, and `FORM-02` Kani/Miri/Sanitizers
 

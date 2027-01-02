@@ -18,9 +18,9 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[4]
 def resolve_paths(root: Path, release: str = "R1") -> tuple[Path, Path, Path, Path]:
     if release == "R1":
         rel_dir = "r1-delivery"
-    elif release == "OPT":
-        rel_dir = "optimization-delivery"
     else:
+        # R2, R3, and the OPT cross-view share docs/r2-delivery/{README,HANDOFF}.md
+        # as the single authoritative post-R1 STOP and handoff source.
         rel_dir = "r2-delivery"
     return (
         root,
@@ -30,29 +30,39 @@ def resolve_paths(root: Path, release: str = "R1") -> tuple[Path, Path, Path, Pa
     )
 
 
-R2_OPT_IDS = ("O12a", "O12b", "O12c", "O12d", "O12", "O14", "O15")
-R2_OPT_ID_SET = set(R2_OPT_IDS)
+R2_RESEARCH_OPT_IDS = ("O01", "O02", "O03", "O04", "O13")
 
 
 def load_release_tasks(root: Path, release: str) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Return (target_tasks, all_known_tasks) for R1, R2, or OPT selection."""
+    """Return (target_tasks, all_known_tasks) for R1, R2, R3, or OPT selection."""
     r1_tasks = load_tasks(root, root / "docs" / "r1-delivery" / "tasks")
     if release == "R1":
-        return r1_tasks, r1_tasks
+        # Partition by explicit release so R3 cards stored in r1-delivery/tasks/ (e.g. 077, 077-bdd)
+        # never leak into R1 validation or selection even after R3 activates them to Planned.
+        r1_only = {tid: t for tid, t in r1_tasks.items() if t.get("release") in (None, "", "R1")}
+        return r1_only, r1_only
     r2_dir_tasks = load_tasks(root, root / "docs" / "r2-delivery" / "tasks")
     opt_dir = root / "docs" / "optimization-delivery" / "tasks"
     opt_tasks = load_tasks(root, opt_dir) if opt_dir.is_dir() else {}
     all_known = {**r1_tasks, **r2_dir_tasks, **opt_tasks}
     if release == "OPT":
-        target = {oid: t for oid, t in opt_tasks.items() if oid not in R2_OPT_ID_SET and t.get("status") != "Withdrawn"}
+        target = {oid: t for oid, t in opt_tasks.items() if t.get("status") != "Withdrawn"}
         return target, all_known
-    target = {
-        tid: t for tid, t in r2_dir_tasks.items() if t.get("release") == "R2" and t.get("status") != "Withdrawn"
-    }
-    for oid in R2_OPT_IDS:
-        if oid in opt_tasks:
-            target[oid] = opt_tasks[oid]
-    return target, all_known
+    if release == "R2":
+        target = {
+            tid: t
+            for tid, t in {**r2_dir_tasks, **opt_tasks}.items()
+            if t.get("release") == "R2" and t.get("status") != "Withdrawn"
+        }
+        return target, all_known
+    if release == "R3":
+        target = {
+            tid: t
+            for tid, t in all_known.items()
+            if t.get("release") == "R3" and t.get("status") != "Withdrawn"
+        }
+        return target, all_known
+    raise ValueError(f"Unsupported release: {release!r}")
 
 STOP_STATUS = "STOP"
 UNBLOCKING_STATUSES = {"Done"}
@@ -160,10 +170,13 @@ def _has_readme_stop_marker(prefix: str, rest: str) -> bool:
 def load_readme_order_and_stops(
     readme_path: Path,
     tasks: dict[str, dict[str, Any]],
+    *,
+    all_known_tasks: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[str], list[dict[str, Any]]]:
     """Parse topological order and STOP markers from `## Ordered tasks` outside fences."""
     text = _slice_ordered_tasks_section(readme_path.read_text(encoding="utf-8"))
-    by_basename = {t["basename"]: tid for tid, t in tasks.items()}
+    known = all_known_tasks if all_known_tasks is not None else tasks
+    by_basename = {t["basename"]: tid for tid, t in known.items()}
     order: list[str] = []
     seen: set[str] = set()
     stops: list[dict[str, Any]] = []
@@ -178,7 +191,7 @@ def load_readme_order_and_stops(
         if m_task:
             basename = m_task.group("basename")
             tid = by_basename.get(basename)
-            if tid and tid not in seen and tasks[tid].get("status") in ACTIVE_STATUSES:
+            if tid and tid in tasks and tid not in seen and tasks[tid].get("status") in ACTIVE_STATUSES:
                 seen.add(tid)
                 order.append(tid)
             if _has_readme_stop_marker(m_task.group("prefix"), m_task.group("rest")):
@@ -186,7 +199,7 @@ def load_readme_order_and_stops(
                     {
                         "source": "readme",
                         "id": tid,
-                        "file": tasks[tid]["file"] if tid else basename,
+                        "file": known[tid]["file"] if tid else basename,
                         "line": line.strip(),
                     }
                 )
@@ -532,9 +545,9 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Architecture repository root path.")
     parser.add_argument(
         "--release",
-        choices=["R1", "R2", "OPT"],
+        choices=["R1", "R2", "R3", "OPT"],
         default="R1",
-        help="Target delivery release (R1, R2, or standalone OPT experiments; default: R1).",
+        help="Target delivery release (R1, R2, R3, or standalone OPT experiments; default: R1).",
     )
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--check", action="store_true", help="Validate DAG invariants and exit non-zero on error.")
@@ -549,12 +562,39 @@ def main() -> int:
 
     root, _, readme_path, handoff_path = resolve_paths(args.root.resolve(), release=args.release)
     tasks, all_known_tasks = load_release_tasks(root=root, release=args.release)
-    readme_order, readme_stops = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
+    readme_order, readme_stops = load_readme_order_and_stops(
+        readme_path=readme_path,
+        tasks=tasks,
+        all_known_tasks=all_known_tasks,
+    )
     handoff = load_handoff(handoff_path)
+    # R2, R3, and OPT share docs/r2-delivery/HANDOFF.md and README.md. When the shared
+    # handoff or README STOP marker tracks a valid task outside the selected view's
+    # subset (e.g. an active R2 task during `--release R3 --check`), isolate validation
+    # so a valid handoff or STOP never breaks sibling checks.
+    if args.release in {"R2", "R3", "OPT"}:
+        active_id = str(handoff.get("active_task") or "").strip()
+        if active_id and active_id not in tasks and active_id in all_known_tasks:
+            owner_rel = all_known_tasks[active_id].get("release")
+            if owner_rel in {"R2", "R3"}:
+                handoff = {
+                    "present": handoff.get("present", True),
+                    "state": "idle",
+                    "active_task": None,
+                    "last_completed": handoff.get("last_completed"),
+                }
+        readme_stops = [
+            entry
+            for entry in readme_stops
+            if entry.get("source") != "readme"
+            or entry.get("id") in tasks
+            or entry.get("id") not in all_known_tasks
+        ]
     readme_label = str(readme_path.relative_to(root))
-    r2_core_tasks = [t for tid, t in tasks.items() if tid not in R2_OPT_ID_SET]
     allow_deferred_prereqs = (
-        args.release == "R2" and bool(r2_core_tasks) and all(t.get("status") == "Deferred" for t in r2_core_tasks)
+        args.release in {"R2", "R3", "OPT"}
+        and bool(tasks)
+        and all(t.get("status") == "Deferred" for t in tasks.values())
     )
     errors = validate_dag(
         tasks,
@@ -570,7 +610,7 @@ def main() -> int:
             readme_stops=readme_stops,
             all_known_tasks=all_known_tasks,
             readme_label=readme_label,
-            require_handoff=(args.release != "OPT"),
+            require_handoff=(args.release in {"R1", "R2"}),
         )
     )
     stop_triggers = detect_stop_triggers(tasks=tasks, readme_stops=readme_stops, handoff=handoff)

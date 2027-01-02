@@ -4,13 +4,11 @@ status: Proposed
 ---
 # 6. Site plugins and site choice
 
-**[user requirement, 2026-12-21 UTC; amended 2026-12-26 UTC by ADR-0087]**
-Across R1–R6 the plugin contract exposes item extraction and presentation only,
-with no minus/undo control, OK-sample pool, or collection path
-([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); in
-R7+ only an explicit per-device opt-in (`OFF` by default) adds a subtle local
-dislike icon with undo (`R7-02`, `LCOL-01`,
-[ADR-0087](adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md)).
+**[user requirement, 2026-12-21 UTC; amended 2027-01-01 by ADR-0101]**
+Across all releases (R1–R3), the plugin contract exposes item extraction and
+presentation only, with no minus/undo control, OK-sample pool, or collection
+path ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
 
 **[design choice]** unpolar acts on a website only through a site plugin for
 that website, and a plugin is one of two kinds.
@@ -55,35 +53,15 @@ In R1, `manifest.json` uses Manifest V3 with `"manifest_version": 3`,
 **[verified]** iOS backgrounds are nonpersistent; restart-safe listeners and
 storage are necessary. [Apple lifecycle guidance](https://developer.apple.com/documentation/safariservices/optimizing-your-web-extension-for-safari).
 
-**[design choice, 2026-12-24 UTC, amended 2026-12-26 UTC and 2026-12-27 UTC, [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md), [ADR-0089](adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md), [ADR-0093](adr/0093-r3-add-firefox-desktop-and-android-companion.md)]**
-**Cross-browser transport boundary (`NativeTransport`):** R1–R3 ship Safari
-only (`manifest.json` `"background": { "scripts": ["background.js"],
-"persistent": false }` + `browser.runtime.sendNativeMessage`), without altering
-frozen R1 `shared/contracts` names. To keep R4 desktop Google Chrome
-(`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`), desktop Mozilla
-Firefox (`Windows 11 x64`, `macOS Apple Silicon`, `Linux x86_64`), and Firefox
-for Android (`Android arm64`; `Android × Chrome`, `iOS/iPadOS × Firefox`, and
-`Edge` excluded per [section 37](37-cross-platform-and-browser-limits.md))
-decoupled from the inference engine, `platform/web-extension` separates logical
-`requestId`-correlated messages from a thin `NativeTransport` port:
-- Safari (R1–R3): `browser.runtime.sendNativeMessage`;
-- Desktop Chrome (R4): MV3 `"service_worker"` + persistent
-  `chrome.runtime.connectNative` multiplexed 4-byte length-prefixed stdio under
-  a conservative `<= 1,000,000`-byte host-to-extension cap (`allowed_origins`)
-  talking to local Rust `unpolar-host` wrapping `unpolar-ffi` (because
-  `sendNativeMessage` spawns and kills a child process per message on Chrome);
-- Desktop Firefox (R4): MV3 `"background": { "scripts": [...] }` (event page) +
-  fixed `browser_specific_settings.gecko.id` + `browser.runtime.connectNative`
-  to the same `unpolar-host` (`allowed_extensions`, with explicit ungranted
-  `host_permissions` handling);
-- Firefox for Android (R4, `R4-07`): MV3 `"background": { "scripts": [...] }`
-  (`gecko_android`) issuing background-only `fetch()` calls (never from content
-  scripts; zero WebSocket assumption) to the paired local Android companion app
-  on `127.0.0.1:<port>` with mutual HMAC authentication before transmitting any
-  post text.
-Apple-specific `PreparationStamp`, App Group, and XPC concepts stay strictly
-inside Swift `DecisionKit` / `platform-apple`, never entering `unpolar-core` or
-`unpolar-ffi`.
+**[design choice, 2026-12-24 UTC, amended 2027-01-01 by [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)]**
+**Safari-only product scope:** all releases (R1–R3) ship Safari Web Extensions
+on iOS/iPadOS and macOS (`manifest.json` `"background": { "scripts":
+["background.js"], "persistent": false }` + `browser.runtime.sendNativeMessage`),
+without altering frozen R1 `shared/contracts` names. Non-Apple browser targets
+(Chrome, Firefox, Android, Windows) are permanently withdrawn by `ADR-0101`.
+Apple-specific `PreparationStamp`, App Group, and XPC concepts stay inside
+Swift `DecisionKit` / `platform-apple`, keeping engine contracts cleanly
+separated behind `DecisionEngine` / `DecisionKit`.
 
 **[verified, Apple documentation, 2026-11-13]** Safari asks the user for access
 per website. A content script's `matches` patterns and the manifest's

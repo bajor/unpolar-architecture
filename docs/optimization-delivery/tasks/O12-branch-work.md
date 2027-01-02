@@ -4,8 +4,9 @@ trail: O
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-05", "OPT-GUARD-R2-01", "O12a", "O12b", "O12c", "O12d"]
 optional_inputs: ["O09", "O10", "O11", "O13"]  # consumed when recorded; O12a-O12d use dev-only PERF-R2-02 / ENG-05 PhaseTimingsUs directly so R2 never deadlocks on pre-cutover OPT experiments
-status: Planned
+status: Deferred
 week: "after ENG-05 and O12a-O12d, before the mid-2027 milestone; the owner sets the weeks (ADR-0075)"
+release: R3
 ---
 # O12. Consolidated R2 Rust-engine optimization integration and `DecisionKit` handoff
 
@@ -71,6 +72,11 @@ kernel ([ADR-0075](../../adr/0075-r2-rust-engine.md))?
    optimized engine strictly as a verified `DecisionKit` release passing
    `REL-02`, `PERF-11`, `PERF-13`, and `CLASS-01`, and update
    `unpolar-performance` (`postep.html`) with the `O12a`–`O12d` ledger.
+
+## Where we test (`homelab` vs Apple device)
+
+- **`homelab` (`linux-opt-host`, `x86_64`):** full Rust workspace build, `MOD-01`, `FORM-01`/`FORM-02`, `CLASS-01` screening, and `DecisionKit` integration checks.
+- **Apple device (`floor-mobile` / `floor-mac`):** authoritative integrated M1/M2/M3/M5 qualification before `DecisionKit` handoff; adopt only after Apple measurement.
 
 ## Acceptance
 

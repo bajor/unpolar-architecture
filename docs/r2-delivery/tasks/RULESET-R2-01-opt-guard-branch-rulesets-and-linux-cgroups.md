@@ -2,7 +2,7 @@
 type: Issue
 id: "RULESET-R2-01"
 trail: R2
-release: R2
+release: R3
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["OPT-GUARD-R2-01"]
 owner_gate: true

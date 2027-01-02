@@ -1,22 +1,9 @@
-# Example R2 engine configuration matrix and device pool (ADR-0076, ADR-0084, ADR-0085, gate PERF-13).
-# The one list of supported engine configurations. Each active
-# (configuration x language) row (filtered by `activation_release <= current_release`)
-# is measured with that configuration's tokenizer against that profile's
-# standalone config limits (contract/profiles.yaml: engine_peak_mib, artifact
-# caps, n_ctx, mirrored min_post_token_allowance; plus workload_limits below
-# mirrored from the product home perf/budgets.yaml so unpolar-inference stays
-# standalone with zero consumer coupling, section 20.8) and compared with its
-# own baseline only: the last passing `main` record of the same entry `id`,
-# `language`, measured device (and GPU type on a GPU). This file,
-# `formal/hardware-tcb.yaml`, and approved baselines under
-# `perf/perf-matrix-baselines/**` are protected paths (POL-01, section 20.8)
-# intentionally kept outside `contract/` so routine baseline/TCB recalibrations
-# do not force breaking MAJOR `contract/VERSION` bumps under MODEL-08.
-# Device identities live in docs/29-device-performance.md section 29.5.
-# Card PERF-R2-02 qualifies this file in github.com/bajor/unpolar-inference.
-# Not used in R1 (ADR-0055).
+# Example R3 engine configuration matrix and Apple device pool (ADR-0076, ADR-0084, ADR-0085, ADR-0101, gate PERF-13).
+# Apple product targets only (non-Apple/CUDA product targets withdrawn permanently by ADR-0101).
+# Card PERF-R2-02 qualifies this file in github.com/bajor/unpolar-inference (R3).
+# Not used in R1 or R2 (ADR-0055, ADR-0101).
 schema_version: 1
-release: R2
+release: R3
 build_config: engine-build-config.example.yaml
 tcb_manifest: formal/hardware-tcb.yaml
 baselines_dir: perf/perf-matrix-baselines
@@ -69,10 +56,6 @@ device_pool:
   floor-mac:
     platform: macos
     owned: true
-  runpod-cuda:
-    platform: linux
-    owned: false  # rented pod (ADR-0050 as amended by ADR-0076)
-    gpu_type: from-run-manifest
 
 # Regression tolerance per metric. The owner sets each value from the measured
 # noise_band_formula before card PERF-R2-02 is Done; while a value is null,
@@ -150,7 +133,7 @@ metrics:
 
 configurations:
   - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile
-    activation_release: R2
+    activation_release: R3
     profile: ios-decision
     backend: backend-ggml-cpu
     backend_options: { blas: apple-accelerate }
@@ -160,7 +143,7 @@ configurations:
     device: floor-mobile
     run: required
   - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile-second
-    activation_release: R2
+    activation_release: R3
     profile: ios-decision
     backend: backend-ggml-cpu
     backend_options: { blas: apple-accelerate }
@@ -170,7 +153,7 @@ configurations:
     device: floor-mobile-second
     run: optional
   - id: macos-decision/ggml-metal/bpe/basal-omni-pico/floor-mac
-    activation_release: R2
+    activation_release: R3
     profile: macos-decision
     backend: backend-ggml-metal
     tokenizer: tok-bpe-bytelevel
@@ -179,7 +162,7 @@ configurations:
     device: floor-mac
     run: required
   - id: macos-cpu-ref/ggml-cpu-accelerate/bpe/pico-t/floor-mac
-    activation_release: R2
+    activation_release: R3
     profile: macos-cpu-ref
     backend: backend-ggml-cpu
     backend_options: { blas: apple-accelerate }
@@ -189,7 +172,7 @@ configurations:
     device: floor-mac
     run: required
   - id: macos-cpu-ref/ggml-cpu-accelerate/bpe/basal-omni-pico/floor-mac
-    activation_release: R2
+    activation_release: R3
     profile: macos-cpu-ref
     backend: backend-ggml-cpu
     backend_options: { blas: apple-accelerate }
@@ -198,22 +181,3 @@ configurations:
     languages: [en, pl]
     device: floor-mac
     run: required
-  # Full CUDA builds and RunPod CUDA rows move to R6 (card ENG-R6-01, ADR-0084).
-  - id: linux-cuda/ggml-cuda/bpe/basal-omni-pico/runpod-cuda
-    activation_release: R6
-    profile: linux-cuda
-    backend: backend-ggml-cuda
-    tokenizer: tok-bpe-bytelevel
-    model: basal-omni-pico
-    languages: [en, pl]
-    device: runpod-cuda
-    run: optional
-  - id: windows-cuda/ggml-cuda/bpe/basal-omni-pico/none
-    activation_release: R6
-    profile: windows-cuda
-    backend: backend-ggml-cuda
-    tokenizer: tok-bpe-bytelevel
-    model: basal-omni-pico
-    languages: [en, pl]
-    device: null
-    run: build-only

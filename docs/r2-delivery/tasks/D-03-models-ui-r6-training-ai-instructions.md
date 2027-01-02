@@ -5,9 +5,12 @@ trail: D
 release: R6
 repository: github.com/bajor/unpolar
 depends_on: ["BYOM-07", "D-02", "L0-09"]
-status: Deferred
+status: Withdrawn
 ---
 # D-03. Models UI (R6): extend AI instructions prompt with open model training framework URLs (`URL-01`)
+
+**Withdrawn, 2027-01-01 UTC ([ADR-0101](../../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** Open model tuning and fine-tuning loops are withdrawn.
+
 
 **[user requirement, 2026-12-26 UTC; Deferred to R6; [ADR-0086](../../adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md)]**
 Once R6 ships the full public Apache-2.0 training framework

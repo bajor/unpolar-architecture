@@ -160,7 +160,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   resolved by both the containing app (`ModelPreparation`, "Try it") and the
   sandboxed `SafariExtension.appex` via `Bundle(for: BundledModelMarker.self)`
   and mapped directly read-only (`load_mode = MMAP`, zero weight bytes copied
-  to App Group; only R5+ user imports live there). On iOS/iPadOS the containing
+  to App Group; only R3 BYOM user imports live there). On iOS/iPadOS the containing
   app unloads its "Try it" engine on `scenePhase == .background` (and macOS on
   idle timeout) so two processes do not hold duplicate contexts simultaneously.
 - **Preparation stamp [design choice, ADR-0064].** Holds artifact digest,
@@ -343,7 +343,7 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24 and [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): on the floor iPad it costs `25.6 MiB` (`26.8 MB`) steady peak (`113.4` vs `87.8 MiB`) and gives 1.92x–2.39x the speed on Q8_0 (`2,817` vs `5,593 ms` for 10 filters `s256`, `1,116` vs `2,141 ms` for 1 filter), releases cleanly on context/model free (`5.70 MiB` in `33.4`), and passes `33.4` inside the iPad Safari handler at `107.89 MiB` (`113.13 MB`) peak |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
-| Core ML / ANE (`MLState`), any compute unit | **Deferred to R5** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)) | **Deferred to R5** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)) | No basal model ships a Core ML export; a Core ML / ANE (`MLState`) fallback backend plugs behind `DecisionEngine` / `InferencePort` in R5 ([ADR-0037](adr/0037-inference-repository.md), [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)) |
+| Core ML / ANE (`MLState`), any compute unit | **Deferred to R3 (post-optimization)** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)) | **Deferred to R3 (post-optimization)** ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md)) | No basal model ships a Core ML export; an optional Core ML / ANE (`MLState`) fallback backend plugs behind `DecisionEngine` / `InferencePort` in R3 after `O15` ([ADR-0037](adr/0037-inference-repository.md), [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md), [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)) |
 | MLX | Not used | Not used | The author publishes no MLX export of pico (30.1); on the Mac MLX was rejected because it wires weights that cannot be swapped (30.4) |
 | Foundation Models | Not used | Not used | Not a basal model, and Polish is not a supported language (30.1) |
 
@@ -503,7 +503,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 |---|---|
 | Contract | The basal decision contract ([below](#decision-contract-and-user-imported-models)): a format-2 prompt per question, the answer read from the option codes, nothing generated |
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
-| Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
+| Role | The primary bundled macOS model and the parent of the derived `ios-decision` artifact (`pico-t`, [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md); model training/fine-tuning withdrawn by [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)) |
 | Why pico | Only commercially usable basal file under the `858 MiB` artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
 | Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, `n_ubatch=128`) offloads all 25/25 layers to `MTL0`, runs 2.49x–3.12x faster than CPU+BLAS (`337.1 ms` vs `818.5–1,068.3 ms` for 3 filters `s256`), peaks at `224.9 MiB` (`235.8 MB`), passes `MODEL-05` (`0.0017 <= 0.01`; `0.00` repeated-run diff), and compiles shaders in `4.67 s` on first launch (`155–168 ms` warm); [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it inside the Safari handler and verify wired pages |
 | Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `flash_attn_type = disabled`, `lazy_mode = off`, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
@@ -573,65 +573,53 @@ make a check pass.
 
 ### Decision contract and user-imported models
 
-**[user requirement, 2026-11-11, changed 2026-11-14, 2026-11-20 and 2026-12-11 by ADR-0071]**
-R1 and project-shipped/project-trained defaults use basal Jev-type decision
-models asked at run time ([ADR-0032](adr/0032-basal-runtime-prompts.md)).
-From R5, after hard R5 pre-implementation design blocker `BYOM-01` closes,
-`REQ-USER-MODELS` opens user-imported models beyond `basal` to **any custom
-dense model** passing all eight criterion classes of
+**[user requirement, 2026-11-11, changed 2026-11-14, 2026-11-20, 2026-12-11 by ADR-0071, and 2027-01-01 by ADR-0101]**
+R1 bundled defaults use basal Jev-type decision models asked at run time
+([ADR-0032](adr/0032-basal-runtime-prompts.md)). In R3 (post-optimization,
+after `O15` and design blocker `BYOM-01` close, non-blocking for the June 2027
+DSS presentation), `REQ-USER-MODELS` opens user-imported models beyond `basal`
+to **any custom dense model** passing all eight criterion classes of
 [section 36](36-custom-model-verification-and-import.md) (handler peak memory,
 file size & `mmap`, runtime envelope & App Review safety, context/tokenizer,
-declarative decision semantics, latency/governor, integrity/trust, and
-dense architecture only;
+declarative decision semantics, latency/governor, integrity/trust, and dense
+architecture only;
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
-[ADR-0082](adr/0082-dense-models-only-no-moe.md)).
+[ADR-0082](adr/0082-dense-models-only-no-moe.md),
+[ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
 
-- **The contract (both platforms).** A model is a basal model directory:
-  GGUF weights, `basal.json` with `"prompt": 2` and its code readout,
-  tokenizer, chat template, a calibration file with `"prompt": 2` and its
-  option orders, and the manifest (30.2). An adapter is fused into the
-  weights before export; no adapter is loaded at run time, because basal's
-  GGUF engines refuse one (8.1).
-  The input is one format-2 prompt per question; the output is a calibrated
+- **The contract (both platforms).** A model is a basal model directory (or
+  a `BYOM-01` declarative model directory in R3): GGUF weights, `basal.json`
+  with `"prompt": 2` (or declarative manifest) and its code readout, tokenizer,
+  chat template, a calibration file (optional for R3 user imports) and the
+  manifest (30.2). No adapter is loaded at run time.
+  The input is one declarative prompt per question; the output is a calibrated
   probability for each option of that question; nothing is generated. Every
   option code must be a single token of the model's tokenizer, checked at
   validation and at load. A model or manifest with a category head, a fixed
   question list or prompt text of its own is refused (DEC-02).
-- **Lineage (REQ-BASAL-MODELS through R5 project bundled defaults; generalized dense admission from R5 for user imports and R6 for project releases/defaults, [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)).**
-  For R1–R5 project bundled defaults, the manifest names its basal base by
-  digest, and the base must be in the register of bases that the inference
-  repository's contract holds, in the version the app was built with
-  ([ADR-0037](adr/0037-inference-repository.md)). Each derivation step (a
-  fused LoRA adapter, a vocabulary trim, a distillation) names its parent
-  digest. A model whose chain does not end at a registered base (for R1–R5
-  project defaults; or a valid dense provenance manifest for R5+ user imports
-  and R6+ project releases) is refused (MODEL-03).
-- **iPhone and iPad.** The same contract; the model is `pico-t` or a
-  distilled student (30.3), and a project-tuned model reaches it as the trim
-  of its fused weights or as a distilled student (8.10).
-- **User models.** The containing app imports them through
-  `ModelArtifactSource` (section 2.2) as a model release (8.10 rule 6) with a
-  Mac model, an iPhone and iPad model, or both. The user chooses each
-  platform's model separately, and the iPhone and iPad model need not be
-  derived from the Mac model (8.10 rule 5). `ArtifactValidation` checks
-  format, profile, caps, contract and lineage (MODEL-03, DEC-02); the memory
-  guard and governor apply as for bundled models. The contract above, its
-  conformance fixtures, the profile caps and envelopes and the register of
-  basal bases are published as one versioned package by the inference
-  repository, `github.com/bajor/unpolar-inference`, and the copy the app was built
-  with is the only authority on what a device accepts. The product and the
-  training repository pin that package by tag and cannot widen it
-  ([ADR-0036](adr/0036-separate-training-repository.md),
-  [ADR-0037](adr/0037-inference-repository.md)). Anyone can make models
-  with the open-source framework (`local-training train`, `derive`, `measure`,
-  `check` and `package`, section 8.11, from R6 — decoupled from `basal` CLI
-  tools per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)), or
-  optionally with external tools such as `basal`'s own CLI and then
-  `package`; either way the app runs the same
-  checks as for project releases
-  ([section 8.5](08-ml-architecture.md#85-device-checks)), without a training
-  CLI or report prerequisite. A user's model and data are theirs: the license
-  register governs only what the project ships and runs.
+- **Lineage (REQ-BASAL-MODELS for R1 bundled defaults; generalized dense admission for R3 BYOM user imports, [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md), [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).**
+  For R1 bundled defaults, the manifest names its basal base by digest, and the
+  base must be in the register of bases that the inference repository's
+  contract holds, in the version the app was built with
+  ([ADR-0037](adr/0037-inference-repository.md)). Each derivation step (such as
+  R1's vocabulary trim) names its parent digest. A model whose chain does not
+  end at a registered base (for R1 defaults; or a valid dense provenance
+  manifest for R3 BYOM user imports) is refused (MODEL-03).
+- **iPhone and iPad.** The same contract; the R1 default is `pico-t` (30.3).
+- **User models (R3 post-optimization BYOM).** The containing app imports them
+  through `ModelArtifactSource` (section 2.2) as a model release with a Mac
+  model, an iPhone and iPad model, or both. The user chooses each platform's
+  model separately, and the iPhone and iPad model need not be derived from the
+  Mac model. `ArtifactValidation` checks format, profile, caps, contract and
+  lineage (MODEL-03, DEC-02); the memory guard and governor apply as for
+  bundled models. The contract above, its conformance fixtures, the profile
+  caps and envelopes and the register of basal bases are published as one
+  versioned package by the inference repository,
+  `github.com/bajor/unpolar-inference`, and the copy the app was built with is
+  the only authority on what a device accepts. The app runs the same checks
+  ([section 8.5](08-ml-architecture.md#85-device-checks)) on every model
+  without requiring any producer report. A user's model and data are theirs:
+  the license register governs only what the project ships.
 - **[assumption]** A user's model on another basal architecture (the
   Gemma 4 basal-omni models) has unmeasured memory and latency. The `730 MiB`
   peak cap and the runtime guard still apply; a model that exceeds them is
@@ -891,52 +879,38 @@ next process:
   reports about violence, and identity-term bias. Mitigations: the user can
   word the question to exclude them (for example "Does the post itself use
   dehumanizing language, rather than quote or criticize it?"), "Try it" on
-  text they type or paste, reveal (REQ-REVEAL-PRECEDENCE), and choosing
-  another model. Only a project-tuned model is measured, from R6, against
-  its original on held-out items of public datasets (8.9); the others are
-  not (section 18).
+  text they type or paste, reveal (REQ-REVEAL-PRECEDENCE), and (in R3 BYOM)
+  choosing another model (section 18).
 - Fine-tuned small encoders beat zero-shot LLMs on such classification tasks
   ([Zhu 2024](https://arxiv.org/abs/2406.08660),
   [Ziems 2023](https://arxiv.org/abs/2305.03514)) **[verified]**. A run-time
-  question is zero-shot unless the chosen model is a project model tuned
-  for that kind of question (8.8); nothing trains on the user's own
-  questions or data
-  ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+  question is zero-shot; no release trains or fine-tunes models
+  ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
+  [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)),
   and the owner accepts that trade-off for questions the user can write.
 - A post can be written to push the model toward "no" (evasion); special
   tokens in page text are neutralized and the answer is read only from the
   option codes, so it cannot make the model act (section 18).
 
-## 30.8 Training, derivation and licenses
+## 30.8 Derivation and licenses
 
-The pipeline is defined in
+<a id="308-training-derivation-and-licenses"></a>
+The derivation pipeline is defined in
 [section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) and
 the license of every input in the
 [commercial-use register](14-licensing-strategy.md#commercial-use-register)
-(LIC-01). What the profiles add:
+(LIC-01). Model training and fine-tuning are permanently withdrawn across all
+releases ([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)).
+What the profiles add:
 
-- **Mac.** The only training: a LoRA adapter on a `LIC-01`-approved dense
-  starting model using `local-training train`'s pinned open-source LoRA,
-  adapter-merge, GGUF-export, and temperature-calibration pipeline against
-  `unpolar-inference`'s `decisions` CLI (8.8,
-  [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)). As an
-  order-of-magnitude baseline, `basal` reports about 4 GB of unified memory
-  for training pico on a Mac **[verified, FINETUNE.md]**, and its guide
-  recommends at least 500 training and 300 held-out decisions per question
-  type; the project trains only on approved public datasets and writes no
-  release below the framework's minimum (8.8).
-  Training is not a shipped in-app feature in any app; the external training
-  pipeline is its own public repository and starts in R6
-  ([ADR-0036](adr/0036-separate-training-repository.md),
-  [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
-  except the trim that produces the R1 iOS default.
-- **iOS.** No training on labels: the vocabulary trim is a conversion of the
-  Mac model's weights, stock or fused, and a student learns only the Mac
-  model's answers (8.10).
+- **Mac.** Stock `basal-omni-pico` (`Q8_0`), zero training.
+- **iOS.** Weight-preserving vocabulary trimming and quantization of stock
+  `basal-omni-pico` -> `pico-t` (`071`, `071c`–`071g`,
+  [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md));
+  no training on labels.
 - **Notices.** pico needs a Qwen attribution that basal's NOTICE does not
-  list. `pico-t`, a student and every fused model are derivatives of pico
-  under Apache-2.0 and carry its notices and the Qwen attribution
-  (section 14).
+  list. `pico-t` is a derivative of pico under Apache-2.0 and carries its
+  notices and the Qwen attribution (section 14).
 
 ## 30.9 Measurements and decisions still needed
 
@@ -946,21 +920,20 @@ and iPad lifetime with a model resident. Answered by M-2026-11-24 on the Mac
 and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
 the cost model and the tokenizer, all in the feasibility tier of 30.10. The
 inference cases below precede
-R1's inference scope; item 7 is due before R1's first submission and item 8
-belongs to R6 production, not R1 artifact acceptance. The experiments that
+R1's inference scope; item 7 is due before R1's first submission. The experiments that
 answer the measurable items before the backlog builds on them are defined in
 [section 33](33-r1-experiments.md):
 
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
-2. `floor-mobile` (`iPad Air M3`) P1 (up to 300 s tested in `079`; extended lifetime > 300 s deferred to post-R1 `O13` / `33.9`): lifetime with the model resident under iPadOS 26 rules.
+2. `floor-mobile` (`iPad Air M3`) P1 (up to 300 s tested in `079`; extended lifetime > 300 s deferred to R2 diagnostic `O13` / `33.9`): lifetime with the model resident under iPadOS 26 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
 4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), using the platform-appropriate energy protocol of section 29.7 (`Power Profiler` / `powerlog` + saturated `33.8` on `floor-ipad`, `caffeinate -dimsu` + unprivileged `IOPSCopyPowerSourcesInfo` 1% + Power Profiler on `floor-mac`, no `sudo` / `powermetrics`).
-5. **Post-R1 `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s.
+5. **R2 diagnostic `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s (measurement only, zero code changes).
 6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).
-8. **R6 only:** one project training run (`local-training train` — open LoRA fine-tuning, GGUF export `--outtype q8_0` or recipe quant, and temperature calibration on fixture decisions per [ADR-0090](adr/0090-decouple-from-basal-from-r2-onward.md)) and, if the spike chose a student, one distillation, each with the device checks of the result.
+8. **Withdrawn ([ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)):** project model training and distillation runs.
 9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); the owner confirmed them unchanged in card `026c` on 2026-12-19 UTC.
 10. Julia-1 as a second iPhone and iPad engine (30.3): read its `provenance.json` and enter it in the register or exclude it (LIC-01); convert it to Core ML and match its Python reference within MODEL-05's tolerance; measure the handler footprint, the tokenizer's resident cost, Polish tokens per character and per-item latency with no filter and with one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS, REQ-ONE-TRAINING); this experiment measures device cost only. Answer quality is measured only by the training pipeline, for the models it trains (8.9). Experiment 33.16.
 11. Active-tab scheduling (30.2) **[verified, task 023 observation, 2026-12-25 UTC]**: Safari strictly serializes `browser.runtime.sendNativeMessage` on both `floor-mobile` (`iPad Air M3`, iPadOS `27.2.1`) and `floor-mac` (`MacBook Air M4`, macOS `26.5.2`), activating the section `30.2` fallback (JS `warmingUp` flag, ~3 s synchronous iPadOS `Warmup` cap, single-decode early `deferred` `ItemBatch` replies); iPadOS Safari supports `windows.WINDOW_ID_NONE` (`-1`) on leave and real window IDs on return (`state-freshness-contract.yaml`).

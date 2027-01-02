@@ -17,6 +17,7 @@ check-local: check-offload-tool
 	python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all --evidence-dir /tmp/verify-unpolar-architecture-proof
 	python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
 	python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R2 --check
+	python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release R3 --check
 	python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --release OPT --check
 
 check:
