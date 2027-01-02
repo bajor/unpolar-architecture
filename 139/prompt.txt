@@ -1,0 +1,121 @@
+robimy mocny refaktor planu roboty po R1. commit to main mergr oush sync linear. r: 4, 6,7,8 pewnie kompletnie do wyrzucenia, unpolar-website do zaktualizowania. ale najwznniejsae - robimy nowe r2 pomiwezy dzisiejszym r1 i r2 gdzie sie zastanawiamy w ogole jakie obszary warto opymlakiziwsc - czy warto isc w rust rngie cxy moze leosalza droga, patrzymy trz na reoo open-infernece -engiens u mnie na githubie. wr3 robimy optmalizacje trstosane glowie ie na homelab jak do trj porty planiwani. to jedt luzny poan dam musisz pomyslec jak to najlepeiej zoptmalizowc. celem prientu nie sa pieniadze tylko optymalizacja inferencji zobacz tu notstki cl claude Zmień cel i podział wydań w unpolar-architecture. To zmiana samej dokumentacji
+i kart: nie pisz kodu produktu. Wszystko poniżej to [user requirement, 2027-01-01 UTC].
+
+## Cel
+Celem projektu jest reputacja techniczna, zdobyta przez jak najlepszy
+performance lokalnej inferencji na iOS/iPadOS i macOS. Przychód nie jest celem.
+Główna historia projektu i prezentacji na DSS (czerwiec 2027):
+„Model decyzyjny w rozszerzeniu Safari na iPadzie, w limicie 124 MiB,
+z każdą optymalizacją zmierzoną”.
+
+Punkt wyjścia, iPad Air M3, state 256 tokenów (M-2026-12-09; potwierdź w źródle):
+- prefill posta: 967 ms; każde pytanie: 192,5 ms; 3 pytania: ok. 1 545 ms
+- szczyt pamięci: 107,89 MiB
+Prefill to ok. 63% czasu. Dwa razy szybszy dałby ok. 1 060 ms na post (-31%;
+to obliczenie, nie pomiar). To pierwsza hipoteza dla R2, nie gotowy wniosek.
+
+## Zasada przewodnia: prymitywy i rozszerzalność
+To wysokopoziomowa wytyczna dla wszystkich wydań, a nie osobne wydanie:
+- Budujemy na małych prymitywach z jasnymi kontraktami: strona, filtr, model,
+  silnik. Każdy powinien móc sam dodać dowolną stronę, łatwo napisać do niej
+  filtr i podłączyć dowolny model spełniający limity urządzenia i kontrakt
+  decyzji.
+- Silnik zostaje za jedną granicą (istniejący DecisionEngine / DecisionKit),
+  żeby dało się go później wymienić lub rozszerzyć.
+- Wytyczna służy do wyboru między rozwiązaniami. Nie uzasadnia spekulatywnych
+  abstrakcji, backendów ani kart „na przyszłość”. Przy konflikcie wygrywa
+  performance.
+Zapisz ją raz, krótko, w docs/02 sekcja 2.0, i linkuj z AGENTS.md. Oznacz jako
+guidance, bez gate'u.
+
+## Wydania
+1. R1: BEZ ŻADNYCH ZMIAN zakresu, kart, zależności, limitów i bramek, także
+   kart 071c-071g (kwantyzacja, ADR-0077). W plikach R1 popraw tylko odwołania
+   do późniejszych wydań, które inaczej byłyby błędne.
+
+2. R2, „Research performance'u”: ustalamy, na czym się skupić.
+   - Wynikiem są raporty, nie zmiany w produkcie ani w silniku.
+   - Użyj ponownie kart, które mierzą i wyjaśniają: baseline, profil czasu,
+     analiza ograniczeń, mapa pamięci (O01-O04, ewentualnie O13). Nie twórz
+     duplikatów.
+   - Dodaj kartę przeglądu github.com/bajor/open-source-inference-engines
+     (katalog, analyses/, strona unpolar): które techniki pasują do pico-t,
+     CPU na iOS i Metal na macOS, z linkiem do analizy i commita.
+   - Dodaj kartę raportu końcowego: ranking obszarów według spodziewanego
+     zysku, kosztu, ryzyka i możliwości sprawdzenia na homelabie, z
+     rekomendacją w sprawie silnika w Rust i dowodami za nią.
+   - R2 kończy się, gdy raport jest gotowy i właściciel go zatwierdził.
+
+3. R3, „Decyzja i optymalizacje”:
+   - Pierwsza karta, owner_gate: właściciel decyduje na podstawie raportu R2,
+     czy piszemy silnik w Rust. Zapis w ADR.
+   - Druga karta, zależna od pierwszej: edycja backlogu po decyzji.
+     * TAK: obecne karty ENG i powiązane FV zostają; odśwież ich zakres
+       i zależności pod raport R2.
+     * NIE: wycofaj karty ENG, FV i inne istniejące tylko dla silnika w Rust,
+       popraw zależności, REQ, gate'y i dokumenty. Optymalizujemy llama.cpp,
+       najlepiej patchami, które da się wysłać upstream.
+     Karta ma wymieniać z ID każdą kartę, której dotyczy każdy wariant.
+   - Do czasu decyzji karty ENG/FV zostają bez zmiany treści jako Deferred,
+     zablokowane przez kartę decyzji.
+   - Potem eksperymenty z rankingu R2 (pozostałe karty O*): jedna zmiana,
+     predykcja przed pomiarem, zapis także negatywnego wyniku, MODEL-05
+     zachowane.
+   - BYOM i import dokumentów stron realizują zasadę przewodnią. Zostają w R3,
+     ale po optymalizacjach i nie blokują prezentacji.
+
+## Gdzie testujemy
+- Domyślnie homelab: poprawność, zgodność wyników, alokacje, mikrobenchmarki
+  i porównania wariantów, na ile pozwala sprzęt. Najpierw sprawdź i zapisz
+  jego architekturę CPU, instrukcje i GPU.
+- Czas i pamięć z homelabu to hipoteza o iPadzie, nigdy wynik. Jeśli homelab
+  to x86, nie sprawdzi kerneli ARM (dotprod, i8mm, sme), Accelerate ani Metal.
+- Na iPadzie i Macu mierz baseline, zwycięskie warianty i to, czego homelab
+  nie sprawdzi. Optymalizację przyjmujemy tylko po pomiarze na urządzeniu.
+- Każda karta eksperymentu podaje: co sprawdza homelab, a co urządzenie Apple.
+
+## Usuń całkowicie
+- Premium i płatne funkcje (ADR-0081 już je wycofał; usuń resztki).
+- Trenowanie i fine-tuning własnych modeli: całe stare R3, pętle L*, track D,
+  karty repo treningowego odłożone z R1, powiązane REQ i gate'y. Derywacja
+  i kwantyzacja gotowego modelu w R1 to nie trening i zostają.
+- Platformy produktu inne niż iOS/iPadOS i macOS: CUDA, Windows i Linux jako
+  cele silnika. Linux jako host testów, CI i narzędzi zostaje.
+- Nie twórz wydań po R3.
+
+## Jak to zrobić
+1. Przeczytaj AGENTS.md, docs/02 (2.0-2.3), 25.4, sekcje 8, 20, 30, 34 i 36,
+   ADR-0055, 0071, 0074-0077, 0080, 0081 oraz README backlogów R1, R2
+   i optimization.
+2. Pokaż krótki plan: los każdej karty spoza R1 (R2, R3, zablokowana decyzją,
+   Withdrawn), zmieniane REQ i gate'y, podział na PR-y. Potem działaj bez
+   czekania. Pytaj tylko o sprzeczności, których ten prompt nie rozstrzyga.
+3. Zapisz zmianę w nowym ADR (kolejny wolny numer) z supersedes/amends.
+   Uchyl w nim wymaganie z ADR-0075, że silnik w Rust powstaje przed
+   prezentacją, i samą decyzję o jego pisaniu: wraca jako otwarta do R3.
+4. Starych ADR-ów, pomiarów i kart Done/Merged nie przepisuj. „Usuń” znaczy:
+   status Withdrawn i usunięcie z aktywnych dokumentów, zgodnie z konwencją repo.
+5. W ADR i 25.4 wyjaśnij, co „R2” i „R3” znaczyły w starszych zapisach.
+   Nie zmieniaj ID istniejących kart.
+6. Zaktualizuj aktywne dokumenty, specs, backlogi, zależności i AGENTS.md.
+7. Uruchom verify-unpolar-architecture i verify-performance-sync, zrób review
+   przed pushem wymagane przez AGENTS.md, opublikuj według delivery workflow
+   i zsynchronizuj unpolar-performance dopiero po merge'u do main.
+
+## Acceptance criteria
+- `git diff` nie pokazuje zmiany zakresu, zależności ani bramek żadnej karty R1.
+- Aktywne dokumenty opisują dokładnie R1, R2 (research) i R3 (decyzja
+  i optymalizacje); żaden nie planuje Premium, treningu, CUDA ani Windows.
+- Żadna karta R2 nie zmienia produktu. Żaden aktywny dokument nie zakłada, że
+  silnik w Rust powstanie.
+- Istnieją karty: przegląd silników, raport R2, decyzja o Rust, edycja
+  backlogu z oboma wariantami.
+- DAG nie ma cykli ani zależności od kart Withdrawn. Wszystkie checki przechodzą.
+- Każda liczba jest oznaczona jako zmierzona, obliczona albo założona.
+
+Na końcu podaj walkthrough zmian, liczbę kart przed i po oraz checki,
+których nie udało się uruchomić.
+
+---
+
+continue
