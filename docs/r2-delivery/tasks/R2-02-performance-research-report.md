@@ -31,7 +31,7 @@ engine or optimize `llama.cpp` in R3.
 - Standalone `plimsoll` library documentation, `optimizations/` folder +
   metrics catalog, and pre-push verification skills from
   [`R2-03`](R2-03-plimsoll-library-docs-and-verification-skills.md)
-  (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`)
+  (`OPT-METRICS-01`, `DOCS-OPT-01`, `DOCS-SYNC-01`, `DOCS-VISUAL-01`)
 
 ## Where we test (`homelab` vs Apple device)
 
@@ -87,10 +87,11 @@ Write the dated R2 final report under `docs/research/` (and link it from
 - Zero changes to product or engine runtime code across all of R2 (only
   measurement records, reports, `plimsoll` library documentation, and
   doc/optimization verification skills under `R2-03`).
-- `R2-03` (`plimsoll` standalone library docs, `optimizations/<NN>-<id>/`
-  folder + metrics catalog + 5 global SVG charts, `verify-optimization-metrics`
-  / `OPT-METRICS-01`, `verify-optimization-docs` / `DOCS-OPT-01`, and
-  `verify-docs-code-sync` / `DOCS-SYNC-01`) is `Done`.
+- `R2-03` (`plimsoll` deep-dive visual library docs, `optimizations/<NN>-<id>/`
+  folder + metrics catalog + 5 monochrome global SVG charts,
+  `verify-optimization-metrics` / `OPT-METRICS-01`, `verify-optimization-docs`
+  / `DOCS-OPT-01`, `verify-docs-code-sync` / `DOCS-SYNC-01`, and
+  `verify-docs-visual-and-clarity` / `DOCS-VISUAL-01`) is `Done`.
 - **Owner explicitly approves `R2-02`** (`owner_gate: true`), closing R2 and
   unlocking R3 (`R3-DEC-01`).
 - `verify_architecture.py all` passes with 0 errors.
