@@ -1,0 +1,33 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MBATANZ8BB7ZFTMV8E5F47SG",
+  "session_id": "1330e965-fe39-4412-be5a-43706fddfcc6",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T09:05:12.860211Z",
+  "branch": "docs/r2-plimsoll-library-docs-and-skills",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-carbon-low",
+  "turn_id": "6d780c9556d4",
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
