@@ -3,7 +3,7 @@
   "checkpoint_id": "01MBAPM2YA8S02TCVH29SWV48E",
   "strategy": "manual-commit",
   "branch": "docs/post-r1-research-r2-and-r3",
-  "checkpoints_count": 56,
+  "checkpoints_count": 57,
   "files_touched": [
     "AGENTS.md",
     "Makefile",
@@ -528,6 +528,12 @@
       "transcript": "/55/full.jsonl",
       "content_hash": "/55/content_hash.txt",
       "prompt": "/55/prompt.txt"
+    },
+    {
+      "metadata": "/56/metadata.json",
+      "transcript": "/56/full.jsonl",
+      "content_hash": "/56/content_hash.txt",
+      "prompt": "/56/prompt.txt"
     }
   ],
   "redaction": {
