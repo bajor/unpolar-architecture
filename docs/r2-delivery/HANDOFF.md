@@ -7,7 +7,7 @@ last_completed: null
 stop_reason: null
 release: R2
 entry_gate: 065a
-updated_at: 2027-01-01T23:30:00Z
+updated_at: 2027-01-02T09:10:00Z
 -->
 
 ## Current state
@@ -16,8 +16,9 @@ updated_at: 2027-01-01T23:30:00Z
 ([ADR-0101](../adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md))
 is **ready to activate immediately after R1 finishes** (`065` release +
 [`065a`](../r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md)
-frozen `B0-R1-065a` baseline on `unpolar-performance`). R2 produces **reports
-and measurement records only** (zero product or engine code changes) and
+frozen `B0-R1-065a` baseline on `unpolar-performance`). R2 produces **research
+reports, standalone `plimsoll` library documentation, and verification skills
+only** (zero product or engine runtime code changes) and
 concludes with owner approval of [`R2-02`](tasks/R2-02-performance-research-report.md),
 which unlocks **R3** ([`R3-DEC-01`](tasks/R3-DEC-01-rust-engine-decision-gate.md)).
 
@@ -31,17 +32,22 @@ which unlocks **R3** ([`R3-DEC-01`](tasks/R3-DEC-01-rust-engine-decision-gate.md
 ## Activation procedure after `065a` closes
 
 1. Verify `065` and `065a` are `status: Done` in `docs/r1-delivery/tasks/`.
-2. Flip the 7 R2 research cards listed in `active_r2_cards` in
+2. Flip the 8 R2 research and documentation cards listed in `active_r2_cards` in
    [`docs/specs/r2-delivery-contract.yaml`](../specs/r2-delivery-contract.yaml)
-   (`O01`, `O02`, `O03`, `O04`, `O13`, `R2-01`, `R2-02`) from `Deferred` to
-   `Planned`.
+   (`O01`, `O02`, `O03`, `O04`, `O13`, `R2-01`, `R2-03`, `R2-02`) from
+   `Deferred` to `Planned`.
 3. Update this handoff state from `idle` to active R2 delivery and run
    `next_ticket.py --release R2 --check` and `verify_architecture.py all`.
-4. Execute `O01`–`O04`, `O13` (measurement only), and `R2-01`, then deliver
+4. Execute `O01`–`O04`, `O13` (measurement only), `R2-01`, and `R2-03`
+   (`plimsoll` library docs + `DOCS-OPT-01`/`DOCS-SYNC-01` skills), then deliver
    [`R2-02`](tasks/R2-02-performance-research-report.md) for owner sign-off.
-   Do **not** modify product or engine code during R2.
+   Do **not** modify product or engine runtime code during R2.
 
 ## Session log
+
+- `2027-01-02`: Added `R2-03` (`plimsoll` standalone library documentation plus
+  pre-push verification skills `verify-optimization-docs` / `DOCS-OPT-01` and
+  `verify-docs-code-sync` / `DOCS-SYNC-01`) to R2, gated before `R2-02`.
 
 - `2027-01-01`: Refocused R2 into performance research (`O01`–`O04`, `O13`,
   `R2-01`, `R2-02`) and moved the Rust engine decision (`R3-DEC-01`/`R3-DEC-02`),

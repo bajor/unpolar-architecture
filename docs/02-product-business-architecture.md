@@ -63,11 +63,15 @@ requirement, 2027-01-01 UTC]:**
   ([ADR-0055](adr/0055-inference-only.md),
   [ADR-0077](adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md),
   [ADR-0098](adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
-- **R2 — Performance research:** reports only (zero product or engine code
-  changes) identifying where time and memory go (`O01`–`O04`, `O13`), reviewing
-  `github.com/bajor/open-source-inference-engines` (`R2-01`), and producing an
-  owner-approved final ranking report with an evidence-backed recommendation on
-  whether to build a Rust engine (`R2-02`).
+- **R2 — Performance research:** reports, standalone `plimsoll` library
+  documentation, and pre-push/CI docs verification skills (zero product or
+  engine runtime code changes) identifying where time and memory go
+  (`O01`–`O04`, `O13`), reviewing
+  `github.com/bajor/open-source-inference-engines` (`R2-01`), documenting
+  `plimsoll` as an external Apple library with `verify-optimization-docs`
+  (`DOCS-OPT-01`) and `verify-docs-code-sync` (`DOCS-SYNC-01`) (`R2-03`), and
+  producing an owner-approved final ranking report with an evidence-backed
+  recommendation on whether to build a Rust engine (`R2-02`).
 - **R3 — Decision and optimizations:** opens with an owner decision on whether
   to build a Rust engine or optimize `llama.cpp` (`R3-DEC-01`, recorded in an
   ADR) and backlog reconciliation (`R3-DEC-02`), executes the R2-ranked Apple
@@ -451,6 +455,6 @@ names the product elements.
 | Element | Release |
 |---|---|
 | Local inference on iOS/iPadOS and macOS Safari, user filters, dim/reveal, removable bundled site defaults with Restore defaults, user-pasted imported site documents with `(i)` AI instructions (`ADR-0098`), and bundled `basal` defaults (`pico-t` weight-preserving vocab trim + late-R1 Q4 quantization per `ADR-0077`) | R1 |
-| Performance research reports only (zero product or engine changes): baseline & cost model (`O01`), time profile (`O02`), bound analysis (`O03`), handler memory map (`O04`), cold-vs-warm diagnostic (`O13`), `open-source-inference-engines` review (`R2-01`), and owner-approved final ranking + Rust engine recommendation (`R2-02`) | R2 |
+| Performance research, standalone `plimsoll` library docs, and doc-verification skills (`no_runtime_code_changes: true` — zero product or engine runtime code changes): baseline & cost model (`O01`), time profile (`O02`), bound analysis (`O03`), handler memory map (`O04`), cold-vs-warm diagnostic (`O13`), `open-source-inference-engines` review (`R2-01`), `plimsoll` library docs + trajectory charts + `DOCS-OPT-01`/`DOCS-SYNC-01` skills (`R2-03`), and owner-approved final ranking + Rust engine recommendation (`R2-02`) | R2 |
 | Engine decision (`R3-DEC-01`, ADR) and backlog reconciliation (`R3-DEC-02`); R2-ranked Apple inference optimization experiments (`O05`–`O08`, `O10`, `O11`, `O12a`–`O12d`, `O12`, `O14`, `O15`; plus `ENG-*`/`FV-01..03` strictly if `R3-DEC-01` chooses Rust, or upstreamable `llama.cpp` patches if `R3-DEC-01` chooses `llama.cpp`); followed after `O15` (non-blocking for the June 2027 DSS talk) by custom dense model import (`BYOM-01`..`BYOM-07`, `077`, `FV-04`) and optional Core ML ANE (`ANE-01`) | R3 |
 | Premium / paid features, subscriptions, user data collection or telemetry, iCloud/CloudKit sync, model training or fine-tuning, CUDA/Windows/Linux/Android product builds, Chrome/Firefox extensions, or releases after R3 | None ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md), [ADR-0101](adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md)) |

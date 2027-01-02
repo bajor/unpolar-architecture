@@ -34,11 +34,17 @@ permanently live and is never archived; after each architecture update,
      [ADR-0055](docs/adr/0055-inference-only.md),
      [ADR-0077](docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md),
      [ADR-0098](docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md)).
-   - **R2 — Performance research:** reports only — zero product or engine code
-     changes. Reuses measurement/diagnostic cards `O01`–`O04` and `O13`
-     (measurement only), adds [`R2-01`](docs/r2-delivery/tasks/R2-01-open-source-inference-engines-review.md)
+   - **R2 — Performance research:** reports, standalone `plimsoll` library
+     documentation, and pre-push/CI verification skills — zero product or
+     engine runtime code changes. Reuses measurement/diagnostic cards
+     `O01`–`O04` and `O13` (measurement only), adds
+     [`R2-01`](docs/r2-delivery/tasks/R2-01-open-source-inference-engines-review.md)
      (review of `github.com/bajor/open-source-inference-engines` for `pico-t`,
-     iOS CPU, and macOS Metal), and closes on owner-approved
+     iOS CPU, and macOS Metal), adds
+     [`R2-03`](docs/r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md)
+     (comprehensive standalone `plimsoll` library docs + `verify-optimization-docs`
+     / `DOCS-OPT-01` + `verify-docs-code-sync` / `DOCS-SYNC-01`), and closes on
+     owner-approved
      [`R2-02`](docs/r2-delivery/tasks/R2-02-performance-research-report.md)
      (ranked optimization areas by expected gain, cost, risk, and `homelab`
      testability, with an evidence-backed recommendation on whether to build a
